@@ -5,7 +5,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v5.17';
+  var BUILD = 'v5.18';
   function check () {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
@@ -26,7 +26,7 @@
 })();
 </script>
 
-<!-- build v5.17-locations -->
+<!-- build v5.18-ticket -->
 <script>
 /* ===================== SANDBOX-SAFE STORAGE =====================
    SharePoint opens this file in a sandboxed iframe (no allow-same-origin),
@@ -877,7 +877,7 @@ class En{constructor(e,t,r,n,o,i,a,s){this.canonicalAuthority=e,this._canonicalA
       <div class="login-footer">
         <span data-i18n="login.footer">جميع الحقوق محفوظة © 2026</span><br>
         <small>إدارة نظم المعلومات — EMAK CONTRACTING Co. S.A.E</small><br>
-        <small style="opacity:.55;font-size:11px">الإصدار 5.17 — <span id="buildStamp">build</span></small>
+        <small style="opacity:.55;font-size:11px">الإصدار 5.18 — <span id="buildStamp">build</span></small>
       </div>
     </div>
 
@@ -7023,11 +7023,11 @@ body:not(.is-authed) .fab-container{display:none!important}
 (function () {
   'use strict';
   window.EMAK_API = window.EMAK_API || 'https://broken-snowflake-1d26.ahmedmkh.workers.dev';
-  var BUILD = 'v5.17';
+  var BUILD = 'v5.18';
   window.EMAK_BUILD = BUILD;   // also the CORS preflight cache key: a new build never reuses an old preflight
   try {
     var st = document.getElementById('buildStamp');
-    if (st) st.textContent = '5.17';
+    if (st) st.textContent = '5.18';
   } catch (e) {}
 
   function hex (buf) {
@@ -7049,7 +7049,7 @@ body:not(.is-authed) .fab-container{display:none!important}
   EMAK.API.auth.login = async function (username, password, expectVendor) {
     if (expectVendor) { return demoLogin(username, password, expectVendor); }
     var base = String(window.EMAK_API).replace(/\/+$/, '');
-  var BUILD = window.EMAK_BUILD || 'v5.17';
+  var BUILD = window.EMAK_BUILD || 'v5.18';
     var derived = await derive(username, password);
     var res;
     try {
@@ -7098,7 +7098,7 @@ body:not(.is-authed) .fab-container{display:none!important}
   'use strict';
   if (!window.EMAK || !EMAK.API || !window.EMAK_API) return;
   var base = String(window.EMAK_API).replace(/\/+$/, '');
-  var BUILD = window.EMAK_BUILD || 'v5.17';
+  var BUILD = window.EMAK_BUILD || 'v5.18';
   var cache = {};
 
   function token () { try { return sessionStorage.getItem('emakToken') || ''; } catch (e) { return ''; } }
@@ -7229,6 +7229,112 @@ body:not(.is-authed) .fab-container{display:none!important}
       };
     });
   };
+})();
+</script>
+
+<script>
+/* ============================================================================
+   new support ticket — build v5.18
+   Replaces the IT "new ticket" screen with one form that covers every kind of
+   support request and writes it to EMAK_Requests_2026 through the Worker.
+   ========================================================================== */
+(function () {
+  'use strict';
+  if (!window.EMAK || !EMAK.views) return;
+
+  var TYPES = [
+    { v: 'computer', ar: 'كمبيوتر', en: 'Computer' },
+    { v: 'laptop',   ar: 'لابتوب',  en: 'Laptop' },
+    { v: 'printer',  ar: 'طابعة',   en: 'Printer' },
+    { v: 'network',  ar: 'شبكة / إنترنت', en: 'Network / Internet' },
+    { v: 'email',    ar: 'بريد إلكتروني', en: 'Email' },
+    { v: 'software', ar: 'برنامج',  en: 'Software' },
+    { v: 'other',    ar: 'أخرى',    en: 'Other' }
+  ];
+
+  function isVendor () {
+    var u = (window.EMAK && EMAK.state && EMAK.state.user) || {};
+    return u.role === 'vendor' || u.pdRole === 'vendor';
+  }
+
+  function token () { try { return sessionStorage.getItem('emakToken') || ''; } catch (e) { return ''; } }
+  function base () { return String(window.EMAK_API || '').replace(/\/+$/, ''); }
+  function esc (v) { return window.EMAK.dom.escapeHtml(v); }
+
+  async function render (root) {
+    var list = TYPES;
+    if (isVendor()) list = TYPES.filter(function (t) { return t.v === 'printer'; });
+
+    var locations = [], assets = [];
+    try { locations = await EMAK.API.printers.locations(); } catch (e) {}
+    try { assets = await EMAK.API.printers.list(); } catch (e) {}
+
+    root.innerHTML =
+      '<div class="card">' +
+        '<div class="card-header">➕ تذكرة دعم فني جديدة</div>' +
+        '<div class="card-body">' +
+          '<form id="ticketForm" novalidate>' +
+            '<div class="form-group"><label class="required" for="tkType">نوع المشكلة</label>' +
+              '<select class="form-control" id="tkType" required>' +
+                list.map(function (t) { return '<option value="' + t.v + '">' + esc(t.ar) + '</option>'; }).join('') +
+              '</select></div>' +
+            '<div class="form-group"><label class="required" for="tkDesc">وصف المشكلة</label>' +
+              '<textarea class="form-control" id="tkDesc" rows="4" required placeholder="اكتب وصف واضح للمشكلة"></textarea></div>' +
+            '<div class="form-group"><label for="tkLoc">الموقع</label>' +
+              '<select class="form-control" id="tkLoc"><option value="">— بدون —</option>' +
+                locations.map(function (l) { return '<option value="' + esc(l.name || l.id) + '">' + esc(l.name || l.id) + '</option>'; }).join('') +
+              '</select></div>' +
+            '<div class="form-group"><label for="tkAsset">الجهاز المتأثر (اختياري)</label>' +
+              '<select class="form-control" id="tkAsset"><option value="">— بدون —</option>' +
+                assets.slice(0, 400).map(function (p) { return '<option value="' + esc(p.code) + '" data-model="' + esc(p.model) + '">' + esc(p.code) + ' · ' + esc(p.model) + '</option>'; }).join('') +
+              '</select></div>' +
+            '<div class="field-error" id="tkError" role="alert"></div>' +
+            '<button type="submit" class="btn btn-primary" id="tkSubmit">إرسال التذكرة</button>' +
+          '</form>' +
+        '</div>' +
+      '</div>';
+
+    var form = document.getElementById('ticketForm');
+    form.addEventListener('submit', async function (ev) {
+      ev.preventDefault();
+      var err = document.getElementById('tkError');
+      err.textContent = '';
+      var type = document.getElementById('tkType').value;
+      var desc = document.getElementById('tkDesc').value.trim();
+      var locEl = document.getElementById('tkLoc');
+      var assetEl = document.getElementById('tkAsset');
+      if (desc.length < 5) { err.textContent = 'اكتب وصفًا للمشكلة (٥ أحرف على الأقل)'; err.classList.add('show'); return; }
+
+      var btn = document.getElementById('tkSubmit');
+      btn.disabled = true;
+      try {
+        var res = await fetch(base() + '/request?b=' + (window.EMAK_BUILD || 'v5.18'), {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token() },
+          body: JSON.stringify({
+            type: type,
+            description: desc,
+            locationName: locEl ? locEl.value : '',
+            assetCode: assetEl ? assetEl.value : '',
+            assetModel: assetEl && assetEl.selectedOptions[0] ? (assetEl.selectedOptions[0].getAttribute('data-model') || '') : ''
+          })
+        });
+        var j = null;
+        try { j = await res.json(); } catch (e) { j = null; }
+        if (!j || !j.ok) throw new Error((j && j.error) || ('http_' + res.status));
+        EMAK.Toast.success('تم إرسال التذكرة — رقمها ' + (j.id || ''));
+        location.hash = '#/requests';
+      } catch (e) {
+        console.error('create ticket failed', e && (e.message || e));
+        err.textContent = 'تعذر إرسال التذكرة — ' + (e && e.message ? e.message : 'حاول تاني');
+        err.classList.add('show');
+      } finally {
+        btn.disabled = false;
+      }
+    });
+  }
+
+  EMAK.views.itNew = { render: render };
 })();
 </script>
 </body>
