@@ -5,7 +5,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v5.20';
+  var BUILD = 'v6.1';
   function check () {
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
@@ -26,7 +26,7 @@
 })();
 </script>
 
-<!-- build v5.20-types -->
+<!-- build v6.1-typeahead -->
 <script>
 /* ===================== SANDBOX-SAFE STORAGE =====================
    SharePoint opens this file in a sandboxed iframe (no allow-same-origin),
@@ -877,7 +877,7 @@ class En{constructor(e,t,r,n,o,i,a,s){this.canonicalAuthority=e,this._canonicalA
       <div class="login-footer">
         <span data-i18n="login.footer">جميع الحقوق محفوظة © 2026</span><br>
         <small>إدارة نظم المعلومات — EMAK CONTRACTING Co. S.A.E</small><br>
-        <small style="opacity:.55;font-size:11px">الإصدار 5.20 — <span id="buildStamp">build</span></small>
+        <small style="opacity:.55;font-size:11px">الإصدار 6.1 — <span id="buildStamp">build</span></small>
       </div>
     </div>
 
@@ -6854,6 +6854,99 @@ body:not(.is-authed) .fab-container{display:none!important}
   .login-card .brand-photo-wrap{padding:6px 14px}
   .login-card .brand-content.brand-head{padding:22px 18px 4px}
 }
+
+/* ============================================================================
+   v6.0 theme — modern, formal, EMAK red + navy. Visual layer only.
+   ========================================================================== */
+:root{
+  --pd-accent:#D84639;
+  --pd-accent-2:#B3261E;
+  --pd-bg:#F7F8FA;
+  --pd-card:#FFFFFF;
+  --pd-text:#1B2430;
+  --pd-muted:#667085;
+  --pd-border:#E7EAF0;
+  --pd-navy:#0F1E2E;
+  --pd-navy-2:#16293D;
+  --pd-radius:16px;
+  --pd-radius-sm:10px;
+  --pd-shadow:0 1px 3px rgba(16,24,40,.06), 0 8px 24px rgba(16,24,40,.04);
+  --pd-shadow-lg:0 4px 12px rgba(16,24,40,.08), 0 20px 40px rgba(16,24,40,.06);
+}
+body{background:var(--pd-bg);color:var(--pd-text);
+  font-family:'Cairo','IBM Plex Sans Arabic',system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif;
+  -webkit-font-smoothing:antialiased}
+
+/* ---------- cards ---------- */
+.card{background:var(--pd-card);border:1px solid var(--pd-border)!important;border-radius:var(--pd-radius)!important;
+  box-shadow:var(--pd-shadow)!important;overflow:hidden}
+.card-header{background:transparent!important;border-bottom:1px solid var(--pd-border)!important;
+  padding:18px 22px!important;font-weight:800;font-size:1.02rem;letter-spacing:.1px}
+.card-body{padding:20px 22px!important}
+
+/* ---------- tables ---------- */
+table{border-collapse:separate!important;border-spacing:0;width:100%}
+table thead th{position:sticky;top:0;z-index:2;background:#F2F4F7!important;color:#475467!important;
+  font-weight:700!important;font-size:.82rem!important;letter-spacing:.2px;border-bottom:1px solid var(--pd-border)!important;
+  padding:14px 16px!important;white-space:nowrap}
+table tbody td{padding:14px 16px!important;border-bottom:1px solid #F1F3F7!important;height:52px;vertical-align:middle}
+table tbody tr{transition:background .15s ease}
+table tbody tr:hover{background:#FBFCFE}
+table tbody tr:last-child td{border-bottom:none!important}
+
+/* ---------- buttons ---------- */
+.btn{border-radius:var(--pd-radius-sm)!important;font-weight:700!important;letter-spacing:.2px;
+  transition:transform .12s ease, box-shadow .18s ease, background .18s ease;padding:10px 18px!important}
+.btn-primary{background:var(--pd-accent)!important;border-color:var(--pd-accent)!important;color:#fff!important;
+  box-shadow:0 6px 16px rgba(216,70,57,.24)!important}
+.btn-primary:hover{background:var(--pd-accent-2)!important;transform:translateY(-1px)}
+.btn-primary:active{transform:translateY(0)}
+.btn-sm{padding:8px 14px!important;font-size:.85rem!important}
+.btn:focus-visible,button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{
+  outline:2px solid rgba(216,70,57,.45);outline-offset:2px}
+
+/* ---------- inputs ---------- */
+.form-control{border:1px solid var(--pd-border)!important;border-radius:var(--pd-radius-sm)!important;
+  padding:11px 14px!important;background:#fff!important;transition:border-color .15s ease, box-shadow .15s ease}
+.form-control:focus{border-color:var(--pd-accent)!important;box-shadow:0 0 0 4px rgba(216,70,57,.10)!important}
+.form-group label{font-weight:700!important;font-size:.87rem;color:#344054;margin-bottom:6px}
+
+/* ---------- chips / badges ---------- */
+.chip{border-radius:999px!important;border:1px solid var(--pd-border)!important;background:#fff!important;
+  padding:7px 14px!important;font-weight:600!important}
+.chip.active{background:var(--pd-accent)!important;border-color:var(--pd-accent)!important;color:#fff!important}
+.badge,[class*="badge-"]{border-radius:999px!important;padding:5px 12px!important;font-weight:700!important;font-size:.76rem!important}
+.status-chip,.pill{border-radius:999px!important;padding:5px 12px!important;font-weight:700!important}
+
+/* ---------- sidebar / header ---------- */
+.sidebar,.app-sidebar,#sidebar{background:linear-gradient(180deg,var(--pd-navy) 0%,var(--pd-navy-2) 100%)!important;border-inline-end:none!important}
+.sidebar .nav-item,.app-sidebar .nav-item{border-radius:10px!important;margin:2px 10px!important;padding:10px 12px!important;
+  transition:background .15s ease,color .15s ease}
+.sidebar .nav-item:hover,.app-sidebar .nav-item:hover{background:rgba(255,255,255,.07)!important}
+.sidebar .nav-item.active,.app-sidebar .nav-item.active{background:var(--pd-accent)!important;color:#fff!important;
+  box-shadow:0 6px 16px rgba(216,70,57,.28)}
+.nav-section{color:rgba(255,255,255,.45)!important;font-size:.72rem!important;letter-spacing:1px;text-transform:uppercase}
+.topbar,.app-header,#topbar{background:#fff!important;border-bottom:1px solid var(--pd-border)!important;box-shadow:0 1px 2px rgba(16,24,40,.04)}
+
+/* ---------- login ---------- */
+.login-card{border-radius:22px!important;box-shadow:var(--pd-shadow-lg)!important}
+.login-title{letter-spacing:-.2px}
+
+/* ---------- empty state ---------- */
+.empty,.empty-state,.table-empty{color:var(--pd-muted)!important;padding:44px 16px!important;text-align:center;font-weight:600}
+
+/* ---------- skeleton ---------- */
+.skeleton{background:linear-gradient(90deg,#EEF1F5 25%,#F6F8FA 37%,#EEF1F5 63%);background-size:400% 100%;
+  animation:sk 1.4s ease infinite;border-radius:10px;min-height:16px}
+@keyframes sk{0%{background-position:100% 50%}100%{background-position:0 50%}}
+
+/* ---------- mobile ---------- */
+@media (max-width:768px){
+  .card-header{padding:14px 16px!important}
+  .card-body{padding:14px 16px!important}
+  table tbody td{padding:12px!important;height:auto}
+  .btn{padding:10px 14px!important}
+}
 </style>
 <script>
 (function(){
@@ -7023,11 +7116,11 @@ body:not(.is-authed) .fab-container{display:none!important}
 (function () {
   'use strict';
   window.EMAK_API = window.EMAK_API || 'https://broken-snowflake-1d26.ahmedmkh.workers.dev';
-  var BUILD = 'v5.20';
+  var BUILD = 'v6.1';
   window.EMAK_BUILD = BUILD;   // also the CORS preflight cache key: a new build never reuses an old preflight
   try {
     var st = document.getElementById('buildStamp');
-    if (st) st.textContent = '5.20';
+    if (st) st.textContent = '6.1';
   } catch (e) {}
 
   function hex (buf) {
@@ -7049,7 +7142,7 @@ body:not(.is-authed) .fab-container{display:none!important}
   EMAK.API.auth.login = async function (username, password, expectVendor) {
     if (expectVendor) { return demoLogin(username, password, expectVendor); }
     var base = String(window.EMAK_API).replace(/\/+$/, '');
-  var BUILD = window.EMAK_BUILD || 'v5.20';
+  var BUILD = window.EMAK_BUILD || 'v6.1';
     var derived = await derive(username, password);
     var res;
     try {
@@ -7098,7 +7191,7 @@ body:not(.is-authed) .fab-container{display:none!important}
   'use strict';
   if (!window.EMAK || !EMAK.API || !window.EMAK_API) return;
   var base = String(window.EMAK_API).replace(/\/+$/, '');
-  var BUILD = window.EMAK_BUILD || 'v5.20';
+  var BUILD = window.EMAK_BUILD || 'v6.1';
   var cache = {};
 
   function token () { try { return sessionStorage.getItem('emakToken') || ''; } catch (e) { return ''; } }
@@ -7161,6 +7254,10 @@ body:not(.is-authed) .fab-container{display:none!important}
     return role === 'admin' ? 'admin' : (role === 'it' ? 'technician' : (role === 'vendor' ? 'vendor' : 'user'));
   }
   function val (v) { return (v && typeof v === 'object') ? (v.Value || v.LookupValue || '') : (v || ''); }
+
+  window.emakData = data;
+  window.emakToken = token;
+  window.emakBase = base;
 
   var localAccounts = EMAK.API.accounts.list;
   var localPrinters = EMAK.API.printers.list;
@@ -7234,102 +7331,158 @@ body:not(.is-authed) .fab-container{display:none!important}
 
 <script>
 /* ============================================================================
-   new support ticket — build v5.20
-   Replaces the IT "new ticket" screen with one form that covers every kind of
-   support request and writes it to EMAK_Requests_2026 through the Worker.
+   new support ticket — build v6.1
+   Type + description + location, and the affected device is found by typing
+   its asset code (typeahead over EMAK_Assets), filtered by the problem type.
    ========================================================================== */
 (function () {
   'use strict';
   if (!window.EMAK || !EMAK.views) return;
 
   var TYPES = [
-    { v: 'computer', ar: 'كمبيوتر', en: 'Computer' },
-    { v: 'laptop',   ar: 'لابتوب',  en: 'Laptop' },
-    { v: 'printer',  ar: 'طابعة',   en: 'Printer' },
-    { v: 'network',  ar: 'شبكة / إنترنت', en: 'Network / Internet' },
-    { v: 'email',    ar: 'بريد إلكتروني', en: 'Email' },
-    { v: 'software', ar: 'برنامج',  en: 'Software' },
-    { v: 'other',    ar: 'أخرى',    en: 'Other' }
+    { v: 'computer', ar: 'كمبيوتر', en: 'Computer',
+      dev: ['Desktop', 'Monitor', 'Accessories', 'Other'] },
+    { v: 'laptop', ar: 'لابتوب', en: 'Laptop', dev: ['Laptop'] },
+    { v: 'printer', ar: 'طابعة', en: 'Printer', dev: ['Printer', 'Copier', 'Plotter'] },
+    { v: 'network', ar: 'شبكة / إنترنت', en: 'Network / Internet',
+      dev: ['Router', 'Switch', 'Access Point', 'Repeater', 'Firewall', 'NAS', 'Server'] },
+    { v: 'email', ar: 'بريد إلكتروني', en: 'Email', dev: [] },
+    { v: 'software', ar: 'برنامج', en: 'Software', dev: [] },
+    { v: 'other', ar: 'أخرى', en: 'Other', dev: [] }
   ];
 
   function lang () { return (window.EMAK && EMAK.state && EMAK.state.lang) === 'en' ? 'en' : 'ar'; }
   function L (ar, en) { return lang() === 'en' ? en : ar; }
-
+  function esc (v) { return window.EMAK.dom.escapeHtml(v); }
   function isVendor () {
     var u = (window.EMAK && EMAK.state && EMAK.state.user) || {};
     return u.role === 'vendor' || u.pdRole === 'vendor';
   }
-
   function token () { try { return sessionStorage.getItem('emakToken') || ''; } catch (e) { return ''; } }
   function base () { return String(window.EMAK_API || '').replace(/\/+$/, ''); }
-  function esc (v) { return window.EMAK.dom.escapeHtml(v); }
+
+  var assetsCache = null;
+  async function loadAssets () {
+    if (assetsCache) return assetsCache;
+    try { assetsCache = await window.emakData('assets'); } catch (e) { assetsCache = []; }
+    return assetsCache;
+  }
 
   async function render (root) {
     var list = TYPES;
     if (isVendor()) list = TYPES.filter(function (t) { return t.v === 'printer'; });
 
-    var locations = [], assets = [];
+    var locations = [];
     try { locations = await EMAK.API.printers.locations(); } catch (e) {}
-    try { assets = await EMAK.API.printers.list(); } catch (e) {}
 
     root.innerHTML =
       '<div class="card">' +
-        '<div class="card-header">➕ ' + esc(L('تذكرة دعم فني جديدة','New support ticket')) + '</div>' +
+        '<div class="card-header">➕ ' + esc(L('تذكرة دعم فني جديدة', 'New support ticket')) + '</div>' +
         '<div class="card-body">' +
           '<form id="ticketForm" novalidate>' +
-            '<div class="form-group"><label class="required" for="tkType">' + esc(L('نوع المشكلة','Problem type')) + '</label>' +
-              '<select class="form-control" id="tkType" required>' +
+            '<div class="form-group"><label class="required" for="tkType">' + esc(L('نوع المشكلة', 'Problem type')) + '</label>' +
+              '<select class="form-control" id="tkType">' +
                 list.map(function (t) { return '<option value="' + t.v + '">' + esc(lang() === 'en' ? t.en : t.ar) + '</option>'; }).join('') +
               '</select></div>' +
-            '<div class="form-group"><label class="required" for="tkDesc">' + esc(L('وصف المشكلة','Problem description')) + '</label>' +
-              '<textarea class="form-control" id="tkDesc" rows="4" required placeholder="' + esc(L('اكتب وصف واضح للمشكلة','Describe the problem')) + '"></textarea></div>' +
-            '<div class="form-group"><label for="tkLoc">' + esc(L('الموقع','Location')) + '</label>' +
-              '<select class="form-control" id="tkLoc"><option value="">— ' + esc(L('بدون','None')) + ' —</option>' +
+            '<div class="form-group"><label class="required" for="tkDesc">' + esc(L('وصف المشكلة', 'Problem description')) + '</label>' +
+              '<textarea class="form-control" id="tkDesc" rows="4" placeholder="' + esc(L('اكتب وصف واضح للمشكلة', 'Describe the problem')) + '"></textarea></div>' +
+            '<div class="form-group"><label for="tkLoc">' + esc(L('الموقع', 'Location')) + '</label>' +
+              '<select class="form-control" id="tkLoc"><option value="">— ' + esc(L('بدون', 'None')) + ' —</option>' +
                 locations.map(function (l) { return '<option value="' + esc(l.name || l.id) + '">' + esc(l.name || l.id) + '</option>'; }).join('') +
               '</select></div>' +
-            '<div class="form-group"><label for="tkAsset">' + esc(L('الجهاز المتأثر (اختياري)','Affected device (optional)')) + '</label>' +
-              '<select class="form-control" id="tkAsset"><option value="">— ' + esc(L('بدون','None')) + ' —</option>' +
-                assets.slice(0, 400).map(function (p) { return '<option value="' + esc(p.code) + '" data-model="' + esc(p.model) + '">' + esc(p.code) + ' · ' + esc(p.model) + '</option>'; }).join('') +
-              '</select></div>' +
+            '<div class="form-group"><label for="tkAsset">' + esc(L('الجهاز المتأثر (اكتب كود الأصل)', 'Affected device (type the asset code)')) + '</label>' +
+              '<input class="form-control" id="tkAsset" autocomplete="off" placeholder="' + esc(L('مثال: 1151400017 أو جزء من الاسم', 'e.g. 1151400017 or part of the name')) + '">' +
+              '<div id="tkAssetHint" style="font-size:.8rem;color:var(--pd-muted);margin-top:6px"></div>' +
+              '<div id="tkAssetList" style="margin-top:8px"></div>' +
+            '</div>' +
             '<div class="field-error" id="tkError" role="alert"></div>' +
-            '<button type="submit" class="btn btn-primary" id="tkSubmit">' + esc(L('إرسال التذكرة','Submit ticket')) + '</button>' +
+            '<button type="submit" class="btn btn-primary" id="tkSubmit">' + esc(L('إرسال التذكرة', 'Submit ticket')) + '</button>' +
           '</form>' +
         '</div>' +
       '</div>';
 
-    var form = document.getElementById('ticketForm');
-    form.addEventListener('submit', async function (ev) {
+    var chosen = null;
+    var assets = [];
+    var typeEl = document.getElementById('tkType');
+    var assetEl = document.getElementById('tkAsset');
+    var listEl = document.getElementById('tkAssetList');
+    var hintEl = document.getElementById('tkAssetHint');
+
+    function allowedTypes () {
+      var t = TYPES.find(function (x) { return x.v === typeEl.value; });
+      return (t && t.dev) || [];
+    }
+
+    function draw () {
+      var q = assetEl.value.trim().toLowerCase();
+      listEl.innerHTML = '';
+      chosen = null;
+      var allow = allowedTypes();
+      if (!allow.length) { hintEl.textContent = L('مش محتاج تحدد جهاز لهذا النوع', 'No device needed for this type'); return; }
+      if (q.length < 2) { hintEl.textContent = L('اكتب حرفين على الأقل', 'Type at least two characters'); return; }
+      var hits = assets.filter(function (a) {
+        if (allow.indexOf(String(a.DeviceTypeEN || '')) < 0) return false;
+        var code = String(a.AssetCode || a.Title || '').toLowerCase();
+        var name = String(a.DeviceName || '').toLowerCase();
+        return code.indexOf(q) >= 0 || name.indexOf(q) >= 0;
+      }).slice(0, 10);
+      hintEl.textContent = hits.length ? L('اختر الجهاز', 'Pick the device') : L('مفيش نتائج', 'No matches');
+      hits.forEach(function (a) {
+        var row = document.createElement('button');
+        row.type = 'button';
+        row.className = 'btn btn-sm';
+        row.style.cssText = 'display:block;width:100%;text-align:start;margin-bottom:6px;background:#fff;border:1px solid var(--pd-border);color:var(--pd-text)';
+        row.textContent = (a.AssetCode || '') + ' · ' + (a.DeviceName || '') + ' · ' + (a.ProjectName || '') + ' · ' + (a.DeviceTypeEN || '');
+        row.onclick = function () {
+          chosen = a;
+          assetEl.value = a.AssetCode || '';
+          listEl.innerHTML = '';
+          hintEl.textContent = L('تم اختيار: ', 'Selected: ') + (a.DeviceName || '') + ' — ' + (a.ProjectName || '');
+          var locEl = document.getElementById('tkLoc');
+          if (locEl && a.ProjectName) {
+            for (var i = 0; i < locEl.options.length; i++) {
+              if (locEl.options[i].value === a.ProjectName) { locEl.selectedIndex = i; break; }
+            }
+          }
+        };
+        listEl.appendChild(row);
+      });
+    }
+
+    typeEl.addEventListener('change', draw);
+    var tmr = null;
+    assetEl.addEventListener('input', function () { clearTimeout(tmr); tmr = setTimeout(draw, 180); });
+
+    loadAssets().then(function (rows) { assets = rows || []; });
+
+    document.getElementById('ticketForm').addEventListener('submit', async function (ev) {
       ev.preventDefault();
       var err = document.getElementById('tkError');
       err.textContent = '';
-      var type = document.getElementById('tkType').value;
       var desc = document.getElementById('tkDesc').value.trim();
-      var locEl = document.getElementById('tkLoc');
-      var assetEl = document.getElementById('tkAsset');
-      if (desc.length < 5) { err.textContent = L('اكتب وصفًا للمشكلة (٥ أحرف على الأقل)','Please describe the problem (at least 5 characters)'); err.classList.add('show'); return; }
-
+      if (desc.length < 5) { err.textContent = L('اكتب وصفًا للمشكلة (٥ أحرف على الأقل)', 'Please describe the problem (at least 5 characters)'); err.classList.add('show'); return; }
       var btn = document.getElementById('tkSubmit');
       btn.disabled = true;
       try {
-        var res = await fetch(base() + '/request?b=' + (window.EMAK_BUILD || 'v5.20'), {
+        var res = await fetch(base() + '/request?b=' + (window.EMAK_BUILD || 'v6.1'), {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token() },
           body: JSON.stringify({
-            type: type,
+            type: typeEl.value,
             description: desc,
-            locationName: locEl ? locEl.value : '',
-            assetCode: assetEl ? assetEl.value : '',
-            assetModel: assetEl && assetEl.selectedOptions[0] ? (assetEl.selectedOptions[0].getAttribute('data-model') || '') : ''
+            locationName: (document.getElementById('tkLoc') || {}).value || '',
+            assetCode: chosen ? (chosen.AssetCode || '') : assetEl.value.trim(),
+            assetModel: chosen ? (chosen.DeviceName || '') : ''
           })
         });
         var j = null;
         try { j = await res.json(); } catch (e) { j = null; }
         if (!j || !j.ok) throw new Error((j && j.error) || ('http_' + res.status));
-        EMAK.Toast.success(L('تم إرسال التذكرة — رقمها ','Ticket submitted — number ') + (j.id || ''));
+        EMAK.Toast.success(L('تم إرسال التذكرة — رقمها ', 'Ticket submitted — number ') + (j.id || ''));
         location.hash = '#/requests';
       } catch (e) {
         console.error('create ticket failed', e && (e.message || e));
-        err.textContent = L('تعذر إرسال التذكرة — ','Could not submit the ticket — ') + (e && e.message ? e.message : L('حاول تاني','please try again'));
+        err.textContent = L('تعذر إرسال التذكرة — ', 'Could not submit the ticket — ') + (e && e.message ? e.message : L('حاول تاني', 'please try again'));
         err.classList.add('show');
       } finally {
         btn.disabled = false;
