@@ -1,11 +1,16 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#C00000">
+<link rel="apple-touch-icon" href="./pwa/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="EMAK IT Desk">
 <script>
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v9.25';
+  var BUILD = 'v9.29';
   var KEY = 'emak_build_reload';
   function check () {
     try {
@@ -4472,6 +4477,7 @@ class En{constructor(e,t,r,n,o,i,a,s){this.canonicalAuthority=e,this._canonicalA
             '<button class="chip" data-status="قيد التنفيذ" data-action="setItFilter">' + escapeHtml(t('status.inprogress')) + '</button>' +
             '<button class="chip" data-status="مكتمل" data-action="setItFilter">' + escapeHtml(t('status.completed')) + '</button>' +
             '<button class="chip" data-status="مرفوض" data-action="setItFilter">' + escapeHtml(t('status.rejected')) + '</button>' +
+            '<button class="btn btn-sm btn-secondary" data-action="exportTable" data-target="#itTicketsTable" data-name="emak_tickets">📊 ' + escapeHtml(t('common.export')) + '</button>' +
             '<select class="form-select form-select-sm tk-filter" id="itTypeFilter" aria-label="' + escapeHtml(t('it.serviceType')) + '" data-action="filterTickets" data-on="change"><option value="">' + escapeHtml(t('it.serviceType')) + '</option></select>' +
             '<select class="form-select form-select-sm tk-filter" id="itTechFilter" aria-label="' + escapeHtml(t('it.technician')) + '" data-action="filterTickets" data-on="change"><option value="">' + escapeHtml(t('it.technician')) + '</option></select>' +
             '<select class="form-select form-select-sm tk-filter" id="itDateFilter" aria-label="' + escapeHtml(t('printer.at')) + '" data-action="filterTickets" data-on="change">' +
@@ -6284,7 +6290,8 @@ class En{constructor(e,t,r,n,o,i,a,s){this.canonicalAuthority=e,this._canonicalA
     const entries = await EMAK.API.audit.list();
 
     root.innerHTML =
-      '<div class="card"><div class="card-header">📜 ' + escapeHtml(t('audit.title')) + '</div>' +
+      '<div class="card"><div class="card-header">📜 ' + escapeHtml(t('audit.title')) +
+        '<button class="btn btn-sm btn-secondary" style="margin-inline-start:auto" data-action="exportTable" data-target="#auditTable" data-name="emak_audit">📊 ' + escapeHtml(t('common.export')) + '</button></div>' +
         '<div class="card-body"><div id="auditTable"></div></div></div>';
 
     const columns = [
@@ -7094,8 +7101,25 @@ class En{constructor(e,t,r,n,o,i,a,s){this.canonicalAuthority=e,this._canonicalA
 
     /* search */
     quickSearch: () => quickSearch(),
+    exportTable: el => exportAnyTable(el.getAttribute('data-target'), el.getAttribute('data-name')),
     searchResult: el => openSearchResult(Number(el.getAttribute('data-index')))
   };
+
+  function exportAnyTable (selector, name) {
+    var table = document.querySelector(selector);
+    if (!table) { EMAK.Toast.error('لا توجد بيانات للتصدير'); return; }
+    var rows = [];
+    [].slice.call(table.querySelectorAll('tr')).forEach(function (tr) {
+      var cells = [].slice.call(tr.querySelectorAll('th,td')).map(function (c) {
+        return String(c.innerText || '').replace(/\s+/g, ' ').trim();
+      });
+      if (cells.length) rows.push(cells);
+    });
+    if (rows.length < 2) { EMAK.Toast.error('لا توجد بيانات للتصدير'); return; }
+    EMAK.dom.downloadText((name || 'emak_export') + '_' + new Date().toISOString().slice(0, 10) + '.csv', EMAK.dom.buildCsv(rows));
+    EMAK.Toast.success(t('common.export') + ' ✓');
+  }
+  EMAK.exportAnyTable = exportAnyTable;
 
   async function exportUnified () {
     const [tickets, requests] = await Promise.all([EMAK.API.tickets.list(), EMAK.API.requests.list()]);
@@ -8898,5 +8922,36 @@ table tbody tr:last-child td{border-bottom:none!important}
 </script>
 <script>/* splash v4 approved */
 (function(){var el=document.getElementById("emakSplash");if(!el)return;function hide(){el.classList.add("es-hide");setTimeout(function(){if(el&&el.parentNode)el.parentNode.removeChild(el)},400);}setTimeout(hide,1500);})();</script>
+<script>
+/* ---- PWA: offline shell + install prompt ---- */
+(function () {
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(function () {});
+    });
+  }
+  var deferred = null;
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault();
+    deferred = e;
+    var btn = document.getElementById('pwaInstall');
+    if (btn) btn.hidden = false;
+  });
+  document.addEventListener('click', function (ev) {
+    var b = ev.target.closest && ev.target.closest('#pwaInstall');
+    if (!b) return;
+    if (deferred) { deferred.prompt(); deferred = null; b.hidden = true; }
+  });
+  window.addEventListener('DOMContentLoaded', function () {
+    var b = document.createElement('button');
+    b.id = 'pwaInstall';
+    b.hidden = true;
+    b.type = 'button';
+    b.style.cssText = 'position:fixed;inset-inline-start:16px;bottom:16px;z-index:900;background:#C00000;color:#fff;border:0;border-radius:999px;padding:10px 16px;font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,.25);cursor:pointer';
+    b.textContent = '\u{1F4F2} \u062A\u062B\u0628\u064A\u062A \u0627\u0644\u062A\u0637\u0628\u064A\u0642';
+    document.body.appendChild(b);
+  });
+})();
+</script>
 </body>
 </html>
