@@ -5,7 +5,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v9.21';
+  var BUILD = 'v9.22';
   var KEY = 'emak_build_reload';
   function check () {
     try {
@@ -8100,10 +8100,15 @@ table tbody tr:last-child td{border-bottom:none!important}
               '<select class="form-control" id="tkLoc"><option value="">— ' + esc(L('بدون', 'None')) + ' —</option>' +
                 locations.map(function (l) { return '<option value="' + esc(l.name || l.id) + '">' + esc(l.name || l.id) + '</option>'; }).join('') +
               '</select></div>' +
-            '<div class="form-group"><label for="tkAsset">' + esc(L('الجهاز المتأثر (اكتب كود الأصل)', 'Affected device (type the asset code)')) + '</label>' +
-              '<input class="form-control" id="tkAsset" autocomplete="off" placeholder="' + esc(L('مثال: 1151400017 أو جزء من الاسم', 'e.g. 1151400017 or part of the name')) + '">' +
+            '<div class="form-group"><label for="tkAsset">' + esc(L('الجهاز المتأثر', 'Affected device')) + '</label>' +
+              '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">' +
+                '<button type="button" class="btn btn-sm btn-secondary" id="tkMyDevices">📱 ' + esc(L('اختر من أجهزتي', 'Pick from my devices')) + '</button>' +
+                '<button type="button" class="btn btn-sm btn-secondary" id="tkScan" style="display:none">📷 ' + esc(L('امسح الباركود', 'Scan the barcode')) + '</button>' +
+              </div>' +
+              '<input class="form-control" id="tkAsset" autocomplete="off" placeholder="' + esc(L('اكتب كود الأصل أو امسح الباركود', 'Type the asset code or scan the barcode')) + '">' +
               '<div id="tkAssetHint" style="font-size:.8rem;color:var(--pd-muted);margin-top:6px"></div>' +
               '<div id="tkAssetList" style="margin-top:8px"></div>' +
+              '<input type="file" id="tkScanFile" accept="image/*" capture="environment" style="display:none">' +
             '</div>' +
             '<div class="field-error" id="tkError" role="alert"></div>' +
             '<div class="form-group" style="background:#FFF7E6;border:1px solid #F5D48A;border-radius:10px;padding:12px;margin-bottom:12px">' +
@@ -8172,6 +8177,77 @@ table tbody tr:last-child td{border-bottom:none!important}
         if (exact >= 0 && listEl.children[exact]) listEl.children[exact].click();
       }
     }
+
+    function pickAsset (a) {
+      chosen = a;
+      assetEl.value = a.AssetCode || a.Title || '';
+      listEl.innerHTML = '';
+      hintEl.textContent = L('تم اختيار: ', 'Selected: ') + (a.DeviceName || '') + ' — ' + (a.ProjectName || '');
+      var locEl = document.getElementById('tkLoc');
+      if (locEl && a.ProjectName) {
+        for (var i = 0; i < locEl.options.length; i++) {
+          if (locEl.options[i].value === a.ProjectName) { locEl.selectedIndex = i; break; }
+        }
+      }
+    }
+
+    function drawMyDevices () {
+      var me = (EMAK.state && EMAK.state.user) || {};
+      var emp = String(me.employeeId || me.username || '').trim();
+      listEl.innerHTML = '';
+      if (!emp) { hintEl.textContent = L('مش قادر أحدد رقم الموظف', 'Cannot resolve your employee number'); return; }
+      var mine = assets.filter(function (a) {
+        return String(a.HolderCode || '').trim() === emp && String(a.HolderType || '').trim() !== 'عهدة مشروع';
+      });
+      if (!mine.length) {
+        hintEl.textContent = L('مفيش أجهزة مسجلة باسمك — اكتب الكود أو امسح الباركود', 'No devices are registered to you — type the code or scan the barcode');
+        return;
+      }
+      hintEl.textContent = L('أجهزتك — اختر الجهاز', 'Your devices — pick one');
+      mine.forEach(function (a) {
+        var row = document.createElement('button');
+        row.type = 'button';
+        row.className = 'btn btn-sm';
+        row.style.cssText = 'display:block;width:100%;text-align:start;margin-bottom:6px;background:#fff;border:1px solid var(--pd-border);color:var(--pd-text)';
+        row.textContent = (a.AssetCode || '') + ' · ' + (a.DeviceName || '') + ' · ' + (a.ProjectName || '');
+        row.onclick = function () { pickAsset(a); };
+        listEl.appendChild(row);
+      });
+    }
+
+    document.getElementById('tkMyDevices').addEventListener('click', drawMyDevices);
+
+    (function initScan () {
+      var scanBtn = document.getElementById('tkScan');
+      var scanFile = document.getElementById('tkScanFile');
+      var supported = ('BarcodeDetector' in window) && window.isSecureContext;
+      var isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+      if (supported && isMobile) scanBtn.style.display = '';
+      if (!scanBtn || !scanFile) return;
+      scanBtn.addEventListener('click', function () { scanFile.click(); });
+      scanFile.addEventListener('change', async function () {
+        var f = scanFile.files && scanFile.files[0];
+        if (!f) return;
+        hintEl.textContent = L('جاري قراءة الباركود…', 'Reading the barcode…');
+        try {
+          var bmp = await createImageBitmap(f);
+          var det = new window.BarcodeDetector({ formats: ['code_128', 'code_39', 'ean_13', 'qr_code', 'itf'] });
+          var codes = await det.detect(bmp);
+          if (codes && codes.length) {
+            var raw = String(codes[0].rawValue || '').replace(/[^0-9]/g, '');
+            if (raw.length >= 6) {
+              assetEl.value = raw;
+              draw(true);
+              if (!chosen) { hintEl.textContent = L('اتقري الكود: ', 'Read code: ') + raw + L(' — اختار الجهاز من القائمة', ' — pick the device from the list'); }
+              return;
+            }
+          }
+          hintEl.textContent = L('مقدرتش أقرا الباركود — اكتب الكود يدويًا', 'Could not read the barcode — type the code');
+        } catch (e) {
+          hintEl.textContent = L('مقدرتش أقرا الباركود — اكتب الكود يدويًا', 'Could not read the barcode — type the code');
+        }
+      });
+    })();
 
     typeEl.addEventListener('change', function () { draw(false); });
     var tmr = null;
