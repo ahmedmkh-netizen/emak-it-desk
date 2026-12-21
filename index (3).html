@@ -5,7 +5,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v9.2';
+  var BUILD = 'v9.11';
   var KEY = 'emak_build_reload';
   function check () {
     try {
@@ -869,10 +869,6 @@ class En{constructor(e,t,r,n,o,i,a,s){this.canonicalAuthority=e,this._canonicalA
   #itTicketsTable td{border:0;padding:6px 12px;display:flex;gap:10px;align-items:flex-start;justify-content:space-between;text-align:start}
   #itTicketsTable td::before{content:attr(data-label);font-weight:600;opacity:.6;font-size:.78rem;flex:0 0 40%;white-space:nowrap}
   #itTicketsTable td:empty{display:none}
-  #itTicketsTable table{table-layout:fixed;width:100%}
-  #itTicketsTable th,#itTicketsTable td{overflow:hidden;text-overflow:ellipsis}
-  #itTicketsTable .tk-desc{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
-  #itTicketsTable .badge{white-space:nowrap;display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis}
   #itTicketsTable td:first-child{font-weight:700;font-size:1rem}
   .tk-desc{max-width:60vw}
   .filters .tk-filter{flex:1 1 44%}
@@ -906,6 +902,18 @@ class En{constructor(e,t,r,n,o,i,a,s){this.canonicalAuthority=e,this._canonicalA
 @keyframes esLogoIn{from{transform:scale(.96);opacity:.75}to{transform:scale(1);opacity:1}}
 @keyframes esSlide{0%{transform:translateX(-110%)}100%{transform:translateX(320%)}}
 @media (max-width:640px){#emakSplash .es-tile{width:88px;height:88px;border-radius:18px;padding:9px}#emakSplash .es-tile img{inset:9px;width:calc(100% - 18px);height:calc(100% - 18px)}#emakSplash .es-bar{width:126px}}
+</style>
+<style id="tkTableFit">
+#itTicketsTable{width:100%}
+#itTicketsTable .table-wrap{width:100%!important;max-width:100%;overflow-x:hidden}
+/* v9.3: tickets table fits the card - no inner horizontal scroll */
+#itTicketsTable table{table-layout:fixed;width:100%;min-width:0}
+#itTicketsTable th,#itTicketsTable td{overflow:hidden;text-overflow:ellipsis;padding-inline:6px;font-size:.84rem}
+#itTicketsTable th{white-space:nowrap}
+#itTicketsTable .tk-desc{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+#itTicketsTable .badge{white-space:nowrap;display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;vertical-align:middle}
+#itTicketsTable .table-wrap,#itTicketsTable .dt-scroll,#itTicketsTable [class*="scroll"]{overflow-x:hidden}
+#itTicketsTable td button{white-space:nowrap}
 </style>
 </head>
 <body>
@@ -1011,8 +1019,11 @@ class En{constructor(e,t,r,n,o,i,a,s){this.canonicalAuthority=e,this._canonicalA
     </div>
 
     <div class="nav-section" data-section="main" data-i18n="nav.section.main">الرئيسية</div>
-    <button class="nav-item" data-action="navigate" data-route="home" data-tip="لوحة المتابعة">
+    <button class="nav-item" data-action="navigate" data-route="home" data-perm="canSeeHome" data-tip="لوحة المتابعة">
       <svg class="ic" aria-hidden="true"><use href="#ic-home"/></svg><span data-i18n="nav.home">لوحة المتابعة</span>
+    </button>
+    <button class="nav-item" data-action="navigate" data-route="my-devices" data-tip="أجهزتي">
+      <svg class="ic" aria-hidden="true"><use href="#ic-devices"/></svg><span data-i18n="nav.myDevices">أجهزتي</span>
     </button>
 
     <div class="nav-section" data-section="it" data-i18n="nav.section.it" data-perm="canUseIt">تذاكر الدعم الفني</div>
@@ -1020,7 +1031,7 @@ class En{constructor(e,t,r,n,o,i,a,s){this.canonicalAuthority=e,this._canonicalA
       <svg class="ic" aria-hidden="true"><use href="#ic-tickets"/></svg><span data-i18n="nav.itTickets">تذاكر IT</span>
       <span class="badge" id="badgeItTickets" hidden>0</span>
     </button>
-    <button class="nav-item" data-action="navigate" data-route="assignment" data-perm="canUseIt" data-tip="إسناد التذاكر">
+    <button class="nav-item" data-action="navigate" data-route="assignment" data-perm="canUseAssignment" data-tip="إسناد التذاكر">
       <svg class="ic" aria-hidden="true"><use href="#ic-users"/></svg><span data-i18n="nav.assignment">إسناد التذاكر</span>
     </button>
     <button class="nav-item" data-action="navigate" data-route="it-new" data-tip="تذكرة جديدة" data-perm="canCreateItTicket">
@@ -1030,34 +1041,34 @@ class En{constructor(e,t,r,n,o,i,a,s){this.canonicalAuthority=e,this._canonicalA
       <svg class="ic" aria-hidden="true"><use href="#ic-chat"/></svg><span data-i18n="nav.chat">المحادثات</span>
       <span class="badge" id="badgeChat" hidden>0</span>
     </button>
-    <button class="nav-item" data-action="navigate" data-route="it-iso" data-perm="canUseIt" data-tip="نموذج ISO">
+    <button class="nav-item" data-action="navigate" data-route="it-iso" data-perm="canUseIso" data-tip="نموذج ISO">
       <svg class="ic" aria-hidden="true"><use href="#ic-help"/></svg><span data-i18n="nav.iso">نموذج ISO</span>
     </button>
 
-    <div class="nav-section" data-section="pd" data-i18n="nav.section.pd">خدمات الدعم</div>
-    <button class="nav-item" data-action="navigate" data-route="requests" data-tip="سجل طلبات الطباعة">
+    <div class="nav-section" data-section="pd" data-i18n="nav.section.pd" data-perm="canUseRegisters">خدمات الدعم</div>
+    <button class="nav-item" data-action="navigate" data-route="requests" data-perm="canUseRegisters" data-tip="سجل طلبات الطباعة">
       <svg class="ic" aria-hidden="true"><use href="#ic-clock"/></svg><span data-i18n="nav.requests">سجل طلبات الطباعة</span>
       <span class="badge" id="badgeRequests" hidden>0</span>
     </button>
-    <button class="nav-item" data-action="navigate" data-route="printers" data-tip="سجل الأجهزة">
+    <button class="nav-item" data-action="navigate" data-route="printers" data-perm="canUseRegisters" data-tip="سجل الأجهزة">
       <svg class="ic" aria-hidden="true"><use href="#ic-printer"/></svg><span data-i18n="nav.printers">سجل الأجهزة</span>
     </button>
-    <button class="nav-item" data-action="navigate" data-route="locations" data-tip="المواقع والإدارات">
+    <button class="nav-item" data-action="navigate" data-route="locations" data-perm="canUseRegisters" data-tip="المواقع والإدارات">
       <svg class="ic" aria-hidden="true"><use href="#ic-pin"/></svg><span data-i18n="nav.locations">المواقع والإدارات</span>
     </button>
-    <button class="nav-item" data-action="navigate" data-route="approvals" data-tip="اعتماد التذاكر" data-perm="canApprove">
+    <button class="nav-item" data-action="navigate" data-route="approvals" data-tip="اعتماد التذاكر" data-perm="canUseApprovals">
       <svg class="ic" aria-hidden="true"><use href="#ic-check"/></svg><span data-i18n="nav.approvals">اعتماد التذاكر</span>
       <span class="badge" id="badgeApprovals" hidden>0</span>
     </button>
 
-    <div class="nav-section" data-section="admin" data-i18n="nav.section.admin" data-perm="canManageAccounts">الإدارة</div>
-    <button class="nav-item" data-action="navigate" data-route="accounts" data-tip="إدارة الحسابات" data-perm="canManageAccounts">
+    <div class="nav-section" data-section="admin" data-i18n="nav.section.admin" data-perm="canUseAdmin">الإدارة</div>
+    <button class="nav-item" data-action="navigate" data-route="accounts" data-tip="إدارة الحسابات" data-perm="canUseAdmin">
       <svg class="ic" aria-hidden="true"><use href="#ic-users"/></svg><span data-i18n="nav.accounts">إدارة الحسابات</span>
     </button>
-    <button class="nav-item" data-action="navigate" data-route="audit" data-tip="سجل التدقيق" data-perm="canManageAccounts">
+    <button class="nav-item" data-action="navigate" data-route="audit" data-tip="سجل التدقيق" data-perm="canUseAdmin">
       <svg class="ic" aria-hidden="true"><use href="#ic-shield"/></svg><span data-i18n="nav.audit">سجل التدقيق</span>
     </button>
-    <button class="nav-item" data-action="navigate" data-route="settings" data-tip="الإعدادات" data-perm="canManageAccounts">
+    <button class="nav-item" data-action="navigate" data-route="settings" data-tip="الإعدادات" data-perm="canUseAdmin">
       <svg class="ic" aria-hidden="true"><use href="#ic-settings"/></svg><span data-i18n="nav.settings">الإعدادات</span>
     </button>
 
@@ -1117,9 +1128,9 @@ class En{constructor(e,t,r,n,o,i,a,s){this.canonicalAuthority=e,this._canonicalA
 
 <!-- mobile bottom navigation -->
 <nav class="bottom-nav" id="bottomNav" aria-label="تنقل سريع">
-  <button class="bn-item" data-action="navigate" data-route="home"><span class="bn-icon" aria-hidden="true">🏠</span><span data-i18n="nav.homeShort">الرئيسية</span></button>
-  <button class="bn-item" data-action="navigate" data-route="requests"><span class="bn-icon" aria-hidden="true">📋</span><span data-i18n="nav.requestsShort">الطلبات</span></button>
-  <button class="bn-item" data-action="navigate" data-route="printers"><span class="bn-icon" aria-hidden="true">🖨️</span><span data-i18n="nav.printersShort">الأجهزة</span></button>
+  <button class="bn-item" data-action="navigate" data-route="home" data-perm="canSeeHome"><span class="bn-icon" aria-hidden="true">🏠</span><span data-i18n="nav.homeShort">الرئيسية</span></button>
+  <button class="bn-item" data-action="navigate" data-route="requests" data-perm="canUseRegisters"><span class="bn-icon" aria-hidden="true">📋</span><span data-i18n="nav.requestsShort">الطلبات</span></button>
+  <button class="bn-item" data-action="navigate" data-route="printers" data-perm="canUseRegisters"><span class="bn-icon" aria-hidden="true">🖨️</span><span data-i18n="nav.printersShort">الأجهزة</span></button>
   <button class="bn-item" data-action="navigate" data-route="it-tickets" data-perm="canUseIt"><span class="bn-icon" aria-hidden="true">🎫</span><span data-i18n="nav.itShort">تذاكر</span></button>
   <button class="bn-item" data-action="toggleSidebar"><span class="bn-icon" aria-hidden="true">☰</span><span data-i18n="nav.more">المزيد</span></button>
 </nav>
@@ -1478,7 +1489,7 @@ class En{constructor(e,t,r,n,o,i,a,s){this.canonicalAuthority=e,this._canonicalA
       /* ---- shell / navigation ---- */
       'app.brand.sub':'نظم المعلومات',
       'nav.section.main':'الرئيسية','nav.section.it':'تذاكر الدعم الفني','nav.section.pd':'خدمات الدعم','nav.section.admin':'الإدارة',
-      'nav.home':'لوحة المتابعة','nav.itTickets':'تذاكر IT','nav.itNew':'تذكرة جديدة','nav.chat':'المحادثات','nav.iso':'نموذج ISO',
+      'nav.home':'لوحة المتابعة','nav.itTickets':'تذاكر IT','nav.itNew':'تذكرة جديدة','nav.chat':'المحادثات','nav.iso':'نموذج ISO','nav.myDevices':'أجهزتي','msg.denied':'مش مصرّح','msg.deniedBody':'الشاشة دي مش متاحة لحسابك. كلّم الـIT لو محتاج صلاحية.',
       'nav.requests':'سجل طلبات الطباعة','nav.printers':'سجل الأجهزة','nav.locations':'المواقع والإدارات','nav.approvals':'اعتماد التذاكر','nav.assignment':'إسناد التذاكر','assign.title':'إسناد التذاكر','assign.unassigned':'تذاكر غير مسندة','assign.workload':'حمل الفنيين','assign.openTickets':'تذكرة مفتوحة','assign.assign':'تعيين','it.employee':'الموظف','it.type':'النوع',
       'nav.accounts':'إدارة الحسابات','nav.audit':'سجل التدقيق','nav.settings':'الإعدادات',
       'nav.homeShort':'الرئيسية','nav.requestsShort':'طلبات الطباعة','nav.printersShort':'الأجهزة','nav.itShort':'تذاكر','nav.more':'المزيد',
@@ -1520,7 +1531,7 @@ class En{constructor(e,t,r,n,o,i,a,s){this.canonicalAuthority=e,this._canonicalA
       'req.by':'بواسطة','req.selectPrinter':'— اختر طابعة —','req.partNamePh':'اسم القطعة','req.newTitle':'طلب طباعة جديد',
 
       /* ---- printers ---- */
-      'printer.title':'بطاقة الطابعة','printer.at':'التاريخ','printer.model':'الموديل','printer.code':'الكود','printer.location':'الموقع',
+      'printer.title':'بطاقة الطابعة','printer.at':'التاريخ','printer.model':'الموديل','printer.serial':'السيريال','printer.code':'الكود','printer.location':'الموقع',
       'printer.type':'نوع الطباعة','printer.requests':'طلبات الطباعة المرتبطة','printer.meter':'قراءة العداد',
       'printer.meter.enter':'أدخل قراءة العداد','printer.meter.warn':'تحذير: القراءة تُدخل مرة واحدة فقط ولا يمكن تغييرها',
       'printer.meter.confirm':'تأكيد القراءة','printer.meter.locked':'مقفلة','printer.meter.by':'بواسطة','printer.meter.at':'التاريخ',
@@ -1531,7 +1542,7 @@ class En{constructor(e,t,r,n,o,i,a,s){this.canonicalAuthority=e,this._canonicalA
       'printer.openMap':'فتح الخريطة','printer.lastRead':'آخر قراءة',
 
       /* ---- IT tickets ---- */
-      'it.title':'تذاكر الدعم الفني','it.new':'تذكرة دعم فني جديدة','it.myTickets':'تذاكري','it.allTickets':'جميع التذاكر',
+      'it.title':'تذاكر IT','it.new':'تذكرة جديدة','it.myTickets':'تذاكري','it.allTickets':'جميع التذاكر',
       'it.stats':'إحصائياتك','it.today':'تذاكر اليوم','it.total':'الإجمالي',
       'it.employeeInfo':'معلومات الموظف','it.employeeId':'الرقم الوظيفي','it.employeeName':'اسم صاحب العطل',
       'it.department':'القسم','it.section':'الإدارة','it.mobile':'الهاتف المحمول','it.email':'البريد الإلكتروني',
@@ -1642,7 +1653,7 @@ class En{constructor(e,t,r,n,o,i,a,s){this.canonicalAuthority=e,this._canonicalA
       /* ---- shell / navigation ---- */
       'app.brand.sub':'IT Department',
       'nav.section.main':'Main','nav.section.it':'IT Support Tickets','nav.section.pd':'Support Services','nav.section.admin':'Administration',
-      'nav.home':'Overview','nav.itTickets':'IT Tickets','nav.itNew':'New Ticket','nav.chat':'Chats','nav.iso':'ISO Form',
+      'nav.home':'Overview','nav.itTickets':'IT Tickets','nav.itNew':'New Ticket','nav.chat':'Chats','nav.iso':'ISO Form','nav.myDevices':'My Devices','msg.denied':'Not allowed','msg.deniedBody':'This screen is not available for your account. Contact IT if you need access.',
       'nav.requests':'Requests','nav.printers':'Asset Register','nav.locations':'Sites & Departments','nav.approvals':'Approvals','nav.assignment':'Assign tickets','assign.title':'Assign tickets','assign.unassigned':'Unassigned tickets','assign.workload':'Technician workload','assign.openTickets':'open tickets','assign.assign':'Assign','it.employee':'Employee','it.type':'Type',
       'nav.accounts':'User Accounts','nav.audit':'Audit Trail','nav.settings':'Settings',
       'nav.homeShort':'Home','nav.requestsShort':'Requests','nav.printersShort':'Assets','nav.itShort':'Tickets','nav.more':'More',
@@ -1684,7 +1695,7 @@ class En{constructor(e,t,r,n,o,i,a,s){this.canonicalAuthority=e,this._canonicalA
       'req.by':'By','req.selectPrinter':'— Select a printer —','req.partNamePh':'Part name','req.newTitle':'New request',
 
       /* ---- printers ---- */
-      'printer.title':'Printer Card','printer.at':'Date','printer.model':'Model','printer.code':'Code','printer.location':'Location',
+      'printer.title':'Printer Card','printer.at':'Date','printer.model':'Model','printer.serial':'Serial','printer.code':'Code','printer.location':'Location',
       'printer.type':'Print Type','printer.requests':'Related Requests','printer.meter':'Meter Reading',
       'printer.meter.enter':'Enter meter reading','printer.meter.warn':'Warning: reading is entered once and cannot be changed',
       'printer.meter.confirm':'Confirm Reading','printer.meter.locked':'Locked','printer.meter.by':'By','printer.meter.at':'Date',
@@ -1695,7 +1706,7 @@ class En{constructor(e,t,r,n,o,i,a,s){this.canonicalAuthority=e,this._canonicalA
       'printer.openMap':'Open map','printer.lastRead':'Last reading',
 
       /* ---- IT tickets ---- */
-      'it.title':'IT Support Tickets','it.new':'New IT Support Ticket','it.myTickets':'My Tickets','it.allTickets':'All Tickets',
+      'it.title':'IT Tickets','it.new':'New ticket','it.myTickets':'My Tickets','it.allTickets':'All Tickets',
       'it.stats':'Your Statistics','it.today':"Today's Tickets",'it.total':'Total',
       'it.employeeInfo':'Employee Information','it.employeeId':'Employee ID','it.employeeName':'Employee Name',
       'it.department':'Department','it.section':'Section','it.mobile':'Mobile Phone','it.email':'Email Address',
@@ -2851,6 +2862,10 @@ class En{constructor(e,t,r,n,o,i,a,s){this.canonicalAuthority=e,this._canonicalA
     const user = EMAK.state.user;
     const pdRole = user && user.pdRole;
     const role = user && user.role;
+    /* one role kind drives every menu and route decision */
+    const roleKind = (role === 'admin' || pdRole === 'admin') ? 'admin'
+      : (role === 'it' || role === 'technician' || pdRole === 'it') ? 'tech'
+      : 'employee';
     cache = {
       isAdmin: pdRole === 'admin',
       isIT: pdRole === 'it',
@@ -2858,10 +2873,10 @@ class En{constructor(e,t,r,n,o,i,a,s){this.canonicalAuthority=e,this._canonicalA
       isProject: pdRole === 'project',
       isVendor: pdRole === 'vendor',
       canCreate: ['admin', 'it', 'hq', 'project'].indexOf(pdRole) !== -1,
-      canApprove: ['admin', 'it'].indexOf(pdRole) !== -1,
+      canApprove: roleKind === 'admin',
       canWork: ['admin', 'it', 'vendor'].indexOf(pdRole) !== -1,
       canCreateItTicket: ['user', 'technician', 'admin'].indexOf(role) !== -1,
-      canViewAllIt: ['technician', 'admin'].indexOf(role) !== -1,
+      canViewAllIt: roleKind !== 'employee',
       canSeeAllLocations: ['admin', 'it'].indexOf(pdRole) !== -1,
       canSeeAllRequests: ['admin', 'it'].indexOf(pdRole) !== -1,
       canManageAccounts: pdRole === 'admin',
@@ -2869,7 +2884,20 @@ class En{constructor(e,t,r,n,o,i,a,s){this.canonicalAuthority=e,this._canonicalA
       canEnterMeter: ['admin', 'it', 'hq', 'project'].indexOf(pdRole) !== -1,
       // an external service vendor sees machine requests only: never IT tickets
       // and never employee data
-      canUseIt: ['admin', 'it', 'hq', 'project', 'user', 'technician'].indexOf(pdRole) !== -1
+      canUseIt: ['admin', 'it', 'hq', 'project', 'user', 'technician'].indexOf(pdRole) !== -1,
+      /* role-based navigation */
+      roleKind: roleKind,
+      isTech: roleKind === 'tech',
+      canSeeHome: roleKind === 'admin',
+      canUseApprovals: roleKind === 'admin',
+      canUseAssignment: roleKind === 'admin',
+      canUseAdmin: roleKind === 'admin',
+      canUseRegisters: roleKind === 'admin',
+      canUseIso: roleKind !== 'employee',
+      canWorkOnTicket: roleKind !== 'employee',
+      canAssignTicket: roleKind === 'admin',
+      canHideTicket: roleKind === 'admin',
+      canDeleteTicket: roleKind === 'admin'
     };
     return cache;
   }
@@ -2893,6 +2921,18 @@ class En{constructor(e,t,r,n,o,i,a,s){this.canonicalAuthority=e,this._canonicalA
     canConfirmPrinterType: () => build().canConfirmPrinterType,
     canEnterMeter: () => build().canEnterMeter,
     canUseIt: () => build().canUseIt,
+    roleKind: () => build().roleKind,
+    isTech: () => build().isTech,
+    canSeeHome: () => build().canSeeHome,
+    canUseApprovals: () => build().canUseApprovals,
+    canUseAssignment: () => build().canUseAssignment,
+    canUseAdmin: () => build().canUseAdmin,
+    canUseRegisters: () => build().canUseRegisters,
+    canUseIso: () => build().canUseIso,
+    canWorkOnTicket: () => build().canWorkOnTicket,
+    canAssignTicket: () => build().canAssignTicket,
+    canHideTicket: () => build().canHideTicket,
+    canDeleteTicket: () => build().canDeleteTicket,
 
     /** Location visibility: admins/IT see everything, a vendor sees everything,
      *  everyone else only their own site. */
@@ -3833,19 +3873,20 @@ class En{constructor(e,t,r,n,o,i,a,s){this.canonicalAuthority=e,this._canonicalA
 
   /** Route table. `section` drives the breadcrumb root. */
   const routes = {
-    'home':       { title:'nav.home',       section:'nav.section.main',  view:'home',       perm:() => true },
+    'home':       { title:'nav.home',       section:'nav.section.main',  view:'home',       perm:() => Permissions.canSeeHome() },
+    'my-devices': { title:'nav.myDevices',  section:'nav.section.main',  view:'myDevices',  perm:() => true },
     'it-tickets': { title:'nav.itTickets',  section:'nav.section.it',    view:'itTickets',  perm:() => Permissions.canUseIt() },
     'it-new':     { title:'nav.itNew',      section:'nav.section.it',    view:'itNew',      perm:() => Permissions.canUseIt() && Permissions.canCreateItTicket() },
     'it-chat':    { title:'nav.chat',       section:'nav.section.it',    view:'itChat',     perm:() => true },
-    'it-iso':     { title:'nav.iso',        section:'nav.section.it',    view:'itIso',      perm:() => true },
-    'requests':   { title:'nav.requests',   section:'nav.section.pd',    view:'requests',   perm:() => true },
-    'printers':   { title:'nav.printers',   section:'nav.section.pd',    view:'printers',   perm:() => true },
-    'locations':  { title:'nav.locations',  section:'nav.section.pd',    view:'locations',  perm:() => true },
-    'approvals':  { title:'nav.approvals',  section:'nav.section.pd',    view:'approvals',  perm:() => Permissions.canApprove() },
-    'assignment': { title:'nav.assignment', section:'nav.section.it', view:'assignment', perm:() => Permissions.canUseIt() },
-    'accounts':   { title:'nav.accounts',   section:'nav.section.admin', view:'accounts',   perm:() => Permissions.canManageAccounts() },
-    'audit':      { title:'nav.audit',      section:'nav.section.admin', view:'audit',      perm:() => Permissions.canManageAccounts() },
-    'settings':   { title:'nav.settings',   section:'nav.section.admin', view:'settings',   perm:() => Permissions.canManageAccounts() },
+    'it-iso':     { title:'nav.iso',        section:'nav.section.it',    view:'itIso',      perm:() => Permissions.canUseIso() },
+    'requests':   { title:'nav.requests',   section:'nav.section.pd',    view:'requests',   perm:() => Permissions.canUseRegisters() },
+    'printers':   { title:'nav.printers',   section:'nav.section.pd',    view:'printers',   perm:() => Permissions.canUseRegisters() },
+    'locations':  { title:'nav.locations',  section:'nav.section.pd',    view:'locations',  perm:() => Permissions.canUseRegisters() },
+    'approvals':  { title:'nav.approvals',  section:'nav.section.pd',    view:'approvals',  perm:() => Permissions.canUseApprovals() },
+    'assignment': { title:'nav.assignment', section:'nav.section.it', view:'assignment', perm:() => Permissions.canUseAssignment() },
+    'accounts':   { title:'nav.accounts',   section:'nav.section.admin', view:'accounts',   perm:() => Permissions.canUseAdmin() },
+    'audit':      { title:'nav.audit',      section:'nav.section.admin', view:'audit',      perm:() => Permissions.canUseAdmin() },
+    'settings':   { title:'nav.settings',   section:'nav.section.admin', view:'settings',   perm:() => Permissions.canUseAdmin() },
     'profile':    { title:'profile.title',  section:null,                view:'profile',    perm:() => true }
   };
 
@@ -3907,9 +3948,28 @@ class En{constructor(e,t,r,n,o,i,a,s){this.canonicalAuthority=e,this._canonicalA
     const parsed = parseHash();
     const def = routes[parsed.route];
 
-    if (!def || !def.perm()) {
+    if (!def) {
       EMAK.Toast.error(t('msg.error'));
-      navigate(Permissions.isVendor() ? 'requests' : 'home');
+      navigate(Permissions.isVendor() ? 'requests' : (Permissions.canSeeHome() ? 'home' : 'my-devices'));
+      return;
+    }
+
+    if (!def.perm()) {
+      /* a real block: the screen never renders for a role that is not allowed */
+      markActive(parsed.route);
+      setBreadcrumb(def);
+      document.title = t('msg.denied') + ' — EMAK IT Desk';
+      const box = qs('#mainContent');
+      if (box) {
+        box.innerHTML = '<div class="card"><div class="card-body" style="text-align:center;padding:34px 16px">' +
+          '<div style="font-size:2.2rem;margin-bottom:10px">🔒</div>' +
+          '<h2 style="margin:0 0 8px;font-size:1.1rem">' + escapeHtml(t('msg.denied')) + '</h2>' +
+          '<p style="opacity:.75;margin:0 0 16px;font-size:.9rem">' + escapeHtml(t('msg.deniedBody')) + '</p>' +
+          '<button class="btn btn-primary btn-sm" data-action="navigate" data-route="' +
+            (Permissions.canSeeHome() ? 'home' : 'my-devices') + '">' +
+            escapeHtml(Permissions.canSeeHome() ? t('nav.home') : t('nav.myDevices')) + '</button>' +
+          '</div></div>';
+      }
       return;
     }
 
@@ -4238,19 +4298,19 @@ class En{constructor(e,t,r,n,o,i,a,s){this.canonicalAuthority=e,this._canonicalA
       '</div>';
 
     const columns = [
-      { key:'id', label:'ID', className:'mono ltr', width:'5%', text: r => r.id },
-      { key:'employeeName', label:t('it.employeeName'), width:'16%', text: r => r.employeeName || '' },
-      { key:'serviceType', label:t('it.serviceType'), width:'10%', text: r => r.serviceType || '' },
-      { key:'description', label:t('it.problem'), width:'24%', text: r => r.description || '',
+      { key:'id', label:'ID', className:'mono ltr', width:'6%', text: r => r.id },
+      { key:'employeeName', label:t('it.employeeName'), width:'15%', text: r => r.employeeName || '' },
+      { key:'serviceType', label:t('it.serviceType'), width:'11%', text: r => r.serviceType || '' },
+      { key:'description', label:t('it.problem'), width:'21%', text: r => r.description || '',
         render: r => '<span class="tk-desc">' + escapeHtml((r.description || '').slice(0, 90)) + '</span>' },
-      { key:'technician', label:t('it.technician'), width:'13%', text: r => r.technicianName || t('it.unassigned'),
-        render: r => escapeHtml(r.technicianName || t('it.unassigned')) },
+      { key:'technician', label:t('it.technician'), width:'11%', text: r => r.assignedName || r.technicianName || t('it.unassigned'),
+        render: r => escapeHtml(r.assignedName || r.technicianName || t('it.unassigned')) },
       { key:'priority', label:t('it.priority'), width:'9%', text: r => t('priority.' + EMAK.rules.priorityKey(r.priority)),
         render: r => escapeHtml(t('priority.' + EMAK.rules.priorityKey(r.priority))) },
-      { key:'status', label:t('it.status'), width:'11%', text: r => r.status,
+      { key:'status', label:t('it.status'), width:'12%', text: r => r.status,
         render: r => '<span class="badge badge-' + escapeHtml(EMAK.rules.ticketStatusKey(r.status)) + '">' + escapeHtml(r.status) + '</span>' },
-      { key:'createdAt', label:t('printer.at'), width:'9%', text: r => r.createdAt, render: r => escapeHtml(fmtDateShort(r.createdAt)) },
-      { key:'actions', label:'', width:'3%', sortable:false, exportable:false,
+      { key:'createdAt', label:t('printer.at'), width:'10%', text: r => r.createdAt, render: r => escapeHtml(fmtDateShort(r.createdAt)) },
+      { key:'actions', label:'', width:'5%', sortable:false, exportable:false,
         render: r => '<button class="btn-icon" data-action="openItTicketDetails" data-id="' + escapeHtml(r.id) + '" aria-label="' +
           escapeHtml(t('a11y.open')) + '">👁</button>' }
     ];
@@ -4285,7 +4345,7 @@ class En{constructor(e,t,r,n,o,i,a,s){this.canonicalAuthority=e,this._canonicalA
       }
       if (tech) {
         var names = [];
-        visible.forEach(function (r) { var n = r.technicianName; if (n && names.indexOf(n) < 0) names.push(n); });
+        visible.forEach(function (r) { var n = r.assignedName || r.technicianName; if (n && names.indexOf(n) < 0) names.push(n); });
         names.forEach(function (v) {
           var o = document.createElement('option'); o.value = v; o.textContent = v; tech.appendChild(o);
         });
@@ -4328,12 +4388,13 @@ class En{constructor(e,t,r,n,o,i,a,s){this.canonicalAuthority=e,this._canonicalA
     const ticket = tickets.find(x => x.id === id);
     if (!ticket) return;
 
-    const canEdit = Permissions.canViewAllIt();
+    const canEdit = Permissions.canWorkOnTicket();
+    const canAssign = Permissions.canAssignTicket();
     const accounts = await EMAK.API.accounts.list();
     const technicians = accounts.filter(a => a.role === 'technician' || a.pdRole === 'it');
     const techOptions = '<option value="">' + escapeHtml(t('it.unassigned')) + '</option>' +
       technicians.map(a => '<option value="' + escapeHtml(a.username) + '"' +
-        ((ticket.technician || '') === a.username ? ' selected' : '') + '>' + escapeHtml(a.name) + '</option>').join('');
+        (((ticket.assignedTo || ticket.technician) || '') === a.username ? ' selected' : '') + '>' + escapeHtml(a.name) + '</option>').join('');
     const statusOptions = STATUS_VALUES.map(function (value) {
       return '<option value="' + escapeHtml(value) + '"' + (ticket.status === value ? ' selected' : '') + '>' +
         escapeHtml(t(EMAK.rules.ticketStatusKey(value) === 'new' ? 'status.new' : EMAK.rules.ticketStatusKey(value) === 'inprogress' ? 'status.inprogress' : 'status.completed')) +
@@ -4363,7 +4424,7 @@ class En{constructor(e,t,r,n,o,i,a,s){this.canonicalAuthority=e,this._canonicalA
           '<span class="badge badge-' + escapeHtml(EMAK.rules.ticketStatusKey(ticket.status)) + '">' + escapeHtml(ticket.status || '') + '</span>' +
           '<span class="tk-meta">' + escapeHtml(ticket.serviceType || '') + '</span>' +
           '<span class="tk-meta">' + escapeHtml(fmtDate(ticket.createdAt)) + '</span>' +
-          '<span class="tk-meta">' + escapeHtml(ticket.technicianName || t('it.unassigned')) + '</span>' +
+          '<span class="tk-meta">' + escapeHtml(ticket.assignedName || ticket.technicianName || t('it.unassigned')) + '</span>' +
         '</div>' +
         '<div class="u-grid-2" style="margin-bottom:16px">' +
           field(t('it.employeeName'), ticket.employeeName) +
@@ -4375,7 +4436,7 @@ class En{constructor(e,t,r,n,o,i,a,s){this.canonicalAuthority=e,this._canonicalA
           field(t('it.assetId'), ticket.assetId) +
           field(t('it.assetType'), ticket.assetType) +
           field(t('it.serviceType'), ticket.serviceType) +
-          field(t('it.technician'), ticket.technicianName || t('it.unassigned')) +
+          field(t('it.technician'), ticket.assignedName || ticket.technicianName || t('it.unassigned')) +
           field(t('it.priority'), t('priority.' + EMAK.rules.priorityKey(ticket.priority))) +
           field(t('printer.at'), fmtDate(ticket.createdAt)) +
           field(t('it.status'), ticket.status) +
@@ -4386,8 +4447,10 @@ class En{constructor(e,t,r,n,o,i,a,s){this.canonicalAuthority=e,this._canonicalA
           escapeHtml(ticket.description || '') + '</div></div>' +
         (attachments ? '<div class="u-mb-16"><strong>' + escapeHtml(t('it.attachments')) + ':</strong> ' + attachments + '</div>' : '') +
         (canEdit
-          ? '<div class="form-group"><label for="itTechnicianUpdate">' + escapeHtml(t('it.technician')) + '</label>' +
-              '<select class="form-select" id="itTechnicianUpdate">' + techOptions + '</select></div>' +
+          ? (canAssign
+              ? '<div class="form-group"><label for="itTechnicianUpdate">' + escapeHtml(t('it.technician')) + '</label>' +
+                  '<select class="form-select" id="itTechnicianUpdate">' + techOptions + '</select></div>'
+              : '') +
             '<div class="form-group"><label for="itStatusUpdate">' + escapeHtml(t('it.status')) + '</label>' +
               '<select class="form-select" id="itStatusUpdate">' + statusOptions + '</select></div>' +
             '<div class="form-group"><label for="itTechNotes">' + escapeHtml(t('req.notes')) + '</label>' +
@@ -4417,8 +4480,8 @@ class En{constructor(e,t,r,n,o,i,a,s){this.canonicalAuthority=e,this._canonicalA
     const note = noteEl ? noteEl.value.trim() : '';
     const patch = {};
     if (nextStatus && nextStatus !== ticket.status) patch.status = nextStatus;
-    const techEl = qs('#itTechnicianUpdate');
-    if (techEl && techEl.value !== (ticket.technician || '')) {
+    const techEl = Permissions.canAssignTicket() ? qs('#itTechnicianUpdate') : null;
+    if (techEl && techEl.value !== ((ticket.assignedTo || ticket.technician) || '')) {
       patch.technician = techEl.value;
       const picked = (await EMAK.API.accounts.list()).find(a => a.username === techEl.value);
       patch.technicianName = picked ? picked.name : '';
@@ -5398,6 +5461,12 @@ class En{constructor(e,t,r,n,o,i,a,s){this.canonicalAuthority=e,this._canonicalA
       { key:'id', label:t('printer.code'), className:'mono ltr', text: p => p.id },
       { key:'model', label:t('printer.model'), text: p => p.brand + ' ' + p.model,
         render: p => escapeHtml(p.brand) + ' ' + escapeHtml(p.model) },
+      { key:'serial', label:t('printer.serial'), className:'mono ltr',
+        text: p => p.serial || p.SerialNumber || p.SerialNo || p.SN || '',
+        render: p => {
+          var v = p.serial || p.SerialNumber || p.SerialNo || p.SN || '';
+          return v ? escapeHtml(v) : '<span style="opacity:.45">—</span>';
+        } },
       { key:'locationId', label:t('printer.location'), text: p => locationMap[p.locationId] || p.locationId,
         render: p => escapeHtml(locationMap[p.locationId] || p.locationId) },
       { key:'type', label:t('printer.type'), text: p => t('printer.type.' + p.type),
@@ -5429,7 +5498,7 @@ class En{constructor(e,t,r,n,o,i,a,s){this.canonicalAuthority=e,this._canonicalA
     const view = EMAK.views.printers;
     if (!view || !view.table) return;
     const query = (qs('#prnSearch') && qs('#prnSearch').value) || '';
-    const rows = EMAK.rules.searchRows(view.all || [], query, ['id', 'model', 'brand', 'locationId']);
+    const rows = EMAK.rules.searchRows(view.all || [], query, ['id', 'code', 'model', 'brand', 'locationId', 'serial', 'SerialNumber', 'SerialNo', 'barcode', 'Barcode']);
     view.table.setRows(rows);
   }
 
@@ -5473,6 +5542,8 @@ class En{constructor(e,t,r,n,o,i,a,s){this.canonicalAuthority=e,this._canonicalA
         '<div class="u-grid-2" style="margin-bottom:16px">' +
           '<div><strong>' + escapeHtml(t('printer.model')) + ':</strong> ' + escapeHtml(printer.brand) + ' ' + escapeHtml(printer.model) + '</div>' +
           '<div><strong>' + escapeHtml(t('printer.location')) + ':</strong> ' + escapeHtml((location && location.name) || printer.locationId) + '</div>' +
+          '<div><strong>' + escapeHtml(t('printer.serial')) + ':</strong> ' +
+            escapeHtml(printer.serial || printer.SerialNumber || printer.SerialNo || '—') + '</div>' +
           '<div><strong>' + escapeHtml(t('printer.type')) + ':</strong> ' + escapeHtml(t('printer.type.' + printer.type)) + '</div>' +
           '<div><strong>' + escapeHtml(t('printer.requests')) + ':</strong> ' + related.length + '</div>' +
         '</div>' +
@@ -5677,6 +5748,8 @@ class En{constructor(e,t,r,n,o,i,a,s){this.canonicalAuthority=e,this._canonicalA
           : '<span class="badge badge-rejected">' + escapeHtml(t('accounts.disabled')) + '</span>' },
       { key:'actions', label:'', sortable:false, exportable:false,
         render: a => '<div class="u-row" style="gap:6px">' +
+          '<button class="btn btn-sm btn-secondary" data-action="openEmployeeDevices" data-id="' + escapeHtml(a.username) + '" aria-label="' +
+            escapeHtml(t('nav.myDevices')) + '" title="' + escapeHtml(t('nav.myDevices')) + '">🖥️</button>' +
           '<button class="btn btn-sm btn-secondary" data-action="openAccountModal" data-id="' + escapeHtml(a.username) + '" aria-label="' +
             escapeHtml(t('a11y.edit')) + '" title="' + escapeHtml(t('a11y.edit')) + '">✏️</button>' +
           (a.protected ? '' :
@@ -6651,6 +6724,8 @@ class En{constructor(e,t,r,n,o,i,a,s){this.canonicalAuthority=e,this._canonicalA
 
     /* admin */
     openAccountModal: el => EMAK.adminActions.openAccountModal(el.getAttribute('data-id')),
+    openEmployeeDevices: el => EMAK.Router.navigate('my-devices', { emp: el.getAttribute('data-id') }),
+    ticketForAsset: el => EMAK.Router.navigate('it-new', { asset: el.getAttribute('data-asset'), type: el.getAttribute('data-type') }),
     toggleAccount: el => EMAK.adminActions.toggleAccount(el.getAttribute('data-id')),
     resetAccountPassword: el => EMAK.adminActions.resetAccountPassword(el.getAttribute('data-id')),
     removeAssignment: el => EMAK.adminActions.removeAssignment(el.getAttribute('data-dept')),
@@ -7607,7 +7682,9 @@ table tbody tr:last-child td{border-bottom:none!important}
     if (patch.ticketStatus) f.RequestStatus = STATUS_TO_SERVER[patch.ticketStatus] || patch.ticketStatus;
     if (patch.assignedTo) f.AssignedTo = String(patch.assignedTo);
     if (patch.assignedName) f.AssignedName = String(patch.assignedName);
-    if (patch.rejectReason) f.RejectedReason = String(patch.rejectReason);
+    if (patch.technician) f.AssignedTo = String(patch.technician);
+    if (patch.technicianName) f.AssignedName = String(patch.technicianName);
+    if (patch.rejectReason) f.RejectReason = String(patch.rejectReason);
     if (patch.description) f.FaultDescription = String(patch.description);
     return f;
   }
@@ -7663,7 +7740,7 @@ table tbody tr:last-child td{border-bottom:none!important}
     return assetsCache;
   }
 
-  async function render (root) {
+  async function render (root, params) {
     var list = TYPES;
     if (isVendor()) list = TYPES.filter(function (t) { return t.v === 'printer'; });
 
@@ -7708,7 +7785,7 @@ table tbody tr:last-child td{border-bottom:none!important}
       return (t && t.dev) || [];
     }
 
-    function draw () {
+    function draw (autoPick) {
       var q = assetEl.value.trim().toLowerCase();
       listEl.innerHTML = '';
       chosen = null;
@@ -7742,13 +7819,33 @@ table tbody tr:last-child td{border-bottom:none!important}
         };
         listEl.appendChild(row);
       });
+      if (autoPick) {
+        var exact = -1;
+        for (var i = 0; i < hits.length; i++) {
+          if (String(hits[i].AssetCode || '') === assetEl.value.trim()) { exact = i; break; }
+        }
+        if (exact < 0 && hits.length === 1) exact = 0;
+        if (exact >= 0 && listEl.children[exact]) listEl.children[exact].click();
+      }
     }
 
-    typeEl.addEventListener('change', draw);
+    typeEl.addEventListener('change', function () { draw(false); });
     var tmr = null;
-    assetEl.addEventListener('input', function () { clearTimeout(tmr); tmr = setTimeout(draw, 180); });
+    assetEl.addEventListener('input', function () { clearTimeout(tmr); tmr = setTimeout(function () { draw(false); }, 180); });
 
-    loadAssets().then(function (rows) { assets = rows || []; });
+    loadAssets().then(function (rows) {
+      assets = rows || [];
+      if (params && params.asset) {
+        var wantType = String(params.type || '');
+        if (wantType) {
+          for (var i = 0; i < typeEl.options.length; i++) {
+            if (typeEl.options[i].value === wantType) { typeEl.selectedIndex = i; break; }
+          }
+        }
+        assetEl.value = String(params.asset);
+        draw(true);
+      }
+    });
 
     document.getElementById('ticketForm').addEventListener('submit', async function (ev) {
       ev.preventDefault();
@@ -7785,6 +7882,167 @@ table tbody tr:last-child td{border-bottom:none!important}
   }
 
   EMAK.views.itNew = { render: render };
+})();
+</script>
+<style id="devCardsCss">
+.dev-card{background:var(--pd-card,#fff);border:1px solid var(--pd-border,#e3e6ea);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.dev-top{display:flex;gap:10px;align-items:center}
+.dev-ico{font-size:1.5rem;line-height:1}
+.dev-name{font-weight:700;font-size:.95rem;line-height:1.3}
+.dev-type{font-size:.78rem;color:var(--pd-muted,#6b7280)}
+.dev-rows{display:flex;flex-direction:column;gap:6px;font-size:.85rem}
+.dev-row{display:flex;justify-content:space-between;gap:10px;border-top:1px dashed var(--pd-border,#e3e6ea);padding-top:6px}
+.dev-row>span{color:var(--pd-muted,#6b7280)}
+.dev-row>b{font-weight:600;text-align:end}
+.dev-btn{margin-top:auto}
+.dev-empty{grid-column:1/-1;text-align:center;padding:28px 12px;opacity:.85}
+.dev-empty .ico{font-size:2rem;display:block;margin-bottom:8px}
+@media(max-width:600px){.dev-row{flex-direction:column;gap:2px}.dev-row>b{text-align:start}}
+</style>
+<script>
+/* ============================================================================
+   my devices — build v9.7
+   Each employee sees the assets recorded against their own employee number in
+   EMAK_Assets (HolderCode). IT/admin can open the same view for any employee.
+   ========================================================================== */
+(function () {
+  'use strict';
+  if (!window.EMAK || !EMAK.views) return;
+
+  function lang () { return (window.EMAK && EMAK.state && EMAK.state.lang) === 'en' ? 'en' : 'ar'; }
+  function L (ar, en) { return lang() === 'en' ? en : ar; }
+  function esc (v) { return window.EMAK.dom.escapeHtml(v); }
+
+  var SERVICE = {
+    'laptop': 'laptop',
+    'desktop': 'computer', 'monitor': 'computer', 'accessories': 'computer',
+    'printer': 'printer', 'copier': 'printer', 'plotter': 'printer',
+    'router': 'network', 'switch': 'network', 'access point': 'network', 'repeater': 'network',
+    'firewall': 'network', 'nas': 'network', 'server': 'network',
+    'phone/tablet': 'other', 'ups': 'other', 'other': 'other'
+  };
+  var ICONS = {
+    'laptop': '💻', 'desktop': '🖥️', 'monitor': '🖥️', 'printer': '🖨️', 'copier': '🖨️', 'plotter': '🖨️',
+    'router': '📶', 'switch': '📶', 'access point': '📶', 'repeater': '📶', 'firewall': '🛡️',
+    'nas': '🗄️', 'server': '🗄️', 'ups': '🔋', 'phone/tablet': '📱', 'accessories': '🖱️'
+  };
+  function key (v) { return String(v || '').trim().toLowerCase(); }
+  function iconFor (t) { return ICONS[key(t)] || '📦'; }
+  function serviceFor (t) { return SERVICE[key(t)] || 'other'; }
+
+  function card (a) {
+    var type = a.DeviceTypeAR || a.DeviceTypeEN || '';
+    var rows = '';
+    rows += '<div class="dev-row"><span>' + esc(L('كود الأصل', 'Asset code')) + '</span><b class="mono ltr">' + esc(a.AssetCode || a.Title || '') + '</b></div>';
+    var serial = a.SerialNumber || a.SerialNo || a.Serial || a.SN || a.IMEI || '';
+    rows += '<div class="dev-row"><span>' + esc(L('السيريال', 'Serial')) + '</span><b class="mono ltr">' + (serial ? esc(serial) : '—') + '</b></div>';
+    if (a.ProjectName) rows += '<div class="dev-row"><span>' + esc(L('الموقع', 'Location')) + '</span><b>' + esc(a.ProjectName) + '</b></div>';
+    if (a.LastReceived) rows += '<div class="dev-row"><span>' + esc(L('تاريخ التسليم', 'Delivered')) + '</span><b class="ltr">' + esc(String(a.LastReceived).slice(0, 10)) + '</b></div>';
+    return '<div class="dev-card">' +
+      '<div class="dev-top"><span class="dev-ico" aria-hidden="true">' + iconFor(a.DeviceTypeEN) + '</span>' +
+        '<div><div class="dev-name">' + esc(a.DeviceName || '') + '</div>' +
+        '<div class="dev-type">' + esc(type) + '</div></div></div>' +
+      '<div class="dev-rows">' + rows + '</div>' +
+      '<button class="btn btn-primary btn-sm dev-btn" data-action="ticketForAsset" data-asset="' + esc(a.AssetCode || a.Title || '') +
+        '" data-type="' + esc(serviceFor(a.DeviceTypeEN)) + '">🎫 ' + esc(L('تذكرة على الجهاز', 'Ticket for this device')) + '</button>' +
+      '</div>';
+  }
+
+  async function render (root, params) {
+    var u = (EMAK.state && EMAK.state.user) || {};
+    var myCode = String(u.employeeId || '');
+    var canSeeOthers = (EMAK.Permissions && EMAK.Permissions.canManageAccounts) ? EMAK.Permissions.canManageAccounts() : false;
+    var emp = params && params.emp ? String(params.emp) : '';
+    if (emp && !canSeeOthers && emp !== myCode) emp = '';
+    var target = emp || myCode;
+    var isOther = !!emp && emp !== myCode;
+
+    var title = isOther ? L('أجهزة الموظف ', 'Devices of employee ') + emp : L('أجهزتي', 'My devices');
+
+    root.innerHTML = '<div class="card">' +
+        '<div class="card-header">🖥️ <span id="devTitle">' + esc(title) + '</span>' +
+          '<span class="badge" id="devCount" style="margin-inline-start:auto" hidden></span></div>' +
+        '<div class="card-body"><div id="devGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px">' +
+          '<div style="opacity:.7;font-size:.9rem">' + esc(L('جاري التحميل…', 'Loading…')) + '</div>' +
+        '</div></div></div>';
+
+    var grid = document.getElementById('devGrid');
+    var countEl = document.getElementById('devCount');
+    var titleEl = document.getElementById('devTitle');
+
+    if (isOther) {
+      try {
+        var accounts = await EMAK.API.accounts.list();
+        var acc = accounts.filter(function (x) { return String(x.username) === emp; })[0];
+        if (acc && acc.name && titleEl) titleEl.textContent = title + ' — ' + acc.name;
+      } catch (e) {}
+    }
+
+    var rows;
+    try {
+      rows = await window.emakData('assets');
+    } catch (e) {
+      grid.innerHTML = '<div class="dev-empty"><span class="ico">⚠️</span><div>' +
+        esc(L('تعذر تحميل الأجهزة — حاول تاني', 'Could not load the devices — please try again')) + '</div>' +
+        '<div style="margin-top:10px"><button class="btn btn-secondary btn-sm" data-action="reloadRoute">' +
+        esc(L('إعادة المحاولة', 'Retry')) + '</button></div></div>';
+      return;
+    }
+
+    var mine = (rows || []).filter(function (a) {
+      return String(a.HolderCode || '').trim() === target && String(a.HolderType || '').trim() !== 'عهدة مشروع';
+    }).sort(function (x, y) {
+      return String(y.LastReceived || '').localeCompare(String(x.LastReceived || ''));
+    });
+
+    if (countEl) {
+      if (mine.length) {
+        countEl.hidden = false;
+        countEl.textContent = lang() === 'en'
+          ? mine.length + (mine.length === 1 ? ' device' : ' devices')
+          : mine.length + ' جهاز';
+      } else { countEl.hidden = true; }
+    }
+
+    if (!mine.length) {
+      grid.innerHTML = '<div class="dev-empty"><span class="ico">📦</span><div>' +
+        esc(isOther
+          ? L('مفيش أجهزة مسجلة على رقم الموظف ده', 'No devices are recorded for this employee number')
+          : L('مفيش أجهزة مسجلة على رقمك الوظيفي — كلّم الـIT لو ده مش صح', 'No devices are recorded on your employee number — tell IT if that is not right')) +
+        '</div></div>';
+      return;
+    }
+
+    function paint (list) {
+      grid.innerHTML = list.length
+        ? list.map(card).join('')
+        : '<div class="dev-empty"><span class="ico">🔍</span><div>' +
+          esc(L('مفيش جهاز مطابق للبحث', 'No device matches the search')) + '</div></div>';
+    }
+    paint(mine);
+
+    if (mine.length > 1 && grid.parentNode) {
+      var bar = document.createElement('div');
+      bar.style.marginBottom = '12px';
+      bar.innerHTML = '<input id="devSearch" class="form-control" type="search" autocomplete="off" placeholder="' +
+        esc(L('دوّر بكود الأصل أو السيريال أو الباركود أو اسم الجهاز', 'Search by asset code, serial, barcode or device name')) + '">';
+      grid.parentNode.insertBefore(bar, grid);
+      var box = document.getElementById('devSearch');
+      if (box) {
+        box.addEventListener('input', function () {
+          var q = box.value.trim().toLowerCase();
+          if (!q) { paint(mine); return; }
+          paint(mine.filter(function (a) {
+            return [a.AssetCode, a.Title, a.Barcode, a.DeviceName, a.DeviceTypeAR, a.DeviceTypeEN,
+                    a.SerialNumber, a.SerialNo, a.Serial, a.SN, a.IMEI, a.ProjectName]
+              .some(function (v) { return String(v || '').toLowerCase().indexOf(q) >= 0; });
+          }));
+        });
+      }
+    }
+  }
+
+  EMAK.views.myDevices = { render: render };
 })();
 </script>
 <script src="/vendor/chart.umd.min.js"></script>
@@ -7941,18 +8199,18 @@ table tbody tr:last-child td{border-bottom:none!important}
     const accounts = await EMAK.API.accounts.list();
     const techs = accounts.filter(function (a) { return a.role === 'technician' || a.pdRole === 'it'; });
     const open = tickets.filter(function (tk) { return DONE.indexOf(String(tk.status || '')) < 0; });
-    const un = open.filter(function (tk) { return !tk.technician; });
-    function count (u) { return open.filter(function (tk) { return tk.technician === u; }).length; }
+    const un = open.filter(function (tk) { return !(tk.assignedTo || tk.technician); });
+    function count (u) { return open.filter(function (tk) { return (tk.assignedTo || tk.technician) === u; }).length; }
     function options (tk) {
       return '<option value="">' + escapeHtml(t('it.unassigned')) + '</option>' + techs.map(function (a) {
-        return '<option value="' + escapeHtml(a.username) + '"' + (tk.technician === a.username ? ' selected' : '') + '>' + escapeHtml(a.name) + '</option>';
+        return '<option value="' + escapeHtml(a.username) + '"' + ((tk.assignedTo || tk.technician) === a.username ? ' selected' : '') + '>' + escapeHtml(a.name) + '</option>';
       }).join('');
     }
     function row (tk) {
       return '<tr><td class="mono ltr">' + escapeHtml(tk.id) + '</td>' +
         '<td>' + escapeHtml(tk.employeeName || '') + '</td>' +
         '<td>' + escapeHtml(tk.type || '') + '</td>' +
-        '<td>' + (tk.technician ? escapeHtml(tk.technicianName || tk.technician) : '—') + '</td>' +
+        '<td>' + ((tk.assignedTo || tk.technician) ? escapeHtml(tk.assignedName || tk.technicianName || tk.assignedTo || tk.technician) : '—') + '</td>' +
         '<td><select class="form-select form-select-sm" data-assign-for="' + escapeHtml(tk.id) + '">' + options(tk) + '</select></td>' +
         '<td><button class="btn btn-sm btn-primary" data-assign-save="' + escapeHtml(tk.id) + '">' + escapeHtml(t('assign.assign')) + '</button></td></tr>';
     }
