@@ -5,7 +5,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v9.5';
+  var BUILD = 'v9.19';
   var KEY = 'emak_build_reload';
   function check () {
     try {
@@ -1019,8 +1019,11 @@ class En{constructor(e,t,r,n,o,i,a,s){this.canonicalAuthority=e,this._canonicalA
     </div>
 
     <div class="nav-section" data-section="main" data-i18n="nav.section.main">الرئيسية</div>
-    <button class="nav-item" data-action="navigate" data-route="home" data-tip="لوحة المتابعة">
+    <button class="nav-item" data-action="navigate" data-route="home" data-perm="canSeeHome" data-tip="لوحة المتابعة">
       <svg class="ic" aria-hidden="true"><use href="#ic-home"/></svg><span data-i18n="nav.home">لوحة المتابعة</span>
+    </button>
+    <button class="nav-item" data-action="navigate" data-route="my-devices" data-tip="أجهزتي">
+      <svg class="ic" aria-hidden="true"><use href="#ic-devices"/></svg><span data-i18n="nav.myDevices">أجهزتي</span>
     </button>
 
     <div class="nav-section" data-section="it" data-i18n="nav.section.it" data-perm="canUseIt">تذاكر الدعم الفني</div>
@@ -1028,7 +1031,7 @@ class En{constructor(e,t,r,n,o,i,a,s){this.canonicalAuthority=e,this._canonicalA
       <svg class="ic" aria-hidden="true"><use href="#ic-tickets"/></svg><span data-i18n="nav.itTickets">تذاكر IT</span>
       <span class="badge" id="badgeItTickets" hidden>0</span>
     </button>
-    <button class="nav-item" data-action="navigate" data-route="assignment" data-perm="canUseIt" data-tip="إسناد التذاكر">
+    <button class="nav-item" data-action="navigate" data-route="assignment" data-perm="canUseAssignment" data-tip="إسناد التذاكر">
       <svg class="ic" aria-hidden="true"><use href="#ic-users"/></svg><span data-i18n="nav.assignment">إسناد التذاكر</span>
     </button>
     <button class="nav-item" data-action="navigate" data-route="it-new" data-tip="تذكرة جديدة" data-perm="canCreateItTicket">
@@ -1038,34 +1041,34 @@ class En{constructor(e,t,r,n,o,i,a,s){this.canonicalAuthority=e,this._canonicalA
       <svg class="ic" aria-hidden="true"><use href="#ic-chat"/></svg><span data-i18n="nav.chat">المحادثات</span>
       <span class="badge" id="badgeChat" hidden>0</span>
     </button>
-    <button class="nav-item" data-action="navigate" data-route="it-iso" data-perm="canUseIt" data-tip="نموذج ISO">
+    <button class="nav-item" data-action="navigate" data-route="it-iso" data-perm="canUseIso" data-tip="نموذج ISO">
       <svg class="ic" aria-hidden="true"><use href="#ic-help"/></svg><span data-i18n="nav.iso">نموذج ISO</span>
     </button>
 
-    <div class="nav-section" data-section="pd" data-i18n="nav.section.pd">خدمات الدعم</div>
-    <button class="nav-item" data-action="navigate" data-route="requests" data-tip="سجل طلبات الطباعة">
+    <div class="nav-section" data-section="pd" data-i18n="nav.section.pd" data-perm="canUseRegisters">خدمات الدعم</div>
+    <button class="nav-item" data-action="navigate" data-route="requests" data-perm="canUseRegisters" data-tip="سجل طلبات الطباعة">
       <svg class="ic" aria-hidden="true"><use href="#ic-clock"/></svg><span data-i18n="nav.requests">سجل طلبات الطباعة</span>
       <span class="badge" id="badgeRequests" hidden>0</span>
     </button>
-    <button class="nav-item" data-action="navigate" data-route="printers" data-tip="سجل الأجهزة">
+    <button class="nav-item" data-action="navigate" data-route="printers" data-perm="canUseRegisters" data-tip="سجل الأجهزة">
       <svg class="ic" aria-hidden="true"><use href="#ic-printer"/></svg><span data-i18n="nav.printers">سجل الأجهزة</span>
     </button>
-    <button class="nav-item" data-action="navigate" data-route="locations" data-tip="المواقع والإدارات">
+    <button class="nav-item" data-action="navigate" data-route="locations" data-perm="canUseRegisters" data-tip="المواقع والإدارات">
       <svg class="ic" aria-hidden="true"><use href="#ic-pin"/></svg><span data-i18n="nav.locations">المواقع والإدارات</span>
     </button>
-    <button class="nav-item" data-action="navigate" data-route="approvals" data-tip="اعتماد التذاكر" data-perm="canApprove">
+    <button class="nav-item" data-action="navigate" data-route="approvals" data-tip="اعتماد التذاكر" data-perm="canUseApprovals">
       <svg class="ic" aria-hidden="true"><use href="#ic-check"/></svg><span data-i18n="nav.approvals">اعتماد التذاكر</span>
       <span class="badge" id="badgeApprovals" hidden>0</span>
     </button>
 
-    <div class="nav-section" data-section="admin" data-i18n="nav.section.admin" data-perm="canManageAccounts">الإدارة</div>
-    <button class="nav-item" data-action="navigate" data-route="accounts" data-tip="إدارة الحسابات" data-perm="canManageAccounts">
+    <div class="nav-section" data-section="admin" data-i18n="nav.section.admin" data-perm="canUseAdmin">الإدارة</div>
+    <button class="nav-item" data-action="navigate" data-route="accounts" data-tip="إدارة الحسابات" data-perm="canUseAdmin">
       <svg class="ic" aria-hidden="true"><use href="#ic-users"/></svg><span data-i18n="nav.accounts">إدارة الحسابات</span>
     </button>
-    <button class="nav-item" data-action="navigate" data-route="audit" data-tip="سجل التدقيق" data-perm="canManageAccounts">
+    <button class="nav-item" data-action="navigate" data-route="audit" data-tip="سجل التدقيق" data-perm="canUseAdmin">
       <svg class="ic" aria-hidden="true"><use href="#ic-shield"/></svg><span data-i18n="nav.audit">سجل التدقيق</span>
     </button>
-    <button class="nav-item" data-action="navigate" data-route="settings" data-tip="الإعدادات" data-perm="canManageAccounts">
+    <button class="nav-item" data-action="navigate" data-route="settings" data-tip="الإعدادات" data-perm="canUseAdmin">
       <svg class="ic" aria-hidden="true"><use href="#ic-settings"/></svg><span data-i18n="nav.settings">الإعدادات</span>
     </button>
 
@@ -1125,9 +1128,9 @@ class En{constructor(e,t,r,n,o,i,a,s){this.canonicalAuthority=e,this._canonicalA
 
 <!-- mobile bottom navigation -->
 <nav class="bottom-nav" id="bottomNav" aria-label="تنقل سريع">
-  <button class="bn-item" data-action="navigate" data-route="home"><span class="bn-icon" aria-hidden="true">🏠</span><span data-i18n="nav.homeShort">الرئيسية</span></button>
-  <button class="bn-item" data-action="navigate" data-route="requests"><span class="bn-icon" aria-hidden="true">📋</span><span data-i18n="nav.requestsShort">الطلبات</span></button>
-  <button class="bn-item" data-action="navigate" data-route="printers"><span class="bn-icon" aria-hidden="true">🖨️</span><span data-i18n="nav.printersShort">الأجهزة</span></button>
+  <button class="bn-item" data-action="navigate" data-route="home" data-perm="canSeeHome"><span class="bn-icon" aria-hidden="true">🏠</span><span data-i18n="nav.homeShort">الرئيسية</span></button>
+  <button class="bn-item" data-action="navigate" data-route="requests" data-perm="canUseRegisters"><span class="bn-icon" aria-hidden="true">📋</span><span data-i18n="nav.requestsShort">الطلبات</span></button>
+  <button class="bn-item" data-action="navigate" data-route="printers" data-perm="canUseRegisters"><span class="bn-icon" aria-hidden="true">🖨️</span><span data-i18n="nav.printersShort">الأجهزة</span></button>
   <button class="bn-item" data-action="navigate" data-route="it-tickets" data-perm="canUseIt"><span class="bn-icon" aria-hidden="true">🎫</span><span data-i18n="nav.itShort">تذاكر</span></button>
   <button class="bn-item" data-action="toggleSidebar"><span class="bn-icon" aria-hidden="true">☰</span><span data-i18n="nav.more">المزيد</span></button>
 </nav>
@@ -1486,7 +1489,7 @@ class En{constructor(e,t,r,n,o,i,a,s){this.canonicalAuthority=e,this._canonicalA
       /* ---- shell / navigation ---- */
       'app.brand.sub':'نظم المعلومات',
       'nav.section.main':'الرئيسية','nav.section.it':'تذاكر الدعم الفني','nav.section.pd':'خدمات الدعم','nav.section.admin':'الإدارة',
-      'nav.home':'لوحة المتابعة','nav.itTickets':'تذاكر IT','nav.itNew':'تذكرة جديدة','nav.chat':'المحادثات','nav.iso':'نموذج ISO',
+      'nav.home':'لوحة المتابعة','nav.itTickets':'تذاكر IT','nav.itNew':'تذكرة جديدة','nav.chat':'المحادثات','nav.iso':'نموذج ISO','nav.myDevices':'أجهزتي','msg.denied':'مش مصرّح','msg.deniedBody':'الشاشة دي مش متاحة لحسابك. كلّم الـIT لو محتاج صلاحية.',
       'nav.requests':'سجل طلبات الطباعة','nav.printers':'سجل الأجهزة','nav.locations':'المواقع والإدارات','nav.approvals':'اعتماد التذاكر','nav.assignment':'إسناد التذاكر','assign.title':'إسناد التذاكر','assign.unassigned':'تذاكر غير مسندة','assign.workload':'حمل الفنيين','assign.openTickets':'تذكرة مفتوحة','assign.assign':'تعيين','it.employee':'الموظف','it.type':'النوع',
       'nav.accounts':'إدارة الحسابات','nav.audit':'سجل التدقيق','nav.settings':'الإعدادات',
       'nav.homeShort':'الرئيسية','nav.requestsShort':'طلبات الطباعة','nav.printersShort':'الأجهزة','nav.itShort':'تذاكر','nav.more':'المزيد',
@@ -1528,7 +1531,7 @@ class En{constructor(e,t,r,n,o,i,a,s){this.canonicalAuthority=e,this._canonicalA
       'req.by':'بواسطة','req.selectPrinter':'— اختر طابعة —','req.partNamePh':'اسم القطعة','req.newTitle':'طلب طباعة جديد',
 
       /* ---- printers ---- */
-      'printer.title':'بطاقة الطابعة','printer.at':'التاريخ','printer.model':'الموديل','printer.code':'الكود','printer.location':'الموقع',
+      'printer.title':'بطاقة الطابعة','printer.at':'التاريخ','printer.model':'الموديل','printer.serial':'السيريال','printer.code':'الكود','printer.location':'الموقع',
       'printer.type':'نوع الطباعة','printer.requests':'طلبات الطباعة المرتبطة','printer.meter':'قراءة العداد',
       'printer.meter.enter':'أدخل قراءة العداد','printer.meter.warn':'تحذير: القراءة تُدخل مرة واحدة فقط ولا يمكن تغييرها',
       'printer.meter.confirm':'تأكيد القراءة','printer.meter.locked':'مقفلة','printer.meter.by':'بواسطة','printer.meter.at':'التاريخ',
@@ -1539,7 +1542,7 @@ class En{constructor(e,t,r,n,o,i,a,s){this.canonicalAuthority=e,this._canonicalA
       'printer.openMap':'فتح الخريطة','printer.lastRead':'آخر قراءة',
 
       /* ---- IT tickets ---- */
-      'it.title':'تذاكر الدعم الفني','it.new':'تذكرة دعم فني جديدة','it.myTickets':'تذاكري','it.allTickets':'جميع التذاكر',
+      'it.title':'تذاكر IT','it.new':'تذكرة جديدة','it.myTickets':'تذاكري','it.allTickets':'جميع التذاكر',
       'it.stats':'إحصائياتك','it.today':'تذاكر اليوم','it.total':'الإجمالي',
       'it.employeeInfo':'معلومات الموظف','it.employeeId':'الرقم الوظيفي','it.employeeName':'اسم صاحب العطل',
       'it.department':'القسم','it.section':'الإدارة','it.mobile':'الهاتف المحمول','it.email':'البريد الإلكتروني',
@@ -1650,7 +1653,7 @@ class En{constructor(e,t,r,n,o,i,a,s){this.canonicalAuthority=e,this._canonicalA
       /* ---- shell / navigation ---- */
       'app.brand.sub':'IT Department',
       'nav.section.main':'Main','nav.section.it':'IT Support Tickets','nav.section.pd':'Support Services','nav.section.admin':'Administration',
-      'nav.home':'Overview','nav.itTickets':'IT Tickets','nav.itNew':'New Ticket','nav.chat':'Chats','nav.iso':'ISO Form',
+      'nav.home':'Overview','nav.itTickets':'IT Tickets','nav.itNew':'New Ticket','nav.chat':'Chats','nav.iso':'ISO Form','nav.myDevices':'My Devices','msg.denied':'Not allowed','msg.deniedBody':'This screen is not available for your account. Contact IT if you need access.',
       'nav.requests':'Requests','nav.printers':'Asset Register','nav.locations':'Sites & Departments','nav.approvals':'Approvals','nav.assignment':'Assign tickets','assign.title':'Assign tickets','assign.unassigned':'Unassigned tickets','assign.workload':'Technician workload','assign.openTickets':'open tickets','assign.assign':'Assign','it.employee':'Employee','it.type':'Type',
       'nav.accounts':'User Accounts','nav.audit':'Audit Trail','nav.settings':'Settings',
       'nav.homeShort':'Home','nav.requestsShort':'Requests','nav.printersShort':'Assets','nav.itShort':'Tickets','nav.more':'More',
@@ -1692,7 +1695,7 @@ class En{constructor(e,t,r,n,o,i,a,s){this.canonicalAuthority=e,this._canonicalA
       'req.by':'By','req.selectPrinter':'— Select a printer —','req.partNamePh':'Part name','req.newTitle':'New request',
 
       /* ---- printers ---- */
-      'printer.title':'Printer Card','printer.at':'Date','printer.model':'Model','printer.code':'Code','printer.location':'Location',
+      'printer.title':'Printer Card','printer.at':'Date','printer.model':'Model','printer.serial':'Serial','printer.code':'Code','printer.location':'Location',
       'printer.type':'Print Type','printer.requests':'Related Requests','printer.meter':'Meter Reading',
       'printer.meter.enter':'Enter meter reading','printer.meter.warn':'Warning: reading is entered once and cannot be changed',
       'printer.meter.confirm':'Confirm Reading','printer.meter.locked':'Locked','printer.meter.by':'By','printer.meter.at':'Date',
@@ -1703,7 +1706,7 @@ class En{constructor(e,t,r,n,o,i,a,s){this.canonicalAuthority=e,this._canonicalA
       'printer.openMap':'Open map','printer.lastRead':'Last reading',
 
       /* ---- IT tickets ---- */
-      'it.title':'IT Support Tickets','it.new':'New IT Support Ticket','it.myTickets':'My Tickets','it.allTickets':'All Tickets',
+      'it.title':'IT Tickets','it.new':'New ticket','it.myTickets':'My Tickets','it.allTickets':'All Tickets',
       'it.stats':'Your Statistics','it.today':"Today's Tickets",'it.total':'Total',
       'it.employeeInfo':'Employee Information','it.employeeId':'Employee ID','it.employeeName':'Employee Name',
       'it.department':'Department','it.section':'Section','it.mobile':'Mobile Phone','it.email':'Email Address',
@@ -2859,6 +2862,10 @@ class En{constructor(e,t,r,n,o,i,a,s){this.canonicalAuthority=e,this._canonicalA
     const user = EMAK.state.user;
     const pdRole = user && user.pdRole;
     const role = user && user.role;
+    /* one role kind drives every menu and route decision */
+    const roleKind = (role === 'admin' || pdRole === 'admin') ? 'admin'
+      : (role === 'it' || role === 'technician' || pdRole === 'it') ? 'tech'
+      : 'employee';
     cache = {
       isAdmin: pdRole === 'admin',
       isIT: pdRole === 'it',
@@ -2866,10 +2873,10 @@ class En{constructor(e,t,r,n,o,i,a,s){this.canonicalAuthority=e,this._canonicalA
       isProject: pdRole === 'project',
       isVendor: pdRole === 'vendor',
       canCreate: ['admin', 'it', 'hq', 'project'].indexOf(pdRole) !== -1,
-      canApprove: ['admin', 'it'].indexOf(pdRole) !== -1,
+      canApprove: roleKind === 'admin',
       canWork: ['admin', 'it', 'vendor'].indexOf(pdRole) !== -1,
       canCreateItTicket: ['user', 'technician', 'admin'].indexOf(role) !== -1,
-      canViewAllIt: ['technician', 'admin'].indexOf(role) !== -1,
+      canViewAllIt: roleKind !== 'employee',
       canSeeAllLocations: ['admin', 'it'].indexOf(pdRole) !== -1,
       canSeeAllRequests: ['admin', 'it'].indexOf(pdRole) !== -1,
       canManageAccounts: pdRole === 'admin',
@@ -2877,7 +2884,20 @@ class En{constructor(e,t,r,n,o,i,a,s){this.canonicalAuthority=e,this._canonicalA
       canEnterMeter: ['admin', 'it', 'hq', 'project'].indexOf(pdRole) !== -1,
       // an external service vendor sees machine requests only: never IT tickets
       // and never employee data
-      canUseIt: ['admin', 'it', 'hq', 'project', 'user', 'technician'].indexOf(pdRole) !== -1
+      canUseIt: ['admin', 'it', 'hq', 'project', 'user', 'technician'].indexOf(pdRole) !== -1,
+      /* role-based navigation */
+      roleKind: roleKind,
+      isTech: roleKind === 'tech',
+      canSeeHome: roleKind === 'admin',
+      canUseApprovals: roleKind === 'admin',
+      canUseAssignment: roleKind === 'admin',
+      canUseAdmin: roleKind === 'admin',
+      canUseRegisters: roleKind === 'admin',
+      canUseIso: roleKind === 'admin',
+      canWorkOnTicket: roleKind !== 'employee',
+      canAssignTicket: roleKind === 'admin',
+      canHideTicket: roleKind === 'admin',
+      canDeleteTicket: roleKind === 'admin'
     };
     return cache;
   }
@@ -2901,6 +2921,18 @@ class En{constructor(e,t,r,n,o,i,a,s){this.canonicalAuthority=e,this._canonicalA
     canConfirmPrinterType: () => build().canConfirmPrinterType,
     canEnterMeter: () => build().canEnterMeter,
     canUseIt: () => build().canUseIt,
+    roleKind: () => build().roleKind,
+    isTech: () => build().isTech,
+    canSeeHome: () => build().canSeeHome,
+    canUseApprovals: () => build().canUseApprovals,
+    canUseAssignment: () => build().canUseAssignment,
+    canUseAdmin: () => build().canUseAdmin,
+    canUseRegisters: () => build().canUseRegisters,
+    canUseIso: () => build().canUseIso,
+    canWorkOnTicket: () => build().canWorkOnTicket,
+    canAssignTicket: () => build().canAssignTicket,
+    canHideTicket: () => build().canHideTicket,
+    canDeleteTicket: () => build().canDeleteTicket,
 
     /** Location visibility: admins/IT see everything, a vendor sees everything,
      *  everyone else only their own site. */
@@ -3841,19 +3873,20 @@ class En{constructor(e,t,r,n,o,i,a,s){this.canonicalAuthority=e,this._canonicalA
 
   /** Route table. `section` drives the breadcrumb root. */
   const routes = {
-    'home':       { title:'nav.home',       section:'nav.section.main',  view:'home',       perm:() => true },
+    'home':       { title:'nav.home',       section:'nav.section.main',  view:'home',       perm:() => Permissions.canSeeHome() },
+    'my-devices': { title:'nav.myDevices',  section:'nav.section.main',  view:'myDevices',  perm:() => true },
     'it-tickets': { title:'nav.itTickets',  section:'nav.section.it',    view:'itTickets',  perm:() => Permissions.canUseIt() },
     'it-new':     { title:'nav.itNew',      section:'nav.section.it',    view:'itNew',      perm:() => Permissions.canUseIt() && Permissions.canCreateItTicket() },
     'it-chat':    { title:'nav.chat',       section:'nav.section.it',    view:'itChat',     perm:() => true },
-    'it-iso':     { title:'nav.iso',        section:'nav.section.it',    view:'itIso',      perm:() => true },
-    'requests':   { title:'nav.requests',   section:'nav.section.pd',    view:'requests',   perm:() => true },
-    'printers':   { title:'nav.printers',   section:'nav.section.pd',    view:'printers',   perm:() => true },
-    'locations':  { title:'nav.locations',  section:'nav.section.pd',    view:'locations',  perm:() => true },
-    'approvals':  { title:'nav.approvals',  section:'nav.section.pd',    view:'approvals',  perm:() => Permissions.canApprove() },
-    'assignment': { title:'nav.assignment', section:'nav.section.it', view:'assignment', perm:() => Permissions.canUseIt() },
-    'accounts':   { title:'nav.accounts',   section:'nav.section.admin', view:'accounts',   perm:() => Permissions.canManageAccounts() },
-    'audit':      { title:'nav.audit',      section:'nav.section.admin', view:'audit',      perm:() => Permissions.canManageAccounts() },
-    'settings':   { title:'nav.settings',   section:'nav.section.admin', view:'settings',   perm:() => Permissions.canManageAccounts() },
+    'it-iso':     { title:'nav.iso',        section:'nav.section.it',    view:'itIso',      perm:() => Permissions.canUseIso() },
+    'requests':   { title:'nav.requests',   section:'nav.section.pd',    view:'requests',   perm:() => Permissions.canUseRegisters() },
+    'printers':   { title:'nav.printers',   section:'nav.section.pd',    view:'printers',   perm:() => Permissions.canUseRegisters() },
+    'locations':  { title:'nav.locations',  section:'nav.section.pd',    view:'locations',  perm:() => Permissions.canUseRegisters() },
+    'approvals':  { title:'nav.approvals',  section:'nav.section.pd',    view:'approvals',  perm:() => Permissions.canUseApprovals() },
+    'assignment': { title:'nav.assignment', section:'nav.section.it', view:'assignment', perm:() => Permissions.canUseAssignment() },
+    'accounts':   { title:'nav.accounts',   section:'nav.section.admin', view:'accounts',   perm:() => Permissions.canUseAdmin() },
+    'audit':      { title:'nav.audit',      section:'nav.section.admin', view:'audit',      perm:() => Permissions.canUseAdmin() },
+    'settings':   { title:'nav.settings',   section:'nav.section.admin', view:'settings',   perm:() => Permissions.canUseAdmin() },
     'profile':    { title:'profile.title',  section:null,                view:'profile',    perm:() => true }
   };
 
@@ -3915,9 +3948,28 @@ class En{constructor(e,t,r,n,o,i,a,s){this.canonicalAuthority=e,this._canonicalA
     const parsed = parseHash();
     const def = routes[parsed.route];
 
-    if (!def || !def.perm()) {
+    if (!def) {
       EMAK.Toast.error(t('msg.error'));
-      navigate(Permissions.isVendor() ? 'requests' : 'home');
+      navigate(Permissions.isVendor() ? 'requests' : (Permissions.canSeeHome() ? 'home' : 'my-devices'));
+      return;
+    }
+
+    if (!def.perm()) {
+      /* a real block: the screen never renders for a role that is not allowed */
+      markActive(parsed.route);
+      setBreadcrumb(def);
+      document.title = t('msg.denied') + ' — EMAK IT Desk';
+      const box = qs('#mainContent');
+      if (box) {
+        box.innerHTML = '<div class="card"><div class="card-body" style="text-align:center;padding:34px 16px">' +
+          '<div style="font-size:2.2rem;margin-bottom:10px">🔒</div>' +
+          '<h2 style="margin:0 0 8px;font-size:1.1rem">' + escapeHtml(t('msg.denied')) + '</h2>' +
+          '<p style="opacity:.75;margin:0 0 16px;font-size:.9rem">' + escapeHtml(t('msg.deniedBody')) + '</p>' +
+          '<button class="btn btn-primary btn-sm" data-action="navigate" data-route="' +
+            (Permissions.canSeeHome() ? 'home' : 'my-devices') + '">' +
+            escapeHtml(Permissions.canSeeHome() ? t('nav.home') : t('nav.myDevices')) + '</button>' +
+          '</div></div>';
+      }
       return;
     }
 
@@ -4179,6 +4231,174 @@ class En{constructor(e,t,r,n,o,i,a,s){this.canonicalAuthority=e,this._canonicalA
         '<div class="card-body" style="padding:0">' + recentTicketsTable(recentTickets) + '</div></div>';
   }
 
+
+  /* ---------------- contact capture: email + mobile ---------------- */
+  var CONTACT_DOMAINS = ['kharafi-egypt.com','gmail.com','hotmail.com','yahoo.com','outlook.com','icloud.com','live.com','me.com'];
+  var CONTACT_KEY = 'emak_contact_prompt';
+  var contactCtx = { email: '', mobile: '', isEdit: false };
+
+  function cq (sel, root) { return (root || document).querySelector(sel); }
+  function cqa (sel, root) { return Array.prototype.slice.call((root || document).querySelectorAll(sel)); }
+  function contactEmailOk (v) { return /^[A-Za-z0-9._%+\-]+@[A-Za-z0-9.\-]+\.[A-Za-z]{2,}$/.test(String(v || '').trim()); }
+  function contactMobileOk (v) { return /^01[0-9]{9}$/.test(String(v || '').trim()); }
+
+  async function contactAccount () {
+    try {
+      var list = await EMAK.API.accounts.list();
+      var me = EMAK.state && EMAK.state.user ? EMAK.state.user : {};
+      return list.find(function (a) { return a.username === me.username || a.employeeId === me.employeeId; }) || null;
+    } catch (e) { return null; }
+  }
+
+  async function contactSave (email, mobile) {
+    var acc = await contactAccount();
+    if (!acc) throw new Error('no_account');
+    var id = acc.id || acc.itemId || acc.ID;
+    if (!id) throw new Error('no_id');
+    var fields = { Email: email ? String(email).trim() : null };
+    if (mobile) fields.Mobile = String(mobile).trim();
+    await window.emakApiWrite('accounts', 'update', String(id), fields);
+    return true;
+  }
+
+  function contactModalHtml (email, mobile, isEdit) {
+    var chips = CONTACT_DOMAINS.map(function (d) {
+      return '<button type="button" class="contact-chip" data-domain="' + d + '">@' + d + '</button>';
+    }).join('');
+    return '<style>' +
+        '.contact-lead{margin:0 0 14px;color:#5A6B7F;font-size:14px;line-height:1.6}' +
+        '.contact-field{margin-bottom:14px}' +
+        '.contact-field label{display:block;font-weight:700;margin-bottom:6px;font-size:14px}' +
+        '.contact-field input{width:100%;padding:12px 14px;border:1.5px solid #CBD5E1;border-radius:10px;font-size:16px;background:#fff;color:#0F172A}' +
+        '.contact-field input:focus{outline:none;border-color:#C00000;box-shadow:0 0 0 3px rgba(192,0,0,.12)}' +
+        '.contact-hint{font-size:12px;color:#7B8794;margin-top:5px}' +
+        '.contact-err{font-size:12.5px;color:#B00020;margin-top:5px;font-weight:600;min-height:16px}' +
+        '.contact-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}' +
+        '.contact-chip{border:1px solid #CBD5E1;background:#F8FAFC;border-radius:999px;padding:6px 11px;font-size:12.5px;cursor:pointer;color:#334155}' +
+        '.contact-chip:hover{border-color:#C00000;color:#C00000}' +
+        '.contact-req{color:#C00000}' +
+        '.contact-note{background:#FFF7E6;border:1px solid #F5D48A;border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.6;margin-bottom:14px}' +
+      '</style>' +
+      (isEdit ? '<div class="contact-note">أي تعديل على بريد مسجّل بالفعل لا يُحفظ فورًا: بيتبعت طلب اعتماد للإدارة والفني.</div>' : '') +
+      '<p class="contact-lead">من فضلك أكّد بيانات التواصل — البريد بيتبعت عليه تحديثات التذكرة، والموبايل للتواصل السريع.</p>' +
+      '<div class="contact-field">' +
+        '<label for="contactEmail">البريد الإلكتروني <span style="font-weight:400;color:#7B8794">(اختياري)</span></label>' +
+        '<input id="contactEmail" type="email" inputmode="email" autocomplete="email" dir="ltr" placeholder="name@kharafi-egypt.com" value="' + escapeHtml(email || '') + '">' +
+        '<div class="contact-chips" id="contactChips" style="display:none">' + chips + '</div>' +
+        '<div class="contact-err" id="contactEmailErr" role="alert"></div>' +
+      '</div>' +
+      '<div class="contact-field">' +
+        '<label for="contactMobile">رقم الموبايل <span class="contact-req">*</span></label>' +
+        '<input id="contactMobile" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" maxlength="11" placeholder="01xxxxxxxxx" value="' + escapeHtml(mobile || '') + '">' +
+        '<div class="contact-hint">11 رقم، يبدأ بـ 01 — مثال: 01012345678</div>' +
+        '<div class="contact-err" id="contactMobileErr" role="alert"></div>' +
+      '</div>';
+  }
+
+  function contactPaintChips () {
+    var emailEl = cq('#contactEmail');
+    var chips = cq('#contactChips');
+    if (!emailEl || !chips) return;
+    var v = String(emailEl.value || '');
+    var at = v.indexOf('@');
+    var frag = at >= 0 ? v.slice(at + 1).toLowerCase() : '';
+    chips.style.display = (at >= 0 && frag.indexOf('.') < 0) ? 'flex' : 'none';
+    cqa('.contact-chip', chips).forEach(function (b) {
+      var d = b.getAttribute('data-domain') || '';
+      b.style.display = (!frag || d.indexOf(frag) === 0) ? '' : 'none';
+    });
+  }
+
+  function contactPickDomain (domain) {
+    var emailEl = cq('#contactEmail');
+    if (!emailEl) return;
+    var v = String(emailEl.value || '');
+    var at = v.indexOf('@');
+    emailEl.value = (at >= 0 ? v.slice(0, at) : v) + '@' + domain;
+    contactPaintChips();
+    var m = cq('#contactMobile');
+    if (m) m.focus();
+  }
+
+  function contactLater () {
+    try { localStorage.setItem(CONTACT_KEY, 'later'); } catch (e) {}
+    EMAK.Modal.close();
+  }
+
+  async function contactSubmit () {
+    var emailEl = cq('#contactEmail');
+    var mobileEl = cq('#contactMobile');
+    var emailErr = cq('#contactEmailErr');
+    var mobileErr = cq('#contactMobileErr');
+    if (!emailEl || !mobileEl) return;
+    var ev = String(emailEl.value || '').trim();
+    var mv = String(mobileEl.value || '').trim();
+    var bad = false;
+    if (emailErr) emailErr.textContent = '';
+    if (mobileErr) mobileErr.textContent = '';
+    if (ev && !contactEmailOk(ev)) { if (emailErr) emailErr.textContent = 'صيغة البريد غير صحيحة'; bad = true; }
+    if (!mv) { if (mobileErr) mobileErr.textContent = 'رقم الموبايل مطلوب'; bad = true; }
+    else if (!contactMobileOk(mv)) { if (mobileErr) mobileErr.textContent = 'لازم 11 رقم ويبدأ بـ 01'; bad = true; }
+    if (bad) return;
+
+    if (contactCtx.isEdit && ev && contactCtx.email && ev !== contactCtx.email) {
+      try {
+        var reqs = JSON.parse(localStorage.getItem('emak_email_change_requests') || '[]');
+        reqs.push({ employeeId: (EMAK.state.user || {}).employeeId || '', from: contactCtx.email, to: ev, at: new Date().toISOString(), status: 'pending' });
+        localStorage.setItem('emak_email_change_requests', JSON.stringify(reqs));
+      } catch (e) {}
+      EMAK.Modal.close();
+      EMAK.Toast.success('تم إرسال طلب تعديل البريد للاعتماد');
+      return;
+    }
+
+    try {
+      await contactSave(ev, mv);
+      try { localStorage.setItem(CONTACT_KEY, 'done'); } catch (e) {}
+      EMAK.Modal.close();
+      EMAK.Toast.success(t('msg.saved'));
+    } catch (err) {
+      var msg = (err && err.message === 'no_id') ? 'الحفظ على الخادم غير متاح حاليًا — البيانات لم تُحفظ' : 'تعذر الحفظ — جرّب تاني';
+      EMAK.Toast.error(msg);
+    }
+  }
+
+  async function showContactCapture (force) {
+    var acc = await contactAccount();
+    var email = acc ? (acc.email || '') : '';
+    var mobile = acc ? (acc.mobile || '') : '';
+    var done = false;
+    try { done = localStorage.getItem(CONTACT_KEY) === 'done' || localStorage.getItem(CONTACT_KEY) === 'later'; } catch (e) {}
+    if (!force && done) return;
+    contactCtx = { email: email, mobile: mobile, isEdit: !!email };
+    EMAK.Modal.open(
+      '<div class="modal-header accent-info">' +
+        '<span class="modal-title">📇 بيانات التواصل</span>' +
+        '<button class="icon-btn" data-action="closeModal" aria-label="' + escapeHtml(t('a11y.close')) + '">✕</button>' +
+      '</div>' +
+      '<div class="modal-body">' + contactModalHtml(email, mobile, contactCtx.isEdit) + '</div>' +
+      '<div class="modal-footer" style="gap:8px">' +
+        (contactCtx.isEdit ? '' : '<button type="button" class="btn btn-secondary" data-action="contactLater">لاحقًا</button>') +
+        '<button type="button" class="btn btn-primary btn-block" data-action="contactSave">حفظ البيانات</button>' +
+      '</div>'
+    );
+    var emailEl = cq('#contactEmail');
+    if (emailEl) emailEl.addEventListener('input', function () { contactPaintChips(); var e2 = cq('#contactEmailErr'); if (e2) e2.textContent = ''; });
+    var chips = cq('#contactChips');
+    if (chips) chips.addEventListener('click', function (ev) {
+      var b = ev.target.closest('.contact-chip');
+      if (b) contactPickDomain(b.getAttribute('data-domain'));
+    });
+    var mobileEl = cq('#contactMobile');
+    if (mobileEl) mobileEl.addEventListener('input', function () {
+      mobileEl.value = String(mobileEl.value || '').replace(/[^0-9]/g, '').slice(0, 11);
+      var m2 = cq('#contactMobileErr'); if (m2) m2.textContent = '';
+    });
+  }
+  EMAK.showContactCapture = showContactCapture;
+  EMAK.contactLater = contactLater;
+  EMAK.contactSubmit = contactSubmit;
+
   EMAK.views = EMAK.views || {};
   EMAK.views.home = { render: render, applyScope: applyScope, donut: donut };
 })(window.EMAK = window.EMAK || {});
@@ -4249,11 +4469,11 @@ class En{constructor(e,t,r,n,o,i,a,s){this.canonicalAuthority=e,this._canonicalA
       { key:'id', label:'ID', className:'mono ltr', width:'6%', text: r => r.id },
       { key:'employeeName', label:t('it.employeeName'), width:'15%', text: r => r.employeeName || '' },
       { key:'serviceType', label:t('it.serviceType'), width:'11%', text: r => r.serviceType || '' },
-      { key:'description', label:t('it.problem'), width:'23%', text: r => r.description || '',
+      { key:'description', label:t('it.problem'), width:'21%', text: r => r.description || '',
         render: r => '<span class="tk-desc">' + escapeHtml((r.description || '').slice(0, 90)) + '</span>' },
-      { key:'technician', label:t('it.technician'), width:'11%', text: r => r.technicianName || t('it.unassigned'),
-        render: r => escapeHtml(r.technicianName || t('it.unassigned')) },
-      { key:'priority', label:t('it.priority'), width:'7%', text: r => t('priority.' + EMAK.rules.priorityKey(r.priority)),
+      { key:'technician', label:t('it.technician'), width:'11%', text: r => r.assignedName || r.technicianName || t('it.unassigned'),
+        render: r => escapeHtml(r.assignedName || r.technicianName || t('it.unassigned')) },
+      { key:'priority', label:t('it.priority'), width:'9%', text: r => t('priority.' + EMAK.rules.priorityKey(r.priority)),
         render: r => escapeHtml(t('priority.' + EMAK.rules.priorityKey(r.priority))) },
       { key:'status', label:t('it.status'), width:'12%', text: r => r.status,
         render: r => '<span class="badge badge-' + escapeHtml(EMAK.rules.ticketStatusKey(r.status)) + '">' + escapeHtml(r.status) + '</span>' },
@@ -4293,7 +4513,7 @@ class En{constructor(e,t,r,n,o,i,a,s){this.canonicalAuthority=e,this._canonicalA
       }
       if (tech) {
         var names = [];
-        visible.forEach(function (r) { var n = r.technicianName; if (n && names.indexOf(n) < 0) names.push(n); });
+        visible.forEach(function (r) { var n = r.assignedName || r.technicianName; if (n && names.indexOf(n) < 0) names.push(n); });
         names.forEach(function (v) {
           var o = document.createElement('option'); o.value = v; o.textContent = v; tech.appendChild(o);
         });
@@ -4336,12 +4556,13 @@ class En{constructor(e,t,r,n,o,i,a,s){this.canonicalAuthority=e,this._canonicalA
     const ticket = tickets.find(x => x.id === id);
     if (!ticket) return;
 
-    const canEdit = Permissions.canViewAllIt();
+    const canEdit = Permissions.canWorkOnTicket();
+    const canAssign = Permissions.canAssignTicket();
     const accounts = await EMAK.API.accounts.list();
     const technicians = accounts.filter(a => a.role === 'technician' || a.pdRole === 'it');
     const techOptions = '<option value="">' + escapeHtml(t('it.unassigned')) + '</option>' +
       technicians.map(a => '<option value="' + escapeHtml(a.username) + '"' +
-        ((ticket.technician || '') === a.username ? ' selected' : '') + '>' + escapeHtml(a.name) + '</option>').join('');
+        (((ticket.assignedTo || ticket.technician) || '') === a.username ? ' selected' : '') + '>' + escapeHtml(a.name) + '</option>').join('');
     const statusOptions = STATUS_VALUES.map(function (value) {
       return '<option value="' + escapeHtml(value) + '"' + (ticket.status === value ? ' selected' : '') + '>' +
         escapeHtml(t(EMAK.rules.ticketStatusKey(value) === 'new' ? 'status.new' : EMAK.rules.ticketStatusKey(value) === 'inprogress' ? 'status.inprogress' : 'status.completed')) +
@@ -4371,7 +4592,7 @@ class En{constructor(e,t,r,n,o,i,a,s){this.canonicalAuthority=e,this._canonicalA
           '<span class="badge badge-' + escapeHtml(EMAK.rules.ticketStatusKey(ticket.status)) + '">' + escapeHtml(ticket.status || '') + '</span>' +
           '<span class="tk-meta">' + escapeHtml(ticket.serviceType || '') + '</span>' +
           '<span class="tk-meta">' + escapeHtml(fmtDate(ticket.createdAt)) + '</span>' +
-          '<span class="tk-meta">' + escapeHtml(ticket.technicianName || t('it.unassigned')) + '</span>' +
+          '<span class="tk-meta">' + escapeHtml(ticket.assignedName || ticket.technicianName || t('it.unassigned')) + '</span>' +
         '</div>' +
         '<div class="u-grid-2" style="margin-bottom:16px">' +
           field(t('it.employeeName'), ticket.employeeName) +
@@ -4383,7 +4604,7 @@ class En{constructor(e,t,r,n,o,i,a,s){this.canonicalAuthority=e,this._canonicalA
           field(t('it.assetId'), ticket.assetId) +
           field(t('it.assetType'), ticket.assetType) +
           field(t('it.serviceType'), ticket.serviceType) +
-          field(t('it.technician'), ticket.technicianName || t('it.unassigned')) +
+          field(t('it.technician'), ticket.assignedName || ticket.technicianName || t('it.unassigned')) +
           field(t('it.priority'), t('priority.' + EMAK.rules.priorityKey(ticket.priority))) +
           field(t('printer.at'), fmtDate(ticket.createdAt)) +
           field(t('it.status'), ticket.status) +
@@ -4394,8 +4615,10 @@ class En{constructor(e,t,r,n,o,i,a,s){this.canonicalAuthority=e,this._canonicalA
           escapeHtml(ticket.description || '') + '</div></div>' +
         (attachments ? '<div class="u-mb-16"><strong>' + escapeHtml(t('it.attachments')) + ':</strong> ' + attachments + '</div>' : '') +
         (canEdit
-          ? '<div class="form-group"><label for="itTechnicianUpdate">' + escapeHtml(t('it.technician')) + '</label>' +
-              '<select class="form-select" id="itTechnicianUpdate">' + techOptions + '</select></div>' +
+          ? (canAssign
+              ? '<div class="form-group"><label for="itTechnicianUpdate">' + escapeHtml(t('it.technician')) + '</label>' +
+                  '<select class="form-select" id="itTechnicianUpdate">' + techOptions + '</select></div>'
+              : '') +
             '<div class="form-group"><label for="itStatusUpdate">' + escapeHtml(t('it.status')) + '</label>' +
               '<select class="form-select" id="itStatusUpdate">' + statusOptions + '</select></div>' +
             '<div class="form-group"><label for="itTechNotes">' + escapeHtml(t('req.notes')) + '</label>' +
@@ -4407,7 +4630,9 @@ class En{constructor(e,t,r,n,o,i,a,s){this.canonicalAuthority=e,this._canonicalA
       '</div>' +
       '<div class="modal-footer">' +
         '<button class="btn btn-secondary" data-action="closeModal">' + escapeHtml(t('common.close')) + '</button>' +
-        '<button class="btn btn-primary" data-action="printItTicket" data-id="' + escapeHtml(ticket.id) + '">🖨️ ' + escapeHtml(t('common.print')) + '</button>' +
+        (Permissions.canUseIso()
+          ? '<button class="btn btn-primary" data-action="printItTicket" data-id="' + escapeHtml(ticket.id) + '">🖨️ ' + escapeHtml('طباعة الفورم') + '</button>'
+          : '') +
       '</div>',
       { size: 'lg' }
     );
@@ -4425,8 +4650,8 @@ class En{constructor(e,t,r,n,o,i,a,s){this.canonicalAuthority=e,this._canonicalA
     const note = noteEl ? noteEl.value.trim() : '';
     const patch = {};
     if (nextStatus && nextStatus !== ticket.status) patch.status = nextStatus;
-    const techEl = qs('#itTechnicianUpdate');
-    if (techEl && techEl.value !== (ticket.technician || '')) {
+    const techEl = Permissions.canAssignTicket() ? qs('#itTechnicianUpdate') : null;
+    if (techEl && techEl.value !== ((ticket.assignedTo || ticket.technician) || '')) {
       patch.technician = techEl.value;
       const picked = (await EMAK.API.accounts.list()).find(a => a.username === techEl.value);
       patch.technicianName = picked ? picked.name : '';
@@ -4804,40 +5029,140 @@ class En{constructor(e,t,r,n,o,i,a,s){this.canonicalAuthority=e,this._canonicalA
 
   /* ================================= ISO =================================== */
 
+  /* running helpdesk serial per year: the form's own convention (00012 - 2026),
+     not the internal ticket id. ISO_SERIAL_START is the only number to change
+     when the year's first serial is agreed. */
+  var ISO_SERIAL_START = 1;        /* first serial of ISO_SERIAL_START_YEAR */
+  var ISO_SERIAL_START_YEAR = 2027; /* the official series starts with this year */
+  async function withIsoNo (ticket) {
+    try {
+      var all = await EMAK.API.tickets.list();
+      var year = new Date(ticket.createdAt).getFullYear();
+      var same = (all || []).filter(function (t) { return new Date(t.createdAt).getFullYear() === year; })
+        .sort(function (a, b) {
+          var d = new Date(a.createdAt) - new Date(b.createdAt);
+          return d !== 0 ? d : (Number(a.id) - Number(b.id));
+        });
+      var idx = -1;
+      for (var i = 0; i < same.length; i++) { if (String(same[i].id) === String(ticket.id)) { idx = i; break; } }
+      var n = ISO_SERIAL_START + (idx < 0 ? same.length : idx);
+      /* years before the official series start print a clearly temporary number
+         so they can never collide with the official one */
+      var tmp = year < ISO_SERIAL_START_YEAR ? 'T-' : '';
+      ticket.isoNo = tmp + ('00000' + n).slice(-5) + ' - ' + year;
+    } catch (e) {
+      var y = new Date(ticket.createdAt).getFullYear();
+      ticket.isoNo = (y < ISO_SERIAL_START_YEAR ? 'T-' : '') + ('00000' + ticket.id).slice(-5) + ' - ' + y;
+    }
+    return ticket;
+  }
+
+  /* the official EMAK helpdesk form (IMS Ref EMAK-IT-PR01-F06, Rev 00) — the
+     printed sheet is plain black on white and keeps the template's order */
   function buildIsoHtml (ticket) {
-    const date = new Date(ticket.createdAt);
-    const row = (a, b, c, d) => '<tr><td><strong>' + a + ':</strong></td><td>' + escapeHtml(b || '—') + '</td>' +
-      (c ? '<td><strong>' + c + ':</strong></td><td>' + escapeHtml(d || '—') + '</td>' : '<td colspan="2"></td>') + '</tr>';
-    return '<div class="iso-page" id="isoPrintable">' +
-        '<table class="iso-table"><tr>' +
-          '<td style="width:20%;text-align:center"><img src="data:image/png;base64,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" alt="EMAK" style="max-width:90px"></td>' +
-          '<td style="width:60%;text-align:center"><div class="iso-title">IT SUPPORT REQUEST FORM</div></td>' +
-          '<td style="width:20%;text-align:center"><div class="iso-no">NO.<br>' + escapeHtml(ticket.id) + '</div></td>' +
+    var d = new Date(ticket.createdAt || Date.now());
+    var pad = function (n) { return String(n).length < 2 ? '0' + n : String(n); };
+    var dated = pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + '/' + d.getFullYear();
+    var year = d.getFullYear();
+    var type = String(ticket.serviceType || ticket.type || '').toLowerCase();
+    function cb (label, on, extra) {
+      return '<span class="hd-ck">' + (on ? '&#9746;' : '&#9744;') + '</span> ' + label + (extra || '');
+    }
+    var isHw = /laptop|desktop|computer|hardware|monitor|ups|peripheral|accessor/.test(type);
+    var isPr = /printer|copier|plotter|printing/.test(type);
+    var isSw = /software|program/.test(type);
+    var isEm = /email|mail/.test(type);
+    var isNet = /network|switch|router|access point|repeater|firewall|nas|server/.test(type);
+    var isInet = /internet/.test(type);
+    var no = ticket.isoNo || (('00000' + ticket.id).slice(-5) + ' - ' + year);
+    var dept = ticket.locationName || ticket.department || '';
+    var contact = ticket.mobilePhone || '';
+    var line = function (w) { return '<span class="hd-line" style="min-width:' + w + '"></span>'; };
+
+    return '<div class="hd-sheet" dir="ltr" style="direction:ltr;text-align:left">' +
+      '<table class="hd-head"><tr>' +
+        '<td class="hd-logo">' + (window.EMAK_LOGO_DATA ? '<img src="' + window.EMAK_LOGO_DATA + '" alt="EMAK" style="height:30pt">' : '<div class="hd-logo-txt">EMAK<br><small>Contracting Co.</small></div>') + '</td>' +
+        '<td class="hd-head-title">Helpdesk Form</td>' +
+        '<td class="hd-ims">' +
+          '<div>IMS Ref.: EMAK-IT-PR01-F06</div>' +
+          '<div>Rev.: 00</div>' +
+          '<div>Issue Date: 01/04/2024</div>' +
+          '<div>Page 1 of 1</div>' +
+        '</td>' +
+      '</tr></table>' +
+
+      '<div class="hd-body">' +
+        '<table class="hd-titlebar"><tr>' +
+          '<td class="hd-big">Helpdesk Form</td>' +
+          '<td class="hd-no"><span>Helpdesk No.</span><span class="hd-nobox">' + escapeHtml(no) + '</span></td>' +
         '</tr></table>' +
-        '<table class="iso-table">' +
-          '<tr><td><strong>Date:</strong></td><td>' + escapeHtml(date.toLocaleDateString('en-GB')) + '</td>' +
-            '<td><strong>Time:</strong></td><td>' + escapeHtml(date.toLocaleTimeString('en-GB')) + '</td></tr>' +
-          row('Employee', ticket.employeeName, 'Employee ID', ticket.employeeId) +
-          row('Department', ticket.department, 'Section', ticket.section) +
-          row('Mobile', ticket.mobilePhone, 'Email', ticket.email) +
-          row('Asset ID', ticket.assetId, 'Asset Type', ticket.assetType) +
-          row('Service', ticket.serviceType, 'Priority', ticket.priority) +
-          row('Technician', ticket.technicianName || '—', 'Status', ticket.status) +
+
+        '<div class="hd-sec">Requester Details:</div>' +
+        '<table class="hd-fields">' +
+          '<tr>' +
+            '<td class="lbl">Emp. ID:</td><td class="val">' + escapeHtml(ticket.employeeId || '') + '</td>' +
+            '<td class="lbl lbl-right">Dated:</td><td class="val val-short">' + escapeHtml(dated) + '</td>' +
+          '</tr>' +
+          '<tr>' +
+            '<td class="lbl">Name:</td><td class="val">' + escapeHtml(ticket.employeeName || '') + '</td>' +
+            '<td class="lbl">Dept./Proj.:</td><td class="val">' + escapeHtml(dept) + '</td>' +
+            '<td class="lbl">Contact No.:</td><td class="val val-short">' + escapeHtml(contact) + '</td>' +
+          '</tr>' +
         '</table>' +
-        '<table class="iso-table"><tr><td><strong>Description:</strong>' +
-          '<div style="min-height:80pt;padding:8pt;border:1pt dashed #ccc;margin-top:5pt;white-space:pre-wrap">' +
-          escapeHtml(ticket.description || '') + '</div></td></tr></table>' +
-        '<table class="iso-table"><tr>' +
-          '<td style="width:50%"><strong>Notes:</strong><div style="min-height:60pt;padding:8pt;border:1pt dashed #ccc;margin-top:5pt">' +
-            (ticket.notes || []).map(n => '<div>' + escapeHtml(n.text) + ' <small>(' + escapeHtml(n.by) + ')</small></div>').join('') +
-          '</div></td>' +
-          '<td style="width:50%"><strong>Status:</strong><div style="margin-top:5pt">' + escapeHtml(ticket.status) + '</div></td>' +
+
+        '<table class="hd-checks">' +
+          '<tr>' +
+            '<td class="c1">' + cb('Transfer Equip', false) + '</td>' +
+            '<td class="c2" colspan="2">To: ' + line('150pt') + '</td>' +
+          '</tr>' +
+          '<tr>' +
+            '<td class="c1">From: ' + line('90pt') + '</td>' +
+            '<td class="c2" colspan="2"></td>' +
+          '</tr>' +
+          '<tr><td class="c1" colspan="3">' + cb('New Project Site Implementation', false) + '</td></tr>' +
+          '<tr>' +
+            '<td class="c1">' + cb('Hardware', isHw) + '</td>' +
+            '<td class="c2">' + cb('Printer', isPr) + '</td>' +
+            '<td class="c3">' + cb('Software', isSw) + '</td>' +
+          '</tr>' +
+          '<tr>' +
+            '<td class="c1">' + cb('Email', isEm) + '</td>' +
+            '<td class="c2">' + cb('Internet Connection', isInet) + '</td>' +
+            '<td class="c3">' + cb('Network Connection', isNet) + '</td>' +
+          '</tr>' +
+        '</table>' +
+
+        '<div class="hd-box hd-details"><div class="hd-boxttl">Details:</div>' +
+          '<div class="hd-boxtxt">' + escapeHtml(ticket.description || '') + '</div></div>' +
+        '<div class="hd-box hd-reason"><div class="hd-boxttl">Reason (if any):</div>' +
+          '<div class="hd-boxtxt"></div></div>' +
+
+        '<table class="hd-signs"><tr>' +
+          '<td>' + line('200pt') + '<div class="hd-sig-lbl">Requester Signature</div></td>' +
+          '<td>' + line('200pt') + '<div class="hd-sig-lbl">Dept./Proj. Manager Signature</div></td>' +
         '</tr></table>' +
-        '<div style="margin-top:40px;display:flex;justify-content:space-between">' +
-          '<div style="text-align:center;width:200px;padding-top:50px;border-top:1px solid #333">Employee Signature</div>' +
-          '<div style="text-align:center;width:200px;padding-top:50px;border-top:1px solid #333">IT Technician Signature</div>' +
-          '<div style="text-align:center;width:200px;padding-top:50px;border-top:1px solid #333">IT Manager Signature</div>' +
-        '</div></div>';
+
+        '<div class="hd-band">IT Department Use Only</div>' +
+
+        '<table class="hd-ituse"><tr>' +
+          '<td class="lbl">Task undertaken by:</td><td class="val">' + line('120pt') + '</td>' +
+          '<td class="lbl">Assign Date</td><td class="val val-short">' + line('18pt') + ' / ' + line('18pt') + ' / ' + line('26pt') + '</td>' +
+        '</tr></table>' +
+
+        '<table class="hd-comments"><tr>' +
+          '<td class="hd-comments-main"><div class="hd-boxttl">Comments:</div></td>' +
+          '<td class="hd-cost"><div class="hd-boxttl">Approximate Cost:<br><small>(If any)</small></div></td>' +
+        '</tr></table>' +
+
+        '<div class="hd-box hd-reco"><div class="hd-boxttl">Recommendations:</div></div>' +
+
+        '<table class="hd-foot"><tr>' +
+          '<td></td>' +
+          '<td class="hd-foot-sign">' + line('200pt') + '<div class="hd-sig-lbl">Requester Signature</div>' +
+            '<div class="hd-note">*All Problems have been resolved.</div></td>' +
+        '</tr></table>' +
+      '</div>' +
+    '</div>';
   }
 
   async function renderIso (root) {
@@ -4866,8 +5191,8 @@ class En{constructor(e,t,r,n,o,i,a,s){this.canonicalAuthority=e,this._canonicalA
     if (!select || !host) return;
     if (!select.value) { host.innerHTML = ''; return; }
     const tickets = await EMAK.API.tickets.list();
-    const ticket = tickets.find(x => x.id === select.value);
-    host.innerHTML = ticket ? buildIsoHtml(ticket) : '';
+    const found = tickets.find(x => x.id === select.value);
+    host.innerHTML = found ? buildIsoHtml(await withIsoNo(found)) : '';
   }
 
   async function printTicket (id) {
@@ -4876,15 +5201,59 @@ class En{constructor(e,t,r,n,o,i,a,s){this.canonicalAuthority=e,this._canonicalA
     const win = window.open('', '_blank');
     if (!win) { EMAK.Toast.error(t('msg.error')); return; }
     const tickets = await EMAK.API.tickets.list();
-    const ticket = tickets.find(x => x.id === id);
-    if (!ticket) { win.close(); return; }
+    const found = tickets.find(x => x.id === id);
+    if (!found) { win.close(); return; }
+    const ticket = await withIsoNo(found);
     win.document.write('<!DOCTYPE html><html><head><meta charset="utf-8"><title>' + escapeHtml(ticket.id) + '</title>' +
-      '<style>body{font-family:Arial;margin:20px;direction:ltr}' +
-      '.iso-page{border:1.5pt solid #000;padding:20pt}' +
-      '.iso-table{border-collapse:collapse;width:100%;margin-bottom:8pt}' +
-      '.iso-table td{border:1pt solid #000;padding:6pt}' +
-      '.iso-title{font-family:"Arial Black";font-size:18pt;font-weight:900;text-align:center}' +
-      '.iso-no{border:2pt solid #C00000;padding:4pt;font-size:12pt;font-weight:bold;text-align:center}</style></head><body>' +
+      '<style>@page{size:A4;margin:10mm}' +
+      'html,body{margin:0;padding:0;background:#fff;color:#000;font-family:Arial,Helvetica,sans-serif;direction:ltr}' +
+      '.hd-sheet{width:190mm;margin:0 auto;font-size:8.6pt;color:#000;direction:ltr;text-align:left}' +
+      '.hd-sheet table,.hd-sheet td,.hd-sheet th,.hd-sheet div{direction:ltr}' +
+      '.hd-sheet .lbl,.hd-sheet .val,.hd-sheet .hd-fields .lbl-right{text-align:left}' +
+      '.hd-head{width:100%;border-collapse:collapse;border:1.2pt solid #000}' +
+      '.hd-head td{border:1pt solid #000;padding:4pt 6pt;vertical-align:middle}' +
+      '.hd-logo{width:33%;text-align:center}' +
+      '.hd-logo-txt{font-weight:900;font-size:13pt;line-height:1.1}' +
+      '.hd-head-title{width:37%;text-align:center;font-weight:700;font-size:12pt}' +
+      '.hd-ims{width:30%;font-size:7.6pt;line-height:1.45}' +
+      '.hd-body{border:1pt solid #000;border-top:0;padding:6pt 8pt 8pt}' +
+      '.hd-titlebar{width:100%;border-collapse:collapse;margin-bottom:2pt}' +
+      '.hd-big{font-family:"Arial Black",Arial;font-size:16pt;font-weight:900}' +
+      '.hd-no{text-align:right;white-space:nowrap;font-size:8.4pt}' +
+      '.hd-nobox{display:inline-block;border:1.2pt solid #000;padding:2pt 8pt;margin-inline-start:6pt;font-weight:700}' +
+      '.hd-sec{font-weight:700;font-size:8.8pt;margin:2pt 0 3pt}' +
+      '.hd-fields{width:100%;border-collapse:collapse;margin-bottom:5pt}' +
+      '.hd-fields td{padding:1.5pt 3pt;font-size:8.6pt}' +
+      '.hd-fields .lbl{width:1%;white-space:nowrap}' +
+      '.hd-fields .val{border-bottom:1pt solid #000;min-width:70pt}' +
+      '.hd-fields .val-short{min-width:52pt}' +
+      '.hd-fields .lbl-right{text-align:right}' +
+      '.hd-checks{width:100%;border-collapse:collapse;margin:4pt 0 6pt}' +
+      '.hd-checks td{padding:2pt 3pt;font-size:8.6pt;vertical-align:top}' +
+      '.hd-checks .c1{width:36%}.hd-checks .c2{width:32%}.hd-checks .c3{width:32%}' +
+      '.hd-ck{font-size:10pt}' +
+      '.hd-line{display:inline-block;border-bottom:1pt solid #000;height:9pt}' +
+      '.hd-box{border:1pt solid #000;padding:3pt 5pt;margin-bottom:6pt}' +
+      '.hd-details{min-height:52pt}.hd-reason{min-height:30pt}.hd-reco{min-height:34pt}' +
+      '.hd-boxttl{font-weight:700;font-size:8.4pt}' +
+      '.hd-boxtxt{white-space:pre-wrap;line-height:1.35;padding-top:2pt}' +
+      '.hd-signs{width:100%;border-collapse:collapse;margin:2pt 0 6pt}' +
+      '.hd-signs td{width:50%;text-align:center;padding-top:2pt}' +
+      '.hd-sig-lbl{font-size:8.2pt;padding-top:2pt}' +
+      '.hd-band{background:#e6e6e6;border:1pt solid #000;text-align:center;font-weight:700;padding:2pt;margin-bottom:5pt}' +
+      '.hd-ituse{width:100%;border-collapse:collapse;margin-bottom:5pt}' +
+      '.hd-ituse td{padding:1.5pt 3pt;font-size:8.4pt}' +
+      '.hd-ituse .lbl{white-space:nowrap;width:1%}' +
+      '.hd-comments{width:100%;border-collapse:collapse;margin-bottom:6pt}' +
+      '.hd-comments td{border:1pt solid #000;padding:3pt 5pt;vertical-align:top}' +
+      '.hd-comments-main{height:56pt;width:74%}' +
+      '.hd-cost{width:26%;text-align:center}' +
+      '.hd-foot{width:100%;border-collapse:collapse;margin-top:4pt}' +
+      '.hd-foot-sign{text-align:center;width:45%}' +
+      '.hd-note{font-size:7.6pt;padding-top:2pt}' +
+      '@media print{.hd-sheet{width:auto}body{-webkit-print-color-adjust:exact;print-color-adjust:exact}}' +
+      '</style></head><body>' +
+      
       buildIsoHtml(ticket) + '</body></html>');
     win.document.close();
     setTimeout(function () { win.print(); }, 300);
@@ -5406,6 +5775,12 @@ class En{constructor(e,t,r,n,o,i,a,s){this.canonicalAuthority=e,this._canonicalA
       { key:'id', label:t('printer.code'), className:'mono ltr', text: p => p.id },
       { key:'model', label:t('printer.model'), text: p => p.brand + ' ' + p.model,
         render: p => escapeHtml(p.brand) + ' ' + escapeHtml(p.model) },
+      { key:'serial', label:t('printer.serial'), className:'mono ltr',
+        text: p => p.serial || p.SerialNumber || p.SerialNo || p.SN || '',
+        render: p => {
+          var v = p.serial || p.SerialNumber || p.SerialNo || p.SN || '';
+          return v ? escapeHtml(v) : '<span style="opacity:.45">—</span>';
+        } },
       { key:'locationId', label:t('printer.location'), text: p => locationMap[p.locationId] || p.locationId,
         render: p => escapeHtml(locationMap[p.locationId] || p.locationId) },
       { key:'type', label:t('printer.type'), text: p => t('printer.type.' + p.type),
@@ -5437,7 +5812,7 @@ class En{constructor(e,t,r,n,o,i,a,s){this.canonicalAuthority=e,this._canonicalA
     const view = EMAK.views.printers;
     if (!view || !view.table) return;
     const query = (qs('#prnSearch') && qs('#prnSearch').value) || '';
-    const rows = EMAK.rules.searchRows(view.all || [], query, ['id', 'model', 'brand', 'locationId']);
+    const rows = EMAK.rules.searchRows(view.all || [], query, ['id', 'code', 'model', 'brand', 'locationId', 'serial', 'SerialNumber', 'SerialNo', 'barcode', 'Barcode']);
     view.table.setRows(rows);
   }
 
@@ -5481,6 +5856,8 @@ class En{constructor(e,t,r,n,o,i,a,s){this.canonicalAuthority=e,this._canonicalA
         '<div class="u-grid-2" style="margin-bottom:16px">' +
           '<div><strong>' + escapeHtml(t('printer.model')) + ':</strong> ' + escapeHtml(printer.brand) + ' ' + escapeHtml(printer.model) + '</div>' +
           '<div><strong>' + escapeHtml(t('printer.location')) + ':</strong> ' + escapeHtml((location && location.name) || printer.locationId) + '</div>' +
+          '<div><strong>' + escapeHtml(t('printer.serial')) + ':</strong> ' +
+            escapeHtml(printer.serial || printer.SerialNumber || printer.SerialNo || '—') + '</div>' +
           '<div><strong>' + escapeHtml(t('printer.type')) + ':</strong> ' + escapeHtml(t('printer.type.' + printer.type)) + '</div>' +
           '<div><strong>' + escapeHtml(t('printer.requests')) + ':</strong> ' + related.length + '</div>' +
         '</div>' +
@@ -5685,6 +6062,8 @@ class En{constructor(e,t,r,n,o,i,a,s){this.canonicalAuthority=e,this._canonicalA
           : '<span class="badge badge-rejected">' + escapeHtml(t('accounts.disabled')) + '</span>' },
       { key:'actions', label:'', sortable:false, exportable:false,
         render: a => '<div class="u-row" style="gap:6px">' +
+          '<button class="btn btn-sm btn-secondary" data-action="openEmployeeDevices" data-id="' + escapeHtml(a.username) + '" aria-label="' +
+            escapeHtml(t('nav.myDevices')) + '" title="' + escapeHtml(t('nav.myDevices')) + '">🖥️</button>' +
           '<button class="btn btn-sm btn-secondary" data-action="openAccountModal" data-id="' + escapeHtml(a.username) + '" aria-label="' +
             escapeHtml(t('a11y.edit')) + '" title="' + escapeHtml(t('a11y.edit')) + '">✏️</button>' +
           (a.protected ? '' :
@@ -6007,6 +6386,7 @@ class En{constructor(e,t,r,n,o,i,a,s){this.canonicalAuthority=e,this._canonicalA
             '<div><strong>' + escapeHtml(t('accounts.scope')) + ':</strong> ' + escapeHtml(account.scope) + '</div>' +
             '<div><strong>' + escapeHtml(t('accounts.location')) + ':</strong> ' + escapeHtml(account.locationId || '—') + '</div>' +
           '</div>' +
+          '<div style="margin:0 0 18px"><button type="button" class="btn btn-secondary" data-action="openContact">📇 بيانات التواصل (البريد والموبايل)</button></div>' +
           '<h3 style="margin:0 0 12px">' + escapeHtml(t('profile.changePw')) + '</h3>' +
           '<form id="passwordForm" novalidate data-form="password">' +
             '<div class="form-group"><label class="required" for="pwCurrent">' + escapeHtml(t('profile.currentPw')) + '</label>' +
@@ -6166,7 +6546,7 @@ class En{constructor(e,t,r,n,o,i,a,s){this.canonicalAuthority=e,this._canonicalA
 
     applyPermissionsToNav();
 
-    const startRoute = Permissions.isVendor() ? 'requests' : 'home';
+    const startRoute = Permissions.canSeeHome() ? 'home' : 'my-devices';
     const current = Router.parseHash().route;
     Router.navigate(Router.routes[current] ? current : startRoute);
 
@@ -6175,6 +6555,7 @@ class En{constructor(e,t,r,n,o,i,a,s){this.canonicalAuthority=e,this._canonicalA
     EMAK.Toast.success(t('msg.loginOk') + ' ' + displayName);
     logAudit('LOGIN', null, 'User logged in');
     setTimeout(function () { showSupportInstructions(false); }, 600);
+    setTimeout(function () { showContactCapture(false); }, 1600);
   }
 
   /** Hide nav entries (and empty sections) the role may not use. */
@@ -6613,6 +6994,9 @@ class En{constructor(e,t,r,n,o,i,a,s){this.canonicalAuthority=e,this._canonicalA
     /* modals */
     closeModal: () => EMAK.Modal.close(),
     closeSupport: () => { EMAK.Store.prefs.markInstructionsSeen(); EMAK.Modal.close(); },
+    contactLater: () => EMAK.contactLater(),
+    contactSave: () => EMAK.contactSubmit(),
+    openContact: () => EMAK.showContactCapture(true),
     showSupportInstructions: el => showSupportInstructions(el.getAttribute('data-force') === '1'),
 
     /* dashboard */
@@ -6659,6 +7043,8 @@ class En{constructor(e,t,r,n,o,i,a,s){this.canonicalAuthority=e,this._canonicalA
 
     /* admin */
     openAccountModal: el => EMAK.adminActions.openAccountModal(el.getAttribute('data-id')),
+    openEmployeeDevices: el => EMAK.Router.navigate('my-devices', { emp: el.getAttribute('data-id') }),
+    ticketForAsset: el => EMAK.Router.navigate('it-new', { asset: el.getAttribute('data-asset'), type: el.getAttribute('data-type') }),
     toggleAccount: el => EMAK.adminActions.toggleAccount(el.getAttribute('data-id')),
     resetAccountPassword: el => EMAK.adminActions.resetAccountPassword(el.getAttribute('data-id')),
     removeAssignment: el => EMAK.adminActions.removeAssignment(el.getAttribute('data-dept')),
@@ -7615,7 +8001,9 @@ table tbody tr:last-child td{border-bottom:none!important}
     if (patch.ticketStatus) f.RequestStatus = STATUS_TO_SERVER[patch.ticketStatus] || patch.ticketStatus;
     if (patch.assignedTo) f.AssignedTo = String(patch.assignedTo);
     if (patch.assignedName) f.AssignedName = String(patch.assignedName);
-    if (patch.rejectReason) f.RejectedReason = String(patch.rejectReason);
+    if (patch.technician) f.AssignedTo = String(patch.technician);
+    if (patch.technicianName) f.AssignedName = String(patch.technicianName);
+    if (patch.rejectReason) f.RejectReason = String(patch.rejectReason);
     if (patch.description) f.FaultDescription = String(patch.description);
     return f;
   }
@@ -7671,7 +8059,7 @@ table tbody tr:last-child td{border-bottom:none!important}
     return assetsCache;
   }
 
-  async function render (root) {
+  async function render (root, params) {
     var list = TYPES;
     if (isVendor()) list = TYPES.filter(function (t) { return t.v === 'printer'; });
 
@@ -7716,7 +8104,7 @@ table tbody tr:last-child td{border-bottom:none!important}
       return (t && t.dev) || [];
     }
 
-    function draw () {
+    function draw (autoPick) {
       var q = assetEl.value.trim().toLowerCase();
       listEl.innerHTML = '';
       chosen = null;
@@ -7750,13 +8138,33 @@ table tbody tr:last-child td{border-bottom:none!important}
         };
         listEl.appendChild(row);
       });
+      if (autoPick) {
+        var exact = -1;
+        for (var i = 0; i < hits.length; i++) {
+          if (String(hits[i].AssetCode || '') === assetEl.value.trim()) { exact = i; break; }
+        }
+        if (exact < 0 && hits.length === 1) exact = 0;
+        if (exact >= 0 && listEl.children[exact]) listEl.children[exact].click();
+      }
     }
 
-    typeEl.addEventListener('change', draw);
+    typeEl.addEventListener('change', function () { draw(false); });
     var tmr = null;
-    assetEl.addEventListener('input', function () { clearTimeout(tmr); tmr = setTimeout(draw, 180); });
+    assetEl.addEventListener('input', function () { clearTimeout(tmr); tmr = setTimeout(function () { draw(false); }, 180); });
 
-    loadAssets().then(function (rows) { assets = rows || []; });
+    loadAssets().then(function (rows) {
+      assets = rows || [];
+      if (params && params.asset) {
+        var wantType = String(params.type || '');
+        if (wantType) {
+          for (var i = 0; i < typeEl.options.length; i++) {
+            if (typeEl.options[i].value === wantType) { typeEl.selectedIndex = i; break; }
+          }
+        }
+        assetEl.value = String(params.asset);
+        draw(true);
+      }
+    });
 
     document.getElementById('ticketForm').addEventListener('submit', async function (ev) {
       ev.preventDefault();
@@ -7793,6 +8201,167 @@ table tbody tr:last-child td{border-bottom:none!important}
   }
 
   EMAK.views.itNew = { render: render };
+})();
+</script>
+<style id="devCardsCss">
+.dev-card{background:var(--pd-card,#fff);border:1px solid var(--pd-border,#e3e6ea);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:10px}
+.dev-top{display:flex;gap:10px;align-items:center}
+.dev-ico{font-size:1.5rem;line-height:1}
+.dev-name{font-weight:700;font-size:.95rem;line-height:1.3}
+.dev-type{font-size:.78rem;color:var(--pd-muted,#6b7280)}
+.dev-rows{display:flex;flex-direction:column;gap:6px;font-size:.85rem}
+.dev-row{display:flex;justify-content:space-between;gap:10px;border-top:1px dashed var(--pd-border,#e3e6ea);padding-top:6px}
+.dev-row>span{color:var(--pd-muted,#6b7280)}
+.dev-row>b{font-weight:600;text-align:end}
+.dev-btn{margin-top:auto}
+.dev-empty{grid-column:1/-1;text-align:center;padding:28px 12px;opacity:.85}
+.dev-empty .ico{font-size:2rem;display:block;margin-bottom:8px}
+@media(max-width:600px){.dev-row{flex-direction:column;gap:2px}.dev-row>b{text-align:start}}
+</style>
+<script>
+/* ============================================================================
+   my devices — build v9.7
+   Each employee sees the assets recorded against their own employee number in
+   EMAK_Assets (HolderCode). IT/admin can open the same view for any employee.
+   ========================================================================== */
+(function () {
+  'use strict';
+  if (!window.EMAK || !EMAK.views) return;
+
+  function lang () { return (window.EMAK && EMAK.state && EMAK.state.lang) === 'en' ? 'en' : 'ar'; }
+  function L (ar, en) { return lang() === 'en' ? en : ar; }
+  function esc (v) { return window.EMAK.dom.escapeHtml(v); }
+
+  var SERVICE = {
+    'laptop': 'laptop',
+    'desktop': 'computer', 'monitor': 'computer', 'accessories': 'computer',
+    'printer': 'printer', 'copier': 'printer', 'plotter': 'printer',
+    'router': 'network', 'switch': 'network', 'access point': 'network', 'repeater': 'network',
+    'firewall': 'network', 'nas': 'network', 'server': 'network',
+    'phone/tablet': 'other', 'ups': 'other', 'other': 'other'
+  };
+  var ICONS = {
+    'laptop': '💻', 'desktop': '🖥️', 'monitor': '🖥️', 'printer': '🖨️', 'copier': '🖨️', 'plotter': '🖨️',
+    'router': '📶', 'switch': '📶', 'access point': '📶', 'repeater': '📶', 'firewall': '🛡️',
+    'nas': '🗄️', 'server': '🗄️', 'ups': '🔋', 'phone/tablet': '📱', 'accessories': '🖱️'
+  };
+  function key (v) { return String(v || '').trim().toLowerCase(); }
+  function iconFor (t) { return ICONS[key(t)] || '📦'; }
+  function serviceFor (t) { return SERVICE[key(t)] || 'other'; }
+
+  function card (a) {
+    var type = a.DeviceTypeAR || a.DeviceTypeEN || '';
+    var rows = '';
+    rows += '<div class="dev-row"><span>' + esc(L('كود الأصل', 'Asset code')) + '</span><b class="mono ltr">' + esc(a.AssetCode || a.Title || '') + '</b></div>';
+    var serial = a.SerialNumber || a.SerialNo || a.Serial || a.SN || a.IMEI || '';
+    rows += '<div class="dev-row"><span>' + esc(L('السيريال', 'Serial')) + '</span><b class="mono ltr">' + (serial ? esc(serial) : '—') + '</b></div>';
+    if (a.ProjectName) rows += '<div class="dev-row"><span>' + esc(L('الموقع', 'Location')) + '</span><b>' + esc(a.ProjectName) + '</b></div>';
+    if (a.LastReceived) rows += '<div class="dev-row"><span>' + esc(L('تاريخ التسليم', 'Delivered')) + '</span><b class="ltr">' + esc(String(a.LastReceived).slice(0, 10)) + '</b></div>';
+    return '<div class="dev-card">' +
+      '<div class="dev-top"><span class="dev-ico" aria-hidden="true">' + iconFor(a.DeviceTypeEN) + '</span>' +
+        '<div><div class="dev-name">' + esc(a.DeviceName || '') + '</div>' +
+        '<div class="dev-type">' + esc(type) + '</div></div></div>' +
+      '<div class="dev-rows">' + rows + '</div>' +
+      '<button class="btn btn-primary btn-sm dev-btn" data-action="ticketForAsset" data-asset="' + esc(a.AssetCode || a.Title || '') +
+        '" data-type="' + esc(serviceFor(a.DeviceTypeEN)) + '">🎫 ' + esc(L('تذكرة على الجهاز', 'Ticket for this device')) + '</button>' +
+      '</div>';
+  }
+
+  async function render (root, params) {
+    var u = (EMAK.state && EMAK.state.user) || {};
+    var myCode = String(u.employeeId || '');
+    var canSeeOthers = (EMAK.Permissions && EMAK.Permissions.canManageAccounts) ? EMAK.Permissions.canManageAccounts() : false;
+    var emp = params && params.emp ? String(params.emp) : '';
+    if (emp && !canSeeOthers && emp !== myCode) emp = '';
+    var target = emp || myCode;
+    var isOther = !!emp && emp !== myCode;
+
+    var title = isOther ? L('أجهزة الموظف ', 'Devices of employee ') + emp : L('أجهزتي', 'My devices');
+
+    root.innerHTML = '<div class="card">' +
+        '<div class="card-header">🖥️ <span id="devTitle">' + esc(title) + '</span>' +
+          '<span class="badge" id="devCount" style="margin-inline-start:auto" hidden></span></div>' +
+        '<div class="card-body"><div id="devGrid" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px">' +
+          '<div style="opacity:.7;font-size:.9rem">' + esc(L('جاري التحميل…', 'Loading…')) + '</div>' +
+        '</div></div></div>';
+
+    var grid = document.getElementById('devGrid');
+    var countEl = document.getElementById('devCount');
+    var titleEl = document.getElementById('devTitle');
+
+    if (isOther) {
+      try {
+        var accounts = await EMAK.API.accounts.list();
+        var acc = accounts.filter(function (x) { return String(x.username) === emp; })[0];
+        if (acc && acc.name && titleEl) titleEl.textContent = title + ' — ' + acc.name;
+      } catch (e) {}
+    }
+
+    var rows;
+    try {
+      rows = await window.emakData('assets');
+    } catch (e) {
+      grid.innerHTML = '<div class="dev-empty"><span class="ico">⚠️</span><div>' +
+        esc(L('تعذر تحميل الأجهزة — حاول تاني', 'Could not load the devices — please try again')) + '</div>' +
+        '<div style="margin-top:10px"><button class="btn btn-secondary btn-sm" data-action="reloadRoute">' +
+        esc(L('إعادة المحاولة', 'Retry')) + '</button></div></div>';
+      return;
+    }
+
+    var mine = (rows || []).filter(function (a) {
+      return String(a.HolderCode || '').trim() === target && String(a.HolderType || '').trim() !== 'عهدة مشروع';
+    }).sort(function (x, y) {
+      return String(y.LastReceived || '').localeCompare(String(x.LastReceived || ''));
+    });
+
+    if (countEl) {
+      if (mine.length) {
+        countEl.hidden = false;
+        countEl.textContent = lang() === 'en'
+          ? mine.length + (mine.length === 1 ? ' device' : ' devices')
+          : mine.length + ' جهاز';
+      } else { countEl.hidden = true; }
+    }
+
+    if (!mine.length) {
+      grid.innerHTML = '<div class="dev-empty"><span class="ico">📦</span><div>' +
+        esc(isOther
+          ? L('مفيش أجهزة مسجلة على رقم الموظف ده', 'No devices are recorded for this employee number')
+          : L('مفيش أجهزة مسجلة على رقمك الوظيفي — كلّم الـIT لو ده مش صح', 'No devices are recorded on your employee number — tell IT if that is not right')) +
+        '</div></div>';
+      return;
+    }
+
+    function paint (list) {
+      grid.innerHTML = list.length
+        ? list.map(card).join('')
+        : '<div class="dev-empty"><span class="ico">🔍</span><div>' +
+          esc(L('مفيش جهاز مطابق للبحث', 'No device matches the search')) + '</div></div>';
+    }
+    paint(mine);
+
+    if (mine.length > 1 && grid.parentNode) {
+      var bar = document.createElement('div');
+      bar.style.marginBottom = '12px';
+      bar.innerHTML = '<input id="devSearch" class="form-control" type="search" autocomplete="off" placeholder="' +
+        esc(L('دوّر بكود الأصل أو السيريال أو الباركود أو اسم الجهاز', 'Search by asset code, serial, barcode or device name')) + '">';
+      grid.parentNode.insertBefore(bar, grid);
+      var box = document.getElementById('devSearch');
+      if (box) {
+        box.addEventListener('input', function () {
+          var q = box.value.trim().toLowerCase();
+          if (!q) { paint(mine); return; }
+          paint(mine.filter(function (a) {
+            return [a.AssetCode, a.Title, a.Barcode, a.DeviceName, a.DeviceTypeAR, a.DeviceTypeEN,
+                    a.SerialNumber, a.SerialNo, a.Serial, a.SN, a.IMEI, a.ProjectName]
+              .some(function (v) { return String(v || '').toLowerCase().indexOf(q) >= 0; });
+          }));
+        });
+      }
+    }
+  }
+
+  EMAK.views.myDevices = { render: render };
 })();
 </script>
 <script src="/vendor/chart.umd.min.js"></script>
@@ -7949,18 +8518,18 @@ table tbody tr:last-child td{border-bottom:none!important}
     const accounts = await EMAK.API.accounts.list();
     const techs = accounts.filter(function (a) { return a.role === 'technician' || a.pdRole === 'it'; });
     const open = tickets.filter(function (tk) { return DONE.indexOf(String(tk.status || '')) < 0; });
-    const un = open.filter(function (tk) { return !tk.technician; });
-    function count (u) { return open.filter(function (tk) { return tk.technician === u; }).length; }
+    const un = open.filter(function (tk) { return !(tk.assignedTo || tk.technician); });
+    function count (u) { return open.filter(function (tk) { return (tk.assignedTo || tk.technician) === u; }).length; }
     function options (tk) {
       return '<option value="">' + escapeHtml(t('it.unassigned')) + '</option>' + techs.map(function (a) {
-        return '<option value="' + escapeHtml(a.username) + '"' + (tk.technician === a.username ? ' selected' : '') + '>' + escapeHtml(a.name) + '</option>';
+        return '<option value="' + escapeHtml(a.username) + '"' + ((tk.assignedTo || tk.technician) === a.username ? ' selected' : '') + '>' + escapeHtml(a.name) + '</option>';
       }).join('');
     }
     function row (tk) {
       return '<tr><td class="mono ltr">' + escapeHtml(tk.id) + '</td>' +
         '<td>' + escapeHtml(tk.employeeName || '') + '</td>' +
         '<td>' + escapeHtml(tk.type || '') + '</td>' +
-        '<td>' + (tk.technician ? escapeHtml(tk.technicianName || tk.technician) : '—') + '</td>' +
+        '<td>' + ((tk.assignedTo || tk.technician) ? escapeHtml(tk.assignedName || tk.technicianName || tk.assignedTo || tk.technician) : '—') + '</td>' +
         '<td><select class="form-select form-select-sm" data-assign-for="' + escapeHtml(tk.id) + '">' + options(tk) + '</select></td>' +
         '<td><button class="btn btn-sm btn-primary" data-assign-save="' + escapeHtml(tk.id) + '">' + escapeHtml(t('assign.assign')) + '</button></td></tr>';
     }
@@ -7996,6 +8565,135 @@ table tbody tr:last-child td{border-bottom:none!important}
     });
   } };
 })(EMAK);
+</script>
+<script>
+/* ============================================================================
+   notifications — build v9.13
+   The bell is derived from the live ticket list, so it works for every role and
+   on every device: nothing is stored on the server and nothing can drift.
+   ========================================================================== */
+(function () {
+  'use strict';
+  if (!window.EMAK || !EMAK.Notifications) return;
+
+  var KEY = 'emak_seen_tickets';
+  function seen () { try { return JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) { return {}; } }
+  function saveSeen (m) { try { localStorage.setItem(KEY, JSON.stringify(m)); } catch (e) {} }
+  function kind () { return (EMAK.Permissions && EMAK.Permissions.roleKind) ? EMAK.Permissions.roleKind() : 'employee'; }
+  function me () { return String((EMAK.state.user || {}).username || ''); }
+  function esc (v) { return EMAK.dom.escapeHtml(v); }
+  function L (ar, en) { return (EMAK.state.lang === 'en') ? en : ar; }
+
+  async function feed () {
+    var tickets = [];
+    try { tickets = await EMAK.API.tickets.list(); } catch (e) { tickets = []; }
+    var k = kind(), user = me(), items = [];
+    (tickets || []).forEach(function (tk) {
+      var assigned = String(tk.assignedTo || '') === user;
+      var mine = String(tk.createdBy || '') === user;
+      var status = String(tk.status || '');
+      if (k === 'admin') {
+        if (status === 'جديد') items.push({ id: String(tk.id), tk: tk, label: L('تذكرة جديدة بانتظار الإسناد', 'New ticket waiting for assignment') });
+      } else if (k === 'tech') {
+        if (assigned && status !== 'مكتمل') items.push({ id: String(tk.id), tk: tk, label: L('تذكرة مسندة إليك', 'Assigned to you') });
+        else if (!tk.assignedTo && status === 'جديد') items.push({ id: String(tk.id), tk: tk, label: L('تذكرة غير مسندة', 'Unassigned ticket') });
+      } else if (mine) {
+        if (status !== 'جديد') items.push({ id: String(tk.id), tk: tk, label: L('تحديث على تذكرتك', 'Update on your ticket') });
+      }
+    });
+    return items;
+  }
+
+  async function unreadCount () {
+    var items = await feed(), sn = seen(), n = 0;
+    items.forEach(function (it) { if (sn[it.id] !== String(it.tk.status)) n++; });
+    return n;
+  }
+
+  async function refreshBadge () {
+    var b = document.getElementById('notifBadge');
+    if (!b) return;
+    var n = 0;
+    try { n = await unreadCount(); } catch (e) { n = 0; }
+    b.textContent = String(n);
+    b.hidden = !n;
+  }
+
+  function row (it, unread) {
+    var tk = it.tk;
+    return '<button type="button" data-bell-ticket="' + esc(it.id) + '" ' +
+      'style="display:block;width:100%;text-align:start;background:' + (unread ? 'var(--pd-bg)' : 'none') + ';border:0;border-bottom:1px solid var(--pd-border);padding:10px;cursor:pointer">' +
+      '<div style="font-weight:700;font-size:.86rem">#' + esc(tk.id) + ' · ' + esc(it.label) + '</div>' +
+      '<div style="font-size:.8rem;opacity:.85;margin-top:3px">' + esc(tk.employeeName || '') + ' — ' + esc(tk.serviceType || tk.type || '') + '</div>' +
+      '<div style="font-size:.75rem;opacity:.65;margin-top:2px">' + esc(tk.status || '') + (unread ? ' · ' + esc(L('جديد', 'new')) : '') + '</div>' +
+      '</button>';
+  }
+
+  function close () {
+    var d = document.getElementById('notifDrawer');
+    var b = document.getElementById('drawerBackdrop');
+    if (d) d.classList.remove('show');
+    if (b) b.classList.remove('show');
+  }
+
+  async function render () {
+    var box = document.getElementById('notifList');
+    if (!box) return;
+    var items = await feed(), sn = seen();
+    if (!items.length) {
+      box.innerHTML = '<div style="padding:24px;text-align:center;opacity:.7">🔔<div style="margin-top:8px">' +
+        esc(L('مفيش إشعارات جديدة', 'No new notifications')) + '</div></div>';
+      return;
+    }
+    box.innerHTML = items.map(function (it) { return row(it, sn[it.id] !== String(it.tk.status)); }).join('');
+    box.querySelectorAll('[data-bell-ticket]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var id = b.getAttribute('data-bell-ticket');
+        close();
+        EMAK.Router.navigate('it-tickets');
+        setTimeout(function () {
+          if (EMAK.itActions && EMAK.itActions.openTicketDetails) EMAK.itActions.openTicketDetails(id);
+        }, 900);
+      });
+    });
+  }
+
+  async function open () {
+    var d = document.getElementById('notifDrawer');
+    var b = document.getElementById('drawerBackdrop');
+    if (!d) return;
+    await render();
+    d.classList.add('show');
+    if (b) b.classList.add('show');
+  }
+
+  async function markAllRead () {
+    var items = await feed(), sn = seen();
+    items.forEach(function (it) { sn[it.id] = String(it.tk.status); });
+    saveSeen(sn);
+    await render();
+    await refreshBadge();
+  }
+
+  async function clearAll () { await markAllRead(); }
+
+  EMAK.Notifications.open = open;
+  EMAK.Notifications.unreadCount = unreadCount;
+  EMAK.Notifications.refreshBadge = refreshBadge;
+  EMAK.Notifications.render = render;
+  EMAK.Notifications.markAllRead = markAllRead;
+  EMAK.Notifications.clearAll = clearAll;
+
+  window.addEventListener('hashchange', function () { setTimeout(refreshBadge, 1500); });
+  setInterval(function () { if (!document.hidden) refreshBadge(); }, 60000);
+  setTimeout(refreshBadge, 2500);
+})();
+</script>
+<script>
+(function () {
+  var img = document.querySelector('.sidebar-brand img');
+  if (img && img.getAttribute('src')) window.EMAK_LOGO_DATA = img.getAttribute('src');
+})();
 </script>
 <script>/* splash v4 approved */
 (function(){var el=document.getElementById("emakSplash");if(!el)return;function hide(){el.classList.add("es-hide");setTimeout(function(){if(el&&el.parentNode)el.parentNode.removeChild(el)},400);}setTimeout(hide,1500);})();</script>
