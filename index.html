@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<!-- build v4.5-msal -->
+<!-- build v4.6-worker -->
 <script>
 /* ===================== SANDBOX-SAFE STORAGE =====================
    SharePoint opens this file in a sandboxed iframe (no allow-same-origin),
@@ -6962,6 +6962,66 @@ class En{constructor(e,t,r,n,o,i,a,s){this.canonicalAuthority=e,this._canonicalA
       pca.setActiveAccount(accs[0]); run();
     }
   }).catch(function () {});
+})();
+</script>
+<script>
+/* ============================================================================
+   login via Cloudflare Worker (optional) — build v4.6
+   ضع لينك الـWorker في EMAK_API بعد النشر. لو فاضي، الدخول التجريبي بيفضل شغال.
+   ========================================================================== */
+(function () {
+  'use strict';
+  window.EMAK_API = window.EMAK_API || '';
+
+  function hex (buf) {
+    return Array.prototype.map.call(new Uint8Array(buf), function (b) { return b.toString(16).padStart(2, '0'); }).join('');
+  }
+
+  async function derive (employeeId, password) {
+    var enc = new TextEncoder();
+    var key = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveBits']);
+    var bits = await crypto.subtle.deriveBits(
+      { name: 'PBKDF2', hash: 'SHA-256', salt: enc.encode('emak-itdesk|' + employeeId), iterations: 120000 },
+      key, 256);
+    return hex(bits);
+  }
+
+  if (!window.EMAK || !EMAK.API || !window.EMAK_API) { return; }
+  var demoLogin = EMAK.API.auth.login;
+
+  EMAK.API.auth.login = async function (username, password, expectVendor) {
+    if (expectVendor) { return demoLogin(username, password, expectVendor); }
+    var base = String(window.EMAK_API).replace(/\/+$/, '');
+    var derived = await derive(username, password);
+    var res = await fetch(base + '/login', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        employeeId: username,
+        derived: derived,
+        clientRequestId: (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()))
+      })
+    });
+    var j = null;
+    try { j = await res.json(); } catch (e) { j = null; }
+    if (!j || !j.ok) {
+      var code = (j && j.error) || ('http_' + res.status);
+      var err = new Error(code);
+      err.code = code;
+      throw err;
+    }
+    try { sessionStorage.setItem('emakToken', j.token); } catch (e) {}
+    return {
+      username: j.employeeId,
+      name: j.name || j.employeeId,
+      employeeId: j.employeeId,
+      role: j.legacyRole || 'user',
+      pdRole: j.role || 'project',
+      scope: j.scope || 'all',
+      locationId: j.locationId || '',
+      temp: j.mustChangePassword === true
+    };
+  };
 })();
 </script>
 </body>
