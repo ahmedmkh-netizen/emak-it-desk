@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<!-- build v5.3-noicon -->
+<!-- build v5.5-noaccounttype -->
 <script>
 /* ===================== SANDBOX-SAFE STORAGE =====================
    SharePoint opens this file in a sandboxed iframe (no allow-same-origin),
@@ -814,36 +814,15 @@ class En{constructor(e,t,r,n,o,i,a,s){this.canonicalAuthority=e,this._canonicalA
       <h2 class="login-title" data-i18n="login.title">الدعم الفني — إيماك</h2>
       <p class="login-subtitle" data-i18n="login.subtitle">إدارة نظم المعلومات — EMAK CONTRACTING Co. S.A.E</p>
 
-      <div class="sso-box">
-                <button type="button" class="sso-btn" id="ssoSignIn">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
-                       stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M12 3 3 7.5v5c0 5 3.8 7.6 9 8.5 5.2-.9 9-3.5 9-8.5v-5L12 3Z"/>
-                    <path d="m8.5 12 2.5 2.5L16 10"/>
-                  </svg>
-                  الدخول بحساب الشركة
-                </button>
-                <div class="sso-or"><span>أو بالحساب التجريبي</span></div>
-              </div>
-              <div class="sso-panel" id="ssoPanel"></div>
-                    <div class="login-tabs" role="tablist" aria-label="نوع الدخول">
-        <button class="login-tab active" role="tab" id="tabInternal" aria-selected="true" aria-controls="internalLoginForm"
-                data-action="switchLoginTab" data-tab="internal">
-          <span aria-hidden="true">👤</span><span data-i18n="login.tab.internal">دخول داخلي</span>
-        </button>
-        <button class="login-tab" role="tab" id="tabVendor" aria-selected="false" aria-controls="vendorLoginForm"
-                data-action="switchLoginTab" data-tab="vendor">
-          <span aria-hidden="true">🔧</span><span data-i18n="login.tab.vendor">شركة الصيانة</span>
-        </button>
-      </div>
+      <div class="sso-panel" id="ssoPanel" hidden></div>
 
       <!-- Internal login -->
       <form id="internalLoginForm" class="login-form active" role="tabpanel" aria-labelledby="tabInternal"
             autocomplete="on" novalidate data-form="internalLogin">
         <div class="form-group">
-          <label for="loginUser" class="required"><span aria-hidden="true">👤</span><span data-i18n="login.username">اسم المستخدم</span></label>
+          <label for="loginUser" class="required"><span aria-hidden="true">👤</span><span data-i18n="login.username">رقم الموظف</span></label>
           <input type="text" class="form-control" id="loginUser" required autocomplete="username"
-                 data-i18n-placeholder="login.usernamePh" placeholder="أدخل اسم المستخدم"
+                 data-i18n-placeholder="login.usernamePh" placeholder="أدخل رقم الموظف"
                  aria-describedby="loginUserError">
           <div class="field-error" id="loginUserError" role="alert"></div>
         </div>
@@ -868,27 +847,7 @@ class En{constructor(e,t,r,n,o,i,a,s){this.canonicalAuthority=e,this._canonicalA
         </button>
       </form>
 
-      <!-- Vendor login -->
-      <form id="vendorLoginForm" class="login-form" role="tabpanel" aria-labelledby="tabVendor" novalidate data-form="vendorLogin">
-        <div class="form-group">
-          <label for="vendorUser" class="required"><span aria-hidden="true">🔧</span><span data-i18n="login.username">اسم المستخدم</span></label>
-          <input type="text" class="form-control" id="vendorUser" required autocomplete="username" aria-describedby="vendorUserError">
-          <div class="field-error" id="vendorUserError" role="alert"></div>
-        </div>
-        <div class="form-group">
-          <label for="vendorPass" class="required"><span aria-hidden="true">🔑</span><span data-i18n="login.password">كلمة المرور</span></label>
-          <div class="password-wrap">
-            <input type="password" class="form-control" id="vendorPass" required autocomplete="current-password" aria-describedby="vendorPassError">
-            <button type="button" class="toggle-pw" data-action="togglePassword" data-target="vendorPass"
-                    aria-label="إظهار كلمة المرور" aria-pressed="false">👁</button>
-          </div>
-          <div class="field-error" id="vendorPassError" role="alert"></div>
-        </div>
-        <button type="submit" class="btn btn-primary btn-block btn-lg" id="vendorSubmitBtn">
-          <span class="btn-text">→ <span data-i18n="login.submit">دخول إلى النظام</span></span>
-          <span class="btn-loading" style="display:none"><span class="spinner"></span> <span data-i18n="common.loading">جاري التحميل...</span></span>
-        </button>
-      </form>
+
 
       <div class="login-footer">
         <span data-i18n="login.footer">نظام آمن — جميع الحقوق محفوظة © 2026</span><br>
@@ -1375,7 +1334,7 @@ class En{constructor(e,t,r,n,o,i,a,s){this.canonicalAuthority=e,this._canonicalA
       /* ---- login ---- */
       'login.title':'الدعم الفني — إيماك','login.subtitle':'إدارة نظم المعلومات — EMAK CONTRACTING Co. S.A.E',
       'login.tab.internal':'دخول داخلي','login.tab.vendor':'شركة الصيانة',
-      'login.username':'اسم المستخدم','login.usernamePh':'أدخل اسم المستخدم',
+      'login.username':'رقم الموظف','login.usernamePh':'أدخل رقم الموظف',
       'login.password':'كلمة المرور','login.passwordPh':'أدخل كلمة المرور',
       'login.remember':'تذكر بيانات الدخول','login.submit':'دخول إلى النظام',
       'login.forgot':'نسيت كلمة المرور؟','login.forgotMsg':'تواصل مع قسم IT لاستعادة كلمة المرور: it.support@kharafi-egypt.com',
@@ -1539,7 +1498,7 @@ class En{constructor(e,t,r,n,o,i,a,s){this.canonicalAuthority=e,this._canonicalA
       /* ---- login ---- */
       'login.title':'EMAK IT Service Desk','login.subtitle':'Information Systems — EMAK CONTRACTING Co. S.A.E',
       'login.tab.internal':'Internal Login','login.tab.vendor':'Service Vendor',
-      'login.username':'Username','login.usernamePh':'Enter username',
+      'login.username':'Employee number','login.usernamePh':'Enter your employee number',
       'login.password':'Password','login.passwordPh':'Enter password',
       'login.remember':'Remember me','login.submit':'Sign In',
       'login.forgot':'Forgot password?','login.forgotMsg':'Contact IT support: it.support@kharafi-egypt.com',
@@ -6111,10 +6070,14 @@ class En{constructor(e,t,r,n,o,i,a,s){this.canonicalAuthority=e,this._canonicalA
 
     try {
       const remember = isVendor ? false : !!(qs('#rememberMe') && qs('#rememberMe').checked);
+      if (!(window.isSecureContext && window.crypto && window.crypto.subtle)) {
+        throw { code: 'insecure_origin' };
+      }
       await EMAK.Session.login(userInput.value.trim(), passInput.value, isVendor, remember);
     } catch (error) {
       var CODE_MSG = {
         network: 'تعذر الاتصال بخدمة الدخول — تحقق من الشبكة',
+        insecure_origin: 'لازم تفتح الصفحة من لينك https — الدخول مش شغال على http. افتح: https://itdesk.kharafi-egypt.com/',
         bad_credentials: 'رقم الموظف أو كلمة المرور غير صحيحة',
         locked_try_later: 'محاولات كثيرة — انتظر ١٥ دقيقة وحاول تاني',
         inactive: 'هذا الحساب موقوف — راجع الدعم الفني',
@@ -7018,7 +6981,7 @@ class En{constructor(e,t,r,n,o,i,a,s){this.canonicalAuthority=e,this._canonicalA
   window.EMAK_API = window.EMAK_API || 'https://broken-snowflake-1d26.ahmedmkh.workers.dev';
   try {
     var st = document.getElementById('buildStamp');
-    if (st) st.textContent = '5.3 · ' + (window.EMAK_API ? 'متصل بالخدمة' : 'وضع تجريبي');
+    if (st) st.textContent = '5.5 · ' + (window.EMAK_API ? 'متصل بالخدمة' : 'وضع تجريبي');
   } catch (e) {}
 
   function hex (buf) {
