@@ -1,11 +1,16 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#C00000">
+<link rel="apple-touch-icon" href="./pwa/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="EMAK IT Desk">
 <script>
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v9.25';
+  var BUILD = 'v9.26';
   var KEY = 'emak_build_reload';
   function check () {
     try {
@@ -8898,5 +8903,36 @@ table tbody tr:last-child td{border-bottom:none!important}
 </script>
 <script>/* splash v4 approved */
 (function(){var el=document.getElementById("emakSplash");if(!el)return;function hide(){el.classList.add("es-hide");setTimeout(function(){if(el&&el.parentNode)el.parentNode.removeChild(el)},400);}setTimeout(hide,1500);})();</script>
+<script>
+/* ---- PWA: offline shell + install prompt ---- */
+(function () {
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () {
+      navigator.serviceWorker.register('./pwa/sw.js', { scope: './' }).catch(function () {});
+    });
+  }
+  var deferred = null;
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault();
+    deferred = e;
+    var btn = document.getElementById('pwaInstall');
+    if (btn) btn.hidden = false;
+  });
+  document.addEventListener('click', function (ev) {
+    var b = ev.target.closest && ev.target.closest('#pwaInstall');
+    if (!b) return;
+    if (deferred) { deferred.prompt(); deferred = null; b.hidden = true; }
+  });
+  window.addEventListener('DOMContentLoaded', function () {
+    var b = document.createElement('button');
+    b.id = 'pwaInstall';
+    b.hidden = true;
+    b.type = 'button';
+    b.style.cssText = 'position:fixed;inset-inline-start:16px;bottom:16px;z-index:900;background:#C00000;color:#fff;border:0;border-radius:999px;padding:10px 16px;font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,.25);cursor:pointer';
+    b.textContent = '\u{1F4F2} \u062A\u062B\u0628\u064A\u062A \u0627\u0644\u062A\u0637\u0628\u064A\u0642';
+    document.body.appendChild(b);
+  });
+})();
+</script>
 </body>
 </html>
