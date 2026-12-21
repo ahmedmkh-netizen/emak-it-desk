@@ -6893,17 +6893,21 @@ class En{constructor(e,t,r,n,o,i,a,s){this.canonicalAuthority=e,this._canonicalA
   btn.addEventListener('click', function () {
     var accs = pca.getAllAccounts();
     if (accs.length) { pca.setActiveAccount(accs[0]); run(); return; }
-    show('<b>جارٍ فتح نافذة الدخول…</b>');
-    pca.loginPopup({ scopes: SCOPES, prompt: 'select_account' })
-      .then(function (res) { pca.setActiveAccount(res.account); run(); })
-      .catch(function (e) {
-        show('<b class="sso-bad">الدخول لم يكتمل</b><div><code>' + esc(e && e.message || e) + '</code></div>');
-      });
+    show('<b>جارٍ التحويل إلى حساب الشركة…</b>');
+    try { sessionStorage.setItem('emakSsoReturn', '1'); } catch (e) {}
+    pca.loginRedirect({ scopes: SCOPES }).catch(function (e) {
+      show('<b class="sso-bad">الدخول لم يكتمل</b><div><code>' + esc(e && e.message || e) + '</code></div>');
+    });
   });
 
   // auto-resume after redirect fallback
   pca.handleRedirectPromise().then(function (r) {
-    if (r && r.account) { pca.setActiveAccount(r.account); run(); }
+    if (r && r.account) { pca.setActiveAccount(r.account); run(); return; }
+    var accs = pca.getAllAccounts();
+    if (accs.length && sessionStorage.getItem('emakSsoReturn') === '1') {
+      sessionStorage.removeItem('emakSsoReturn');
+      pca.setActiveAccount(accs[0]); run();
+    }
   }).catch(function () {});
 })();
 </script>
