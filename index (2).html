@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
+<!-- build v4.9-errors -->
 <script>
 /* ===================== SANDBOX-SAFE STORAGE =====================
    SharePoint opens this file in a sandboxed iframe (no allow-same-origin),
@@ -891,7 +892,8 @@ class En{constructor(e,t,r,n,o,i,a,s){this.canonicalAuthority=e,this._canonicalA
 
       <div class="login-footer">
         <span data-i18n="login.footer">نظام آمن — جميع الحقوق محفوظة © 2026</span><br>
-        <small>إدارة نظم المعلومات — EMAK CONTRACTING Co. S.A.E</small>
+        <small>إدارة نظم المعلومات — EMAK CONTRACTING Co. S.A.E</small><br>
+        <small style="opacity:.55;font-size:11px">الإصدار 4.9 — <span id="buildStamp">build</span></small>
       </div>
     </div>
 
@@ -6112,7 +6114,18 @@ class En{constructor(e,t,r,n,o,i,a,s){this.canonicalAuthority=e,this._canonicalA
       await EMAK.Session.login(userInput.value.trim(), passInput.value, isVendor, remember);
       enterApp();
     } catch (error) {
-      if (error && error.code === 'offline') {
+      var CODE_MSG = {
+        network: 'تعذر الاتصال بخدمة الدخول — تحقق من الشبكة',
+        bad_credentials: 'رقم الموظف أو كلمة المرور غير صحيحة',
+        locked_try_later: 'محاولات كثيرة — انتظر ١٥ دقيقة وحاول تاني',
+        inactive: 'هذا الحساب موقوف — راجع الدعم الفني',
+        account_locked: 'الحساب مقفول مؤقتًا — راجع الدعم الفني'
+      };
+      if (error && CODE_MSG[error.code]) {
+        setLoginError(prefix + 'Pass', errorPrefix + 'PassError', CODE_MSG[error.code]);
+        EMAK.Toast.error(CODE_MSG[error.code]);
+        passInput.select();
+      } else if (error && error.code === 'offline') {
         EMAK.Toast.error(t('msg.offline'));
       } else {
         setLoginError(prefix + 'Pass', errorPrefix + 'PassError', t('msg.loginFail'));
@@ -6844,50 +6857,101 @@ class En{constructor(e,t,r,n,o,i,a,s){this.canonicalAuthority=e,this._canonicalA
     try { return pca.getActiveAccount() && pca.getActiveAccount().idTokenClaims || {}; } catch (e) { return {}; }
   }
 
+  function b64url(t) {
+    var p = String(t).replace(/-/g, '+').replace(/_/g, '/');
+    while (p.length % 4) { p += '='; }
+    return JSON.parse(decodeURIComponent(escape(atob(p))));
+  }
+  function jwtClaims(tok) {
+    try { return b64url(String(tok).split('.')[1]) || {}; } catch (e) { return {}; }
+  }
+  function errText(r) {
+    var b = r && r.body;
+    if (b && b.error) { return (b.error.code || '') + ': ' + String(b.error.message || '').slice(0, 240); }
+    if (b && b.raw) { return 'HTTP ' + r.status + ' ' + String(b.raw).slice(0, 200); }
+    return 'HTTP ' + (r && r.status);
+  }
+
   function graphGet(path) {
     return pca.acquireTokenSilent({ scopes: SCOPES, account: pca.getActiveAccount() })
       .then(function (r) {
-        return fetch(GRAPH + path, { headers: { Authorization: 'Bearer ' + r.accessToken } });
+        return fetch(GRAPH + path, { headers: { Authorization: 'Bearer ' + r.accessToken } })
+          .then(function (res) {
+            return res.text().then(function (txt) {
+              var body = null;
+              try { body = JSON.parse(txt); } catch (e) { body = { raw: String(txt).slice(0, 240) }; }
+              return { status: res.status, body: body, token: r.accessToken };
+            });
+          });
       })
-      .then(function (res) {
-        return res.json().then(function (body) { return { status: res.status, body: body }; });
+      .catch(function (e) {
+        return { status: 0, body: { error: { code: (e && e.errorCode) || 'token', message: (e && e.message) || String(e) } }, token: '' };
       });
+  }
+
+  function countOf(r) {
+    var v = r && r.body && r.body.value;
+    return Array.isArray(v) ? v.length : null;
+  }
+  function dim(t) { return '<span style="opacity:.65;font-size:12px">' + t + '</span>'; }
+  function row(label, r, expected) {
+    var n = countOf(r), ok = (r.status === 200 && n !== null);
+    var detail = ok ? (n + (expected ? ' / ' + expected : '')) : 'خطأ';
+    var out = '<div>' + esc(label) + ': <span class="' + (ok ? 'sso-ok' : 'sso-bad') + '">' + esc(detail) + '</span> ' + dim('(HTTP ' + r.status + ')') + '</div>';
+    if (!ok) { out += '<div style="font-size:12px"><code>' + esc(errText(r)) + '</code></div>'; }
+    return out;
   }
 
   function run() {
     show('<b>جارٍ القراءة من شير بوينت…</b>');
-    var out = [];
-    graphGet("/sites/" + SITE + "/lists/EMAK_Locations/items?$select=Title&$top=200")
+    var acc = pca.getActiveAccount();
+    var ac = {};
+    var rows = [];
+    graphGet('/sites/' + SITE + '?$select=id,displayName,webUrl')
+      .then(function (site) {
+        ac = jwtClaims(site.token);
+        var sok = (site.status === 200);
+        rows.push('<div>الموقع (site): <span class="' + (sok ? 'sso-ok' : 'sso-bad') + '">' +
+          esc(sok ? ((site.body && site.body.displayName) || 'OK') : 'خطأ') + '</span> ' + dim('(HTTP ' + site.status + ')') + '</div>');
+        if (!sok) { rows.push('<div style="font-size:12px"><code>' + esc(errText(site)) + '</code></div>'); }
+        return graphGet('/sites/' + SITE + '/lists?$select=name,displayName');
+      })
+      .then(function (lists) {
+        rows.push(row('القوائم (lists)', lists, ''));
+        var n = countOf(lists);
+        if (n !== null) {
+          var names = lists.body.value.map(function (l) { return l.name; }).join(', ');
+          rows.push('<div style="font-size:12px"><code>' + esc(names.slice(0, 320)) + '</code></div>');
+        }
+        return graphGet('/sites/' + SITE + '/lists/EMAK_Locations/items?$expand=fields($select=Title)&$top=200');
+      })
       .then(function (loc) {
-        var locN = (loc.body && loc.body.value) ? loc.body.value.length : -1;
-        out.push(['المواقع (EMAK_Locations)', loc.status, locN, 25]);
-        return graphGet("/sites/" + SITE + "/lists/EMAK_Printers/items?$select=Title&$top=400");
+        rows.push(row('المواقع (EMAK_Locations)', loc, 25));
+        return graphGet('/sites/' + SITE + '/lists/EMAK_Printers/items?$expand=fields($select=Title)&$top=400');
       })
       .then(function (pr) {
-        var prN = (pr.body && pr.body.value) ? pr.body.value.length : -1;
-        out.push(['الطابعات (EMAK_Printers)', pr.status, prN, 159]);
-        return graphGet("/sites/kharafiegypt.sharepoint.com:/sites/NoSuchSiteForBoundaryTestXYZ");
+        rows.push(row('الطابعات (EMAK_Printers)', pr, 159));
+        return graphGet('/sites/kharafiegypt.sharepoint.com:/sites/NoSuchSiteForBoundaryTestXYZ');
       })
       .then(function (bd) {
-        out.push(['اختبار الحدود (موقع غير متاح)', bd.status, bd.status === 403 || bd.status === 404 ? 'فشل كما يجب' : 'نجح — مش متوقع', '']);
-        var c = claimsOf(pca.getActiveAccount());
-        var scp = c.scp || '(none)';
-        var roles = c.roles ? c.roles.join(',') : '(none)';
-        var rows = out.map(function (r) {
-          var ok = (r[3] !== '' && r[2] === r[3]) ? 'sso-ok' : '';
-          return '<div>' + esc(r[0]) + ': <span class="' + ok + '">' + esc(r[2]) + '</span>'
-               + (r[3] !== '' ? ' / المطلوب ' + esc(r[3]) : '') + ' (HTTP ' + esc(r[1]) + ')</div>';
-        }).join('');
-        show('<b>نتيجة القراءة الفعلية</b>' + rows +
-             '<div style="margin-top:10px"><b>claims</b>' +
-             '<div>scp: <code>' + esc(scp) + '</code></div>' +
-             '<div>roles: <code>' + esc(roles) + '</code></div>' +
-             '<div>user: <code>' + esc(c.preferred_username || c.upn || '') + '</code></div></div>');
-        window.__emakSso = { claims: c, results: out };
+        var blocked = (bd.status === 403 || bd.status === 404);
+        rows.push('<div>اختبار الحدود: <span class="' + (blocked ? 'sso-ok' : 'sso-bad') + '">' +
+          (blocked ? 'فشل كما يجب' : 'نجح — مش متوقع') + '</span> ' + dim('(HTTP ' + bd.status + ')') + '</div>');
+        var scp = ac.scp || '(none)';
+        var roles = ac.roles ? (Array.isArray(ac.roles) ? ac.roles.join(',') : ac.roles) : '(none)';
+        var has = String(scp).indexOf('Sites.ReadWrite.All') >= 0;
+        show('<b>نتيجة القراءة الفعلية</b>' + rows.join('') +
+          '<div style="margin-top:10px"><b>claims (access token)</b>' +
+          '<div>scp: <code>' + esc(scp) + '</code> ' + (has ? '<b class="sso-ok">✔</b>' : '<b class="sso-bad">✖</b>') + '</div>' +
+          '<div>roles: <code>' + esc(roles) + '</code></div>' +
+          '<div>aud: <code>' + esc(ac.aud || '') + '</code></div>' +
+          '<div>tid: <code>' + esc(ac.tid || '') + '</code></div>' +
+          '<div>user: <code>' + esc((acc && acc.username) || '') + '</code></div></div>');
+        window.__emakSso = { accessClaims: ac, idClaims: claimsOf(acc), rowCount: rows.length };
       })
       .catch(function (e) {
-        show('<b class="sso-bad">فشل</b><div><code>' + esc(e && e.message || e) + '</code></div>');
-        window.__emakSso = { error: String(e && e.message || e) };
+        show('<b class="sso-bad">فشل</b><div><code>' + esc((e && e.message) || e) + '</code></div>');
+        window.__emakSso = { error: String((e && e.message) || e) };
       });
   }
 
@@ -6910,6 +6974,75 @@ class En{constructor(e,t,r,n,o,i,a,s){this.canonicalAuthority=e,this._canonicalA
       pca.setActiveAccount(accs[0]); run();
     }
   }).catch(function () {});
+})();
+</script>
+<script>
+/* ============================================================================
+   login via Cloudflare Worker (optional) — build v4.6
+   ضع لينك الـWorker في EMAK_API بعد النشر. لو فاضي، الدخول التجريبي بيفضل شغال.
+   ========================================================================== */
+(function () {
+  'use strict';
+  window.EMAK_API = window.EMAK_API || 'https://broken-snowflake-1d26.ahmedmkh.workers.dev';
+  try {
+    var st = document.getElementById('buildStamp');
+    if (st) st.textContent = '4.9 · ' + (window.EMAK_API ? 'متصل بالخدمة' : 'وضع تجريبي');
+  } catch (e) {}
+
+  function hex (buf) {
+    return Array.prototype.map.call(new Uint8Array(buf), function (b) { return b.toString(16).padStart(2, '0'); }).join('');
+  }
+
+  async function derive (employeeId, password) {
+    var enc = new TextEncoder();
+    var key = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveBits']);
+    var bits = await crypto.subtle.deriveBits(
+      { name: 'PBKDF2', hash: 'SHA-256', salt: enc.encode('emak-itdesk|' + employeeId), iterations: 120000 },
+      key, 256);
+    return hex(bits);
+  }
+
+  if (!window.EMAK || !EMAK.API || !window.EMAK_API) { return; }
+  var demoLogin = EMAK.API.auth.login;
+
+  EMAK.API.auth.login = async function (username, password, expectVendor) {
+    if (expectVendor) { return demoLogin(username, password, expectVendor); }
+    var base = String(window.EMAK_API).replace(/\/+$/, '');
+    var derived = await derive(username, password);
+    var res;
+    try {
+      res = await fetch(base + '/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          employeeId: username,
+          derived: derived,
+          clientRequestId: (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()))
+        })
+      });
+    } catch (e) {
+      var nerr = new Error('network'); nerr.code = 'network'; throw nerr;
+    }
+    var j = null;
+    try { j = await res.json(); } catch (e) { j = null; }
+    if (!j || !j.ok) {
+      var code = (j && j.error) || ('http_' + res.status);
+      var err = new Error(code);
+      err.code = code;
+      throw err;
+    }
+    try { sessionStorage.setItem('emakToken', j.token); } catch (e) {}
+    return {
+      username: j.employeeId,
+      name: j.name || j.employeeId,
+      employeeId: j.employeeId,
+      role: j.legacyRole || 'user',
+      pdRole: j.role || 'project',
+      scope: j.scope || 'all',
+      locationId: j.locationId || '',
+      temp: j.mustChangePassword === true
+    };
+  };
 })();
 </script>
 </body>
