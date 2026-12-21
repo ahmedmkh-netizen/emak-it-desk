@@ -5,7 +5,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v6.1';
+  var BUILD = 'v6.2';
   var KEY = 'emak_build_reload';
   function check () {
     try {
@@ -7128,7 +7128,7 @@ table tbody tr:last-child td{border-bottom:none!important}
 (function () {
   'use strict';
   window.EMAK_API = window.EMAK_API || 'https://broken-snowflake-1d26.ahmedmkh.workers.dev';
-  var BUILD = 'v6.1';
+  var BUILD = 'v6.2';
   window.EMAK_BUILD = BUILD;   // also the CORS preflight cache key: a new build never reuses an old preflight
   try {
     var st = document.getElementById('buildStamp');
@@ -7154,7 +7154,7 @@ table tbody tr:last-child td{border-bottom:none!important}
   EMAK.API.auth.login = async function (username, password, expectVendor) {
     if (expectVendor) { return demoLogin(username, password, expectVendor); }
     var base = String(window.EMAK_API).replace(/\/+$/, '');
-  var BUILD = window.EMAK_BUILD || 'v6.1';
+  var BUILD = window.EMAK_BUILD || 'v6.2';
     var derived = await derive(username, password);
     var res;
     try {
@@ -7179,6 +7179,15 @@ table tbody tr:last-child td{border-bottom:none!important}
       throw err;
     }
     try { sessionStorage.setItem('emakToken', j.token); } catch (e) {}
+    /* C4: with "remember me" the user object survives a browser restart, so the
+       token must survive with it, otherwise every /data call returns 401. */
+    try {
+      var remember = false;
+      var rm = document.getElementById('rememberMe');
+      if (rm) remember = !!rm.checked;
+      if (remember) localStorage.setItem('emakToken', j.token);
+      else localStorage.removeItem('emakToken');
+    } catch (e) {}
     return {
       username: j.employeeId,
       name: j.name || j.employeeId,
@@ -7203,10 +7212,13 @@ table tbody tr:last-child td{border-bottom:none!important}
   'use strict';
   if (!window.EMAK || !EMAK.API || !window.EMAK_API) return;
   var base = String(window.EMAK_API).replace(/\/+$/, '');
-  var BUILD = window.EMAK_BUILD || 'v6.1';
+  var BUILD = window.EMAK_BUILD || 'v6.2';
   var cache = {};
 
-  function token () { try { return sessionStorage.getItem('emakToken') || ''; } catch (e) { return ''; } }
+  function token () {
+    try { return sessionStorage.getItem('emakToken') || localStorage.getItem('emakToken') || ''; }
+    catch (e) { return ''; }
+  }
 
   async function data (list) {
     if (cache[list]) return cache[list];
@@ -7327,17 +7339,133 @@ table tbody tr:last-child td{border-bottom:none!important}
     return out;
   };
 
+  /* Shared mapping: one SharePoint request row -> both the request shape and the
+     IT-ticket shape the views already understand. */
+  function mapRequest (r, i) {
+    var title = String(r.Title || '');
+    var dm = title.match(/(\d{4}-\d{2}-\d{2})[ T](\d{2}:\d{2})/);
+    var created = r.Created || (dm ? (dm[1] + 'T' + dm[2] + ':00Z') : null);
+    var st = String(r.RequestStatus || 'pending').toLowerCase();
+    var ticketStatus = st === 'pending' ? 'جديد'
+      : (st === 'working' || st === 'inprogress') ? 'قيد التنفيذ' : 'مكتمل';
+    return {
+      id: String(r.__id || r.Id || (i + 1)),
+      serverId: String(r.__id || ''),
+      type: String(r.RequestType || ''),
+      status: st,
+      ticketStatus: ticketStatus,
+      title: title,
+      code: String(r.PrinterCode || ''),
+      printerModel: String(r.PrinterModel || ''),
+      locationName: String(r.LocationName || ''),
+      locationId: String(r.LocationName || ''),
+      createdBy: String(r.CreatedByUser || ''),
+      createdByName: String(r.CreatedByName || ''),
+      reportedForId: String(r.ReportedForId || ''),
+      reportedForName: String(r.ReportedForName || ''),
+      reportedForDept: String(r.ReportedForDept || ''),
+      assignedTo: String(r.AssignedTo || ''),
+      assignedName: String(r.AssignedName || ''),
+      description: String(r.FaultDescription || ''),
+      rejectReason: String(r.RejectedReason || ''),
+      requester: String(r.CreatedByName || r.CreatedByUser || ''),
+      createdAt: created,
+      employeeName: String(r.ReportedForName || r.CreatedByName || ''),
+      employeeId: String(r.ReportedForId || r.CreatedByUser || ''),
+      serviceType: String(r.RequestType || ''),
+      assetId: String(r.PrinterCode || ''),
+      notes: [], attachments: [], version: 1
+    };
+  }
+  window.emakMapRequest = mapRequest;
+
   EMAK.API.requests.list = async function () {
     var rows;
     try { rows = await data('requests'); } catch (e) { fail(e); return []; }
-    return rows.map(function (r) {
-      return {
-        id: String(r.Title || r.ID || ''), type: r.RequestType || '', status: r.RequestStatus || 'pending',
-        title: r.Title || '', requester: r.Requester || '', createdAt: r.Created || null,
-        locationId: val(r.LocationId), notes: [], version: 1
-      };
-    });
+    return rows.map(mapRequest);
   };
+
+  /* C3: the IT tickets page, the dashboard badge and the ticket table all read
+     this list; without it they showed zero forever. */
+  EMAK.API.tickets.list = async function () {
+    var rows;
+    try { rows = await data('requests'); } catch (e) { fail(e); return []; }
+    return rows.map(mapRequest);
+  };
+
+  /* C2: every write goes to the Worker now. The local driver is kept only as a
+     fallback for the demo login path. */
+  var STATUS_TO_SERVER = { 'جديد': 'pending', 'قيد التنفيذ': 'working', 'مكتمل': 'done',
+    'new': 'pending', 'inprogress': 'working', 'completed': 'done',
+    'pending': 'pending', 'working': 'working', 'done': 'done' };
+
+  function bust () { for (var k in cache) delete cache[k]; }
+
+  async function apiWrite (list, action, id, fields) {
+    var body = { list: list, action: action, fields: fields || {} };
+    if (id != null && id !== '') body.id = String(id);
+    var res = await fetch(base + '/api?b=' + BUILD, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token() },
+      body: JSON.stringify(body)
+    });
+    var j = null;
+    try { j = await res.json(); } catch (e) { j = null; }
+    if (!j || !j.ok) {
+      var err = new Error((j && j.error) || ('http_' + res.status));
+      err.code = (j && j.error) || ('http_' + res.status);
+      err.status = res.status;
+      throw err;
+    }
+    bust();
+    return j;
+  }
+  window.emakApiWrite = apiWrite;
+
+  EMAK.API.requests.create = async function (dto) {
+    var me = (EMAK.state && EMAK.state.user) || {};
+    var fields = {
+      Title: String(dto.type || dto.requestType || 'other') + ' - ' + (me.employeeId || me.username || '') + ' - ' +
+        new Date().toISOString().slice(0, 16).replace('T', ' '),
+      RequestType: String(dto.type || dto.requestType || 'other'),
+      RequestStatus: 'pending',
+      FaultDescription: String(dto.description || dto.faultDescription || ''),
+      LocationName: String(dto.locationName || ''),
+      PrinterCode: String(dto.printerCode || dto.assetCode || ''),
+      PrinterModel: String(dto.printerModel || ''),
+      CreatedByUser: String(me.employeeId || me.username || ''),
+      CreatedByName: String(me.name || '')
+    };
+    if (dto.reportedForId) {
+      fields.ReportedForId = String(dto.reportedForId);
+      fields.ReportedForName = String(dto.reportedForName || '');
+      fields.ReportedForDept = String(dto.reportedForDept || '');
+    }
+    var out = await apiWrite('requests', 'create', null, fields);
+    return Object.assign({ id: String(out.id || '') }, fields);
+  };
+
+  function patchToFields (patch) {
+    var f = {};
+    if (!patch) return f;
+    if (patch.status) f.RequestStatus = STATUS_TO_SERVER[patch.status] || patch.status;
+    if (patch.ticketStatus) f.RequestStatus = STATUS_TO_SERVER[patch.ticketStatus] || patch.ticketStatus;
+    if (patch.assignedTo) f.AssignedTo = String(patch.assignedTo);
+    if (patch.assignedName) f.AssignedName = String(patch.assignedName);
+    if (patch.rejectReason) f.RejectedReason = String(patch.rejectReason);
+    if (patch.description) f.FaultDescription = String(patch.description);
+    return f;
+  }
+
+  EMAK.API.requests.update = async function (id, patch) {
+    await apiWrite('requests', 'update', id, patchToFields(patch));
+    return true;
+  };
+  EMAK.API.tickets.update = async function (id, patch) {
+    await apiWrite('requests', 'update', id, patchToFields(patch));
+    return true;
+  };
+  EMAK.API.tickets.create = EMAK.API.requests.create;
 })();
 </script>
 
@@ -7476,22 +7604,21 @@ table tbody tr:last-child td{border-bottom:none!important}
       var btn = document.getElementById('tkSubmit');
       btn.disabled = true;
       try {
-        var res = await fetch(base() + '/request?b=' + (window.EMAK_BUILD || 'v6.1'), {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token() },
-          body: JSON.stringify({
-            type: typeEl.value,
-            description: desc,
-            locationName: (document.getElementById('tkLoc') || {}).value || '',
-            assetCode: chosen ? (chosen.AssetCode || '') : assetEl.value.trim(),
-            assetModel: chosen ? (chosen.DeviceName || '') : ''
-          })
+        if (!window.emakApiWrite) throw new Error('api_unavailable');
+        var j = await window.emakApiWrite('requests', 'create', null, {
+          Title: typeEl.value + ' - ' + ((EMAK.state && EMAK.state.user && EMAK.state.user.employeeId) || '') +
+            ' - ' + new Date().toISOString().slice(0, 16).replace('T', ' '),
+          RequestType: typeEl.value,
+          RequestStatus: 'pending',
+          FaultDescription: desc,
+          LocationName: (document.getElementById('tkLoc') || {}).value || '',
+          PrinterCode: chosen ? (chosen.AssetCode || '') : assetEl.value.trim(),
+          PrinterModel: chosen ? (chosen.DeviceName || '') : '',
+          CreatedByUser: (EMAK.state && EMAK.state.user && EMAK.state.user.employeeId) || '',
+          CreatedByName: (EMAK.state && EMAK.state.user && EMAK.state.user.name) || ''
         });
-        var j = null;
-        try { j = await res.json(); } catch (e) { j = null; }
-        if (!j || !j.ok) throw new Error((j && j.error) || ('http_' + res.status));
         EMAK.Toast.success(L('تم إرسال التذكرة — رقمها ', 'Ticket submitted — number ') + (j.id || ''));
-        location.hash = '#/requests';
+        location.hash = '#/it-tickets';
       } catch (e) {
         console.error('create ticket failed', e && (e.message || e));
         err.textContent = L('تعذر إرسال التذكرة — ', 'Could not submit the ticket — ') + (e && e.message ? e.message : L('حاول تاني', 'please try again'));
