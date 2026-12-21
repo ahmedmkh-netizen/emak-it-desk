@@ -10,7 +10,8 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v9.34';
+  var BUILD = 'v9.35';
+  try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   function check () {
     try {
@@ -7773,7 +7774,7 @@ table tbody tr:last-child td{border-bottom:none!important}
 (function () {
   'use strict';
   window.EMAK_API = window.EMAK_API || 'https://broken-snowflake-1d26.ahmedmkh.workers.dev';
-  var BUILD = 'v8.2';
+  var BUILD = window.EMAK_PAGE_BUILD || 'v9.35';
   window.EMAK_BUILD = BUILD;   // also the CORS preflight cache key: a new build never reuses an old preflight
   try {
     var st = document.getElementById('buildStamp');
