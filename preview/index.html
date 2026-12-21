@@ -5,7 +5,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v9.24';
+  var BUILD = 'v9.25';
   var KEY = 'emak_build_reload';
   function check () {
     try {
@@ -4439,7 +4439,7 @@ class En{constructor(e,t,r,n,o,i,a,s){this.canonicalAuthority=e,this._canonicalA
 
   const STATUS_VALUES = ['جديد', 'قيد التنفيذ', 'مكتمل'];
   /* responsibility acknowledgement — the user will send the officially approved ISO wording */
-  EMAK.ACK_TEXT = 'أقر بأن البيانات صحيحة، وأتحمل مسؤولية الجهاز المذكور في الطلب.';
+  EMAK.ACK_TEXT = 'بالضغط على إرسال التذكرة بعد معاينة البيانات، أقر بأن ما ورد فيها صحيح، وأتحمل مسؤولية الجهاز والطلب المذكورين.';
   const SERVICE_TYPES = ['Software', 'Hardware', 'Network', 'Internet', 'Email', 'Printing', 'Consultation'];
   const ASSET_TYPES = ['Desktop', 'Laptop', 'Printer', 'Server', 'Other'];
   const PRIORITIES = [{ value:'منخفض', key:'low' }, { value:'متوسط', key:'medium' }, { value:'عاجل', key:'high' }];
@@ -8137,13 +8137,22 @@ table tbody tr:last-child td{border-bottom:none!important}
               '<input type="file" id="tkScanFile" accept="image/*" capture="environment" style="display:none">' +
             '</div>' +
             '<div class="field-error" id="tkError" role="alert"></div>' +
-            '<div class="form-group" style="background:#FFF7E6;border:1px solid #F5D48A;border-radius:10px;padding:12px;margin-bottom:12px">' +
-              '<label style="display:flex;gap:10px;align-items:flex-start;font-weight:600;margin:0;cursor:pointer">' +
-                '<input type="checkbox" id="tkAck" style="margin-top:3px;width:18px;height:18px;flex:0 0 auto">' +
-                '<span>' + esc(EMAK.ACK_TEXT) + '</span>' +
-              '</label>' +
-              '<div class="field-error" id="tkAckError" role="alert"></div></div>' +
-            '<button type="submit" class="btn btn-primary" id="tkSubmit">' + esc(L('إرسال التذكرة', 'Submit ticket')) + '</button>' +
+            '<button type="submit" class="btn btn-primary" id="tkSubmit">' + esc(L('معاينة التذكرة', 'Preview ticket')) + '</button>' +
+            '<div id="tkPreview" hidden style="margin-top:16px;border:1.5px solid var(--pd-border);border-radius:12px;padding:16px;background:var(--pd-card)">' +
+              '<h6 style="margin:0 0 12px">👁️ ' + esc(L('معاينة التذكرة قبل الإرسال', 'Preview before sending')) + '</h6>' +
+              '<div id="tkPreviewBody" style="font-size:.92rem;line-height:1.9"></div>' +
+              '<div style="background:#FFF7E6;border:1px solid #F5D48A;border-radius:10px;padding:12px;margin-top:14px">' +
+                '<label style="display:flex;gap:10px;align-items:flex-start;font-weight:600;margin:0;cursor:pointer">' +
+                  '<input type="checkbox" id="tkAck" style="margin-top:3px;width:18px;height:18px;flex:0 0 auto">' +
+                  '<span>' + esc(EMAK.ACK_TEXT) + '</span>' +
+                '</label>' +
+                '<div class="field-error" id="tkAckError" role="alert"></div>' +
+              '</div>' +
+              '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">' +
+                '<button type="button" class="btn btn-secondary" id="tkBack">' + esc(L('رجوع للتعديل', 'Back to edit')) + '</button>' +
+                '<button type="button" class="btn btn-primary" id="tkSend" disabled style="opacity:.5;cursor:not-allowed">' + esc(L('إرسال التذكرة', 'Send ticket')) + '</button>' +
+              '</div>' +
+            '</div>' +
           '</form>' +
         '</div>' +
       '</div>';
@@ -8293,21 +8302,76 @@ table tbody tr:last-child td{border-bottom:none!important}
       }
     });
 
-    document.getElementById('ticketForm').addEventListener('submit', async function (ev) {
+    function buildPreview () {
+      var rows = [
+        [L('نوع المشكلة', 'Problem type'), (typeEl.options[typeEl.selectedIndex] || {}).text || typeEl.value],
+        [L('وصف المشكلة', 'Description'), document.getElementById('tkDesc').value.trim()],
+        [L('الموقع', 'Location'), (document.getElementById('tkLoc') || {}).value || '—'],
+        [L('الجهاز', 'Device'), (chosen ? (chosen.AssetCode || '') + ' — ' + (chosen.DeviceName || '') : (assetEl.value.trim() || '—'))],
+        [L('مقدم الطلب', 'Requester'), ((EMAK.state && EMAK.state.user && (EMAK.state.user.name || '')) || '') + ' — ' + ((EMAK.state && EMAK.state.user && (EMAK.state.user.employeeId || '')) || '')]
+      ];
+      return rows.map(function (r) {
+        return '<div style="display:flex;gap:10px;border-bottom:1px dashed var(--pd-border);padding:4px 0">' +
+          '<span style="min-width:120px;color:var(--pd-muted)">' + esc(r[0]) + '</span>' +
+          '<b style="flex:1">' + esc(String(r[1] || '—')) + '</b></div>';
+      }).join('');
+    }
+
+    var formEl = document.getElementById('ticketForm');
+    var previewEl = document.getElementById('tkPreview');
+    var ackBox = document.getElementById('tkAck');
+    var sendBtn = document.getElementById('tkSend');
+
+    if (ackBox && sendBtn) {
+      ackBox.addEventListener('change', function () {
+        sendBtn.disabled = !ackBox.checked;
+        sendBtn.style.opacity = ackBox.checked ? '1' : '.5';
+        sendBtn.style.cursor = ackBox.checked ? 'pointer' : 'not-allowed';
+        var ae = document.getElementById('tkAckError');
+        if (ackBox.checked && ae) { ae.textContent = ''; ae.classList.remove('show'); }
+      });
+    }
+    var backBtn = document.getElementById('tkBack');
+    if (backBtn) backBtn.addEventListener('click', function () {
+      previewEl.hidden = true;
+      var sb = document.getElementById('tkSubmit');
+      if (sb) { sb.disabled = false; }
+      formEl.scrollIntoView({ block: 'start' });
+    });
+
+    formEl.addEventListener('submit', function (ev) {
       ev.preventDefault();
       var err = document.getElementById('tkError');
       err.textContent = '';
+      err.classList.remove('show');
       var desc = document.getElementById('tkDesc').value.trim();
-      if (desc.length < 5) { err.textContent = L('اكتب وصفًا للمشكلة (٥ أحرف على الأقل)', 'Please describe the problem (at least 5 characters)'); err.classList.add('show'); return; }
-      var ackBox = document.getElementById('tkAck');
-      var ackErr = document.getElementById('tkAckError');
-      if (ackBox && !ackBox.checked) {
-        if (ackErr) { ackErr.textContent = L('لازم توافق على الإقرار قبل إرسال التذكرة', 'You must accept the acknowledgement before submitting'); ackErr.classList.add('show'); }
-        ackBox.focus();
+      if (desc.length < 5) {
+        err.textContent = L('اكتب وصفًا للمشكلة (٥ أحرف على الأقل)', 'Please describe the problem (at least 5 characters)');
+        err.classList.add('show');
         return;
       }
-      var btn = document.getElementById('tkSubmit');
-      btn.disabled = true;
+      document.getElementById('tkPreviewBody').innerHTML = buildPreview();
+      previewEl.hidden = false;
+      if (ackBox) ackBox.checked = false;
+      if (sendBtn) { sendBtn.disabled = true; sendBtn.style.opacity = '.5'; sendBtn.style.cursor = 'not-allowed'; }
+      previewEl.scrollIntoView({ block: 'center' });
+    });
+
+    if (sendBtn) sendBtn.addEventListener('click', async function () {
+      var err = document.getElementById('tkError');
+      var ackErr = document.getElementById('tkAckError');
+      if (!ackBox || !ackBox.checked) {
+        if (ackErr) { ackErr.textContent = L('لازم توافق على الإقرار قبل إرسال التذكرة', 'You must accept the acknowledgement before sending'); ackErr.classList.add('show'); }
+        return;
+      }
+      var desc = document.getElementById('tkDesc').value.trim();
+      if (desc.length < 5) {
+        err.textContent = L('اكتب وصفًا للمشكلة (٥ أحرف على الأقل)', 'Please describe the problem (at least 5 characters)');
+        err.classList.add('show');
+        return;
+      }
+      sendBtn.disabled = true;
+      sendBtn.style.opacity = '.5';
       try {
         if (!window.emakApiWrite) throw new Error('api_unavailable');
         var j = await window.emakApiWrite('requests', 'create', null, {
@@ -8331,8 +8395,8 @@ table tbody tr:last-child td{border-bottom:none!important}
         console.error('create ticket failed', e && (e.message || e));
         err.textContent = L('تعذر إرسال التذكرة — ', 'Could not submit the ticket — ') + (e && e.message ? e.message : L('حاول تاني', 'please try again'));
         err.classList.add('show');
-      } finally {
-        btn.disabled = false;
+        sendBtn.disabled = false;
+        sendBtn.style.opacity = '1';
       }
     });
   }
