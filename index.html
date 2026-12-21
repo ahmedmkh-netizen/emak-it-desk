@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
-<!-- build v4.7-worker-live -->
+<!-- build v4.8-stamp -->
 <script>
 /* ===================== SANDBOX-SAFE STORAGE =====================
    SharePoint opens this file in a sandboxed iframe (no allow-same-origin),
@@ -892,7 +892,8 @@ class En{constructor(e,t,r,n,o,i,a,s){this.canonicalAuthority=e,this._canonicalA
 
       <div class="login-footer">
         <span data-i18n="login.footer">نظام آمن — جميع الحقوق محفوظة © 2026</span><br>
-        <small>إدارة نظم المعلومات — EMAK CONTRACTING Co. S.A.E</small>
+        <small>إدارة نظم المعلومات — EMAK CONTRACTING Co. S.A.E</small><br>
+        <small style="opacity:.55;font-size:11px">الإصدار 4.8 — <span id="buildStamp">build</span></small>
       </div>
     </div>
 
@@ -6972,6 +6973,10 @@ class En{constructor(e,t,r,n,o,i,a,s){this.canonicalAuthority=e,this._canonicalA
 (function () {
   'use strict';
   window.EMAK_API = window.EMAK_API || 'https://broken-snowflake-1d26.ahmedmkh.workers.dev';
+  try {
+    var st = document.getElementById('buildStamp');
+    if (st) st.textContent = '4.8 · ' + (window.EMAK_API ? 'متصل بالخدمة' : 'وضع تجريبي');
+  } catch (e) {}
 
   function hex (buf) {
     return Array.prototype.map.call(new Uint8Array(buf), function (b) { return b.toString(16).padStart(2, '0'); }).join('');
