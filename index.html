@@ -6814,7 +6814,7 @@ class En{constructor(e,t,r,n,o,i,a,s){this.canonicalAuthority=e,this._canonicalA
 </script>
 
 <script>
-(function () {
+(async function () {
   var CLIENT_ID = 'abbf4306-9bd1-4ffe-876f-5e0a722378ba';
   var TENANT_ID = '56e2d783-99ee-48eb-abf6-5a3ef783bc75';
   var GRAPH = 'https://graph.microsoft.com/v1.0';
@@ -6836,6 +6836,7 @@ class En{constructor(e,t,r,n,o,i,a,s){this.canonicalAuthority=e,this._canonicalA
     },
     cache: { cacheLocation: 'localStorage' }
   });
+  await pca.initialize();
 
   var SCOPES = ['User.Read', 'Sites.ReadWrite.All'];
 
