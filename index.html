@@ -10,7 +10,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v9.26';
+  var BUILD = 'v9.27';
   var KEY = 'emak_build_reload';
   function check () {
     try {
@@ -8908,7 +8908,7 @@ table tbody tr:last-child td{border-bottom:none!important}
 (function () {
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function () {
-      navigator.serviceWorker.register('./pwa/sw.js', { scope: './' }).catch(function () {});
+      navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(function () {});
     });
   }
   var deferred = null;
