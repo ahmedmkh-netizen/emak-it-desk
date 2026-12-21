@@ -6699,5 +6699,21 @@ html[dir="rtl"] .drawer.show{animation-name:drawerInRtl}
   setInterval(function () { if (document.body) { try { walk(document.body); } catch (e) {} } }, 3000);
 })();
 </script>
+
+<style>
+  @media (max-width:900px){
+    body:not(.is-authed) .bottom-nav{display:none!important}
+    body:not(.is-authed) .fab-container{display:none!important}
+  }
+</style>
+<script>
+(function(){
+  var l=document.getElementById('loginScreen');
+  if(!l) return;
+  function sync(){ document.body.classList.toggle('is-authed', l.style.display==='none'); }
+  try{ new MutationObserver(sync).observe(l,{attributes:true,attributeFilter:['style']}); }catch(e){}
+  sync();
+})();
+</script>
 </body>
 </html>
