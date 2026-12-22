@@ -10,7 +10,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v9.57';
+  var BUILD = 'v9.58';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   function check () {
@@ -530,20 +530,20 @@ html[dir="rtl"] .drawer.show{animation-name:drawerInRtl}
 /* v9.56 - vendor brand block: EMAK's mark small on top, PRIME directly beneath,
    one block on the sidebar's own navy (no second plate, no second header) */
 .sidebar-brand.prime{flex-direction:column;align-items:flex-start;gap:7px}
-.sidebar-brand.prime .prime-emak{display:flex;align-items:center;gap:6px;opacity:.9}
-.sidebar-brand.prime .prime-emak img{width:20px;height:20px;flex:0 0 20px;background:#fff;border-radius:4px;padding:1px;object-fit:contain}
-.sidebar-brand.prime .prime-emak span{font-size:.66rem;font-weight:600;letter-spacing:.02em;color:rgba(255,255,255,.72)}
-.sidebar-brand.prime .prime-mark{width:150px;max-width:100%;height:auto;background:transparent;padding:0;border-radius:0;object-fit:contain}
-.sidebar-brand.prime .prime-name{font-size:.7rem;font-weight:600;letter-spacing:.03em;color:#EAF0F6;opacity:.85;line-height:1.35;white-space:normal}
+.sidebar-brand.prime .prime-emak{display:flex;align-items:center;gap:10px;opacity:1;padding-bottom:10px;margin-bottom:10px;border-bottom:1px solid rgba(255,255,255,.18)}
+.sidebar-brand.prime .prime-emak img{width:46px;height:46px;flex:0 0 46px;background:#fff;border-radius:8px;padding:2px;object-fit:contain}
+.sidebar-brand.prime .prime-emak span{font-size:1rem;font-weight:700;letter-spacing:.01em;color:#fff;line-height:1.25}
+.sidebar-brand.prime .prime-mark{width:104px;max-width:100%;height:auto;background:transparent;padding:0;border-radius:0;object-fit:contain}
+.sidebar-brand.prime .prime-name{font-size:.64rem;font-weight:600;letter-spacing:.04em;color:#EAF0F6;opacity:.7;line-height:1.3;white-space:normal}
 .sidebar.collapsed .sidebar-brand.prime{align-items:center}
 .sidebar.collapsed .sidebar-brand.prime .prime-emak span,.sidebar.collapsed .sidebar-brand.prime .prime-name{display:none}
 .sidebar.collapsed .sidebar-brand.prime .prime-mark{width:46px}
 /* the same block on the white login card */
 .login-logo.prime{display:block;text-align:center}
 .login-logo.prime .prime-emak{display:flex;align-items:center;justify-content:center;gap:6px;margin-bottom:10px}
-.login-logo.prime .prime-emak img{width:20px;height:20px;background:#fff;border-radius:4px;padding:1px;object-fit:contain}
-.login-logo.prime .prime-emak span{font-size:.7rem;font-weight:600;color:#5A6B7B;letter-spacing:.02em}
-.login-logo.prime .prime-mark{width:150px;max-width:70%;height:auto;margin:0 auto;display:block}
+.login-logo.prime .prime-emak img{width:46px;height:46px;background:#fff;border-radius:8px;padding:2px;object-fit:contain}
+.login-logo.prime .prime-emak span{font-size:1rem;font-weight:700;color:var(--pd-text);letter-spacing:.01em}
+.login-logo.prime .prime-mark{width:104px;max-width:60%;height:auto;margin:0 auto;display:block}
 .login-logo.prime .prime-name{display:block;margin-top:8px;font-size:.8rem;font-weight:600;color:var(--pd-text);letter-spacing:.03em}
 .brand-content.prime .prime-emak{display:flex;align-items:center;justify-content:center;gap:6px;margin-bottom:12px}
 .brand-content.prime .prime-emak img{width:22px;height:22px;background:#fff;border-radius:4px;padding:1px;object-fit:contain}
@@ -4827,8 +4827,8 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
         '</div>' +
         (missing.length > 3 ? '<div class="tk-missing">' + escapeHtml('بيانات ناقصة: ' + missing.join(' · ')) + '</div>' : '') +
         '<div class="u-mb-16"><strong>' + escapeHtml(t('it.description')) + ':</strong>' +
-          '<div style="background:var(--pd-bg);padding:12px;border-radius:8px;margin-top:6px;white-space:pre-wrap">' +
-          escapeHtml(ticket.description || '') + '</div></div>' +
+          '<div style="background:var(--pd-bg);padding:12px;border-radius:8px;margin-top:6px;white-space:pre-wrap;line-height:1.9">' +
+          escapeHtml(ticket.description || '').split(' — ').join('<br>') + '</div></div>' +
         (function () {
           /* v9.57 - the requester may fix his own ticket's text while it is still new.
              After that the technician is working on what it says, so the honest route
@@ -5875,7 +5875,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
           row(t('req.by'), escapeHtml(request.createdByName || '—')) +
         '</div>' +
         '<div style="background:var(--pd-bg);padding:12px;border-radius:8px;margin-bottom:16px">' +
-          escapeHtml(request.description || detailsText(request)) + '</div>' +
+          escapeHtml(request.description || detailsText(request)).split(' — ').join('<br>') + '</div>' +
         (canEditMine
           ? '<div class="u-row" style="margin:-6px 0 14px">' +
               '<button class="btn btn-secondary" style="flex:1" data-action="editMyRequest" data-id="' + escapeHtml(request.id) + '">✏️ تعديل الطلب</button>' +
@@ -8775,6 +8775,14 @@ table tbody tr:last-child td{border-bottom:none!important}
       t = t.replace(/<br\s*\/?>/gi, '\n').replace(/<[^>]*>/g, '');
       t = t.replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<')
            .replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'");
+      /* v9.58 - SharePoint stores the description with numeric character
+         references (&#58; for a colon). Only the named ones were decoded, so
+         stored text rendered its own escape codes. Display only: the stored
+         row is not touched. */
+      t = t.replace(/&#(\d{1,6});/g, function (m, d) {
+        var n = Number(d);
+        return n > 0 && n < 65536 ? String.fromCharCode(n) : m;
+      });
     }
     return t.trim();
   }
@@ -10265,6 +10273,13 @@ table tbody tr:last-child td{border-bottom:none!important}
               '</select></div>' +
             '<div class="form-group"><label for="spReading" id="spReadingLabel">قراءة العداد</label>' +
               '<input class="form-control" id="spReading" type="number" min="0" step="1" inputmode="numeric" autocomplete="off">' +
+              /* v9.58 - a colour machine carries two counters, black and colour.
+                 Each is its own number, validated on its own, and stored as its
+                 own row; the mono machines keep the single field they had. */
+              '<div id="spColorWrap" style="display:none;margin-top:10px">' +
+                '<label for="spReadingColor" style="display:block;font-weight:700;margin-bottom:6px">قراءة الألوان</label>' +
+                '<input class="form-control" id="spReadingColor" type="number" min="0" step="1" inputmode="numeric" autocomplete="off">' +
+              '</div>' +
               '<div id="spLastRead" style="font-size:.8rem;color:var(--pd-muted);margin-top:6px"></div>' +
               '<div class="field-error" id="spReadErr" role="alert"></div></div>' +
             '<div class="form-group"><label for="spLoc">الموقع</label>' +
@@ -10279,6 +10294,7 @@ table tbody tr:last-child td{border-bottom:none!important}
       '</div>';
 
     var printerEl = qs('#spPrinter'), kindEl = qs('#spKind'), readEl = qs('#spReading'),
+        readColorEl = qs('#spReadingColor'), colorWrap = qs('#spColorWrap'),
         locEl = qs('#spLoc'), notesEl = qs('#spNotes'), errEl = qs('#spErr'),
         readErr = qs('#spReadErr'), lastEl = qs('#spLastRead'), projectEl = qs('#spProject');
 
@@ -10308,11 +10324,20 @@ table tbody tr:last-child td{border-bottom:none!important}
       }
       return null;
     }
+    function isColorPrinter (p) {
+      return !!p && String(p.field_3 || '').toLowerCase() === 'color';
+    }
     function refreshReadHint () {
       var p = currentPrinter();
       var k = kindOf(kindEl.value);
       var label = qs('#spReadingLabel');
-      if (label) label.className = k.supply ? 'required' : '';
+      var color = isColorPrinter(p);
+      if (label) {
+        label.className = k.supply ? 'required' : '';
+        label.textContent = color ? 'قراءة أبيض وأسود' : 'قراءة العداد';
+      }
+      if (colorWrap) colorWrap.style.display = color ? 'block' : 'none';
+      if (readColorEl) readColorEl.required = false;
       if (!p) { lastEl.textContent = ''; return; }
       var last = lastReading(reads, p.field_1 || p.Title);
       lastEl.textContent = last
@@ -10378,13 +10403,26 @@ table tbody tr:last-child td{border-bottom:none!important}
       var code = String(p.field_1 || p.Title || '');
       var raw = String(readEl.value || '').trim();
       var reading = raw === '' ? null : Number(raw);
+      var color = isColorPrinter(p);
+      var rawColor = readColorEl ? String(readColorEl.value || '').trim() : '';
+      var readingColor = rawColor === '' ? null : Number(rawColor);
       if (k.supply) {
-        if (reading == null || !isFinite(reading)) { readErr.textContent = 'قراءة العداد مطلوبة لطلب ' + k.ar + '.'; return; }
+        if (reading == null || !isFinite(reading)) {
+          readErr.textContent = (color ? 'قراءة أبيض وأسود مطلوبة' : 'قراءة العداد مطلوبة') + ' لطلب ' + k.ar + '.';
+          return;
+        }
+        if (color && (readingColor == null || !isFinite(readingColor))) {
+          readErr.textContent = 'قراءة الألوان مطلوبة للماكينة الملوّنة.';
+          return;
+        }
         var last = lastReading(reads, code);
         if (last && reading < last.n) { readErr.textContent = 'القراءة لازم تكون ' + last.n + ' أو أكبر.'; return; }
       }
       var notes = String(notesEl.value || '').trim();
-      var desc = k.ar + (reading != null ? ' — قراءة العداد: ' + reading : '') + (notes ? ' — ' + notes : '');
+      var desc = k.ar +
+        (reading != null ? ' — قراءة ' + (color ? 'أبيض وأسود' : 'العداد') + ': ' + reading : '') +
+        (readingColor != null ? ' — قراءة ألوان: ' + readingColor : '') +
+        (notes ? ' — ' + notes : '');
       var emp = String(me.employeeId || me.username || '');
       var stamp = new Date().toISOString().slice(0, 16).replace('T', ' ');
       var btn = qs('#spSubmit');
@@ -10399,14 +10437,24 @@ table tbody tr:last-child td{border-bottom:none!important}
           LocationName: String(locEl.value || '')
         });
         var ticketId = created && created.id ? String(created.id) : '';
-        if (reading != null) {
+        if (reading != null || readingColor != null) {
           try {
-            await window.emakApiWrite('meterReads', 'create', null, {
-              Title: code + ' - ' + stamp,
-              PrinterCode: code,
-              Value: reading,
-              ReadAt: new Date().toISOString()
-            });
+            if (reading != null) {
+              await window.emakApiWrite('meterReads', 'create', null, {
+                Title: code + ' - bw - ' + stamp,
+                PrinterCode: code,
+                Value: reading,
+                ReadAt: new Date().toISOString()
+              });
+            }
+            if (readingColor != null) {
+              await window.emakApiWrite('meterReads', 'create', null, {
+                Title: code + ' - color - ' + stamp,
+                PrinterCode: code,
+                Value: readingColor,
+                ReadAt: new Date().toISOString()
+              });
+            }
           } catch (e2) {
             EMAK.Toast.error('اتسجل الطلب لكن قراءة العداد لم تُحفظ — كلّم الـIT.');
           }
