@@ -10,7 +10,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v9.69';
+  var BUILD = 'v9.70';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   function check () {
@@ -4692,7 +4692,17 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
     const showHidden = window.__emakShowHidden === true && Permissions.canHideTicket();
     const everyRow = EMAK.API.tickets.listAll ? await EMAK.API.tickets.listAll() : await EMAK.API.tickets.list();
     const hiddenRows = everyRow.filter(function (x) { return x.isHidden; });
-    const all = showHidden ? hiddenRows : await EMAK.API.tickets.list();
+    const fetched = showHidden ? hiddenRows : await EMAK.API.tickets.list();
+    /* v9.70 - the Worker now sends a technician every request still waiting for a
+       decision, so his اعتماد التذاكر queue is complete. تذاكر IT keeps the shape
+       it always had for him: his own rows plus the ones nobody is assigned to. The
+       approvals screen reads its own list and is not narrowed here. */
+    const meId = String((user && (user.employeeId || user.username)) || '');
+    const all = Permissions.roleKind() === 'tech'
+      ? fetched.filter(function (tk) {
+          return !tk.assignedTo || String(tk.assignedTo) === meId || String(tk.createdBy || '') === meId;
+        })
+      : fetched;
     /* «طلباتي» mounts this same view with the own-rows filter forced on */
     const forceOwn = window.__emakForceOwn === true;
     const visible = forceOwn
