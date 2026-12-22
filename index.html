@@ -10,7 +10,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v9.56';
+  var BUILD = 'v9.57';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   function check () {
@@ -4403,17 +4403,6 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
     } catch (e) { return null; }
   }
 
-  async function contactSave (email, mobile) {
-    var acc = await contactAccount();
-    if (!acc) throw new Error('no_account');
-    var id = acc.id || acc.itemId || acc.ID;
-    if (!id) throw new Error('no_id');
-    var fields = { Email: email ? String(email).trim() : null };
-    if (mobile) fields.Mobile = String(mobile).trim();
-    await window.emakApiWrite('accounts', 'update', String(id), fields);
-    return true;
-  }
-
   function contactModalHtml (email, mobile, isEdit) {
     var chips = CONTACT_DOMAINS.map(function (d) {
       return '<button type="button" class="contact-chip" data-domain="' + d + '">@' + d + '</button>';
@@ -4494,41 +4483,50 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
     else if (!contactMobileOk(mv)) { if (mobileErr) mobileErr.textContent = 'لازم 11 رقم ويبدأ بـ 01'; bad = true; }
     if (bad) return;
 
-    if (contactCtx.isEdit && ev && contactCtx.email && ev !== contactCtx.email) {
-      /* A real row in EMAK_ProfileChangeRequests, not a line in this browser's storage.
-         The toast only claims success after the server accepted it. */
-      var meP = (EMAK.state && EMAK.state.user) || {};
-      var empP = String(meP.employeeId || meP.username || '');
+    /* v9.57 — an employee cannot write the accounts row: the Worker allows that
+       for admin only. The email change already went through the approval
+       request; the mobile change called contactSave and the server refused it,
+       so the page showed «تم الحفظ» over a change that was never stored. Every
+       change now goes through the same approval request, and the toast only
+       claims what actually happened. */
+    var meP = (EMAK.state && EMAK.state.user) || {};
+    var empP = String(meP.employeeId || meP.username || '');
+    var wants = [];
+    if (ev && contactCtx.email && ev !== contactCtx.email) {
+      wants.push({ field: 'Email', old: String(contactCtx.email || ''), val: ev });
+    }
+    if (contactCtx.mobile && mv !== contactCtx.mobile) {
+      wants.push({ field: 'Mobile', old: String(contactCtx.mobile || ''), val: mv });
+    }
+    if (!wants.length) {
+      try { localStorage.setItem(CONTACT_KEY, 'done'); } catch (e) {}
+      EMAK.Modal.close();
+      EMAK.Toast.success(t('msg.saved'));
+      return;
+    }
+    for (var wi = 0; wi < wants.length; wi++) {
+      var w = wants[wi];
       try {
         await window.emakApiWrite('profileChanges', 'create', null, {
-          Title: 'email-' + empP + '-' + Date.now(),
+          Title: w.field.toLowerCase() + '-' + empP + '-' + Date.now() + '-' + wi,
           EmployeeId: empP,
           EmployeeName: String(meP.name || ''),
-          Field: 'Email',
-          OldValue: String(contactCtx.email || ''),
-          NewValue: ev,
+          Field: w.field,
+          OldValue: w.old,
+          NewValue: w.val,
           Status: 'pending',
           RequestedAt: new Date().toISOString()
         });
       } catch (err) {
-        if (emailErr) emailErr.textContent = 'تعذر إرسال الطلب — لم يُحفظ. كلّم الـIT.';
+        var box = w.field === 'Email' ? emailErr : mobileErr;
+        if (box) box.textContent = 'تعذر إرسال الطلب — لم يُحفظ.';
         EMAK.Toast.error('تعذر إرسال طلب التعديل — لم يُحفظ');
         return;
       }
-      EMAK.Modal.close();
-      EMAK.Toast.success('تم إرسال طلب التعديل للاعتماد');
-      return;
     }
-
-    try {
-      await contactSave(ev, mv);
-      try { localStorage.setItem(CONTACT_KEY, 'done'); } catch (e) {}
-      EMAK.Modal.close();
-      EMAK.Toast.success(t('msg.saved'));
-    } catch (err) {
-      var msg = (err && err.message === 'no_id') ? 'الحفظ على الخادم غير متاح حاليًا — البيانات لم تُحفظ' : 'تعذر الحفظ — جرّب تاني';
-      EMAK.Toast.error(msg);
-    }
+    try { localStorage.setItem(CONTACT_KEY, 'done'); } catch (e) {}
+    EMAK.Modal.close();
+    EMAK.Toast.success('تم إرسال طلب التعديل للاعتماد');
   }
 
   async function showContactCapture (force) {
@@ -5833,6 +5831,13 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
 
     const canApprove = Permissions.canViewApprovals() && request.status === 'pending';
     const canWork = Permissions.canWork() && ['approved', 'working'].indexOf(request.status) !== -1;
+    /* v9.57 - the requester may fix his own ticket while it is still new. The
+       Worker already accepts an owner's update to his own row with every state
+       field stripped, so this adds no permission the server does not hold. */
+    const meU = String((EMAK.state.user || {}).username || '');
+    const meE = String((EMAK.state.user || {}).employeeId || '');
+    const isMine = !!request.createdBy && (request.createdBy === meU || request.createdBy === meE);
+    const canEditMine = isMine && request.status === 'pending';
     const row = (label, value) => '<div><strong>' + escapeHtml(label) + ':</strong> ' + value + '</div>';
 
     EMAK.Modal.open(
@@ -5850,7 +5855,15 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
           row(t('req.by'), escapeHtml(request.createdByName || '—')) +
         '</div>' +
         '<div style="background:var(--pd-bg);padding:12px;border-radius:8px;margin-bottom:16px">' +
-          escapeHtml(detailsText(request)) + '</div>' +
+          escapeHtml(request.description || detailsText(request)) + '</div>' +
+        (canEditMine
+          ? '<div class="u-row" style="margin:-6px 0 14px">' +
+              '<button class="btn btn-secondary" style="flex:1" data-action="editMyRequest" data-id="' + escapeHtml(request.id) + '">✏️ تعديل الطلب</button>' +
+            '</div>' +
+            '<div style="font-size:.8rem;color:var(--pd-muted);margin:-8px 0 14px">تقدر تعدّل وصف المشكلة لحد ما الطلب يبدأ التنفيذ.</div>'
+          : (isMine && request.status !== 'pending'
+              ? '<div style="font-size:.8rem;color:var(--pd-muted);margin:-6px 0 14px">الطلب بدأ التنفيذ — لو محتاج تعدّل، كلّم الـIT على <span class="mono ltr">01200003193</span>.</div>'
+              : '')) +
         (request.rejectReason
           ? '<div style="background:#F8D7DA;color:#721C24;padding:12px;border-radius:8px;margin-bottom:16px"><strong>' +
             escapeHtml(t('req.rejectReason')) + ':</strong> ' + escapeHtml(request.rejectReason) + '</div>'
@@ -5887,6 +5900,51 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       '</div>',
       { size: 'lg' }
     );
+  }
+
+  /* ------------------------ the requester edits his own ticket ------------ */
+
+  /** An owner may correct his own ticket's text while it is still new. The
+      ticket type, the printer and the location are what the technician is
+      dispatched on, so those stay fixed after submission. */
+  async function openEditRequest (id) {
+    const requests = await EMAK.API.requests.list();
+    const request = requests.find(r => r.id === id);
+    if (!request) return;
+    if (request.status !== 'pending') { EMAK.Toast.error('الطلب بدأ التنفيذ — التعديل مش متاح'); return; }
+    EMAK.Modal.open(
+      '<div class="modal-header">' +
+        '<span class="modal-title">✏️ تعديل الطلب ' + escapeHtml(request.code || '') + '</span>' +
+        '<button class="icon-btn" data-action="closeModal" aria-label="' + escapeHtml(t('a11y.close')) + '">✕</button>' +
+      '</div>' +
+      '<div class="modal-body">' +
+        '<div class="form-group"><label class="required" for="editReqDesc">وصف المشكلة / الملاحظات</label>' +
+          '<textarea class="form-control" id="editReqDesc" rows="6" maxlength="1500">' + escapeHtml(request.description || '') + '</textarea>' +
+          '<div class="field-error" id="editReqErr" role="alert"></div></div>' +
+        '<div style="font-size:.82rem;color:var(--pd-muted);line-height:1.7">نوع الطلب والموقع مش بيتغيّروا بعد الإرسال. لو لازم تغيّرهم، كلّم الـIT.</div>' +
+      '</div>' +
+      '<div class="modal-footer">' +
+        '<button class="btn btn-secondary" data-action="closeModal">' + escapeHtml(t('common.cancel')) + '</button>' +
+        '<button class="btn btn-primary" data-action="saveMyRequest" data-id="' + escapeHtml(request.id) + '">💾 ' + escapeHtml(t('common.save')) + '</button>' +
+      '</div>',
+      { size: 'lg' }
+    );
+  }
+
+  async function saveMyRequest (id) {
+    const el = qs('#editReqDesc');
+    const err = qs('#editReqErr');
+    const text = String(el ? el.value : '').trim();
+    if (!text) { if (err) err.textContent = 'اكتب وصف المشكلة'; return; }
+    try {
+      await EMAK.API.requests.update(id, { description: text });
+      EMAK.Modal.close();
+      EMAK.Toast.success('تم تعديل الطلب');
+      if (EMAK.state.route === 'requests') await EMAK.Router.handle();
+    } catch (error) {
+      if (err) err.textContent = 'تعذر الحفظ — جرّب تاني';
+      EMAK.Toast.error(t('msg.saveFailed'));
+    }
   }
 
   /* --------------------------- workflow actions ---------------------------- */
@@ -6165,6 +6223,8 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
 
   EMAK.requestActions = {
     openDetails: openDetails,
+    editMyRequest: openEditRequest,
+    saveMyRequest: saveMyRequest,
     approve: approve,
     reject: reject,
     startWork: startWork,
@@ -6891,58 +6951,13 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
           '</div>' +
           (isVendor
             ? '<p style="margin:0 0 6px;color:var(--pd-muted)">كلمة المرور تُدار من فريق IT.</p>'
-            : '<div style="margin:0 0 18px"><button type="button" class="btn btn-secondary" data-action="openContact">📇 بيانات التواصل (البريد والموبايل)</button></div>' +
-              '<h3 style="margin:0 0 12px">' + escapeHtml(t('profile.changePw')) + '</h3>' +
-              '<form id="passwordForm" novalidate data-form="password">' +
-            '<div class="form-group"><label class="required" for="pwCurrent">' + escapeHtml(t('profile.currentPw')) + '</label>' +
-              '<input class="form-control" type="password" id="pwCurrent" autocomplete="current-password" aria-describedby="pwCurrentError">' +
-              '<div class="field-error" id="pwCurrentError" role="alert"></div></div>' +
-            '<div class="form-group"><label class="required" for="pwNew">' + escapeHtml(t('profile.newPw')) + '</label>' +
-              '<input class="form-control" type="password" id="pwNew" autocomplete="new-password" aria-describedby="pwNewError">' +
-              '<div class="pw-meter" data-score="0" aria-hidden="true"><span></span></div>' +
-              '<div class="field-error" id="pwNewError" role="alert"></div></div>' +
-            '<div class="form-group"><label class="required" for="pwConfirm">' + escapeHtml(t('profile.confirmPw')) + '</label>' +
-              '<input class="form-control" type="password" id="pwConfirm" autocomplete="new-password" aria-describedby="pwConfirmError">' +
-              '<div class="field-error" id="pwConfirmError" role="alert"></div></div>' +
-            '<button type="submit" class="btn btn-primary">💾 ' + escapeHtml(t('common.save')) + '</button>' +
-          '</form>') +
+            : '<div style="margin:0 0 14px"><button type="button" class="btn btn-secondary" data-action="openContact">📇 بيانات التواصل (البريد والموبايل)</button></div>') +
+          '<div style="background:var(--pd-bg);border-radius:10px;padding:12px 14px;font-size:.9rem;line-height:1.8">' +
+            '<strong>كلمة المرور</strong> — بتتغيّر عن طريق إدارة نظم المعلومات. كلّمهم على <span class="mono ltr">01200003193</span> وهما بيعملوها لك.' +
+          '</div>' +
         '</div>' +
       '</div>';
 
-    const form = qs('#passwordForm');
-    if (form) EMAK.Validator.bind(form, {
-      pwCurrent: [{ test:'required' }],
-      pwNew: [{ test:'required' }, { test:'minlen', arg:10, msg:'msg.pwShort' }],
-      pwConfirm: [{ test:'required' }, { test:'match', arg:'pwNew', msg:'msg.pwMismatch' }]
-    });
-
-    const newField = qs('#pwNew');
-    const meter = qs('.pw-meter');
-    if (newField) newField.addEventListener('input', function () {
-      const score = EMAK.Validator.passwordScore(newField.value);
-      if (meter) {
-        meter.setAttribute('data-score', String(score));
-        meter.querySelector('span').style.width = (score / 4) * 100 + '%';
-      }
-    });
-
-    if (form) form.addEventListener('submit', async function (event) {
-      event.preventDefault();
-      const current = qs('#pwCurrent').value;
-      const next = qs('#pwNew').value;
-      const confirm = qs('#pwConfirm').value;
-      if (!current) { EMAK.Toast.error(t('msg.required')); qs('#pwCurrent').focus(); return; }
-      if (next !== confirm) { EMAK.Toast.error(t('msg.pwMismatch')); qs('#pwConfirm').focus(); return; }
-      if (next.length < 10) { EMAK.Toast.error(t('msg.pwShort')); qs('#pwNew').focus(); return; }
-      try {
-        await EMAK.API.auth.changePassword(EMAK.state.user.username, current, next);
-        EMAK.Toast.success(t('msg.saved'));
-        form.reset();
-        if (meter) { meter.setAttribute('data-score', '0'); meter.querySelector('span').style.width = '0'; }
-      } catch (error) {
-        EMAK.Toast.error(t('msg.loginFail'));
-      }
-    });
   }
 
   EMAK.views = EMAK.views || {};
@@ -7672,6 +7687,8 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
 
     /* requests */
     openRequestDetails: el => EMAK.requestActions.openDetails(el.getAttribute('data-id')),
+    editMyRequest: el => EMAK.requestActions.editMyRequest(el.getAttribute('data-id')),
+    saveMyRequest: el => EMAK.requestActions.saveMyRequest(el.getAttribute('data-id')),
     approveRequest: el => EMAK.requestActions.approve(el.getAttribute('data-id')),
     rejectRequest: el => EMAK.requestActions.reject(el.getAttribute('data-id')),
     startWork: el => EMAK.requestActions.startWork(el.getAttribute('data-id')),
