@@ -10,7 +10,8 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v9.29';
+  var BUILD = 'v9.35';
+  try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   function check () {
     try {
@@ -1048,6 +1049,15 @@ class En{constructor(e,t,r,n,o,i,a,s){this.canonicalAuthority=e,this._canonicalA
     </button>
     <button class="nav-item" data-action="navigate" data-route="it-iso" data-perm="canUseIso" data-tip="نموذج ISO">
       <svg class="ic" aria-hidden="true"><use href="#ic-help"/></svg><span data-i18n="nav.iso">نموذج ISO</span>
+    </button>
+    <button class="nav-item" data-action="navigate" data-route="it-sla" data-perm="canUseIso" data-tip="تقرير SLA">
+      <svg class="ic" aria-hidden="true"><use href="#ic-help"/></svg><span>تقرير SLA</span>
+    </button>
+    <button class="nav-item" data-action="navigate" data-route="it-solutions" data-perm="canUseIt" data-tip="قاعدة الحلول">
+      <svg class="ic" aria-hidden="true"><use href="#ic-help"/></svg><span>قاعدة الحلول</span>
+    </button>
+    <button class="nav-item" data-action="navigate" data-route="it-weekly" data-perm="canUseIso" data-tip="التقرير الأسبوعي">
+      <svg class="ic" aria-hidden="true"><use href="#ic-help"/></svg><span>التقرير الأسبوعي</span>
     </button>
 
     <div class="nav-section" data-section="pd" data-i18n="nav.section.pd" data-perm="canUseRegisters">خدمات الدعم</div>
@@ -3884,6 +3894,9 @@ class En{constructor(e,t,r,n,o,i,a,s){this.canonicalAuthority=e,this._canonicalA
     'it-new':     { title:'nav.itNew',      section:'nav.section.it',    view:'itNew',      perm:() => Permissions.canUseIt() && Permissions.canCreateItTicket() },
     'it-chat':    { title:'nav.chat',       section:'nav.section.it',    view:'itChat',     perm:() => true },
     'it-iso':     { title:'nav.iso',        section:'nav.section.it',    view:'itIso',      perm:() => Permissions.canUseIso() },
+    'it-sla':     { title:'nav.sla',        section:'nav.section.it',    view:'itSla',      perm:() => Permissions.canUseIso() },
+    'it-solutions': { title:'nav.solutions', section:'nav.section.it',  view:'itSolutions', perm:() => Permissions.canUseIt() },
+    'it-weekly':   { title:'nav.weekly',    section:'nav.section.it',    view:'itWeekly',   perm:() => Permissions.canUseIso() },
     'requests':   { title:'nav.requests',   section:'nav.section.pd',    view:'requests',   perm:() => Permissions.canUseRegisters() },
     'printers':   { title:'nav.printers',   section:'nav.section.pd',    view:'printers',   perm:() => Permissions.canUseRegisters() },
     'locations':  { title:'nav.locations',  section:'nav.section.pd',    view:'locations',  perm:() => Permissions.canUseRegisters() },
@@ -4647,6 +4660,22 @@ class En{constructor(e,t,r,n,o,i,a,s){this.canonicalAuthority=e,this._canonicalA
         '<div class="u-mb-16"><strong>' + escapeHtml(t('it.description')) + ':</strong>' +
           '<div style="background:var(--pd-bg);padding:12px;border-radius:8px;margin-top:6px;white-space:pre-wrap">' +
           escapeHtml(ticket.description || '') + '</div></div>' +
+        (function(){
+          var isClosed = /مكتمل|done|completed/i.test(String(ticket.status || ''));
+          var me = (EMAK.state && EMAK.state.user) || {};
+          var mine = String(ticket.createdBy || '') === String(me.username || '') || String(ticket.employeeId || '') === String(me.employeeId || '');
+          if (!isClosed || !mine) return '';
+          var cur = Number(ticket.rating || 0);
+          var stars = [1,2,3,4,5].map(function (n) {
+            return '<button type="button" class="tk-rate" data-action="rateTicket" data-ticket="' + escapeHtml(ticket.id) + '" data-score="' + n + '" ' +
+              'style="background:none;border:0;font-size:1.6rem;cursor:pointer;padding:0 2px;color:' + (n <= cur ? '#E6A700' : '#C9CFD6') + '" ' +
+              'aria-label="' + n + ' من 5">' + (n <= cur ? '★' : '☆') + '</button>';
+          }).join('');
+          return '<div class="u-mb-16" style="border:1px solid var(--pd-border);border-radius:10px;padding:12px">' +
+            '<strong>تقييم الخدمة:</strong> ' + (cur ? 'سجّلت ' + cur + ' من 5' : 'قيّم الخدمة من 1 إلى 5') +
+            '<div style="margin-top:6px">' + stars + '</div>' +
+            '<div class="field-error" id="tkRateErr" role="alert"></div></div>';
+        })() +
         (attachments ? '<div class="u-mb-16"><strong>' + escapeHtml(t('it.attachments')) + ':</strong> ' + attachments + '</div>' : '') +
         (canEdit
           ? (canAssign
@@ -7102,6 +7131,28 @@ class En{constructor(e,t,r,n,o,i,a,s){this.canonicalAuthority=e,this._canonicalA
     /* search */
     quickSearch: () => quickSearch(),
     exportTable: el => exportAnyTable(el.getAttribute('data-target'), el.getAttribute('data-name')),
+    printSla: () => window.print(),
+    rateTicket: async el => {
+      var id = el.getAttribute('data-ticket');
+      var score = Number(el.getAttribute('data-score'));
+      var err = document.getElementById('tkRateErr');
+      var me = (EMAK.state && EMAK.state.user) || {};
+      try {
+        await window.emakApiWrite('requests', 'update', String(id), {
+          Rating: score,
+          RatedAt: new Date().toISOString(),
+          RatedBy: (me.employeeId || me.username || '') + ' / ' + (me.name || '')
+        });
+        EMAK.Toast.success('تم تسجيل تقييمك: ' + score + ' من 5');
+        document.querySelectorAll('.tk-rate').forEach(function (b) {
+          var n = Number(b.getAttribute('data-score'));
+          b.style.color = n <= score ? '#E6A700' : '#C9CFD6';
+          b.textContent = n <= score ? '★' : '☆';
+        });
+      } catch (e) {
+        if (err) { err.textContent = 'تعذر حفظ التقييم — جرّب تاني'; err.classList.add('show'); }
+      }
+    },
     searchResult: el => openSearchResult(Number(el.getAttribute('data-index')))
   };
 
@@ -7723,7 +7774,7 @@ table tbody tr:last-child td{border-bottom:none!important}
 (function () {
   'use strict';
   window.EMAK_API = window.EMAK_API || 'https://broken-snowflake-1d26.ahmedmkh.workers.dev';
-  var BUILD = 'v8.2';
+  var BUILD = window.EMAK_PAGE_BUILD || 'v9.35';
   window.EMAK_BUILD = BUILD;   // also the CORS preflight cache key: a new build never reuses an old preflight
   try {
     var st = document.getElementById('buildStamp');
@@ -8424,6 +8475,164 @@ table tbody tr:last-child td{border-bottom:none!important}
       }
     });
   }
+
+
+  /* ---------------- SLA monthly report (one page, ISO records) ---------------- */
+  var __escH = function (v) { return (window.EMAK && EMAK.dom && EMAK.dom.escapeHtml) ? EMAK.dom.escapeHtml(v) : String(v == null ? '' : v); };
+  var __fmtD = function (d) { try { return new Date(d).toLocaleDateString('en-GB'); } catch (e) { return ''; } };
+  async function renderSlaReport (root) {
+    var tickets = [];
+    try { tickets = await EMAK.API.tickets.list(); } catch (e) { tickets = []; }
+    var now = new Date();
+    var monthKey = now.getFullYear() + '-' + ('0' + (now.getMonth() + 1)).slice(-2);
+
+    function inMonth (d) {
+      if (!d) return false;
+      var x = new Date(d);
+      return !isNaN(x) && x.getFullYear() === now.getFullYear() && x.getMonth() === now.getMonth();
+    }
+    function closedAt (tk) { return tk.completedAt || tk.closedAt || null; }
+
+    var rows = {};
+    tickets.forEach(function (tk) {
+      if (!inMonth(tk.createdAt)) return;
+      var proj = String(tk.locationName || '—').trim() || '—';
+      var type = String(tk.serviceType || '—');
+      var key = proj + '||' + type;
+      var r = rows[key] || (rows[key] = { proj: proj, type: type, opened: 0, closed: 0, overdue: 0, sumMs: 0, closedWithTime: 0, rateSum: 0, rateN: 0 });
+      r.opened++;
+      var s = EMAK.slaFor(tk);
+      if (s.overdue) r.overdue++;
+      var rt = Number(tk.rating || 0);
+      if (rt >= 1 && rt <= 5) { r.rateSum += rt; r.rateN++; }
+      var c = closedAt(tk);
+      if (c) {
+        r.closed++;
+        var ms = new Date(c).getTime() - new Date(tk.createdAt).getTime();
+        if (ms > 0) { r.sumMs += ms; r.closedWithTime++; }
+      }
+    });
+
+    var list = Object.keys(rows).map(function (k) { return rows[k]; })
+      .sort(function (a, b) { return a.proj === b.proj ? (a.type < b.type ? -1 : 1) : (a.proj < b.proj ? -1 : 1); });
+
+    var tot = { opened: 0, closed: 0, overdue: 0, sumMs: 0, closedWithTime: 0, rateSum: 0, rateN: 0 };
+    list.forEach(function (r) { tot.opened += r.opened; tot.closed += r.closed; tot.overdue += r.overdue; tot.sumMs += r.sumMs; tot.closedWithTime += r.closedWithTime; tot.rateSum += r.rateSum; tot.rateN += r.rateN; });
+    function avgH (r) { return r.closedWithTime ? (r.sumMs / r.closedWithTime / 3600000).toFixed(1) + ' س' : '—'; }
+    function avgRate (r) { return r.rateN ? (r.rateSum / r.rateN).toFixed(1) + ' / 5 (' + r.rateN + ')' : 'بيانات غير متاحة'; }
+
+    root.innerHTML =
+      '<div class="card"><div class="card-header">📈 تقرير SLA الشهري — ' + monthKey +
+        '<button class="btn btn-sm btn-secondary" style="margin-inline-start:auto" data-action="printSla">🖨️ طباعة</button>' +
+        '<button class="btn btn-sm btn-secondary" data-action="exportTable" data-target="#slaTable" data-name="emak_sla_' + monthKey + '">📊 تصدير</button></div>' +
+        '<div class="card-body">' +
+          '<div id="slaTable">' +
+            '<table class="data" style="width:100%">' +
+              '<thead><tr><th>المشروع</th><th>النوع</th><th>مفتوح</th><th>مقفول</th><th>متأخر</th><th>متوسط الإغلاق</th><th>الرضا</th></tr></thead>' +
+              '<tbody>' +
+                list.map(function (r) {
+                  return '<tr><td>' + __escH(r.proj) + '</td><td>' + __escH(r.type) + '</td>' +
+                    '<td>' + r.opened + '</td><td>' + r.closed + '</td>' +
+                    '<td' + (r.overdue ? ' style="color:#C00000;font-weight:700"' : '') + '>' + r.overdue + '</td>' +
+                    '<td>' + avgH(r) + '</td><td>' + avgRate(r) + '</td></tr>';
+                }).join('') +
+                '<tr style="font-weight:700;background:var(--pd-bg)"><td>الإجمالي</td><td>—</td><td>' + tot.opened + '</td><td>' + tot.closed + '</td><td>' + tot.overdue + '</td><td>' + avgH(tot) + '</td><td>' + avgRate(tot) + '</td></tr>' +
+              '</tbody></table>' +
+            (list.length ? '' : '<p style="text-align:center;padding:24px;opacity:.7">لا توجد تذاكر مسجلة هذا الشهر</p>') +
+          '</div>' +
+          '<p style="font-size:.82rem;opacity:.7;margin-top:12px">متوسط الإغلاق يُحسب من وقت إنشاء التذكرة إلى وقت إغلاقها. الرضا يظهر بعد تفعيل تقييم 1–5 بعد الإغلاق.</p>' +
+        '</div></div>';
+  }
+
+  /* ---------------- solutions base built from closed tickets ---------------- */
+  async function renderSolutions (root) {
+    var tickets = [];
+    try { tickets = await EMAK.API.tickets.list(); } catch (e) { tickets = []; }
+    var closed = tickets.filter(function (tk) { return /مكتمل|done|completed/i.test(String(tk.status || '')); });
+
+    root.innerHTML =
+      '<div class="card"><div class="card-header">📚 قاعدة الحلول — من التذاكر المقفولة' +
+        '<button class="btn btn-sm btn-secondary" style="margin-inline-start:auto" data-action="exportTable" data-target="#solList" data-name="emak_solutions">📊 تصدير</button></div>' +
+        '<div class="card-body">' +
+          '<div class="form-group"><label for="solQuery">ابحث في المشاكل اللي اتقفلت</label>' +
+            '<input class="form-control" id="solQuery" placeholder="مثال: طابعة، شبكة، بريد، بطء…" autocomplete="off"></div>' +
+          '<div id="solList"></div>' +
+        '</div></div>';
+
+    function draw () {
+      var q = String((document.getElementById('solQuery') || {}).value || '').trim().toLowerCase();
+      var hits = closed.filter(function (tk) {
+        if (!q) return true;
+        var hay = [tk.serviceType, tk.description, tk.locationName, tk.employeeName, tk.id].join(' ').toLowerCase();
+        return hay.indexOf(q) >= 0;
+      }).sort(function (a, b) { return new Date(b.createdAt) - new Date(a.createdAt); }).slice(0, 100);
+
+      var host = document.getElementById('solList');
+      if (!hits.length) { host.innerHTML = '<p style="text-align:center;padding:24px;opacity:.7">مفيش نتائج</p>'; return; }
+      host.innerHTML = '<table class="data" style="width:100%"><thead><tr><th>#</th><th>النوع</th><th>المشكلة</th><th>الموقع</th><th>الفني</th><th>التاريخ</th><th>الحل</th></tr></thead><tbody>' +
+        hits.map(function (tk) {
+          return '<tr><td><button type="button" class="btn btn-sm btn-secondary" data-action="openItTicketDetails" data-id="' + __escH(tk.id) + '">' + __escH(tk.id) + '</button></td>' +
+            '<td>' + __escH(tk.serviceType || '—') + '</td>' +
+            '<td>' + __escH(String(tk.description || '').slice(0, 90)) + '</td>' +
+            '<td>' + __escH(tk.locationName || '—') + '</td>' +
+            '<td>' + __escH(tk.assignedName || tk.technicianName || '—') + '</td>' +
+            '<td>' + __escH(__fmtD(tk.createdAt)) + '</td>' +
+            '<td>' + __escH(String(tk.completeDetails || tk.solution || '').slice(0, 90) || 'بيانات غير متاحة') + '</td></tr>';
+        }).join('') + '</tbody></table>';
+    }
+
+    var q = document.getElementById('solQuery');
+    if (q) q.addEventListener('input', draw);
+    draw();
+  }
+
+  /* ---------------- weekly report (Sunday → Saturday, one page) ---------------- */
+  async function renderWeekly (root) {
+    var tickets = [];
+    try { tickets = await EMAK.API.tickets.list(); } catch (e) { tickets = []; }
+    var now = new Date();
+    var start = new Date(now);
+    start.setDate(now.getDate() - now.getDay());      /* Sunday */
+    start.setHours(0, 0, 0, 0);
+    var end = new Date(start); end.setDate(start.getDate() + 7);
+
+    function inWeek (d) { if (!d) return false; var x = new Date(d); return !isNaN(x) && x >= start && x < end; }
+    var opened = tickets.filter(function (tk) { return inWeek(tk.createdAt); });
+    var closed = tickets.filter(function (tk) { return inWeek(tk.completedAt || tk.closedAt); });
+    var openNow = tickets.filter(function (tk) { return !/مكتمل|done|completed/i.test(String(tk.status || '')); });
+    var overdue = openNow.filter(function (tk) { return EMAK.slaFor(tk).overdue; });
+    var rateSum = 0, rateN = 0;
+    tickets.forEach(function (tk) { var r = Number(tk.rating || 0); if (r >= 1 && r <= 5) { rateSum += r; rateN++; } });
+
+    var days = ['الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت'];
+    var perDay = [0,0,0,0,0,0,0];
+    opened.forEach(function (tk) { var d = new Date(tk.createdAt); if (!isNaN(d)) perDay[d.getDay()]++; });
+
+    function fmt (d) { return ('0' + d.getDate()).slice(-2) + '/' + ('0' + (d.getMonth() + 1)).slice(-2) + '/' + d.getFullYear(); }
+
+    root.innerHTML =
+      '<div class="card"><div class="card-header">🗓️ التقرير الأسبوعي ' + fmt(start) + ' — ' + fmt(new Date(end.getTime() - 86400000)) +
+        '<button class="btn btn-sm btn-secondary" style="margin-inline-start:auto" data-action="printSla">🖨️ طباعة</button></div>' +
+        '<div class="card-body">' +
+          '<div id="wkTable"><table class="data" style="width:100%">' +
+            '<thead><tr><th>البند</th><th>القيمة</th></tr></thead><tbody>' +
+            '<tr><td>تذاكر مفتوحة هذا الأسبوع</td><td><b>' + opened.length + '</b></td></tr>' +
+            '<tr><td>تذاكر مقفولة هذا الأسبوع</td><td><b>' + closed.length + '</b></td></tr>' +
+            '<tr><td>مفتوحة حاليًا</td><td><b>' + openNow.length + '</b></td></tr>' +
+            '<tr><td>متأخرة عن SLA (الآن)</td><td' + (overdue.length ? ' style="color:#C00000;font-weight:700"' : '') + '><b>' + overdue.length + '</b></td></tr>' +
+            '<tr><td>متوسط الرضا</td><td>' + (rateN ? (rateSum / rateN).toFixed(1) + ' / 5 (' + rateN + ' تقييم)' : 'بيانات غير متاحة') + '</td></tr>' +
+            '</tbody></table>' +
+            '<table class="data" style="width:100%;margin-top:16px"><thead><tr>' + days.map(function (d) { return '<th>' + d + '</th>'; }).join('') + '</tr></thead>' +
+            '<tbody><tr>' + perDay.map(function (n) { return '<td>' + n + '</td>'; }).join('') + '</tr></tbody></table>' +
+          '</div>' +
+          '<p style="font-size:.82rem;opacity:.7;margin-top:12px">الأسبوع يبدأ الأحد. المتأخرات تُحسب على التذاكر المفتوحة فقط.</p>' +
+        '</div></div>';
+  }
+  EMAK.views.itWeekly = { render: renderWeekly };
+
+  EMAK.views.itSolutions = { render: renderSolutions };
+
+  EMAK.views.itSla = { render: renderSlaReport };
 
   EMAK.views.itNew = { render: render };
 })();
