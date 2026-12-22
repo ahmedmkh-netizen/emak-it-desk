@@ -10,7 +10,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v9.78';
+  var BUILD = 'v9.79';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   function check () {
@@ -1648,7 +1648,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       'it.helpSupport':'الدعم الفني: 01200003193 | it.support@kharafi-egypt.com',
       'it.helpNotes':'الحد الأقصى: تذكرة واحدة يومياً — الرد خلال 24 ساعة',
       'it.phoneInvalid':'رقم الهاتف غير صحيح (11 رقم يبدأ بـ 01)',
-      'it.attachHelp':'الحد الأقصى 1MB لكل ملف — صور أو PDF',
+      'it.attachHelp':'الحد الأقصى 25 ميجابايت لكل ملف — صور أو PDF',
       'it.technician':'الفني المسؤول','it.problem':'المشكلة','it.status':'الحالة','tk.last7':'آخر 7 أيام','tk.last30':'آخر 30 يوم','it.unassigned':'غير مُسند','it.requestDateTime':'تاريخ ووقت التذكرة',
       'it.dailyLeft':'المتبقي اليوم: {n} تذكرة',
       'it.dailyUsed':'تم استهلاك تذكرة اليوم',
@@ -1817,7 +1817,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       'it.helpSupport':'IT Support: 01200003193 | it.support@kharafi-egypt.com',
       'it.helpNotes':'Max: One ticket per day — Response within 24 hours',
       'it.phoneInvalid':'Invalid phone number (11 digits starting with 01)',
-      'it.attachHelp':'Max 1MB per file — images or PDF',
+      'it.attachHelp':'Max 25 MB per file — images or PDF',
       'it.technician':'Assigned technician','it.problem':'Problem','it.status':'Status','tk.last7':'Last 7 days','tk.last30':'Last 30 days','it.unassigned':'Unassigned','it.requestDateTime':'Request date & time',
       'it.dailyLeft':'Remaining today: {n}','it.dailyUsed':'Today\'s ticket already used',
 
@@ -5150,7 +5150,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
         (Permissions.canDeleteTicket()
           ? '<button class="btn btn-danger" data-action="deleteItTicket" data-id="' + escapeHtml(ticket.id) + '">🗑 حذف التذكرة</button>'
           : '') +
-        '<input type="file" id="tkFormPhoto" accept="image/*" style="display:none">' +
+        '<input type="file" id="tkFormPhoto" accept="image/*,application/pdf" style="display:none">' +
         '<button class="btn btn-secondary" data-action="attachFormPhoto" data-id="' + escapeHtml(ticket.id) + '">📎 إرفاق الفورم الموقّع</button>' +
         (Permissions.canUseIso()
           ? '<button class="btn btn-primary" data-action="printItTicket" data-id="' + escapeHtml(ticket.id) + '">🖨️ ' + escapeHtml('طباعة الفورم') + '</button>'
@@ -5170,8 +5170,10 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
     input.onchange = function () {
       var f = input.files && input.files[0];
       if (!f) return;
-      if (!/^image\//i.test(f.type)) { EMAK.Toast.error('يجب أن يكون الملف صورة.'); return; }
-      if (f.size > 4 * 1024 * 1024) { EMAK.Toast.error('حجم الصورة يتجاوز 4 ميجابايت. يُرجى استخدام صورة أصغر.'); return; }
+      /* v9.79 - a signed page can be a photo or a scanned PDF, and a phone photo
+         of it is often 3-6 MB. The server takes both up to 25 MB now. */
+      if (!/^(image\/|application\/pdf)/i.test(f.type)) { EMAK.Toast.error('يجب أن يكون الملف صورة أو ملف PDF.'); return; }
+      if (f.size > 25 * 1024 * 1024) { EMAK.Toast.error('حجم الملف يتجاوز 25 ميجابايت. يُرجى اختيار ملف أصغر.'); return; }
       var reader = new FileReader();
       reader.onload = async function () {
         var b64 = String(reader.result || '').split(',')[1] || '';
