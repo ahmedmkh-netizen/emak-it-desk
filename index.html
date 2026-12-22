@@ -10,7 +10,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v9.73';
+  var BUILD = 'v9.74';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   function check () {
@@ -4409,7 +4409,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
         return '<tr class="' + window.emakTone(tk.serverStatus || tk.status) + '" data-action="openItTicketDetails" data-id="' + escapeHtml(tk.id) + '" tabindex="0">' +
           '<td class="mono ltr">' + escapeHtml(tk.id) + '</td>' +
           '<td>' + escapeHtml(tk.employeeName || '—') + '</td>' +
-          '<td>' + escapeHtml(tk.serviceType || '—') + '</td>' +
+          '<td>' + escapeHtml(window.emakServiceTypeAr(tk.serviceType) || '—') + '</td>' +
           '<td><span class="badge badge-' + escapeHtml(key) + '">' + escapeHtml(window.emakReqStateAr(tk)) + '</span></td>' +
         '</tr>';
       }).join('') + '</tbody></table></div>';
@@ -4842,7 +4842,8 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
     const columns = [
       { key:'id', label:'ID', className:'mono ltr nowrap', width:'7%', text: r => r.id },
       { key:'employeeName', label:t('it.employeeName'), width:'14%', text: r => r.employeeName || '' },
-      { key:'serviceType', label:t('it.serviceType'), width:'11%', text: r => r.serviceType || '' },
+      { key:'serviceType', label:t('it.serviceType'), width:'11%', text: r => window.emakServiceTypeAr(r.serviceType),
+        render: r => escapeHtml(window.emakServiceTypeAr(r.serviceType)) },
       { key:'description', label:t('it.problem'), width:'26%', text: r => r.description || '',
         render: r => '<span class="tk-desc">' + escapeHtml(r.description || '') + '</span>' },
       { key:'technician', label:t('it.technician'), width:'11%', text: r => r.assignedName || r.technicianName || t('it.unassigned'),
@@ -4894,7 +4895,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
         var types = [];
         visible.forEach(function (r) { if (r.serviceType && types.indexOf(r.serviceType) < 0) types.push(r.serviceType); });
         types.forEach(function (v) {
-          var o = document.createElement('option'); o.value = v; o.textContent = v; ts.appendChild(o);
+          var o = document.createElement('option'); o.value = v; o.textContent = window.emakServiceTypeAr(v); ts.appendChild(o);
         });
       }
       if (tech) {
@@ -5015,7 +5016,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
             if (s.overdue) return '<span class="badge" style="background:#C00000;color:#fff">⚠️ متأخرة عن SLA (' + s.hours + ' س)</span>';
             if (!s.closed) return '<span class="tk-meta">SLA: ' + s.hours + ' س — متبقي ' + (s.hoursLeft > 0 ? s.hoursLeft + ' س' : 'أقل من ساعة') + '</span>';
             return ''; })() +
-          '<span class="tk-meta">' + escapeHtml(ticket.serviceType || '') + '</span>' +
+          '<span class="tk-meta">' + escapeHtml(window.emakServiceTypeAr(ticket.serviceType)) + '</span>' +
           '<span class="tk-meta">' + escapeHtml(fmtDate(ticket.createdAt)) + '</span>' +
           '<span class="tk-meta">' + escapeHtml(ticket.assignedName || ticket.technicianName || t('it.unassigned')) + '</span>' +
         '</div>' +
@@ -5028,7 +5029,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
           field(t('it.email'), ticket.email) +
           field(t('it.assetId'), ticket.assetId) +
           field(t('it.assetType'), ticket.assetType) +
-          field(t('it.serviceType'), ticket.serviceType) +
+          field(t('it.serviceType'), window.emakServiceTypeAr(ticket.serviceType)) +
           field(t('it.technician'), ticket.assignedName || ticket.technicianName || t('it.unassigned')) +
           field(t('it.priority'), t('priority.' + EMAK.rules.priorityKey(ticket.priority))) +
           field(t('printer.at'), fmtDate(ticket.createdAt)) +
@@ -8169,7 +8170,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
   async function exportUnified () {
     const [tickets, requests] = await Promise.all([EMAK.API.tickets.list(), EMAK.API.requests.list()]);
     const rows = [['ID', 'Employee', 'Service', 'Priority', 'Status', 'Date']];
-    tickets.forEach(tk => rows.push([tk.id, tk.employeeName, tk.serviceType, tk.priority, tk.status, tk.createdAt]));
+    tickets.forEach(tk => rows.push([tk.id, tk.employeeName, window.emakServiceTypeAr(tk.serviceType), tk.priority, tk.status, tk.createdAt]));
     rows.push([]);
     rows.push(['ID', 'Code', 'Printer', 'Location', 'Type', 'Status', 'Date']);
     requests.forEach(r => rows.push([r.id, r.code, r.printerModel, r.locationName, r.type, r.status, r.createdAt]));
@@ -9057,6 +9058,18 @@ table tbody tr:last-child td{border-bottom:none!important}
     var st = String(r.serverStatus || r.status || '').toLowerCase();
     return REQ_STATE_AR[st] || (r.status || '');
   };
+  /* v9.74 - the service type is data ("toner", "computer", "parts"); the screen is
+     Arabic, so one function turns every known type into its Arabic name and leaves
+     anything unknown as it came rather than guessing. */
+  window.emakServiceTypeAr = function (v) {
+    var k = String(v || '').trim().toLowerCase();
+    var M = {
+      toner: 'حبر / تونر', drum: 'درم', fuser: 'سخان', maint: 'صيانة', maintenance: 'صيانة',
+      labels: 'استيكرات', parts: 'قطع غيار', computer: 'كمبيوتر', laptop: 'لابتوب',
+      printer: 'طابعة', network: 'شبكة', software: 'برمجيات', other: 'أخرى'
+    };
+    return M[k] || (v ? String(v) : '');
+  };
   /* one place decides the chip colour for any state string, so every table
      and panel wears the same colour the row does */
   window.emakStateClass = function (status) {
@@ -9915,7 +9928,7 @@ table tbody tr:last-child td{border-bottom:none!important}
       host.innerHTML = '<table class="data" style="width:100%"><thead><tr><th>#</th><th>النوع</th><th>المشكلة</th><th>الموقع</th><th>الفني</th><th>التاريخ</th><th>الحل</th></tr></thead><tbody>' +
         hits.map(function (tk) {
           return '<tr><td><button type="button" class="btn btn-sm btn-secondary" data-action="openItTicketDetails" data-id="' + __escH(tk.id) + '">' + __escH(tk.id) + '</button></td>' +
-            '<td>' + __escH(tk.serviceType || '—') + '</td>' +
+            '<td>' + __escH(window.emakServiceTypeAr(tk.serviceType) || '—') + '</td>' +
             '<td>' + __escH(String(tk.description || '').slice(0, 90)) + '</td>' +
             '<td>' + __escH(tk.locationName || '—') + '</td>' +
             '<td>' + __escH(tk.assignedName || tk.technicianName || '—') + '</td>' +
@@ -10406,7 +10419,7 @@ table tbody tr:last-child td{border-bottom:none!important}
     return '<button type="button" data-bell-ticket="' + esc(it.id) + '" ' +
       'style="display:block;width:100%;text-align:start;background:' + (unread ? 'var(--pd-bg)' : 'none') + ';border:0;border-bottom:1px solid var(--pd-border);padding:10px;cursor:pointer">' +
       '<div style="font-weight:700;font-size:.86rem">#' + esc(tk.id) + ' · ' + esc(it.label) + '</div>' +
-      '<div style="font-size:.8rem;opacity:.85;margin-top:3px">' + esc(tk.employeeName || '') + ' — ' + esc(tk.serviceType || tk.type || '') + '</div>' +
+      '<div style="font-size:.8rem;opacity:.85;margin-top:3px">' + esc(tk.employeeName || '') + ' — ' + esc(window.emakServiceTypeAr(tk.serviceType || tk.type || '')) + '</div>' +
       '<div style="font-size:.75rem;opacity:.65;margin-top:2px">' + esc(tk.status || '') + (unread ? ' · ' + esc(L('جديد', 'new')) : '') + '</div>' +
       '</button>';
   }
@@ -10630,7 +10643,7 @@ table tbody tr:last-child td{border-bottom:none!important}
           '<div><strong>الماكينة:</strong> ' + esc(t.printerModel || '—') + '</div>' +
           '<div><strong>رقم الماكينة:</strong> <span class="mono ltr">' + esc(t.assetId || '') + '</span></div>' +
           '<div><strong>الموقع:</strong> ' + esc(t.locationName || '—') + '</div>' +
-          '<div><strong>نوع الطلب:</strong> ' + esc(KIND_AR[t.serviceType] || t.serviceType || '') + '</div>' +
+          '<div><strong>نوع الطلب:</strong> ' + esc(window.emakServiceTypeAr(t.serviceType)) + '</div>' +
           '<div><strong>الحالة:</strong> <span id="vnStatus">' + vendorChip(t.serverStatus, t.status) + '</span></div>' +
           '<div><strong>تاريخ الطلب:</strong> ' + esc(fmtDate(t.createdAt)) + '</div>' +
         '</div>' +
@@ -10840,7 +10853,7 @@ table tbody tr:last-child td{border-bottom:none!important}
       return '<tr class="' + tone + '"' + rowAttr + '>' +
         '<td class="mono ltr">' + esc(r.id) + '</td>' +
         (isVendor ? '' : '<td>' + esc(r.employeeName || '') + '</td>') +
-        '<td>' + esc(KIND_AR[r.serviceType] || r.serviceType || '') + '</td>' +
+        '<td>' + esc(window.emakServiceTypeAr(r.serviceType)) + '</td>' +
         '<td class="mono ltr">' + esc(r.assetId || '') + '</td>' +
         '<td>' + esc(r.locationName || '') + '</td>' +
         '<td data-col="status">' +
