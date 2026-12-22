@@ -10,7 +10,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v9.52';
+  var BUILD = 'v9.53';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   function check () {
@@ -925,8 +925,9 @@ class En{constructor(e,t,r,n,o,i,a,s){this.canonicalAuthority=e,this._canonicalA
 <style id="navV2Css">
 /* v9.44/v9.46 — one flat sidebar list for every role; the only per-role difference is which items appear */
 .nav-sep{height:1px;background:var(--pd-border);margin:8px 10px;flex:0 0 auto;opacity:.9}
-.tabbar{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px}
-.tabbar .chip{height:36px;display:inline-flex;align-items:center;padding:0 16px;border-radius:999px}
+.tabbar{display:flex;gap:8px;flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;margin:0 0 14px;padding-bottom:2px;scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+.tabbar .chip{height:36px;display:inline-flex;align-items:center;padding:0 16px;border-radius:999px;white-space:nowrap;flex:0 0 auto}
+.tabbar .chip .ic{width:16px;height:16px;flex:0 0 16px;margin-inline-end:6px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
 </style>
 </head>
 <body>
@@ -1447,7 +1448,7 @@ class En{constructor(e,t,r,n,o,i,a,s){this.canonicalAuthority=e,this._canonicalA
       'nav.mine':'طلباتي','nav.newReq':'طلب جديد','nav.machines':'الماكينات','nav.profileTab':'بياناتي',
       'nav.teamDash':'لوحة الفريق','nav.locShort':'المواقع',
       'nav.tabMachines':'الماكينات','nav.tabSupport':'الدعم الفني','nav.tabRequests':'الطلبات','nav.tabPrinters':'الطابعات',
-      'nav.tabReadings':'قراءات العدادات','nav.tabPrintShort':'طباعة','nav.tabSupportShort':'دعم',
+      'nav.tabReadings':'قراءات العدادات','nav.tabPrintShort':'طباعة','nav.tabSupportShort':'دعم','nav.tabPrintFull':'ماكينات التصوير والطابعات','nav.tabSupportFull':'طلب دعم فني',
       'nav.section.supplies':'طلبات ماكينات التصوير والطابعات','nav.supplies':'سجل طلبات الماكينات','nav.suppliesNew':'طلب ماكينات جديد','nav.profileChanges':'طلبات تعديل البيانات','msg.denied':'مش مصرّح','msg.deniedBody':'الشاشة دي مش متاحة لحسابك. كلّم الـIT لو محتاج صلاحية.',
       'nav.requests':'سجل طلبات الطباعة','nav.printers':'سجل الأجهزة','nav.locations':'المواقع والإدارات','nav.approvals':'اعتماد التذاكر','nav.assignment':'إسناد التذاكر','assign.title':'إسناد التذاكر','assign.unassigned':'تذاكر غير مسندة','assign.workload':'حمل الفنيين','assign.openTickets':'تذكرة مفتوحة','assign.assign':'تعيين','it.employee':'الموظف','it.type':'النوع',
       'nav.accounts':'إدارة الحسابات','nav.audit':'سجل التدقيق','nav.settings':'الإعدادات',
@@ -1616,7 +1617,7 @@ class En{constructor(e,t,r,n,o,i,a,s){this.canonicalAuthority=e,this._canonicalA
       'nav.mine':'My Requests','nav.newReq':'New Request','nav.machines':'Machines','nav.profileTab':'My Profile',
       'nav.teamDash':'Team Dashboard','nav.locShort':'Sites',
       'nav.tabMachines':'Machines','nav.tabSupport':'IT Support','nav.tabRequests':'Requests','nav.tabPrinters':'Printers',
-      'nav.tabReadings':'Meter Readings','nav.tabPrintShort':'Printing','nav.tabSupportShort':'Support',
+      'nav.tabReadings':'Meter Readings','nav.tabPrintShort':'Printing','nav.tabSupportShort':'Support','nav.tabPrintFull':'Printers and copiers','nav.tabSupportFull':'IT support request',
       'nav.section.supplies':'Copier & Printer Requests','nav.supplies':'Machine requests','nav.suppliesNew':'New machine request','nav.profileChanges':'Profile change requests','msg.denied':'Not allowed','msg.deniedBody':'This screen is not available for your account. Contact IT if you need access.',
       'nav.requests':'Requests','nav.printers':'Asset Register','nav.locations':'Sites & Departments','nav.approvals':'Approvals','nav.assignment':'Assign tickets','assign.title':'Assign tickets','assign.unassigned':'Unassigned tickets','assign.workload':'Technician workload','assign.openTickets':'open tickets','assign.assign':'Assign','it.employee':'Employee','it.type':'Type',
       'nav.accounts':'User Accounts','nav.audit':'Audit Trail','nav.settings':'Settings',
@@ -8232,6 +8233,27 @@ table tbody tr:last-child td{border-bottom:none!important}
       if (remember) localStorage.setItem('emakToken', j.token);
       else localStorage.removeItem('emakToken');
     } catch (e) {}
+    /* v9.53 - the Worker looks the session up in the SharePoint list on every call,
+       and a session row written by /login is not always visible to the very next
+       read. Confirm the session with /me before the app starts loading lists, so
+       the first paint after sign-in is clean. Bounded: if it never answers ok we
+       still enter, and the reads retry on their own. */
+    try {
+      var waits = [0, 300, 700, 1200, 2000];
+      for (var wi = 0; wi < waits.length; wi++) {
+        if (waits[wi]) { await new Promise(function (r) { setTimeout(r, waits[wi]); }); }
+        var mr = null;
+        try {
+          /* the Worker answers only POST; a GET would come back 405 and tell us nothing */
+          mr = await fetch(base + '/me?b=' + BUILD, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + j.token },
+            body: '{}'
+          });
+        } catch (ne) { mr = null; }
+        if (mr && (mr.ok || mr.status !== 401)) break;
+      }
+    } catch (e) {}
     return {
       username: j.employeeId,
       name: j.name || j.employeeId,
@@ -8291,12 +8313,31 @@ table tbody tr:last-child td{border-bottom:none!important}
      and raise the red banner even though the list had already rendered. A
      transient network or 5xx failure gets one retry before it is reported. */
   var inflight = {};
+  /* v9.53 - a read fired while a sign-in is still in flight has no token yet and
+     would come back invalid_session. Wait for the token first, briefly. */
+  async function waitForToken (ms) {
+    var t = token();
+    if (t) return t;
+    var waited = 0;
+    while (!t && waited < (ms || 3000)) {
+      await new Promise(function (r) { setTimeout(r, 150); });
+      waited += 150;
+      t = token();
+    }
+    return t;
+  }
   async function data (list) {
+    var tk = await waitForToken(1500);
+    if (!tk && !(window.EMAK && EMAK.state && EMAK.state.user)) {
+      /* nobody is signed in: the login screen must not talk to the server, and an
+         empty answer keeps a stray caller from painting an error banner */
+      return [];
+    }
     if (cache[list]) return cache[list];
     if (inflight[list]) return inflight[list];
     inflight[list] = (async function () {
       var lastErr = null;
-      for (var attempt = 0; attempt < 2; attempt++) {
+      for (var attempt = 0; attempt < 3; attempt++) {
         try {
           var rows = await dataOnce(list);
           cache[list] = rows;
@@ -8304,6 +8345,14 @@ table tbody tr:last-child td{border-bottom:none!important}
         } catch (e) {
           lastErr = e;
           var c = String((e && e.code) || '');
+          /* v9.53 - a brand-new session can take a moment to become visible to the
+             Worker, so a first read right after sign-in may answer invalid_session.
+             That is not a failure worth a red banner: wait and ask again, and only
+             report it when every attempt has failed. */
+          if (/^(invalid_session|no_token)$/.test(c) && attempt < 2) {
+            await new Promise(function (res) { setTimeout(res, 1500); });
+            continue;
+          }
           if (attempt === 0 && /^(network|http_5|graph_5)/.test(c)) {
             await new Promise(function (res) { setTimeout(res, 700); });
             continue;
@@ -9619,6 +9668,11 @@ table tbody tr:last-child td{border-bottom:none!important}
   async function refreshBadge () {
     var b = document.getElementById('notifBadge');
     if (!b) return;
+    /* v9.53 - the timer below runs on the login screen too, and a read with no
+       session came back invalid_session and painted the red banner before the
+       user had even signed in. Nothing is read until a session exists. */
+    if (!window.EMAK || !EMAK.state || !EMAK.state.user) return;
+    try { if (!(sessionStorage.getItem('emakToken') || localStorage.getItem('emakToken'))) return; } catch (e) { return; }
     var n = 0;
     try { n = await unreadCount(); } catch (e) { n = 0; }
     b.textContent = String(n);
@@ -10296,7 +10350,9 @@ table tbody tr:last-child td{border-bottom:none!important}
     root.innerHTML = '<div class="tabbar" role="tablist">' +
       tabs.map(function (tab, i) {
         return '<button type="button" class="chip' + (i === start ? ' active' : '') + '" role="tab" data-tab="' + i + '" ' +
-          'aria-selected="' + (i === start ? 'true' : 'false') + '">' + esc(t(tab.label)) + '</button>';
+          'aria-selected="' + (i === start ? 'true' : 'false') + '">' +
+          (tab.icon ? '<svg class="ic" aria-hidden="true" focusable="false"><use href="#' + tab.icon + '"/></svg>' : '') +
+          esc(t(tab.label)) + '</button>';
       }).join('') +
       '</div><div id="tabBody"></div>';
 
@@ -10385,8 +10441,8 @@ table tbody tr:last-child td{border-bottom:none!important}
   /* طلب جديد — one destination, two forms: طباعة and دعم */
   EMAK.views.newReq = { render: function (root) {
     mountTabs(root, [
-      { label: 'nav.tabPrintShort', view: 'suppliesNew' },
-      { label: 'nav.tabSupportShort', view: 'itNew' }
+      { label: 'nav.tabPrintFull', view: 'suppliesNew', icon: 'ic-printer' },
+      { label: 'nav.tabSupportFull', view: 'itNew', icon: 'ic-devices' }
     ]);
   } };
 
