@@ -10,7 +10,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v9.82';
+  var BUILD = 'v9.83';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   function check () {
@@ -1676,6 +1676,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       'role.admin':'مدير النظام','role.it':'مسؤول نظم المعلومات','role.hq':'مستخدم الإدارة',
       'role.project':'مستخدم مشروع','role.vendor':'شركة الصيانة','role.user':'مستخدم','role.technician':'دعم فني',
       'role.consult':'مستشار — قراءة وتعليق',
+      'role.opt.consult':'مستشار — قراءة وتعليق',
 
       /* ---- locations ---- */
       'locations.name':'الاسم','locations.type':'النوع','locations.dept':'الإدارة','locations.printers':'الأجهزة',
@@ -5172,6 +5173,8 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
           : '') +
         '<input type="file" id="tkFormPhoto" accept="image/*,application/pdf" style="display:none">' +
         '<button class="btn btn-secondary" data-action="attachFormPhoto" data-id="' + escapeHtml(ticket.id) + '">📎 إرفاق الفورم الموقّع</button>' +
+        '<div class="notes-band" id="tkFilesBand" style="margin-top:12px"><div class="notes-band-head">📎 الملفات المرفقة</div>' +
+          '<div id="tkFiles" style="font-size:.9rem">… جارٍ التحميل</div></div>' +
         (Permissions.canUseIso()
           ? '<button class="btn btn-primary" data-action="printItTicket" data-id="' + escapeHtml(ticket.id) + '">🖨️ ' + escapeHtml('طباعة الفورم') + '</button>'
           : '') +
@@ -5179,10 +5182,54 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       { size: 'lg' }
     );
     setTimeout(function () { loadComments(ticket.id); }, 80);
+    setTimeout(function () { loadTicketFiles(ticket.id); }, 120);
     loadTicketTrail(ticket);
   }
 
   /* ------------------------ signed form attachment ---------------------- */
+  async function loadTicketFiles (ticketId) {
+    var box = qs('#tkFiles');
+    if (!box) return;
+    try {
+      var t = '';
+      try { t = sessionStorage.getItem('emakToken') || localStorage.getItem('emakToken') || ''; } catch (e) {}
+      var r = await fetch(String(window.EMAK_API).replace(/\/+$/, '') + '/attach', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + t },
+        body: JSON.stringify({ op: 'list', ticketId: String(ticketId) })
+      });
+      var j = await r.json().catch(function () { return null; });
+      var files = (j && j.files) || [];
+      if (!files.length) { box.innerHTML = '<span style="opacity:.7">لا توجد ملفات مرفقة.</span>'; return; }
+      box.innerHTML = files.map(function (f) {
+        return '<div class="tk-note"><div class="tk-note-head">' +
+          '<a href="' + escapeHtml(f.url || '#') + '" target="_blank" rel="noopener">' + escapeHtml(f.name || '') + '</a>' +
+          '<button class="btn-icon" data-action="deleteTicketFile" data-id="' + escapeHtml(ticketId) + '" data-name="' + escapeHtml(f.name || '') + '" title="حذف الملف">🗑</button>' +
+          '</div></div>';
+      }).join('');
+    } catch (e) { box.innerHTML = '<span style="opacity:.7">تعذر تحميل الملفات.</span>'; }
+  }
+
+  async function deleteTicketFile (ticketId, name) {
+    if (!window.confirm('حذف الملف «' + name + '» من هذه التذكرة؟')) return;
+    try {
+      var t = '';
+      try { t = sessionStorage.getItem('emakToken') || localStorage.getItem('emakToken') || ''; } catch (e) {}
+      var r = await fetch(String(window.EMAK_API).replace(/\/+$/, '') + '/attach', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + t },
+        body: JSON.stringify({ op: 'delete', ticketId: String(ticketId), name: String(name) })
+      });
+      var j = await r.json().catch(function () { return null; });
+      if (!r.ok || !j || !j.ok) throw new Error((j && j.error) || ('http_' + r.status));
+      EMAK.Toast.success('تم حذف الملف');
+      loadTicketFiles(ticketId);
+    } catch (e) {
+      try { console.error('delete failed', e && (e.code || e.message || e)); } catch (x) {}
+      EMAK.Toast.error('تعذر حذف الملف. يُرجى المحاولة مرة أخرى.');
+    }
+  }
+
   async function attachFormPhoto (ticketId) {
     var input = qs('#tkFormPhoto');
     if (!input) return;
@@ -5208,6 +5255,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
           var j = await r.json().catch(function () { return null; });
           if (!r.ok || !j || !j.ok) throw new Error((j && j.error) || ('http_' + r.status));
           EMAK.Toast.success('تم إرفاق الفورم الموقّع');
+          loadTicketFiles(ticketId);
         } catch (e) {
           /* v9.78 - the toast carried the server's code («attach_failed») into an
              Arabic screen. The user reads a plain sentence; the code goes to the
@@ -6008,6 +6056,8 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
     deleteTicket: deleteTicket,
     restoreTicket: restoreTicket,
     attachFormPhoto: attachFormPhoto,
+    loadTicketFiles: loadTicketFiles,
+    deleteTicketFile: deleteTicketFile,
     addComment: addComment,
     loadComments: loadComments
   };
@@ -6935,7 +6985,9 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
   const t = function (key, params) { return EMAK.i18n.t(key, params); };
   const Permissions = EMAK.Permissions;
 
-  const ROLES = ['admin', 'it', 'hq', 'project', 'vendor', 'user', 'technician'];
+  /* v9.83 - «consult» is a real role now: it can be created here and it reads
+     everything while writing nothing but a note. */
+  const ROLES = ['admin', 'it', 'hq', 'project', 'vendor', 'user', 'technician', 'consult'];
   const SCOPES = ['all', 'hq', 'project', 'vendor'];
 
   /* ================================ accounts =============================== */
@@ -8131,6 +8183,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
     hideItTicket: el => EMAK.itActions.hideTicket(el.getAttribute('data-id')),
     deleteItTicket: el => EMAK.itActions.deleteTicket(el.getAttribute('data-id')),
     attachFormPhoto: el => EMAK.itActions.attachFormPhoto(el.getAttribute('data-id')),
+    deleteTicketFile: el => EMAK.itActions.deleteTicketFile(el.getAttribute('data-id'), el.getAttribute('data-name')),
     restoreItTicket: el => EMAK.itActions.restoreTicket(el.getAttribute('data-id')),
     addItComment: el => EMAK.itActions.addComment(el.getAttribute('data-id')),
     approveProfileChange: el => EMAK.profileChangeActions.approve(el.getAttribute('data-id')),
