@@ -10,7 +10,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v9.62';
+  var BUILD = 'v9.63';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   function check () {
@@ -10175,7 +10175,25 @@ table tbody tr:last-child td{border-bottom:none!important}
 
   /* v9.62 - the status words a vendor sees, at module scope: both the register
      and his request screen read them. */
+  var t0 = '';
   var VENDOR_ST_AR = { approved: 'معتمد', working: 'قيد التنفيذ', done: 'مكتمل', completed: 'مكتمل' };
+  var VENDOR_ST_STYLE = {
+    approved: 'background:#E8F5E9;color:#1B5E20',
+    working: 'background:#FFF4E0;color:#8A5300',
+    done: 'background:#ECEFF1;color:#37474F',
+    completed: 'background:#ECEFF1;color:#37474F'
+  };
+  function vendorChip (serverStatus, fallback) {
+    var st = String(serverStatus || '').toLowerCase();
+    var label = VENDOR_ST_AR[st] || fallback || '—';
+    var style = VENDOR_ST_STYLE[st] || 'background:#ECEFF1;color:#37474F';
+    return '<span class="badge" style="' + style + ';font-weight:700;padding:4px 10px;border-radius:999px">' + label + '</span>';
+  }
+  function vendorNow () {
+    try {
+      return new Date().toLocaleString('ar-EG', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' });
+    } catch (e) { return new Date().toISOString().slice(0, 16).replace('T', ' '); }
+  }
 
   /* v9.61 - the vendor's working screen. He opens a row, reads the request, sets
      one of the two states he is allowed, and leaves a note. Nothing here shows
@@ -10188,15 +10206,9 @@ table tbody tr:last-child td{border-bottom:none!important}
     }
     if (!t) return;
     var st = String(t.serverStatus || '').toLowerCase();
-    var label = VENDOR_ST_AR[st] || t.status || '';
+    t0 = fmtDate(t.createdAt);
     var desc = String(t.description || '').split(' — ').join('<br>');
-    var actions = '';
-    if (st === 'approved') {
-      actions += '<button class="btn btn-primary btn-block" data-action="vendorSetStatus" data-id="' + esc(t.id) + '" data-status="working">▶️ بدء التنفيذ</button>';
-    }
-    if (st === 'working') {
-      actions += '<button class="btn btn-success btn-block" data-action="vendorSetStatus" data-id="' + esc(t.id) + '" data-status="done">✅ تمت</button>';
-    }
+    var actions = vendorActionsHtml(t);
     EMAK.Modal.open(
       '<div class="modal-header">' +
         '<span class="modal-title">🖨️ ' + esc(t.assetId || t.id) + '</span>' +
@@ -10208,12 +10220,19 @@ table tbody tr:last-child td{border-bottom:none!important}
           '<div><strong>رقم الماكينة:</strong> <span class="mono ltr">' + esc(t.assetId || '') + '</span></div>' +
           '<div><strong>الموقع:</strong> ' + esc(t.locationName || '—') + '</div>' +
           '<div><strong>نوع الطلب:</strong> ' + esc(t.serviceType || '') + '</div>' +
-          '<div><strong>الحالة:</strong> ' + esc(label) + '</div>' +
+          '<div><strong>الحالة:</strong> <span id="vnStatus">' + vendorChip(t.serverStatus, t.status) + '</span></div>' +
           '<div><strong>تاريخ الطلب:</strong> ' + esc(fmtDate(t.createdAt)) + '</div>' +
         '</div>' +
         '<div style="background:var(--pd-bg);padding:12px;border-radius:8px;line-height:1.9;margin-bottom:16px">' +
           (desc || '—') + '</div>' +
-        (actions ? '<div class="u-mb-16">' + actions + '</div>' : '') +
+        '<div class="u-mb-16" id="vnActions">' + actions + '</div>' +
+        '<div id="vnTrail" class="u-mb-16" style="font-size:.88rem;background:var(--pd-bg);border-radius:8px;padding:10px 12px;line-height:1.9">' +
+          '<div><strong>سجل الطلب:</strong></div>' +
+          '<div>• أُنشئ الطلب: ' + esc(fmtDate(t.createdAt)) + '</div>' +
+          '<div>• الحالة الحالية: ' + esc(VENDOR_ST_AR[st] || t.status || '') +
+            (t.modifiedAt ? ' — آخر تحديث: ' + esc(fmtDate(t.modifiedAt)) : '') + '</div>' +
+          '<div>• الإجراءات تُسجَّل باسم <strong>Prime Advantage Technology</strong> ووقتها على الخادم.</div>' +
+        '</div>' +
         '<div class="form-group"><label for="vnBody">ملاحظة على الطلب</label>' +
           '<textarea class="form-control" id="vnBody" rows="3" maxlength="1000" placeholder="اكتب ملاحظتك للفريق"></textarea>' +
           '<div class="field-error" id="vnErr" role="alert"></div></div>' +
@@ -10226,15 +10245,68 @@ table tbody tr:last-child td{border-bottom:none!important}
     loadVendorNotes(t.id);
   }
 
+  function vendorActionsHtml (t) {
+    var st = String(t.serverStatus || '').toLowerCase();
+    if (st === 'approved') {
+      return '<button class="btn btn-primary btn-block" data-action="vendorSetStatus" data-id="' + esc(t.id) + '" data-status="working">▶️ بدء التنفيذ</button>';
+    }
+    if (st === 'working') {
+      return '<button class="btn btn-success btn-block" data-action="vendorSetStatus" data-id="' + esc(t.id) + '" data-status="done">✅ تمت</button>';
+    }
+    return '<div style="text-align:center;color:#37474F;font-size:.9rem">الطلب مغلق — مفيش إجراء مطلوب.</div>';
+  }
+
   async function vendorSetStatus (id, status) {
     var err = qs('#vnErr');
     if (err) err.textContent = '';
+    var btn = document.querySelector('[data-action="vendorSetStatus"][data-id="' + String(id) + '"]');
+    if (btn) { btn.disabled = true; btn.textContent = '... جارٍ التسجيل'; }
+    var when = vendorNow();
     try {
       await EMAK.API.requests.update(String(id), { status: status });
-      EMAK.Modal.close();
-      EMAK.Toast.success(status === 'working' ? 'تم بدء التنفيذ' : 'تم إغلاق الطلب');
-      EMAK.Router.handle();
+      /* the trail: an append-only audit row, stamped by the server with the time
+         and the caller, so the action is on record after the page closes */
+      try {
+        await window.emakApiWrite('audit', 'create', null, {
+          Action: status === 'working' ? 'vendor-start' : 'vendor-done',
+          RefId: String(id),
+          Details: 'Prime Advantage Technology — ' + (status === 'working' ? 'بدء التنفيذ' : 'تمت')
+        });
+      } catch (e2) { /* the status change stands even if the trail row fails */ }
+
+      var label = status === 'working' ? 'قيد التنفيذ' : 'مكتمل';
+      var act = qs('#vnActions');
+      if (act) {
+        act.innerHTML =
+          '<div style="background:#E8F5E9;border:1px solid #A5D6A7;color:#1B5E20;border-radius:10px;padding:12px 14px;line-height:1.9">' +
+            '<div style="font-weight:800;font-size:1rem">✅ تم تسجيل الإجراء</div>' +
+            '<div>الحالة الآن: <strong>' + label + '</strong></div>' +
+            '<div>الوقت: ' + esc(when) + '</div>' +
+            '<div>بواسطة: <strong>Prime Advantage Technology</strong></div>' +
+          '</div>' +
+          (status === 'working'
+            ? '<button class="btn btn-success btn-block" style="margin-top:10px" data-action="vendorSetStatus" data-id="' + esc(id) + '" data-status="done">✅ تمت</button>'
+            : '');
+      }
+      var chip = qs('#vnStatus');
+      if (chip) chip.innerHTML = vendorChip(status, label);
+      var trail = qs('#vnTrail');
+      if (trail) {
+        trail.innerHTML =
+          '<div><strong>سجل الطلب:</strong></div>' +
+          '<div>• أُنشئ الطلب: ' + esc(t0) + '</div>' +
+          '<div>• <strong>' + label + '</strong> — ' + esc(when) + ' — بواسطة Prime Advantage Technology</div>';
+      }
+      var tr = document.querySelector('tr[data-action="openVendorRequest"][data-id="' + String(id) + '"]');
+      if (tr) {
+        var sc = tr.querySelector('[data-col="status"]');
+        if (sc) sc.innerHTML = vendorChip(status, label);
+        var uc = tr.querySelector('[data-col="updated"]');
+        if (uc) uc.textContent = when;
+      }
+      EMAK.Toast.success(status === 'working' ? 'تم بدء التنفيذ وتسجيله' : 'تم إغلاق الطلب وتسجيله');
     } catch (e) {
+      if (btn) { btn.disabled = false; btn.textContent = status === 'working' ? '▶️ بدء التنفيذ' : '✅ تمت'; }
       if (err) err.textContent = 'تعذر تحديث الحالة — جرّب تاني.';
     }
   }
@@ -10319,8 +10391,9 @@ table tbody tr:last-child td{border-bottom:none!important}
         '<td>' + esc(KIND_AR[r.serviceType] || r.serviceType || '') + '</td>' +
         '<td class="mono ltr">' + esc(r.assetId || '') + '</td>' +
         '<td>' + esc(r.locationName || '') + '</td>' +
-        '<td>' + esc(rowStatus(r) || '') + '</td>' +
+        '<td data-col="status">' + (isVendor ? vendorChip(r.serverStatus, r.status) : esc(rowStatus(r) || '')) + '</td>' +
         '<td>' + esc(fmtDate(r.createdAt)) + '</td>' +
+        (isVendor ? '<td data-col="updated">' + esc(r.modifiedAt ? fmtDate(r.modifiedAt) : '—') + '</td>' : '') +
         '</tr>';
     }).join('');
     root.innerHTML =
@@ -10334,7 +10407,7 @@ table tbody tr:last-child td{border-bottom:none!important}
         '</div>' +
         '<div class="card-body">' +
           (rows.length
-            ? '<div style="overflow:auto"><table class="table"><thead><tr><th>#</th>' + (isVendor ? '' : '<th>الموظف</th>') + '<th>نوع الطلب</th><th>الطابعة</th><th>الموقع</th><th>الحالة</th><th>التاريخ</th></tr></thead><tbody>' + body + '</tbody></table></div>'
+            ? '<div style="overflow:auto"><table class="table"><thead><tr><th>#</th>' + (isVendor ? '' : '<th>الموظف</th>') + '<th>نوع الطلب</th><th>الطابعة</th><th>الموقع</th><th>الحالة</th><th>التاريخ</th>' + (isVendor ? '<th>آخر تحديث</th>' : '') + '</tr></thead><tbody>' + body + '</tbody></table></div>'
             : '<div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">' + illustration() +
               '<div><strong>مفيش طلبات طباعة لسه.</strong><br><span style="opacity:.75">اطلب حبر أو درم أو سخان أو صيانة من «طلب طباعة جديد».</span></div></div>') +
         '</div>' +
