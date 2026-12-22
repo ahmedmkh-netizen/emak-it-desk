@@ -10,7 +10,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v9.71';
+  var BUILD = 'v9.72';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   function check () {
@@ -894,6 +894,62 @@ class En{constructor(e,t,r,n,o,i,a,s){this.canonicalAuthority=e,this._canonicalA
 .ap-reason{display:block;white-space:normal;overflow-wrap:anywhere;line-height:1.7;max-width:340px}
 /* v9.71 - a ticket number was clipped to «1...» in the IT table */
 table.data td.nowrap,table.data th.nowrap{white-space:nowrap}
+.badge-need{background:#FADBD6;color:#7A1F16;border:1px solid #F2BDB4}
+.badge-work{background:#FBEBAE;color:#7A5A00;border:1px solid #F0DC8C}
+.badge-done{background:#CFE9D6;color:#1B5E20;border:1px solid #B4DBBF}
+.badge-off{background:#DCE3E6;color:#37474F;border:1px solid #C7D2D7}
+
+/* ==========================================================================
+   v9.72 design pass — depth, type and spacing on the same navy identity.
+   Nothing here changes behaviour, the palette's meaning, or the status colours.
+   ========================================================================== */
+:root{
+  --pd-radius:16px;
+  --pd-shadow-1:0 1px 2px rgba(15,30,54,.06),0 2px 8px rgba(15,30,54,.05);
+  --pd-shadow-2:0 6px 24px rgba(15,30,54,.10),0 2px 6px rgba(15,30,54,.06);
+  --pd-head:#0F1B33;
+}
+body{font-family:'Segoe UI','Noto Kufi Arabic','Cairo',system-ui,-apple-system,'Helvetica Neue',Arial,sans-serif;-webkit-font-smoothing:antialiased}
+.card{border-radius:var(--pd-radius);box-shadow:var(--pd-shadow-1);border:1px solid rgba(15,30,54,.06);overflow:hidden;transition:box-shadow .18s ease,transform .18s ease}
+.card:hover{box-shadow:var(--pd-shadow-2)}
+.card-header{font-size:1.08rem;font-weight:800;letter-spacing:.2px;padding:16px 18px;background:linear-gradient(180deg,rgba(255,255,255,.9),rgba(247,250,253,.9));border-bottom:1px solid rgba(15,30,54,.07);display:flex;align-items:center;gap:10px}
+.card-body{padding:18px}
+.sidebar{background:linear-gradient(180deg,#0B1A31 0%,#0F2544 45%,#0B1A31 100%)}
+.nav-item{border-radius:12px;margin:2px 8px;padding:11px 12px;transition:background .16s ease,color .16s ease,transform .16s ease}
+.nav-item:hover{background:rgba(255,255,255,.07);transform:translateX(-2px)}
+.nav-item.active{background:linear-gradient(90deg,rgba(192,0,0,.92),rgba(192,0,0,.65));box-shadow:0 6px 16px rgba(192,0,0,.28)}
+.nav-section{font-size:.68rem;letter-spacing:1.2px;opacity:.5;margin-top:6px}
+.stat-card{border-radius:14px;border:1px solid rgba(15,30,54,.07);box-shadow:var(--pd-shadow-1);position:relative;overflow:hidden;padding:16px 18px;background:#fff;transition:transform .16s ease,box-shadow .16s ease}
+.stat-card::before{content:'';position:absolute;inset-inline-start:0;top:0;bottom:0;width:4px;background:var(--pd-accent)}
+.stat-card:nth-child(1)::before{background:#C0392B}
+.stat-card:nth-child(2)::before{background:#E6A700}
+.stat-card:nth-child(3)::before{background:#2E7D32}
+.stat-card:nth-child(4)::before{background:#1F5FA8}
+.stat-card:nth-child(5)::before{background:#6A4FB3}
+.stat-card:hover{transform:translateY(-2px);box-shadow:var(--pd-shadow-2)}
+.stat-value{font-size:1.85rem;font-weight:900;letter-spacing:-.5px}
+.stat-label{font-size:.8rem;opacity:.7;margin-top:2px}
+table.data thead th{background:linear-gradient(180deg,#F7FAFD,#EEF4FA);color:var(--pd-head);font-weight:800;letter-spacing:.3px;border-bottom:1px solid rgba(15,30,54,.1)}
+table.data tbody tr{transition:background .14s ease}
+table.data tbody tr:hover>td{background:rgba(31,95,168,.06)}
+.btn{border-radius:11px;font-weight:700;transition:transform .12s ease,box-shadow .12s ease,filter .12s ease}
+.btn:hover{transform:translateY(-1px);box-shadow:0 6px 16px rgba(15,30,54,.14)}
+.btn-primary{background:linear-gradient(135deg,#C00000,#8E1B12);border:none}
+.btn-success{background:linear-gradient(135deg,#2E9E4F,#1B7A38);border:none}
+.form-control,.form-select{border-radius:11px;border:1.5px solid #D7E1EC;padding:10px 12px;transition:border-color .15s ease,box-shadow .15s ease}
+.form-control:focus,.form-select:focus{border-color:#1F5FA8;box-shadow:0 0 0 3px rgba(31,95,168,.14);outline:none}
+.form-block{border:1px solid rgba(15,30,54,.1);border-radius:14px;padding:16px 18px;margin:0 0 18px;background:linear-gradient(180deg,#fff,#FBFDFF);box-shadow:var(--pd-shadow-1)}
+.form-block>h3{margin:0 0 14px;font-size:.95rem;font-weight:800;color:var(--pd-head);display:flex;align-items:center;gap:8px}
+.form-block>h3::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--pd-accent)}
+.empty-state h4{font-weight:800}
+[data-theme="dark"] .card-header{background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.01))}
+[data-theme="dark"] .stat-card{background:rgba(255,255,255,.03)}
+[data-theme="dark"] .form-block{background:rgba(255,255,255,.02)}
+@media (max-width:640px){
+  .card-header{font-size:1rem;padding:13px 14px}
+  .card-body{padding:14px}
+  .stat-value{font-size:1.5rem}
+}
 /* v9.69 - one colour language on every list that shows a request: light red while
    it waits for someone to act, faded yellow while it is under way, green when it
    is finished, grey when it was rejected. Tints, never solid fills, so the text
@@ -902,7 +958,7 @@ table.data tr.row-need>td,.table tr.row-need>td{background:#FDECEA}
 table.data tr.row-work>td,.table tr.row-work>td{background:#FFF8E1}
 table.data tr.row-done>td,.table tr.row-done>td{background:#E9F6EC}
 table.data tr.row-rej>td,.table tr.row-rej>td{background:#ECEFF1}
-.act-pill{display:inline-block;font-size:.7rem;font-weight:800;padding:2px 8px;border-radius:999px;background:#F6C6C0;color:#7A1F16;white-space:nowrap;line-height:1.6}
+.act-pill{display:inline-block;font-size:.66rem;font-weight:800;padding:2px 7px;border-radius:999px;background:#F6C6C0;color:#7A1F16;white-space:normal;line-height:1.5;max-width:100%;word-break:break-word}
 [data-theme="dark"] table.data tr.row-need>td{background:rgba(198,40,40,.22)}
 [data-theme="dark"] table.data tr.row-work>td{background:rgba(230,167,0,.18)}
 [data-theme="dark"] table.data tr.row-done>td{background:rgba(46,125,50,.20)}
@@ -991,6 +1047,21 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
 .tk-note--internal{background:#F4F7FC;border-right-color:#7FA6E8}
 #tkCommentsList{background:#F8FAFC;border:1px solid #DCE3EE;border-radius:12px;padding:10px;margin-top:6px}
 #tkTrail{background:#F7F9FC;border-right:4px solid #94A3B8;border-radius:10px;padding:8px 12px}
+/* v9.72 - notes are their own band. Violet on purpose: it is the one hue the
+   status language (red / amber / green / grey) never uses, so a note can never be
+   mistaken for a state. */
+.notes-band{background:#F5F2FF;border:1px solid #DCD2F7;border-right:5px solid #6D28D9;border-radius:12px;padding:12px 14px;margin-top:16px}
+.notes-band-head{display:flex;align-items:center;gap:8px;font-weight:800;color:#4C1D95;margin-bottom:8px;font-size:.95rem}
+.notes-band-head .nb-count{font-size:.72rem;font-weight:700;background:#6D28D9;color:#fff;border-radius:999px;padding:1px 8px}
+.notes-band .tk-note{background:#fff;border-right-color:#6D28D9}
+.notes-band #tkCommentsList{background:transparent;border:0;padding:0;margin-top:0}
+.notes-band .tk-note-tag--internal{background:#EDE7FE;color:#4C1D95;border-color:#C4B5FD}
+.notes-band .form-control{background:#fff}
+[data-theme="dark"] .notes-band{background:rgba(109,40,217,.16);border-color:rgba(167,139,250,.45);border-right-color:#A78BFA}
+[data-theme="dark"] .notes-band-head{color:#DDD6FE}
+[data-theme="dark"] .notes-band .tk-note{background:rgba(15,23,42,.55);border-right-color:#A78BFA}
+[data-theme="dark"] .notes-band .form-control{background:rgba(15,23,42,.6);color:#E2E8F0}
+[data-theme="dark"] .notes-band .tk-note-body{color:#E2E8F0}
 </style>
 </head>
 <body>
@@ -1512,7 +1583,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       'nav.teamDash':'لوحة الفريق','nav.locShort':'المواقع',
       'nav.tabMachines':'الماكينات','nav.tabSupport':'الدعم الفني','nav.tabRequests':'الطلبات','nav.tabPrinters':'الطابعات',
       'nav.tabReadings':'قراءات العدادات','nav.tabPrintShort':'طباعة','nav.tabSupportShort':'دعم','nav.tabPrintFull':'ماكينات التصوير والطابعات','nav.tabSupportFull':'طلب دعم فني',
-      'nav.section.supplies':'طلبات ماكينات التصوير والطابعات','nav.supplies':'سجل طلبات الماكينات','nav.suppliesNew':'طلب ماكينات جديد','nav.profileChanges':'طلبات تعديل البيانات','msg.denied':'مش مصرّح','msg.deniedBody':'الشاشة دي مش متاحة لحسابك. كلّم الـIT لو محتاج صلاحية.',
+      'nav.section.account':'الحساب','nav.section.supplies':'طلبات ماكينات التصوير والطابعات','nav.supplies':'سجل طلبات الماكينات','nav.suppliesNew':'طلب ماكينات جديد','nav.profileChanges':'طلبات تعديل البيانات','msg.denied':'مش مصرّح','msg.deniedBody':'الشاشة دي مش متاحة لحسابك. كلّم الـIT لو محتاج صلاحية.',
       'nav.requests':'سجل طلبات الطباعة','nav.printers':'سجل الأجهزة','nav.locations':'المواقع والإدارات','nav.approvals':'اعتماد التذاكر','nav.assignment':'إسناد التذاكر','assign.title':'إسناد التذاكر','assign.unassigned':'تذاكر غير مسندة','assign.workload':'حمل الفنيين','assign.openTickets':'تذكرة مفتوحة','assign.assign':'تعيين','it.employee':'الموظف','it.type':'النوع',
       'nav.accounts':'إدارة الحسابات','nav.audit':'سجل التدقيق','nav.settings':'الإعدادات',
       'nav.homeShort':'الرئيسية','nav.requestsShort':'طلبات الطباعة','nav.printersShort':'الأجهزة','nav.itShort':'تذاكر','nav.more':'المزيد',
@@ -4185,12 +4256,28 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       '<span data-i18n="' + key + '">' + t(key) + '</span>' + badge(route) + '</button>';
   }
 
+  /* v9.72 - the menu was one flat list with hairlines between the groups. Each
+     group now carries its Arabic heading, the way the reference does. */
+  const SECTION = {
+    'home': 'main', 'mine': 'main', 'new': 'main', 'my-devices': 'main', 'profile': 'account',
+    'it-tickets': 'it', 'it-new': 'it', 'it-chat': 'it',
+    'machines': 'pd', 'locations': 'pd', 'approvals': 'pd', 'requests': 'pd', 'printers': 'pd',
+    'accounts': 'admin', 'settings': 'admin', 'audit': 'admin', 'profile-changes': 'admin'
+  };
+  const SECTION_LABEL = { main: 'nav.section.main', it: 'nav.section.it', pd: 'nav.section.pd', admin: 'nav.section.admin', account: 'nav.section.account' };
+
   function render () {
     const list = document.getElementById('navList');
     if (list) {
-      list.innerHTML = groups().map(function (group, gi) {
-        return (gi ? '<div class="nav-sep" aria-hidden="true"></div>' : '') +
-          group.map(function (route) { return button(route, 'nav-item'); }).join('');
+      let last = '';
+      list.innerHTML = groups().map(function (group) {
+        const sec = SECTION[group[0]] || 'main';
+        let head = '';
+        if (sec !== last) {
+          head = '<div class="nav-section" data-section="' + sec + '">' + t(SECTION_LABEL[sec]) + '</div>';
+          last = sec;
+        }
+        return head + group.map(function (route) { return button(route, 'nav-item'); }).join('');
       }).join('');
     }
 
@@ -4304,7 +4391,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
           '<td class="mono ltr">' + escapeHtml(r.code) + '</td>' +
           '<td>' + escapeHtml(r.printerModel || '—') + '</td>' +
           '<td>' + escapeHtml(r.locationName || '—') + '</td>' +
-          '<td><span class="badge badge-' + escapeHtml(r.status) + '">' + escapeHtml(t('status.' + r.status)) + '</span></td>' +
+          '<td><span class="badge badge-' + escapeHtml(window.emakStateClass(r.status)) + '">' + escapeHtml(t('status.' + r.status)) + '</span></td>' +
           '<td><button class="btn-icon" data-action="openRequestDetails" data-id="' + escapeHtml(r.id) + '" aria-label="' + escapeHtml(t('a11y.open')) + '">👁</button></td>' +
         '</tr>';
       }).join('') + '</tbody></table></div>';
@@ -4753,28 +4840,23 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       '</div>';
 
     const columns = [
-      { key:'id', label:'ID', className:'mono ltr nowrap', width:'9%', text: r => r.id,
-        render: r => escapeHtml(r.id) +
-          ((String(r.serverStatus || r.status) === 'pending' && Permissions.canViewApprovals())
-            ? '<div style="margin-top:6px">' + window.emakActionPill() + '</div>' : '') },
-      { key:'employeeName', label:t('it.employeeName'), width:'15%', text: r => r.employeeName || '' },
+      { key:'id', label:'ID', className:'mono ltr nowrap', width:'7%', text: r => r.id },
+      { key:'employeeName', label:t('it.employeeName'), width:'14%', text: r => r.employeeName || '' },
       { key:'serviceType', label:t('it.serviceType'), width:'11%', text: r => r.serviceType || '' },
       { key:'description', label:t('it.problem'), width:'26%', text: r => r.description || '',
         render: r => '<span class="tk-desc">' + escapeHtml(r.description || '') + '</span>' },
       { key:'technician', label:t('it.technician'), width:'11%', text: r => r.assignedName || r.technicianName || t('it.unassigned'),
         render: r => escapeHtml(r.assignedName || r.technicianName || t('it.unassigned')) },
-      { key:'priority', label:t('it.priority'), width:'10%', text: r => t('priority.' + EMAK.rules.priorityKey(r.priority)),
+      { key:'priority', label:t('it.priority'), width:'9%', text: r => t('priority.' + EMAK.rules.priorityKey(r.priority)),
         render: r => escapeHtml(t('priority.' + EMAK.rules.priorityKey(r.priority))) },
-      { key:'status', label:t('it.status'), width:'12%', text: r => window.emakReqStateAr(r),
-        render: r => '<span class="badge badge-' + escapeHtml(window.emakReqStateBadge(r)) + '">' +
-          escapeHtml(window.emakReqStateAr(r)) + '</span>' },
-      { key:'createdAt', label:t('printer.at'), width:'10%', text: r => r.createdAt, render: r => escapeHtml(fmtDateShort(r.createdAt)) },
-      { key:'lastVendor', label:'آخر إجراء من المورد', width:'16%', sortable:false,
-        render: r => {
-          var v = (window.__emakVendorTrail || {})[String(r.id)];
-          if (!v) return '<span style="opacity:.5">—</span>';
-          return escapeHtml(vendorActionAr(v.action)) + '<br><small style="opacity:.7">' + escapeHtml(fmtDateShort(v.time)) + '</small>';
-        } },
+      { key:'status', label:t('it.status'), width:'13%', text: r => window.emakReqStateAr(r),
+        render: r => '<div style="display:flex;flex-direction:column;gap:5px;align-items:flex-start">' +
+          '<span class="badge badge-' + escapeHtml(window.emakReqStateBadge(r)) + '">' +
+            escapeHtml(window.emakReqStateAr(r)) + '</span>' +
+          ((String(r.serverStatus || r.status) === 'pending' && Permissions.canViewApprovals())
+            ? window.emakActionPill() : '') +
+        '</div>' },
+      { key:'createdAt', label:t('printer.at'), width:'14%', className:'nowrap', text: r => r.createdAt, render: r => escapeHtml(fmtDateShort(r.createdAt)) },
       { key:'actions', label:t('a11y.open'), width:'6%', sortable:false, exportable:false,
         render: r => '<button class="btn-icon" data-action="openItTicketDetails" data-id="' + escapeHtml(r.id) + '" aria-label="' +
           escapeHtml(t('a11y.open')) + '">👁</button>' +
@@ -5024,7 +5106,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
             '<button class="btn btn-success btn-block" data-action="saveItTicketUpdate" data-id="' + escapeHtml(ticket.id) + '">💾 ' +
               escapeHtml(t('common.save')) + '</button>'
           : '') +
-        (notes ? '<div style="margin-top:16px"><strong>' + escapeHtml(t('req.timeline')) + ':</strong>' + notes + '</div>' : '') +
+        (notes ? '<div class="notes-band"><div class="notes-band-head">📝 ' + escapeHtml(t('req.timeline')) + '</div>' + notes + '</div>' : '') +
         (function () {
           /* Only the steps the stored data can prove, with the times it actually has.
              An assigned or closed ticket whose own time was never recorded says so. */
@@ -5049,8 +5131,8 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
           '<strong>سجل الإجراءات:</strong>' +
           '<div id="tkTrail" style="margin-top:6px;font-size:.88rem;opacity:.9">… جارٍ التحميل</div>' +
         '</div>' +
-        '<div class="u-mb-16" id="tkCommentsWrap" style="margin-top:16px;border-top:1px solid var(--pd-border);padding-top:12px">' +
-          '<strong>ملاحظات التذكرة:</strong>' +
+        '<div class="notes-band" id="tkCommentsWrap">' +
+          '<div class="notes-band-head">📝 ملاحظات التذكرة <span class="nb-count" id="tkCommentsCount" hidden></span></div>' +
           '<div id="tkCommentsList" style="margin-top:6px;font-size:.9rem;opacity:.75">… جارٍ التحميل</div>' +
           '<div style="display:flex;gap:8px;margin-top:8px;align-items:flex-start">' +
             '<textarea class="form-control" id="tkCommentInput" rows="2" placeholder="أضف ملاحظة على التذكرة…"></textarea>' +
@@ -5198,6 +5280,8 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       var rows = await window.emakData('comments');
       var mine = (rows || []).filter(function (c) { return String(c.TicketId || '') === String(ticketId); });
       box.innerHTML = renderComments(mine);
+      var cnt = qs('#tkCommentsCount');
+      if (cnt) { cnt.textContent = String(mine.length); cnt.hidden = !mine.length; }
     } catch (e) {
       box.innerHTML = '<span style="opacity:.7">تعذر تحميل الملاحظات.</span>';
     }
@@ -5972,7 +6056,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       { key:'locationName', label:t('printer.location'), text: r => r.locationName || '' },
       { key:'type', label:t('req.type.toner'), text: r => t('req.type.' + r.type), render: r => escapeHtml(t('req.type.' + r.type)) },
       { key:'status', label:t('req.details'), text: r => t('status.' + r.status),
-        render: r => '<span class="badge badge-' + escapeHtml(r.status) + '">' + escapeHtml(t('status.' + r.status)) + '</span>' },
+        render: r => '<span class="badge badge-' + escapeHtml(window.emakStateClass(r.status)) + '">' + escapeHtml(t('status.' + r.status)) + '</span>' },
       { key:'createdAt', label:t('printer.at'), text: r => r.createdAt, render: r => escapeHtml(fmtDateShort(r.createdAt)) },
       { key:'actions', label:'', sortable:false, exportable:false,
         render: r => '<button class="btn-icon" data-action="openRequestDetails" data-id="' + escapeHtml(r.id) + '" aria-label="' +
@@ -6082,7 +6166,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
           row(t('printer.model'), escapeHtml(request.printerModel || '—')) +
           row(t('printer.location'), escapeHtml(request.locationName || '—')) +
           row(t('req.type.toner'), escapeHtml(t('req.type.' + request.type))) +
-          row(t('req.details'), '<span class="badge badge-' + escapeHtml(request.status) + '">' + escapeHtml(t('status.' + request.status)) + '</span>') +
+          row(t('req.details'), '<span class="badge badge-' + escapeHtml(window.emakStateClass(request.status)) + '">' + escapeHtml(t('status.' + request.status)) + '</span>') +
           row(t('printer.at'), escapeHtml(fmtDate(request.createdAt))) +
           row(t('req.by'), escapeHtml(request.createdByName || '—')) +
         '</div>' +
@@ -7108,6 +7192,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
     root.innerHTML =
       '<div class="card"><div class="card-header">⚙️ ' + escapeHtml(t('settings.title')) + '</div>' +
         '<div class="card-body">' +
+          '<div class="form-block"><h3>' + escapeHtml(lang === 'ar' ? 'المظهر واللغة' : 'Appearance & language') + '</h3>' +
           '<div class="form-group"><label for="setLang">' + escapeHtml(t('settings.lang')) + '</label>' +
             '<select class="form-select" id="setLang" data-action="changeLang" data-on="change">' +
               '<option value="ar"' + (lang === 'ar' ? ' selected' : '') + '>العربية</option>' +
@@ -7123,8 +7208,8 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
               '<option value="off"' + (!contrast ? ' selected' : '') + '>' + escapeHtml(lang === 'ar' ? 'عادي' : 'Normal') + '</option>' +
               '<option value="on"' + (contrast ? ' selected' : '') + '>' + escapeHtml(t('settings.contrast')) + '</option>' +
             '</select></div>' +
-          '<hr style="border:none;border-top:1px solid var(--pd-border);margin:20px 0">' +
-          '<h3 style="margin:0 0 6px">' + escapeHtml(t('settings.assignment')) + '</h3>' +
+          '</div>' +
+          '<div class="form-block"><h3>' + escapeHtml(t('settings.assignment')) + '</h3>' +
           '<p style="margin:0 0 12px;font-size:.85rem;opacity:.75">' + escapeHtml(t('settings.assignmentHint')) + '</p>' +
           '<form id="assignForm" class="u-row-wrap" novalidate>' +
             '<div class="form-group" style="margin:0;flex:1;min-width:180px"><label for="assignDept">' + escapeHtml(t('it.department')) + '</label>' +
@@ -7134,7 +7219,9 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
             '<button type="submit" class="btn btn-primary" style="align-self:flex-end">➕ ' + escapeHtml(t('common.save')) + '</button>' +
           '</form>' +
           '<div id="assignList" style="margin-top:12px"></div>' +
-          '<div class="u-row-wrap" style="margin-top:16px">' +
+          '</div>' +
+          '<div class="form-block"><h3>' + escapeHtml(lang === 'ar' ? 'أدوات' : 'Tools') + '</h3>' +
+          '<div class="u-row-wrap">' +
             '<button class="btn btn-primary" data-action="exportUnifiedExcel">📊 ' + escapeHtml(t('common.export')) + '</button>' +
             '<button class="btn btn-secondary" data-action="showSupportInstructions" data-force="1">ℹ️ ' + escapeHtml(t('settings.instructions')) + '</button>' +
           '</div>' +
@@ -7215,7 +7302,8 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
     root.innerHTML =
       '<div class="card"><div class="card-header">👤 ' + escapeHtml(t('profile.title')) + '</div>' +
         '<div class="card-body">' +
-          '<div class="u-grid-2" style="margin-bottom:20px">' +
+          '<div class="form-block"><h3>' + escapeHtml(lang === 'ar' ? 'بيانات الحساب' : 'Account') + '</h3>' +
+          '<div class="u-grid-2" style="margin-bottom:4px">' +
             '<div><strong>' + escapeHtml(t('accounts.name')) + ':</strong> ' + escapeHtml(isVendor ? 'Prime Advantage Technology' : account.name) + '</div>' +
             /* v9.67 - the username and the employee id were the same number printed
                twice, and «النطاق: all» was English in an Arabic screen */
@@ -7231,6 +7319,8 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
             (account.email ? '<div><strong>' + escapeHtml('البريد') + ':</strong> <span class="ltr">' + escapeHtml(account.email) + '</span></div>' : '') +
             (account.mobile ? '<div><strong>' + escapeHtml('الموبايل') + ':</strong> <span class="mono ltr">' + escapeHtml(account.mobile) + '</span></div>' : '') +
           '</div>' +
+          '</div>' +
+          '<div class="form-block"><h3>' + escapeHtml(lang === 'ar' ? 'الأمان والتواصل' : 'Security & contact') + '</h3>' +
           (isVendor
             ? '<p style="margin:0 0 6px;color:var(--pd-muted)">كلمة المرور تُدار من فريق IT.</p>'
             : '<div style="margin:0 0 14px"><button type="button" class="btn btn-secondary" data-action="openContact">📇 بيانات التواصل (البريد والموبايل)</button></div>') +
@@ -8967,13 +9057,24 @@ table tbody tr:last-child td{border-bottom:none!important}
     var st = String(r.serverStatus || r.status || '').toLowerCase();
     return REQ_STATE_AR[st] || (r.status || '');
   };
+  /* one place decides the chip colour for any state string, so every table
+     and panel wears the same colour the row does */
+  window.emakStateClass = function (status) {
+    var st = String(status || '').toLowerCase();
+    if (st === 'pending') return 'need';
+    if (st === 'approved' || st === 'working' || st === 'inprogress') return 'work';
+    if (st === 'rejected') return 'off';
+    return 'done';
+  };
   window.emakReqStateBadge = function (r) {
     var st = String((r && (r.serverStatus || r.status)) || '').toLowerCase();
-    if (st === 'pending') return 'pending';
-    if (st === 'approved') return 'approved';
-    if (st === 'working' || st === 'inprogress') return 'working';
-    if (st === 'rejected') return 'rejected';
-    return 'completed';
+    /* v9.72 - the chip wears the same colour as the row it sits in: red while it
+       waits, amber while it is under way, green when it is done, grey if it was
+       rejected. A chip that disagreed with its row was the defect he caught. */
+    if (st === 'pending') return 'need';
+    if (st === 'approved' || st === 'working' || st === 'inprogress') return 'work';
+    if (st === 'rejected') return 'off';
+    return 'done';
   };
   window.emakActionPill = function (text) {
     return '<span class="act-pill">' + (text || '⏳ مستني إجراء منك') + '</span>';
@@ -10546,11 +10647,14 @@ table tbody tr:last-child td{border-bottom:none!important}
             (t.modifiedAt ? ' — آخر تحديث: ' + esc(fmtDate(t.modifiedAt)) : '') + '</div>' +
           '<div>• الإجراءات تُسجَّل باسم <strong>Prime Advantage Technology</strong> ووقتها على الخادم.</div>' +
         '</div>' +
-        '<div class="form-group"><label for="vnBody">ملاحظة على الطلب</label>' +
-          '<textarea class="form-control" id="vnBody" rows="3" maxlength="1000" placeholder="اكتب ملاحظتك للفريق"></textarea>' +
-          '<div class="field-error" id="vnErr" role="alert"></div></div>' +
-        '<button class="btn btn-secondary btn-block" data-action="vendorAddNote" data-id="' + esc(t.id) + '">إضافة الملاحظة</button>' +
-        '<div id="vnList" style="margin-top:12px;font-size:.9rem"></div>' +
+        '<div class="notes-band">' +
+          '<div class="notes-band-head">📝 ملاحظات الطلب <span class="nb-count" id="vnCount" hidden></span></div>' +
+          '<div id="vnList" style="font-size:.9rem"></div>' +
+          '<div class="form-group" style="margin-top:10px"><label for="vnBody">ملاحظة على الطلب</label>' +
+            '<textarea class="form-control" id="vnBody" rows="3" maxlength="1000" placeholder="اكتب ملاحظتك للفريق"></textarea>' +
+            '<div class="field-error" id="vnErr" role="alert"></div></div>' +
+          '<button class="btn btn-secondary btn-block" data-action="vendorAddNote" data-id="' + esc(t.id) + '">إضافة الملاحظة</button>' +
+        '</div>' +
       '</div>' +
       '<div class="modal-footer"><button class="btn btn-secondary" data-action="closeModal">إغلاق</button></div>',
       { size: 'lg' }
@@ -10661,12 +10765,15 @@ table tbody tr:last-child td{border-bottom:none!important}
          a vendor's screen. He reads the note and its time, never who wrote it. */
       var hideWho = !!(EMAK.Permissions.isVendor && EMAK.Permissions.isVendor());
       box.innerHTML = mine.length
-        ? '<div style="opacity:.75;margin-bottom:6px">ملاحظات الطلب:</div>' + mine.map(function (c) {
-            return '<div style="background:var(--pd-bg);padding:8px;border-radius:6px;margin-top:6px">' +
-              '<strong>' + esc(hideWho ? 'ملاحظة' : (c.AuthorName || '')) + '</strong> — <small>' + esc(fmtDate(c.CreatedAt)) + '</small><br>' +
-              esc(c.Body || '') + '</div>';
+        ? mine.map(function (c) {
+            return '<div class="tk-note">' +
+              '<div class="tk-note-head">' + esc(hideWho ? 'ملاحظة' : (c.AuthorName || '')) +
+                ' <small>' + esc(fmtDate(c.CreatedAt)) + '</small></div>' +
+              '<div class="tk-note-body">' + esc(c.Body || '') + '</div></div>';
           }).join('')
-        : '';
+        : '<div style="opacity:.7">لا توجد ملاحظات على الطلب بعد.</div>';
+      var cnt = qs('#vnCount');
+      if (cnt) { cnt.textContent = String(mine.length); cnt.hidden = !mine.length; }
     } catch (e) { box.innerHTML = ''; }
   }
 
