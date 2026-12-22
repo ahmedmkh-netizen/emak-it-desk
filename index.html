@@ -10,7 +10,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v9.38';
+  var BUILD = 'v9.39';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   function check () {
@@ -1037,6 +1037,9 @@ class En{constructor(e,t,r,n,o,i,a,s){this.canonicalAuthority=e,this._canonicalA
       <svg class="ic" aria-hidden="true"><use href="#ic-tickets"/></svg><span data-i18n="nav.itTickets">تذاكر IT</span>
       <span class="badge" id="badgeItTickets" hidden>0</span>
     </button>
+    <button class="nav-item" data-action="navigate" data-route="profile-changes" data-perm="canUseAdmin" data-tip="طلبات تعديل البيانات">
+      <svg class="ic" aria-hidden="true"><use href="#ic-users"/></svg><span data-i18n="nav.profileChanges">طلبات تعديل البيانات</span>
+    </button>
     <button class="nav-item" data-action="navigate" data-route="assignment" data-perm="canUseAssignment" data-tip="إسناد التذاكر">
       <svg class="ic" aria-hidden="true"><use href="#ic-users"/></svg><span data-i18n="nav.assignment">إسناد التذاكر</span>
     </button>
@@ -1044,12 +1047,12 @@ class En{constructor(e,t,r,n,o,i,a,s){this.canonicalAuthority=e,this._canonicalA
       <svg class="ic" aria-hidden="true"><use href="#ic-plus"/></svg><span data-i18n="nav.itNew">تذكرة جديدة</span>
     </button>
 
-    <div class="nav-section" data-section="supplies" data-i18n="nav.section.supplies" data-perm="canUseIt">الأحبار والصيانة</div>
+    <div class="nav-section" data-section="supplies" data-i18n="nav.section.supplies" data-perm="canUseIt">طلبات ماكينات التصوير والطابعات</div>
     <button class="nav-item" data-action="navigate" data-route="supplies" data-perm="canUseIt" data-tip="سجل طلبات الطباعة">
-      <svg class="ic" aria-hidden="true"><use href="#ic-printer"/></svg><span data-i18n="nav.supplies">سجل طلبات الطباعة</span>
+      <svg class="ic" aria-hidden="true"><use href="#ic-printer"/></svg><span data-i18n="nav.supplies">سجل طلبات الماكينات</span>
     </button>
     <button class="nav-item" data-action="navigate" data-route="supplies-new" data-perm="canCreateItTicket" data-tip="طلب طباعة جديد">
-      <svg class="ic" aria-hidden="true"><use href="#ic-plus"/></svg><span data-i18n="nav.suppliesNew">طلب طباعة جديد</span>
+      <svg class="ic" aria-hidden="true"><use href="#ic-plus"/></svg><span data-i18n="nav.suppliesNew">طلب ماكينات جديد</span>
     </button>
     <button class="nav-item" data-action="navigate" data-route="it-chat" data-perm="canUseIt" data-tip="المحادثات">
       <svg class="ic" aria-hidden="true"><use href="#ic-chat"/></svg><span data-i18n="nav.chat">المحادثات</span>
@@ -1069,10 +1072,6 @@ class En{constructor(e,t,r,n,o,i,a,s){this.canonicalAuthority=e,this._canonicalA
     </button>
 
     <div class="nav-section" data-section="pd" data-i18n="nav.section.pd" data-perm="canUseRegisters">خدمات الدعم</div>
-    <button class="nav-item" data-action="navigate" data-route="requests" data-perm="canUseRegisters" data-tip="سجل طلبات الطباعة">
-      <svg class="ic" aria-hidden="true"><use href="#ic-clock"/></svg><span data-i18n="nav.requests">سجل طلبات الطباعة</span>
-      <span class="badge" id="badgeRequests" hidden>0</span>
-    </button>
     <button class="nav-item" data-action="navigate" data-route="printers" data-perm="canUseRegisters" data-tip="سجل الأجهزة">
       <svg class="ic" aria-hidden="true"><use href="#ic-printer"/></svg><span data-i18n="nav.printers">سجل الأجهزة</span>
     </button>
@@ -1152,7 +1151,6 @@ class En{constructor(e,t,r,n,o,i,a,s){this.canonicalAuthority=e,this._canonicalA
 <!-- mobile bottom navigation -->
 <nav class="bottom-nav" id="bottomNav" aria-label="تنقل سريع">
   <button class="bn-item" data-action="navigate" data-route="home" data-perm="canSeeHome"><span class="bn-icon" aria-hidden="true">🏠</span><span data-i18n="nav.homeShort">الرئيسية</span></button>
-  <button class="bn-item" data-action="navigate" data-route="requests" data-perm="canUseRegisters"><span class="bn-icon" aria-hidden="true">📋</span><span data-i18n="nav.requestsShort">الطلبات</span></button>
   <button class="bn-item" data-action="navigate" data-route="printers" data-perm="canUseRegisters"><span class="bn-icon" aria-hidden="true">🖨️</span><span data-i18n="nav.printersShort">الأجهزة</span></button>
   <button class="bn-item" data-action="navigate" data-route="it-tickets" data-perm="canUseIt"><span class="bn-icon" aria-hidden="true">🎫</span><span data-i18n="nav.itShort">تذاكر</span></button>
   <button class="bn-item" data-action="toggleSidebar"><span class="bn-icon" aria-hidden="true">☰</span><span data-i18n="nav.more">المزيد</span></button>
@@ -1513,7 +1511,7 @@ class En{constructor(e,t,r,n,o,i,a,s){this.canonicalAuthority=e,this._canonicalA
       'app.brand.sub':'نظم المعلومات',
       'nav.section.main':'الرئيسية','nav.section.it':'تذاكر الدعم الفني','nav.section.pd':'خدمات الدعم','nav.section.admin':'الإدارة',
       'nav.home':'لوحة المتابعة','nav.itTickets':'تذاكر IT','nav.itNew':'تذكرة جديدة','nav.chat':'المحادثات','nav.iso':'نموذج ISO','nav.myDevices':'أجهزتي',
-      'nav.section.supplies':'الأحبار والصيانة','nav.supplies':'سجل طلبات الطباعة','nav.suppliesNew':'طلب طباعة جديد','msg.denied':'مش مصرّح','msg.deniedBody':'الشاشة دي مش متاحة لحسابك. كلّم الـIT لو محتاج صلاحية.',
+      'nav.section.supplies':'طلبات ماكينات التصوير والطابعات','nav.supplies':'سجل طلبات الماكينات','nav.suppliesNew':'طلب ماكينات جديد','nav.profileChanges':'طلبات تعديل البيانات','msg.denied':'مش مصرّح','msg.deniedBody':'الشاشة دي مش متاحة لحسابك. كلّم الـIT لو محتاج صلاحية.',
       'nav.requests':'سجل طلبات الطباعة','nav.printers':'سجل الأجهزة','nav.locations':'المواقع والإدارات','nav.approvals':'اعتماد التذاكر','nav.assignment':'إسناد التذاكر','assign.title':'إسناد التذاكر','assign.unassigned':'تذاكر غير مسندة','assign.workload':'حمل الفنيين','assign.openTickets':'تذكرة مفتوحة','assign.assign':'تعيين','it.employee':'الموظف','it.type':'النوع',
       'nav.accounts':'إدارة الحسابات','nav.audit':'سجل التدقيق','nav.settings':'الإعدادات',
       'nav.homeShort':'الرئيسية','nav.requestsShort':'طلبات الطباعة','nav.printersShort':'الأجهزة','nav.itShort':'تذاكر','nav.more':'المزيد',
@@ -1678,7 +1676,7 @@ class En{constructor(e,t,r,n,o,i,a,s){this.canonicalAuthority=e,this._canonicalA
       'app.brand.sub':'IT Department',
       'nav.section.main':'Main','nav.section.it':'IT Support Tickets','nav.section.pd':'Support Services','nav.section.admin':'Administration',
       'nav.home':'Overview','nav.itTickets':'IT Tickets','nav.itNew':'New Ticket','nav.chat':'Chats','nav.iso':'ISO Form','nav.myDevices':'My Devices',
-      'nav.section.supplies':'Ink & Maintenance','nav.supplies':'Print requests','nav.suppliesNew':'New print request','msg.denied':'Not allowed','msg.deniedBody':'This screen is not available for your account. Contact IT if you need access.',
+      'nav.section.supplies':'Copier & Printer Requests','nav.supplies':'Machine requests','nav.suppliesNew':'New machine request','nav.profileChanges':'Profile change requests','msg.denied':'Not allowed','msg.deniedBody':'This screen is not available for your account. Contact IT if you need access.',
       'nav.requests':'Requests','nav.printers':'Asset Register','nav.locations':'Sites & Departments','nav.approvals':'Approvals','nav.assignment':'Assign tickets','assign.title':'Assign tickets','assign.unassigned':'Unassigned tickets','assign.workload':'Technician workload','assign.openTickets':'open tickets','assign.assign':'Assign','it.employee':'Employee','it.type':'Type',
       'nav.accounts':'User Accounts','nav.audit':'Audit Trail','nav.settings':'Settings',
       'nav.homeShort':'Home','nav.requestsShort':'Requests','nav.printersShort':'Assets','nav.itShort':'Tickets','nav.more':'More',
@@ -3909,6 +3907,7 @@ class En{constructor(e,t,r,n,o,i,a,s){this.canonicalAuthority=e,this._canonicalA
     'it-weekly':   { title:'nav.weekly',    section:'nav.section.it',    view:'itWeekly',   perm:() => Permissions.canUseIso() },
     'supplies':    { title:'nav.supplies',  section:'nav.section.supplies', view:'supplies',   perm:() => Permissions.canUseIt() },
     'supplies-new':{ title:'nav.suppliesNew', section:'nav.section.supplies', view:'suppliesNew', perm:() => Permissions.canUseIt() && Permissions.canCreateItTicket() },
+    'profile-changes': { title:'nav.profileChanges', section:'nav.section.admin', view:'profileChanges', perm:() => Permissions.canUseAdmin() || Permissions.canUseIt() },
     'requests':   { title:'nav.requests',   section:'nav.section.pd',    view:'requests',   perm:() => Permissions.canUseRegisters() },
     'printers':   { title:'nav.printers',   section:'nav.section.pd',    view:'printers',   perm:() => Permissions.canUseRegisters() },
     'locations':  { title:'nav.locations',  section:'nav.section.pd',    view:'locations',  perm:() => Permissions.canUseRegisters() },
@@ -4251,8 +4250,8 @@ class En{constructor(e,t,r,n,o,i,a,s){this.canonicalAuthority=e,this._canonicalA
       '</div>' +
 
       '<div class="card"><div class="card-header">📋 ' + escapeHtml(t('home.recentRequests')) +
-        '<button class="btn btn-sm btn-secondary" style="margin-inline-start:auto" data-action="navigate" data-route="requests">' +
-          escapeHtml(t('nav.requests')) + '</button></div>' +
+        '<button class="btn btn-sm btn-secondary" style="margin-inline-start:auto" data-action="navigate" data-route="supplies">' +
+          escapeHtml(t('nav.supplies')) + '</button></div>' +
         '<div class="card-body" style="padding:0">' + recentRequestsTable(recentRequests) + '</div></div>' +
 
       '<div class="card"><div class="card-header">🎫 ' + escapeHtml(t('home.recentTickets')) +
@@ -4372,13 +4371,28 @@ class En{constructor(e,t,r,n,o,i,a,s){this.canonicalAuthority=e,this._canonicalA
     if (bad) return;
 
     if (contactCtx.isEdit && ev && contactCtx.email && ev !== contactCtx.email) {
+      /* A real row in EMAK_ProfileChangeRequests, not a line in this browser's storage.
+         The toast only claims success after the server accepted it. */
+      var meP = (EMAK.state && EMAK.state.user) || {};
+      var empP = String(meP.employeeId || meP.username || '');
       try {
-        var reqs = JSON.parse(localStorage.getItem('emak_email_change_requests') || '[]');
-        reqs.push({ employeeId: (EMAK.state.user || {}).employeeId || '', from: contactCtx.email, to: ev, at: new Date().toISOString(), status: 'pending' });
-        localStorage.setItem('emak_email_change_requests', JSON.stringify(reqs));
-      } catch (e) {}
+        await window.emakApiWrite('profileChanges', 'create', null, {
+          Title: 'email-' + empP + '-' + Date.now(),
+          EmployeeId: empP,
+          EmployeeName: String(meP.name || ''),
+          Field: 'Email',
+          OldValue: String(contactCtx.email || ''),
+          NewValue: ev,
+          Status: 'pending',
+          RequestedAt: new Date().toISOString()
+        });
+      } catch (err) {
+        if (emailErr) emailErr.textContent = 'تعذر إرسال الطلب — لم يُحفظ. كلّم الـIT.';
+        EMAK.Toast.error('تعذر إرسال طلب التعديل — لم يُحفظ');
+        return;
+      }
       EMAK.Modal.close();
-      EMAK.Toast.success('تم إرسال طلب تعديل البريد للاعتماد');
+      EMAK.Toast.success('تم إرسال طلب التعديل للاعتماد');
       return;
     }
 
@@ -4726,6 +4740,26 @@ class En{constructor(e,t,r,n,o,i,a,s){this.canonicalAuthority=e,this._canonicalA
               escapeHtml(t('common.save')) + '</button>'
           : '') +
         (notes ? '<div style="margin-top:16px"><strong>' + escapeHtml(t('req.timeline')) + ':</strong>' + notes + '</div>' : '') +
+        (function () {
+          /* Only the steps the stored data can prove, with the times it actually has.
+             An assigned or closed ticket whose own time was never recorded says so. */
+          var steps = [];
+          steps.push({ label: 'أُنشئت التذكرة', at: ticket.createdAt, done: true });
+          if (ticket.assignedName || ticket.assignedTo) {
+            steps.push({ label: 'أُسندت إلى ' + (ticket.assignedName || ticket.assignedTo), at: null, done: true });
+          }
+          var closed = /مكتمل|done|completed/i.test(String(ticket.status || ''));
+          steps.push({ label: 'الحالة الحالية: ' + (ticket.status || '—'), at: ticket.modifiedAt, done: true, current: true });
+          if (closed) steps.push({ label: 'أُغلقت', at: null, done: true });
+          var rows = steps.map(function (st, i) {
+            var when = st.at ? escapeHtml(fmtDate(st.at)) : 'الوقت غير مسجّل';
+            return '<li style="margin-bottom:6px' + (st.current ? ';font-weight:700' : '') + '">' +
+              '<span style="color:' + (st.current ? '#C00000' : '#2E7D32') + '">●</span> ' +
+              escapeHtml(st.label) + ' <small style="opacity:.7">— ' + when + '</small></li>';
+          }).join('');
+          return '<div class="u-mb-16" style="margin-top:16px"><strong>مراحل الطلب:</strong>' +
+            '<ul style="list-style:none;padding-inline-start:6px;margin-top:8px;font-size:.9rem">' + rows + '</ul></div>';
+        })() +
         '<div class="u-mb-16" id="tkCommentsWrap" style="margin-top:16px;border-top:1px solid var(--pd-border);padding-top:12px">' +
           '<strong>ملاحظات التذكرة:</strong>' +
           '<div id="tkCommentsList" style="margin-top:6px;font-size:.9rem;opacity:.75">… جارٍ التحميل</div>' +
@@ -4741,6 +4775,8 @@ class En{constructor(e,t,r,n,o,i,a,s){this.canonicalAuthority=e,this._canonicalA
         (Permissions.canHideTicket()
           ? '<button class="btn btn-secondary" data-action="hideItTicket" data-id="' + escapeHtml(ticket.id) + '">🗄 إخفاء التذكرة</button>'
           : '') +
+        '<input type="file" id="tkFormPhoto" accept="image/*" style="display:none">' +
+        '<button class="btn btn-secondary" data-action="attachFormPhoto" data-id="' + escapeHtml(ticket.id) + '">📎 إرفاق الفورم الموقّع</button>' +
         (Permissions.canUseIso()
           ? '<button class="btn btn-primary" data-action="printItTicket" data-id="' + escapeHtml(ticket.id) + '">🖨️ ' + escapeHtml('طباعة الفورم') + '</button>'
           : '') +
@@ -4748,6 +4784,39 @@ class En{constructor(e,t,r,n,o,i,a,s){this.canonicalAuthority=e,this._canonicalA
       { size: 'lg' }
     );
     setTimeout(function () { loadComments(ticket.id); }, 80);
+  }
+
+  /* ------------------------ signed form attachment ---------------------- */
+  async function attachFormPhoto (ticketId) {
+    var input = qs('#tkFormPhoto');
+    if (!input) return;
+    input.value = '';
+    input.onchange = function () {
+      var f = input.files && input.files[0];
+      if (!f) return;
+      if (!/^image\//i.test(f.type)) { EMAK.Toast.error('الملف لازم يكون صورة'); return; }
+      if (f.size > 4 * 1024 * 1024) { EMAK.Toast.error('الصورة أكبر من 4 ميجا — صوّرها بجودة أقل'); return; }
+      var reader = new FileReader();
+      reader.onload = async function () {
+        var b64 = String(reader.result || '').split(',')[1] || '';
+        var t = '';
+        try { t = sessionStorage.getItem('emakToken') || localStorage.getItem('emakToken') || ''; } catch (e) {}
+        try {
+          var r = await fetch(String(window.EMAK_API).replace(/\/+$/, '') + '/attach', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + t },
+            body: JSON.stringify({ ticketId: String(ticketId), name: 'signed-form', type: f.type, data: b64 })
+          });
+          var j = await r.json().catch(function () { return null; });
+          if (!r.ok || !j || !j.ok) throw new Error((j && j.error) || ('http_' + r.status));
+          EMAK.Toast.success('تم إرفاق الفورم الموقّع');
+        } catch (e) {
+          EMAK.Toast.error('تعذر الإرفاق: ' + ((e && e.message) || 'خطأ'));
+        }
+      };
+      reader.readAsDataURL(f);
+    };
+    input.click();
   }
 
   /* --------------------------- hide / restore --------------------------- */
@@ -4858,6 +4927,14 @@ class En{constructor(e,t,r,n,o,i,a,s){this.canonicalAuthority=e,this._canonicalA
         message: ticket.id + ' — ' + (patch.status || ticket.status),
         ticketId: ticket.id
       });
+      if (patch.technician) {
+        EMAK.Notifications.create({
+          userId: patch.technician,
+          title: 'تم إسناد تذكرة إليك',
+          message: ticket.id + ' — ' + (ticket.employeeName || ''),
+          ticketId: ticket.id
+        });
+      }
       EMAK.Toast.success(t('msg.saved'));
       EMAK.Modal.close();
       if (EMAK.state.route === 'it-tickets') await EMAK.Router.handle();
@@ -5488,6 +5565,7 @@ class En{constructor(e,t,r,n,o,i,a,s){this.canonicalAuthority=e,this._canonicalA
     buildIsoHtml: buildIsoHtml,
     hideTicket: hideTicket,
     restoreTicket: restoreTicket,
+    attachFormPhoto: attachFormPhoto,
     addComment: addComment,
     loadComments: loadComments
   };
@@ -7251,8 +7329,11 @@ class En{constructor(e,t,r,n,o,i,a,s){this.canonicalAuthority=e,this._canonicalA
     printItTicket: el => EMAK.itActions.printTicket(el.getAttribute('data-id')),
     printIsoForm: () => EMAK.itActions.printIsoForm(),
     hideItTicket: el => EMAK.itActions.hideTicket(el.getAttribute('data-id')),
+    attachFormPhoto: el => EMAK.itActions.attachFormPhoto(el.getAttribute('data-id')),
     restoreItTicket: el => EMAK.itActions.restoreTicket(el.getAttribute('data-id')),
     addItComment: el => EMAK.itActions.addComment(el.getAttribute('data-id')),
+    approveProfileChange: el => EMAK.profileChangeActions.approve(el.getAttribute('data-id')),
+    rejectProfileChange: el => EMAK.profileChangeActions.reject(el.getAttribute('data-id')),
     toggleHiddenTickets: () => { window.__emakShowHidden = window.__emakShowHidden !== true; EMAK.Router.handle(); },
     filterTickets: () => EMAK.views.itTickets.filter(),
     setItFilter: el => EMAK.views.itTickets.setFilter(el),
@@ -7918,7 +7999,7 @@ table tbody tr:last-child td{border-bottom:none!important}
 (function () {
   'use strict';
   window.EMAK_API = window.EMAK_API || 'https://broken-snowflake-1d26.ahmedmkh.workers.dev';
-  var BUILD = window.EMAK_PAGE_BUILD || 'v9.38';
+  var BUILD = window.EMAK_PAGE_BUILD || 'v9.39';
   window.EMAK_BUILD = BUILD;   // also the CORS preflight cache key: a new build never reuses an old preflight
   try {
     var st = document.getElementById('buildStamp');
@@ -8181,6 +8262,7 @@ table tbody tr:last-child td{border-bottom:none!important}
       notes: [], attachments: [], version: 1,
       /* columns the Worker returns as soon as a row has a value for them */
       serialNumber: String(r.SerialNumber || ''),
+      modifiedAt: r.Modified || null,
       isHidden: r.IsHidden === true,
       hiddenAt: r.HiddenAt || null,
       deletedAt: r.DeletedAt || null,
@@ -9468,8 +9550,8 @@ table tbody tr:last-child td{border-bottom:none!important}
     }).join('');
     root.innerHTML =
       '<div class="card">' +
-        '<div class="card-header">🖨️ سجل طلبات الطباعة' +
-          '<button class="btn btn-primary btn-sm" style="margin-inline-start:auto" data-action="navigate" data-route="supplies-new">➕ طلب طباعة جديد</button>' +
+        '<div class="card-header">🖨️ سجل طلبات الماكينات' +
+          '<button class="btn btn-primary btn-sm" style="margin-inline-start:auto" data-action="navigate" data-route="supplies-new">➕ طلب ماكينات جديد</button>' +
         '</div>' +
         '<div class="card-body">' +
           (rows.length
@@ -9495,7 +9577,7 @@ table tbody tr:last-child td{border-bottom:none!important}
     });
     root.innerHTML =
       '<div class="card">' +
-        '<div class="card-header">🖨️ طلب طباعة جديد</div>' +
+        '<div class="card-header">🖨️ طلب ماكينات جديد</div>' +
         '<div class="card-body">' +
           '<div style="display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap;margin-bottom:16px">' +
             '<div style="flex:0 0 auto">' + illustration() + '</div>' +
@@ -9656,6 +9738,195 @@ table tbody tr:last-child td{border-bottom:none!important}
   EMAK.views = EMAK.views || {};
   EMAK.views.supplies = { render: renderList };
   EMAK.views.suppliesNew = { render: renderNew };
+})(window.EMAK = window.EMAK || {});
+</script>
+<script>
+/* ============================================================================
+   profile-changes.js — «طلبات تعديل البيانات»: review employee change requests
+   (v9.39) A request is a row in EMAK_ProfileChangeRequests written by the
+   employee; approving it updates the account and stamps the reviewer.
+   ========================================================================== */
+(function (EMAK) {
+  'use strict';
+  var esc = EMAK.dom.escapeHtml;
+  var qs = EMAK.dom.qs;
+  var fmtDate = EMAK.dom.fmtDate;
+
+  async function rows () {
+    try { return await window.emakData('profileChanges'); } catch (e) { return null; }
+  }
+
+  function statusBadge (st) {
+    var v = String(st || 'pending').toLowerCase();
+    var label = v === 'approved' ? 'تمت الموافقة' : v === 'rejected' ? 'مرفوض' : 'بانتظار الاعتماد';
+    var colour = v === 'approved' ? '#2E7D32' : v === 'rejected' ? '#C00000' : '#B26A00';
+    return '<span class="badge" style="background:' + colour + ';color:#fff">' + esc(label) + '</span>';
+  }
+
+  async function render (root) {
+    var list = await rows();
+    if (list === null) {
+      root.innerHTML = '<div class="card"><div class="card-body">تعذر قراءة طلبات تعديل البيانات — ' +
+        'الخادم لا يعرض القائمة بعد.</div></div>';
+      return;
+    }
+    list = list.slice().sort(function (a, b) {
+      var pa = String(a.Status || 'pending').toLowerCase() === 'pending' ? 0 : 1;
+      var pb = String(b.Status || 'pending').toLowerCase() === 'pending' ? 0 : 1;
+      if (pa !== pb) return pa - pb;
+      return String(b.RequestedAt || '').localeCompare(String(a.RequestedAt || ''));
+    });
+    var body = list.map(function (r) {
+      var pending = String(r.Status || 'pending').toLowerCase() === 'pending';
+      return '<tr>' +
+        '<td class="mono ltr">' + esc(r.EmployeeId || '') + '</td>' +
+        '<td>' + esc(r.EmployeeName || '') + '</td>' +
+        '<td>' + esc(r.Field || '') + '</td>' +
+        '<td class="ltr">' + esc(r.OldValue || '—') + '</td>' +
+        '<td class="ltr">' + esc(r.NewValue || '') + '</td>' +
+        '<td>' + statusBadge(r.Status) + '</td>' +
+        '<td>' + esc(fmtDate(r.RequestedAt)) + '</td>' +
+        '<td>' + (pending
+          ? '<button class="btn btn-sm btn-success" data-action="approveProfileChange" data-id="' + esc(String(r.__id || '')) + '">موافقة</button> ' +
+            '<button class="btn btn-sm btn-secondary" data-action="rejectProfileChange" data-id="' + esc(String(r.__id || '')) + '">رفض</button>'
+          : esc(r.ReviewedBy || '')) + '</td>' +
+        '</tr>';
+    }).join('');
+    var pendingCount = list.filter(function (r) { return String(r.Status || 'pending').toLowerCase() === 'pending'; }).length;
+    root.innerHTML =
+      '<div class="card">' +
+        '<div class="card-header">📝 طلبات تعديل البيانات <span class="badge">' + pendingCount + ' بانتظار الاعتماد</span></div>' +
+        '<div class="card-body">' +
+          (list.length
+            ? '<div style="overflow:auto"><table class="table"><thead><tr><th>الموظف</th><th>الاسم</th><th>الحقل</th><th>القيمة الحالية</th><th>القيمة المطلوبة</th><th>الحالة</th><th>التاريخ</th><th></th></tr></thead><tbody>' + body + '</tbody></table></div>'
+            : '<div>لا توجد طلبات.</div>') +
+        '</div>' +
+      '</div>';
+  }
+
+  async function resolve (id, approve) {
+    var list = await rows();
+    if (!list) { EMAK.Toast.error('تعذر قراءة الطلبات'); return; }
+    var row = list.filter(function (r) { return String(r.__id) === String(id); })[0];
+    if (!row) { EMAK.Toast.error('الطلب غير موجود'); return; }
+    var me = (EMAK.state && EMAK.state.user) || {};
+    var who = String(me.employeeId || me.username || '');
+    try {
+      if (approve) {
+        var accs = await EMAK.API.accounts.list();
+        var acc = accs.filter(function (a) { return String(a.employeeId) === String(row.EmployeeId); })[0];
+        if (!acc || !acc.id) throw new Error('account_not_found');
+        var field = String(row.Field || 'Email');
+        var payload = {};
+        payload[field === 'Mobile' ? 'Mobile' : 'Email'] = String(row.NewValue || '');
+        await window.emakApiWrite('accounts', 'update', String(acc.id), payload);
+      }
+      await window.emakApiWrite('profileChanges', 'update', String(id), {
+        Status: approve ? 'approved' : 'rejected',
+        ReviewedBy: who,
+        ReviewedAt: new Date().toISOString()
+      });
+      EMAK.Toast.success(approve ? 'تم اعتماد التعديل' : 'تم رفض الطلب');
+      EMAK.Router.handle();
+    } catch (e) {
+      EMAK.Toast.error('تعذر تنفيذ الطلب: ' + ((e && e.code) || (e && e.message) || 'خطأ'));
+    }
+  }
+
+  EMAK.views = EMAK.views || {};
+  EMAK.views.profileChanges = { render: render };
+  EMAK.profileChangeActions = {
+    approve: function (id) { return resolve(id, true); },
+    reject: function (id) { return resolve(id, false); }
+  };
+})(window.EMAK = window.EMAK || {});
+</script>
+<script>
+/* ============================================================================
+   notifications-server.js — the bell reads the server, not this browser (v9.39)
+   EMAK_Notifications now carries EmployeeId (Text) and Read (Boolean). A row with
+   an empty EmployeeId or 'all' is a broadcast to IT and admin. Read state lives on
+   the row, so the unread count is the same on every device.
+   ========================================================================== */
+(function (EMAK) {
+  'use strict';
+  function me () {
+    var u = (EMAK.state && EMAK.state.user) || {};
+    return String(u.employeeId || u.username || '');
+  }
+  function token () {
+    try { return sessionStorage.getItem('emakToken') || localStorage.getItem('emakToken') || ''; } catch (e) { return ''; }
+  }
+  function base () { return String(window.EMAK_API || '').replace(/\/+$/, ''); }
+
+  function map (r) {
+    return {
+      id: String(r.__id || ''),
+      userId: String(r.EmployeeId || ''),
+      title: String(r.Title || ''),
+      message: String(r.Message || ''),
+      read: r.Read === true,
+      at: r.CreatedAt || r.Created || null
+    };
+  }
+  function visible (rows, who) {
+    return rows.filter(function (r) {
+      var to = String(r.EmployeeId || '').trim();
+      return to === '' || to.toLowerCase() === 'all' || to === who;
+    });
+  }
+
+  async function fetchRows () {
+    var r = await fetch(base() + '/data', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token() },
+      body: JSON.stringify({ list: 'notifications' })
+    });
+    var j = await r.json().catch(function () { return null; });
+    if (!j || !j.ok) throw new Error((j && j.error) || 'notifications_unavailable');
+    return (j.rows || []).map(map);
+  }
+
+  var API = {
+    async list (userId) {
+      var who = String(userId || me());
+      var rows = await fetchRows();
+      return visible(rows, who);
+    },
+    async all () {
+      return fetchRows();
+    },
+    async create (dto) {
+      if (!dto || (!dto.userId && !dto.title)) return false;
+      try {
+        await window.emakApiWrite('notifications', 'create', null, {
+          Title: String(dto.title || '').slice(0, 250),
+          Message: String(dto.message || '').slice(0, 1000),
+          EmployeeId: String(dto.userId || 'all'),
+          Read: false,
+          CreatedAt: new Date().toISOString()
+        });
+        return true;
+      } catch (e) { return false; }
+    },
+    async setRead (id, read) {
+      try { await window.emakApiWrite('notifications', 'update', String(id), { Read: read === true }); return true; }
+      catch (e) { return false; }
+    },
+    async markAllRead (userId) {
+      try {
+        var rows = await API.list(userId);
+        for (var i = 0; i < rows.length; i++) {
+          if (!rows[i].read && rows[i].id) await window.emakApiWrite('notifications', 'update', rows[i].id, { Read: true });
+        }
+        return true;
+      } catch (e) { return false; }
+    },
+    async clear (userId) { return API.markAllRead(userId); }
+  };
+
+  EMAK.API = EMAK.API || {};
+  EMAK.API.notifications = API;
 })(window.EMAK = window.EMAK || {});
 </script>
 </body>
