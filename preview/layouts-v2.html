@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EMAK IT Desk — مقترحات تنظيم الصفحة (نسخة 2)</title>
+<style>
+  :root{--navy:#0B2545;--navy2:#123A63;--red:#C00000;--bg:#F3F6FA;--line:#DCE4EE;--ink:#0F2033;--muted:#6B7C93}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--ink)}
+  .wrap{max-width:1280px;margin:0 auto;padding:24px 18px 60px}
+  h1{font-size:22px;margin:0 0 4px}
+  h2{font-size:16px;margin:26px 0 8px}
+  .sub{color:var(--muted);font-size:13.5px;margin:0 0 16px;line-height:1.8}
+  table.audit{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden;font-size:13px}
+  table.audit th,table.audit td{border-bottom:1px solid #EDF1F6;padding:9px 10px;text-align:right;vertical-align:top}
+  table.audit th{background:#EEF3F9;color:var(--navy);font-size:12px}
+  table.audit tr:last-child td{border-bottom:none}
+  .vtitle{display:flex;align-items:center;gap:10px;margin:30px 0 8px}
+  .vtitle b{font-size:16px}
+  .tag{background:var(--navy);color:#fff;border-radius:999px;padding:3px 10px;font-size:12px;font-weight:700}
+  .tag.red{background:var(--red)}
+  .vnote{color:var(--muted);font-size:13px;margin:0 0 12px;line-height:1.7}
+  .pair{display:flex;gap:18px;align-items:flex-start;flex-wrap:wrap}
+  .frame{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:0 8px 24px rgba(11,37,69,.08)}
+  .frame.laptop{flex:1 1 420px;min-width:380px;max-width:560px}
+  .frame.phone{flex:0 0 260px;width:260px;border-radius:20px}
+  .cap{font-size:11.5px;color:var(--muted);padding:6px 10px;border-top:1px solid var(--line);text-align:center}
+  .app{display:flex;height:400px;background:var(--bg);font-size:12.5px;overflow:hidden}
+  .app.small{height:400px;font-size:11px}
+  .side{background:var(--navy);color:#DCE7F3;display:flex;flex-direction:column;flex:0 0 180px;overflow:hidden}
+  .side.narrow{flex:0 0 132px}
+  .brand{display:flex;align-items:center;gap:8px;padding:10px;border-bottom:1px solid rgba(255,255,255,.12)}
+  .logo{width:24px;height:24px;border-radius:6px;background:linear-gradient(135deg,var(--red),#E01B1B);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:11px}
+  .brand b{font-size:12px;color:#fff;display:block;line-height:1.2}
+  .brand small{font-size:9.5px;opacity:.65}
+  .sect{font-size:10px;color:#8FA9C6;padding:10px 12px 5px;font-weight:700}
+  .item{display:flex;align-items:center;gap:8px;padding:7px 12px;border-inline-start:3px solid transparent}
+  .item .ic{width:14px;height:14px;border-radius:4px;background:rgba(255,255,255,.18);flex:0 0 14px}
+  .item.on{background:rgba(255,255,255,.10);border-inline-start-color:var(--red);color:#fff;font-weight:700}
+  .item .n{margin-inline-start:auto;background:var(--red);color:#fff;border-radius:999px;font-size:9.5px;padding:1px 6px}
+  .main{flex:1;display:flex;flex-direction:column;min-width:0}
+  .top{height:40px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px;padding:0 12px}
+  .top .ttl{font-weight:800;font-size:12.5px}
+  .top .pill{margin-inline-start:auto;background:#EEF3F9;border:1px solid var(--line);border-radius:999px;padding:2px 9px;font-size:10.5px;color:var(--muted)}
+  .body{padding:11px;overflow:hidden}
+  .tabs{display:flex;gap:6px;margin-bottom:9px}
+  .tabs span{border:1px solid var(--line);background:#fff;border-radius:999px;padding:3px 10px;font-size:10.5px;color:var(--muted)}
+  .tabs span.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+  .rows{background:#fff;border:1px solid var(--line);border-radius:9px;overflow:hidden}
+  .rows .r{display:flex;gap:8px;padding:8px 10px;border-bottom:1px solid #EDF1F6;font-size:11.5px}
+  .rows .r:last-child{border-bottom:none}
+  .rows .r .st{margin-inline-start:auto;font-size:10.5px;padding:1px 7px;border-radius:999px;background:#EAF4EA;color:#2C6B2C}
+  .rail{flex:0 0 52px;background:var(--navy);display:flex;flex-direction:column;align-items:center;gap:6px;padding:9px 0}
+  .rail .rbtn{width:34px;height:31px;border-radius:8px;background:rgba(255,255,255,.10);display:flex;align-items:center;justify-content:center;color:#fff;font-size:10.5px}
+  .rail .rbtn.on{background:var(--red)}
+  .cbar{display:flex;align-items:center;gap:7px;background:#fff;border-bottom:1px solid var(--line);padding:7px 10px;flex-wrap:wrap}
+  .cbar .b{border:1px solid var(--line);border-radius:7px;padding:4px 9px;font-size:11px;color:var(--navy);font-weight:700}
+  .cbar .b.primary{background:var(--red);color:#fff;border-color:var(--red)}
+  .cbar .sp{margin-inline-start:auto}
+  .once{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 14px;font-size:13px;line-height:1.9}
+  .once b{color:var(--navy)}
+  .ok{color:#1E7B34;font-weight:700}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>مقترحات تنظيم الصفحة — نسخة 2</h1>
+  <p class="sub">ثلاثة اتجاهات، وكل اتجاه معروض تلات مرات: <b>موظف</b> (موبايل)، <b>فني IT</b>، <b>مدير</b>. القاعدة في التلاتة: كل وجهة بتظهر <b>مرة واحدة بس</b> باسم واحد، ومفيش أي زرار في الصفحة الرئيسية بيودّي لنفس الوجهة اللي في القائمة.</p>
+
+  <h2>الوجهات المكررة النهارده (قبل التنظيم)</h2>
+  <table class="audit">
+    <tr><th>الوجهة</th><th>بتظهر فين النهارده</th><th>التكرار</th><th>إزاي كل نسخة بتشيله</th></tr>
+    <tr><td>سجل طلبات الماكينات</td><td>بند في السايدبار + زرار في عنوان الكارت «آخر الطلبات» في لوحة المتابعة</td><td>اتنين لنفس الشاشة</td><td>الكارت بيعرض الطلبات نفسه بدون زرار؛ الوصول من بند واحد في القائمة</td></tr>
+    <tr><td>تذاكر IT</td><td>بند في السايدبار + زرار في عنوان كارت «آخر التذاكر»</td><td>اتنين لنفس الشاشة</td><td>نفس الحل: الكارت عرض بس، والبند في القائمة</td></tr>
+    <tr><td>تذكرة جديدة</td><td>بند في السايدبار + زرار «➕ تذكرة جديدة» جوه شاشة تذاكر IT + زرار في الرئيسية</td><td>تلاتة</td><td>زرار واحد أساسي في مكان واحد (بند أو شريط علوي حسب النسخة)</td></tr>
+    <tr><td>طلب ماكينات جديد</td><td>بند في السايدبار «طلب ماكينات جديد» + مودال «طلب جديد» من لوحة المتابعة</td><td>نموذجين لنفس الطلب</td><td>نموذج واحد، والرئيسية بتفتح نفس الصفحة</td></tr>
+    <tr><td>الطابعات</td><td>زرار «الطابعات» في الرئيسية (route printers) + بند «الطابعات (SLA)» في السايدبار (route it-sla)</td><td>اسم واحد لوجهتين مختلفتين</td><td>شاشة واحدة «الماكينات» بتابات: الطلبات / الطابعات / قراءات العدادات</td></tr>
+    <tr><td>أجهزتي / الطابعات</td><td>«أجهزتي» للموظف و«الطابعات» للفني من نفس بيانات الماكينات</td><td>محتوى متداخل</td><td>اسم واحد لكل دور: الموظف «أجهزتي»، الفني «الماكينات»</td></tr>
+  </table>
+
+  <h2>الوجهات النهائية لكل دور (كل واحدة مرة واحدة)</h2>
+  <div class="once">
+    <b>الموظف — 4:</b> طلباتي (تابات: الماكينات / الدعم الفني) · طلب جديد (تابات: طباعة / دعم) · أجهزتي · بياناتي.<br>
+    <b>الفني — 6:</b> لوحة الفريق · تذاكر IT · الماكينات (تابات: الطلبات / الطابعات / العدادات) · المواقع · الموافقات · بياناتي.<br>
+    <b>المدير — 9:</b> لوحة المتابعة · تذاكر IT · الماكينات · المواقع · الموافقات · الحسابات · الإعدادات · سجل التدقيق · بياناتي.<br>
+    <span class="ok">كل وجهة في القائمة دي بتظهر مرة واحدة في كل نسخة، ومفيش زرار في الرئيسية بيكررها.</span>
+  </div>
+
+  <div id="out"></div>
+
+  <p class="sub" style="margin-top:24px">معاينة فقط — مفيش أي تغيير في التطبيق الحالي، ومفيش رابط قديم بيتغيّر.</p>
+</div>
+
+<script>
+const ROLES = {
+  employee: { name:'موظف', items:[['طلباتي','mine'],['طلب جديد','new'],['أجهزتي','devices'],['بياناتي','prof']] },
+  tech:     { name:'فني IT', items:[['لوحة الفريق','dash'],['تذاكر IT','tickets'],['الماكينات','mach'],['المواقع','loc'],['الموافقات','appr'],['بياناتي','prof']] },
+  manager:  { name:'مدير', items:[['لوحة المتابعة','dash'],['تذاكر IT','tickets'],['الماكينات','mach'],['المواقع','loc'],['الموافقات','appr'],['الحسابات','acc'],['الإعدادات','set'],['سجل التدقيق','audit'],['بياناتي','prof']] }
+};
+
+function rowsHtml(role){
+  const label = role==='employee' ? 'طلباتي' : (role==='tech' ? 'تذاكر الفريق' : 'لوحة المتابعة');
+  const tabs = role==='employee'
+    ? `<div class="tabs"><span class="on">الماكينات</span><span>الدعم الفني</span></div>`
+    : (role==='tech' ? `<div class="tabs"><span class="on">المفتوحة</span><span>المسندة إليّ</span><span>المغلقة</span></div>` : `<div class="tabs"><span class="on">الكل</span><span>قيد التنفيذ</span><span>مكتمل</span></div>`);
+  return `${tabs}<div class="rows">
+    <div class="r"><span>#13</span><span>طلب حبر — 1151300016</span><span class="st">جديد</span></div>
+    <div class="r"><span>#12</span><span>صيانة — 1151300035</span><span class="st">قيد التنفيذ</span></div>
+    <div class="r"><span>#11</span><span>طلب درم — 1170200005</span><span class="st">مكتمل</span></div>
+  </div>`;
+}
+
+function menu(role, variant, small){
+  const r = ROLES[role];
+  if (variant==='C' && role==='employee'){
+    return `<div class="cbar">
+      <div class="logo">E</div><b style="font-size:11px;color:var(--navy)">EMAK IT Desk</b>
+      ${r.items.map(([l],i)=>`<div class="b${i===1?' primary':''}">${l}</div>`).join('')}
+    </div>`;
+  }
+  if (variant==='B'){
+    return `<div class="side${small?' narrow':''}">
+      <div class="brand"><div class="logo">E</div><div><b>EMAK IT Desk</b><small>نظم المعلومات</small></div></div>
+      ${r.items.map(([l],i)=>`<div class="item${i===0?' on':''}"><span class="ic"></span><span>${l}</span></div>`).join('')}
+    </div>`;
+  }
+  // A and C(tech/manager) use rail + list
+  return `<div class="rail">
+      <div class="rbtn on">🏠</div><div class="rbtn">🖨</div><div class="rbtn">🎫</div><div class="rbtn">⚙</div>
+    </div>
+    <div class="side${small?' narrow':''}">
+      <div class="brand"><div class="logo">E</div><div><b>EMAK IT Desk</b><small>نظم المعلومات</small></div></div>
+      ${r.items.map(([l],i)=>`<div class="item${i===0?' on':''}"><span class="ic"></span><span>${l}</span></div>`).join('')}
+    </div>`;
+}
+
+function frame(role, variant, small){
+  const r = ROLES[role];
+  const title = role==='employee' ? 'طلباتي' : (role==='tech' ? 'لوحة الفريق' : 'لوحة المتابعة');
+  const body = (variant==='C' && role==='employee')
+    ? `<div class="main"><div class="top"><div class="ttl">${title}</div><div class="pill">${r.name}</div></div><div class="body">${rowsHtml(role)}</div></div>`
+    : `<div class="main"><div class="top"><div class="ttl">${title}</div><div class="pill">${r.name}</div></div><div class="body">${rowsHtml(role)}</div></div>`;
+  return `<div class="app${small?' small':''}" style="${variant==='C'?'flex-direction:column':''}">${menu(role,variant,small)}
+    ${variant==='C' ? `<div style="display:flex;flex:1;min-height:0">${body}</div>` : body}</div>`;
+}
+
+const VARIANTS = [
+  { tag:'A', red:false, name:'شريط أيقونات + قائمة أقسام', note:'شريط رفيع على اليمين للأقسام الكبيرة، وجنبه قائمة بأسماء واضحة. الموظف بيشوف ٤ بنود بس، والفني ٦، والمدير ٩.' },
+  { tag:'B', red:false, name:'قائمة مسطّحة بدون عناوين أقسام', note:'مفيش عناوين أقسام خالص، فاصل رفيع بين المجموعات وأسماء قصيرة — وبكده عنوان «طلبات ماكينات التصوير والطابعات» مش هينزل سطرين.' },
+  { tag:'C', red:true, name:'شريط علوي للإجراءات + سايدبار للأدوات', note:'الموظف بيشوف شريط علوي بس (بدون سايدبار)، والفني والمدير عندهم سايدبار بأدواتهم.' }
+];
+
+const out = document.getElementById('out');
+VARIANTS.forEach(v => {
+  const sec = document.createElement('section');
+  sec.innerHTML = `<div class="vtitle"><span class="tag${v.red?' red':''}">${v.tag}</span><b>${v.name}</b></div>
+    <p class="vnote">${v.note}</p>
+    <div class="pair">
+      <div class="frame phone">${frame('employee',v.tag,true)}<div class="cap">موظف — موبايل</div></div>
+      <div class="frame laptop">${frame('tech',v.tag,false)}<div class="cap">فني IT — لابتوب</div></div>
+      <div class="frame laptop">${frame('manager',v.tag,false)}<div class="cap">مدير — لابتوب</div></div>
+    </div>`;
+  out.appendChild(sec);
+});
+</script>
+</body>
+</html>
