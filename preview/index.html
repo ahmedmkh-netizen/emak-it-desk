@@ -10,7 +10,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v9.35';
+  var BUILD = 'v9.36';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   function check () {
@@ -4466,7 +4466,10 @@ class En{constructor(e,t,r,n,o,i,a,s){this.canonicalAuthority=e,this._canonicalA
 
   async function renderTickets (root) {
     const user = EMAK.state.user;
-    const all = await EMAK.API.tickets.list();
+    const showHidden = window.__emakShowHidden === true && Permissions.canHideTicket();
+    const everyRow = EMAK.API.tickets.listAll ? await EMAK.API.tickets.listAll() : await EMAK.API.tickets.list();
+    const hiddenRows = everyRow.filter(function (x) { return x.isHidden; });
+    const all = showHidden ? hiddenRows : await EMAK.API.tickets.list();
     const visible = all.filter(tk => Permissions.canSeeTicket(tk));
     const mine = all.filter(tk => tk.createdBy === user.username);
     const todayCount = EMAK.rules.dailyTicketCount(all, user.username);
@@ -4490,6 +4493,9 @@ class En{constructor(e,t,r,n,o,i,a,s){this.canonicalAuthority=e,this._canonicalA
             '<button class="chip" data-status="قيد التنفيذ" data-action="setItFilter">' + escapeHtml(t('status.inprogress')) + '</button>' +
             '<button class="chip" data-status="مكتمل" data-action="setItFilter">' + escapeHtml(t('status.completed')) + '</button>' +
             '<button class="chip" data-status="مرفوض" data-action="setItFilter">' + escapeHtml(t('status.rejected')) + '</button>' +
+            (Permissions.canHideTicket()
+              ? '<button class="chip' + (showHidden ? ' active' : '') + '" data-action="toggleHiddenTickets">🗄 المخفية (' + hiddenRows.length + ')</button>'
+              : '') +
             '<button class="btn btn-sm btn-secondary" data-action="exportTable" data-target="#itTicketsTable" data-name="emak_tickets">📊 ' + escapeHtml(t('common.export')) + '</button>' +
             '<select class="form-select form-select-sm tk-filter" id="itTypeFilter" aria-label="' + escapeHtml(t('it.serviceType')) + '" data-action="filterTickets" data-on="change"><option value="">' + escapeHtml(t('it.serviceType')) + '</option></select>' +
             '<select class="form-select form-select-sm tk-filter" id="itTechFilter" aria-label="' + escapeHtml(t('it.technician')) + '" data-action="filterTickets" data-on="change"><option value="">' + escapeHtml(t('it.technician')) + '</option></select>' +
@@ -4523,7 +4529,10 @@ class En{constructor(e,t,r,n,o,i,a,s){this.canonicalAuthority=e,this._canonicalA
       { key:'createdAt', label:t('printer.at'), width:'10%', text: r => r.createdAt, render: r => escapeHtml(fmtDateShort(r.createdAt)) },
       { key:'actions', label:'', width:'5%', sortable:false, exportable:false,
         render: r => '<button class="btn-icon" data-action="openItTicketDetails" data-id="' + escapeHtml(r.id) + '" aria-label="' +
-          escapeHtml(t('a11y.open')) + '">👁</button>' }
+          escapeHtml(t('a11y.open')) + '">👁</button>' +
+          (showHidden && Permissions.canHideTicket()
+            ? '<button class="btn-icon" data-action="restoreItTicket" data-id="' + escapeHtml(r.id) + '" title="استعادة التذكرة">♻️</button>'
+            : '') }
     ];
 
     const table = EMAK.DataTable.create({
@@ -4655,11 +4664,26 @@ class En{constructor(e,t,r,n,o,i,a,s){this.canonicalAuthority=e,this._canonicalA
           field(t('it.priority'), t('priority.' + EMAK.rules.priorityKey(ticket.priority))) +
           field(t('printer.at'), fmtDate(ticket.createdAt)) +
           field(t('it.status'), ticket.status) +
+          field('السيريال', ticket.serialNumber) +
         '</div>' +
         (missing.length > 3 ? '<div class="tk-missing">' + escapeHtml('بيانات ناقصة: ' + missing.join(' · ')) + '</div>' : '') +
         '<div class="u-mb-16"><strong>' + escapeHtml(t('it.description')) + ':</strong>' +
           '<div style="background:var(--pd-bg);padding:12px;border-radius:8px;margin-top:6px;white-space:pre-wrap">' +
           escapeHtml(ticket.description || '') + '</div></div>' +
+        (function(){
+          /* read-back: the rating is visible to everyone who can open the ticket,
+             not only to the person who gave it */
+          var cur = Number(ticket.rating || 0);
+          if (!cur) return '';
+          var meR = (EMAK.state && EMAK.state.user) || {};
+          var mineR = String(ticket.createdBy || '') === String(meR.username || '');
+          var closedR = /مكتمل|done|completed/i.test(String(ticket.status || ''));
+          if (mineR && closedR) return '';   /* the interactive block below shows it */
+          var full = Math.max(0, Math.min(5, cur));
+          return '<div class="u-mb-16"><strong>تقييم الخدمة:</strong> ' +
+            '★'.repeat(full) + '☆'.repeat(5 - full) + ' (' + full + ' من 5)' +
+            (ticket.ratedAt ? ' <small>— ' + escapeHtml(fmtDate(ticket.ratedAt)) + '</small>' : '') + '</div>';
+        })() +
         (function(){
           var isClosed = /مكتمل|done|completed/i.test(String(ticket.status || ''));
           var me = (EMAK.state && EMAK.state.user) || {};
@@ -4690,15 +4714,106 @@ class En{constructor(e,t,r,n,o,i,a,s){this.canonicalAuthority=e,this._canonicalA
               escapeHtml(t('common.save')) + '</button>'
           : '') +
         (notes ? '<div style="margin-top:16px"><strong>' + escapeHtml(t('req.timeline')) + ':</strong>' + notes + '</div>' : '') +
+        '<div class="u-mb-16" id="tkCommentsWrap" style="margin-top:16px;border-top:1px solid var(--pd-border);padding-top:12px">' +
+          '<strong>ملاحظات التذكرة:</strong>' +
+          '<div id="tkCommentsList" style="margin-top:6px;font-size:.9rem;opacity:.75">… جارٍ التحميل</div>' +
+          '<div style="display:flex;gap:8px;margin-top:8px;align-items:flex-start">' +
+            '<textarea class="form-control" id="tkCommentInput" rows="2" placeholder="أضف ملاحظة على التذكرة…"></textarea>' +
+            '<button class="btn btn-primary btn-sm" data-action="addItComment" data-id="' + escapeHtml(ticket.id) + '">إضافة</button>' +
+          '</div>' +
+          '<div class="field-error" id="tkCommentErr" role="alert"></div>' +
+        '</div>' +
       '</div>' +
       '<div class="modal-footer">' +
         '<button class="btn btn-secondary" data-action="closeModal">' + escapeHtml(t('common.close')) + '</button>' +
+        (Permissions.canHideTicket()
+          ? '<button class="btn btn-secondary" data-action="hideItTicket" data-id="' + escapeHtml(ticket.id) + '">🗄 إخفاء التذكرة</button>'
+          : '') +
         (Permissions.canUseIso()
           ? '<button class="btn btn-primary" data-action="printItTicket" data-id="' + escapeHtml(ticket.id) + '">🖨️ ' + escapeHtml('طباعة الفورم') + '</button>'
           : '') +
       '</div>',
       { size: 'lg' }
     );
+    setTimeout(function () { loadComments(ticket.id); }, 80);
+  }
+
+  /* --------------------------- hide / restore --------------------------- */
+  async function hideTicket (id) {
+    if (!Permissions.canHideTicket()) return;
+    if (!window.confirm('إخفاء التذكرة ' + id + '؟\nهتختفي من كل القوائم والأعداد عند الجميع، وتقدر تستعيدها من فلتر «المخفية».')) return;
+    var me = (EMAK.state && EMAK.state.user) || {};
+    try {
+      await window.emakApiWrite('requests', 'update', String(id), {
+        IsHidden: true,
+        HiddenAt: new Date().toISOString(),
+        DeletedBy: String(me.employeeId || me.username || '')
+      });
+      EMAK.Modal.close();
+      EMAK.Toast.success('تم إخفاء التذكرة');
+      EMAK.Router.handle();
+    } catch (e) {
+      window.alert('تعذر إخفاء التذكرة: ' + ((e && e.code) || 'خطأ'));
+    }
+  }
+
+  async function restoreTicket (id) {
+    if (!Permissions.canHideTicket()) return;
+    try {
+      await window.emakApiWrite('requests', 'update', String(id), { IsHidden: false, HiddenAt: null, DeletedBy: '' });
+      EMAK.Toast.success('تم استعادة التذكرة');
+      EMAK.Router.handle();
+    } catch (e) {
+      window.alert('تعذر استعادة التذكرة: ' + ((e && e.code) || 'خطأ'));
+    }
+  }
+
+  /* ---------------------------- comments ------------------------------- */
+  function renderComments (rows) {
+    if (!rows.length) return '<span style="opacity:.7">لا توجد ملاحظات بعد.</span>';
+    return rows.map(function (c) {
+      return '<div style="background:var(--pd-bg);padding:8px;border-radius:6px;margin-bottom:6px">' +
+        '<strong>' + escapeHtml(c.AuthorName || c.AuthorEmployeeId || '') + '</strong>' +
+        (c.IsInternal === true ? ' <span class="badge">داخلي</span>' : '') +
+        ' — <small>' + escapeHtml(fmtDate(c.CreatedAt)) + '</small><br>' +
+        escapeHtml(window.emakPlainText ? window.emakPlainText(c.Body || '') : (c.Body || '')) +
+        '</div>';
+    }).join('');
+  }
+
+  async function loadComments (ticketId) {
+    var box = qs('#tkCommentsList');
+    if (!box) return;
+    try {
+      var rows = await window.emakData('comments');
+      var mine = (rows || []).filter(function (c) { return String(c.TicketId || '') === String(ticketId); });
+      box.innerHTML = renderComments(mine);
+    } catch (e) {
+      box.innerHTML = '<span style="opacity:.7">تعذر تحميل الملاحظات.</span>';
+    }
+  }
+
+  async function addComment (ticketId) {
+    var input = qs('#tkCommentInput'), err = qs('#tkCommentErr');
+    var text = input ? String(input.value || '').trim() : '';
+    if (err) err.textContent = '';
+    if (!text) { if (err) err.textContent = 'اكتب الملاحظة الأول.'; return; }
+    var me = (EMAK.state && EMAK.state.user) || {};
+    try {
+      await window.emakApiWrite('comments', 'create', null, {
+        Title: 'c-' + ticketId + '-' + Date.now(),
+        TicketId: String(ticketId),
+        AuthorEmployeeId: String(me.employeeId || me.username || ''),
+        AuthorName: String(me.name || ''),
+        Body: text.slice(0, 4000),
+        CreatedAt: new Date().toISOString(),
+        IsInternal: false
+      });
+      if (input) input.value = '';
+      await loadComments(ticketId);
+    } catch (e) {
+      if (err) err.textContent = 'تعذر إضافة الملاحظة: ' + ((e && e.code) || 'خطأ');
+    }
   }
 
   /** Save a status change and/or a technician note. */
@@ -5358,7 +5473,11 @@ class En{constructor(e,t,r,n,o,i,a,s){this.canonicalAuthority=e,this._canonicalA
     printTicket: printTicket,
     printIsoForm: printIsoForm,
     unreadChats: unreadChats,
-    buildIsoHtml: buildIsoHtml
+    buildIsoHtml: buildIsoHtml,
+    hideTicket: hideTicket,
+    restoreTicket: restoreTicket,
+    addComment: addComment,
+    loadComments: loadComments
   };
 })(window.EMAK = window.EMAK || {});
 
@@ -7110,6 +7229,10 @@ class En{constructor(e,t,r,n,o,i,a,s){this.canonicalAuthority=e,this._canonicalA
     renderIsoFor: () => EMAK.itActions.renderIsoFor(),
     printItTicket: el => EMAK.itActions.printTicket(el.getAttribute('data-id')),
     printIsoForm: () => EMAK.itActions.printIsoForm(),
+    hideItTicket: el => EMAK.itActions.hideTicket(el.getAttribute('data-id')),
+    restoreItTicket: el => EMAK.itActions.restoreTicket(el.getAttribute('data-id')),
+    addItComment: el => EMAK.itActions.addComment(el.getAttribute('data-id')),
+    toggleHiddenTickets: () => { window.__emakShowHidden = window.__emakShowHidden !== true; EMAK.Router.handle(); },
     filterTickets: () => EMAK.views.itTickets.filter(),
     setItFilter: el => EMAK.views.itTickets.setFilter(el),
 
@@ -7774,7 +7897,7 @@ table tbody tr:last-child td{border-bottom:none!important}
 (function () {
   'use strict';
   window.EMAK_API = window.EMAK_API || 'https://broken-snowflake-1d26.ahmedmkh.workers.dev';
-  var BUILD = window.EMAK_PAGE_BUILD || 'v9.35';
+  var BUILD = window.EMAK_PAGE_BUILD || 'v9.36';
   window.EMAK_BUILD = BUILD;   // also the CORS preflight cache key: a new build never reuses an old preflight
   try {
     var st = document.getElementById('buildStamp');
@@ -7939,6 +8062,7 @@ table tbody tr:last-child td{border-bottom:none!important}
     try { rows = await data('accounts'); } catch (e) { fail(e); return []; }
     return rows.map(function (a) {
       return {
+        id: String(a.id || ''), mobile: a.mobile || '',
         username: a.employeeId, employeeId: a.employeeId,
         name: a.name || a.nameEN || a.employeeId,
         nameEN: a.nameEN || '', jobAR: a.jobAR || '', jobEN: a.jobEN || '',
@@ -8033,7 +8157,18 @@ table tbody tr:last-child td{border-bottom:none!important}
       employeeId: String(r.ReportedForId || r.CreatedByUser || ''),
       serviceType: String(r.RequestType || ''),
       assetId: String(r.PrinterCode || ''),
-      notes: [], attachments: [], version: 1
+      notes: [], attachments: [], version: 1,
+      /* columns the Worker returns as soon as a row has a value for them */
+      serialNumber: String(r.SerialNumber || ''),
+      isHidden: r.IsHidden === true,
+      hiddenAt: r.HiddenAt || null,
+      deletedAt: r.DeletedAt || null,
+      deletedBy: String(r.DeletedBy || ''),
+      ackBy: String(r.AckBy || ''),
+      ackAt: r.AckAt || null,
+      rating: (r.Rating == null || r.Rating === '' ? 0 : Number(r.Rating)),
+      ratedAt: r.RatedAt || null,
+      ratedBy: String(r.RatedBy || '')
     };
   }
   window.emakMapRequest = mapRequest;
@@ -8041,15 +8176,29 @@ table tbody tr:last-child td{border-bottom:none!important}
   EMAK.API.requests.list = async function () {
     var rows;
     try { rows = await data('requests'); } catch (e) { fail(e); return []; }
+    return rows.map(mapRequest).filter(function (t) { return !t.isHidden; });
+  };
+
+  /* every row including hidden ones — the admin "المخفية" view and the restore
+     path are the only callers. A hidden ticket must never reach a count. */
+  EMAK.API.requests.listAll = async function () {
+    var rows;
+    try { rows = await data('requests'); } catch (e) { fail(e); return []; }
     return rows.map(mapRequest);
   };
 
   /* C3: the IT tickets page, the dashboard badge and the ticket table all read
      this list; without it they showed zero forever. */
+  EMAK.API.tickets.listAll = async function () {
+    var rows;
+    try { rows = await data('requests'); } catch (e) { fail(e); return []; }
+    return rows.map(mapRequest).map(function (t) { t.serverStatus = t.status; t.status = t.ticketStatus; return t; });
+  };
+
   EMAK.API.tickets.list = async function () {
     var rows;
     try { rows = await data('requests'); } catch (e) { fail(e); return []; }
-    return rows.map(mapRequest).map(function (t) {
+    return rows.map(mapRequest).filter(function (x) { return !x.isHidden; }).map(function (t) {
       /* the IT tickets view and the sidebar badge speak the Arabic status
          vocabulary; keep the server value alongside it. */
       t.serverStatus = t.status;
