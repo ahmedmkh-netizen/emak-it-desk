@@ -10,7 +10,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v9.66';
+  var BUILD = 'v9.67';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   function check () {
@@ -891,6 +891,7 @@ class En{constructor(e,t,r,n,o,i,a,s){this.canonicalAuthority=e,this._canonicalA
 .filters .chip.active{background:var(--pd-accent);border-color:var(--pd-accent);color:#fff}
 .filters .tk-filter{width:auto;min-width:132px;height:34px;padding-block:0;font-size:.82rem}
 .tk-desc{display:block;max-width:320px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ap-reason{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.6;max-width:280px}
 @media (max-width:767px){
   #itTicketsTable table,#itTicketsTable thead,#itTicketsTable tbody,#itTicketsTable tr,#itTicketsTable td{display:block;width:100%}
   #itTicketsTable thead{display:none}
@@ -940,7 +941,7 @@ class En{constructor(e,t,r,n,o,i,a,s){this.canonicalAuthority=e,this._canonicalA
 #itTicketsTable table{table-layout:fixed;width:100%;min-width:0}
 #itTicketsTable th,#itTicketsTable td{overflow:hidden;text-overflow:ellipsis;padding-inline:6px;font-size:.84rem}
 #itTicketsTable th{white-space:nowrap}
-#itTicketsTable .tk-desc{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+#itTicketsTable .tk-desc{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:normal;max-width:100%;line-height:1.6}
 #itTicketsTable .badge{white-space:nowrap;display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;vertical-align:middle}
 #itTicketsTable .table-wrap,#itTicketsTable .dt-scroll,#itTicketsTable [class*="scroll"]{overflow-x:hidden}
 #itTicketsTable td button{white-space:nowrap}
@@ -2886,7 +2887,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       isProject: pdRole === 'project',
       isVendor: pdRole === 'vendor',
       canCreate: ['admin', 'it', 'hq', 'project'].indexOf(pdRole) !== -1,
-      canApprove: roleKind === 'admin',
+      canApprove: roleKind === 'admin' || roleKind === 'tech',
       canWork: ['admin', 'it', 'vendor'].indexOf(pdRole) !== -1,
       canCreateItTicket: ['user', 'technician', 'admin'].indexOf(role) !== -1,
       canViewAllIt: roleKind !== 'employee',
@@ -2907,7 +2908,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       canSeeTeamDash: roleKind === 'admin' || roleKind === 'tech',
       canSeeRegisters: roleKind !== 'employee',
       canViewApprovals: roleKind === 'admin' || roleKind === 'tech',
-      canUseApprovals: roleKind === 'admin',
+      canUseApprovals: roleKind === 'admin' || roleKind === 'tech',
       canUseAssignment: roleKind === 'admin',
       canUseAdmin: roleKind === 'admin',
       canUseRegisters: roleKind === 'admin',
@@ -3976,7 +3977,10 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       parts.push('<span class="crumb-root">' + escapeHtml(t(def.section)) + '</span>');
       parts.push('<span class="crumb-sep" aria-hidden="true">/</span>');
     }
-    parts.push('<strong>' + escapeHtml(t(def.title)) + '</strong>');
+    /* v9.67 - the vendor's breadcrumb said «طلباتي» over a page titled
+       «سجل طلبات الماكينات» */
+    const titleKey = (def.title === 'nav.mine' && Permissions.isVendor && Permissions.isVendor()) ? 'nav.supplies' : def.title;
+    parts.push('<strong>' + escapeHtml(t(titleKey)) + '</strong>');
     el.innerHTML = parts.join('');
   }
 
@@ -4306,6 +4310,34 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       }).join('') + '</tbody></table></div>';
   }
 
+  /* v9.67 - «آخر الأنشطة» answered «مين دخل»: every row was a LOGIN, and the real
+     work was buried under it. Sign-ins leave the feed, and the request rows supply
+     the ticket events the audit list never carried. */
+  var AUDIT_AR = { 'LOGIN': 'تسجيل دخول', 'LOGOUT': 'تسجيل خروج',
+    'vendor-start': 'المورد بدأ التنفيذ', 'vendor-done': 'المورد أنهى الطلب' };
+  var REQ_ST_AR = { pending: 'جديد', approved: 'معتمد', working: 'قيد التنفيذ', done: 'مكتمل', rejected: 'مرفوض' };
+  function buildActivity (audit, requests) {
+    var out = [];
+    (audit || []).forEach(function (e) {
+      var a = String(e.action || '');
+      var up = a.toUpperCase();
+      if (up === 'LOGIN' || up === 'LOGOUT') return;
+      out.push({ time: e.time, user: e.user, action: AUDIT_AR[a] || a });
+    });
+    (requests || []).forEach(function (r) {
+      if (r.createdAt) {
+        out.push({ time: r.createdAt, user: r.requester || '',
+          action: 'طلب ' + (t('req.type.' + r.type) || r.type) + (r.code ? ' — ماكينة ' + r.code : '') });
+      }
+      if (r.modifiedAt && String(r.status) !== 'pending') {
+        out.push({ time: r.modifiedAt, user: r.requester || '',
+          action: 'الطلب ' + r.id + ' بقى ' + (REQ_ST_AR[String(r.status)] || r.status) });
+      }
+    });
+    out.sort(function (a, b) { return new Date(b.time) - new Date(a.time); });
+    return out.slice(0, 8);
+  }
+
   function activityList (entries) {
     if (!entries.length) {
       return '<div style="text-align:center;opacity:.6;padding:20px">' + escapeHtml(t('common.noData')) + '</div>';
@@ -4343,7 +4375,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
     const byType = EMAK.rules.countByType(data.requests);
     const recentRequests = data.requests.slice().sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)).slice(0, 5);
     const recentTickets = data.tickets.slice().sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt)).slice(0, 5);
-    const activity = data.audit.slice(0, 8);
+    const activity = buildActivity(data.audit, data.requests);
 
     const showScope = !!(user && user.locationId);
 
@@ -4671,9 +4703,11 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
             (Permissions.canHideTicket()
               ? '<button class="chip' + (showHidden ? ' active' : '') + '" data-action="toggleHiddenTickets">🗄 المخفية (' + hiddenRows.length + ')</button>'
               : '') +
-            '<button class="btn btn-sm btn-secondary" data-action="exportTable" data-target="#itTicketsTable" data-name="emak_tickets">📊 ' + escapeHtml(t('common.export')) + '</button>' +
             '<select class="form-select form-select-sm tk-filter" id="itTypeFilter" aria-label="' + escapeHtml(t('it.serviceType')) + '" data-action="filterTickets" data-on="change"><option value="">' + escapeHtml(t('it.serviceType')) + '</option></select>' +
-            '<select class="form-select form-select-sm tk-filter" id="itTechFilter" aria-label="' + escapeHtml(t('it.technician')) + '" data-action="filterTickets" data-on="change"><option value="">' + escapeHtml(t('it.technician')) + '</option></select>' +
+            /* v9.67 - an employee filters by a technician he cannot pick and cannot see */
+            (Permissions.canViewAllIt()
+              ? '<select class="form-select form-select-sm tk-filter" id="itTechFilter" aria-label="' + escapeHtml(t('it.technician')) + '" data-action="filterTickets" data-on="change"><option value="">' + escapeHtml(t('it.technician')) + '</option></select>'
+              : '') +
             '<select class="form-select form-select-sm tk-filter" id="itDateFilter" aria-label="' + escapeHtml(t('printer.at')) + '" data-action="filterTickets" data-on="change">' +
               '<option value="">' + escapeHtml(t('common.all')) + '</option>' +
               '<option value="7">' + escapeHtml(t('tk.last7')) + '</option>' +
@@ -4693,11 +4727,11 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       { key:'id', label:'ID', className:'mono ltr', width:'6%', text: r => r.id },
       { key:'employeeName', label:t('it.employeeName'), width:'15%', text: r => r.employeeName || '' },
       { key:'serviceType', label:t('it.serviceType'), width:'11%', text: r => r.serviceType || '' },
-      { key:'description', label:t('it.problem'), width:'21%', text: r => r.description || '',
-        render: r => '<span class="tk-desc">' + escapeHtml((r.description || '').slice(0, 90)) + '</span>' },
+      { key:'description', label:t('it.problem'), width:'26%', text: r => r.description || '',
+        render: r => '<span class="tk-desc">' + escapeHtml(r.description || '') + '</span>' },
       { key:'technician', label:t('it.technician'), width:'11%', text: r => r.assignedName || r.technicianName || t('it.unassigned'),
         render: r => escapeHtml(r.assignedName || r.technicianName || t('it.unassigned')) },
-      { key:'priority', label:t('it.priority'), width:'9%', text: r => t('priority.' + EMAK.rules.priorityKey(r.priority)),
+      { key:'priority', label:t('it.priority'), width:'10%', text: r => t('priority.' + EMAK.rules.priorityKey(r.priority)),
         render: r => escapeHtml(t('priority.' + EMAK.rules.priorityKey(r.priority))) },
       { key:'status', label:t('it.status'), width:'12%', text: r => r.status,
         render: r => '<span class="badge badge-' + escapeHtml(EMAK.rules.ticketStatusKey(r.status)) + '">' + escapeHtml(r.status) + '</span>' },
@@ -4708,7 +4742,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
           if (!v) return '<span style="opacity:.5">—</span>';
           return escapeHtml(vendorActionAr(v.action)) + '<br><small style="opacity:.7">' + escapeHtml(fmtDateShort(v.time)) + '</small>';
         } },
-      { key:'actions', label:'', width:'5%', sortable:false, exportable:false,
+      { key:'actions', label:t('a11y.open'), width:'6%', sortable:false, exportable:false,
         render: r => '<button class="btn-icon" data-action="openItTicketDetails" data-id="' + escapeHtml(r.id) + '" aria-label="' +
           escapeHtml(t('a11y.open')) + '">👁</button>' +
           (showHidden && Permissions.canHideTicket()
@@ -5977,6 +6011,33 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
     const canEditMine = isMine && request.status === 'pending';
     const row = (label, value) => '<div><strong>' + escapeHtml(label) + ':</strong> ' + value + '</div>';
 
+    /* v9.67 - the requester saw the status and nothing else: the vendor's start,
+       his note and the date lived only in the IT ticket window. His own request
+       now carries the trail and every note that is not internal. */
+    let trailNotes = [];
+    try {
+      const allNotes = await window.emakData('comments');
+      trailNotes = (allNotes || []).filter(c => String(c.TicketId || '') === String(request.id) &&
+        (Permissions.canViewAllIt() || c.IsInternal !== true));
+    } catch (e) { trailNotes = []; }
+    const statusAr = { pending: 'جديد', approved: 'معتمد', working: 'قيد التنفيذ', done: 'مكتمل', rejected: 'مرفوض' };
+    const trailHtml = '<div style="margin-bottom:16px"><strong>' + escapeHtml(t('req.timeline')) + ':</strong>' +
+      '<div style="background:var(--pd-bg);padding:8px 10px;border-radius:6px;margin-top:6px;font-size:.85rem;line-height:1.9">' +
+        '<div>• أُنشئ الطلب: ' + escapeHtml(fmtDate(request.createdAt)) + '</div>' +
+        '<div>• الحالة الآن: ' + escapeHtml(statusAr[String(request.status)] || request.status) +
+          (request.modifiedAt ? ' — آخر تحديث: ' + escapeHtml(fmtDate(request.modifiedAt)) : '') + '</div>' +
+        (request.assignedName ? '<div>• الفني المسؤول: ' + escapeHtml(request.assignedName) + '</div>' : '') +
+        (request.rejectReason ? '<div>• سبب الرفض: ' + escapeHtml(request.rejectReason) + '</div>' : '') +
+      '</div>' +
+      (trailNotes.length
+        ? '<div style="margin-top:10px"><strong>ملاحظات:</strong>' + trailNotes.map(function (n) {
+            return '<div style="background:var(--pd-bg);padding:8px;border-radius:6px;margin-top:6px;font-size:.85rem">' +
+              '<strong>' + escapeHtml(n.AuthorName || '') + '</strong> — <small>' + escapeHtml(fmtDate(n.CreatedAt)) + '</small><br>' +
+              escapeHtml(n.Body || '') + '</div>';
+          }).join('') + '</div>'
+        : '') +
+      '</div>';
+
     EMAK.Modal.open(
       '<div class="modal-header">' +
         '<span class="modal-title">📋 ' + escapeHtml(request.code) + '</span>' +
@@ -6005,12 +6066,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
           ? '<div style="background:#F8D7DA;color:#721C24;padding:12px;border-radius:8px;margin-bottom:16px"><strong>' +
             escapeHtml(t('req.rejectReason')) + ':</strong> ' + escapeHtml(request.rejectReason) + '</div>'
           : '') +
-        ((request.notes || []).length
-          ? '<div style="margin-bottom:16px"><strong>' + escapeHtml(t('req.timeline')) + ':</strong>' +
-            request.notes.map(n => '<div style="background:var(--pd-bg);padding:8px;border-radius:6px;margin-top:6px;font-size:.85rem">' +
-              '<strong>' + escapeHtml(n.by) + '</strong> — <small>' + escapeHtml(fmtDate(n.time)) + '</small><br>' +
-              escapeHtml(n.text) + '</div>').join('') + '</div>'
-          : '') +
+        trailHtml +
         (canApprove
           ? '<div class="u-row" style="margin-top:16px">' +
               '<button class="btn btn-success" style="flex:1" data-action="approveRequest" data-id="' + escapeHtml(request.id) + '">✅ ' +
@@ -6425,37 +6481,33 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
 
     root.innerHTML =
       '<div class="card">' +
-        '<div class="card-header">🖨️ ' + escapeHtml(t('nav.printers')) + '</div>' +
+        '<div class="card-header">🖨️ ' + escapeHtml(t('nav.machines')) + '</div>' +
         '<div class="card-body">' +
           '<div class="filters">' +
             '<div class="search-box"><span class="icon" aria-hidden="true">🔍</span>' +
               '<input class="form-control" id="prnSearch" type="search" placeholder="' + escapeHtml(t('common.search')) + '" ' +
                 'aria-label="' + escapeHtml(t('common.search')) + '" data-action="filterPrinters" data-on="input">' +
             '</div>' +
-            (myProjects.length
-              ? '<select class="form-select form-select-sm" id="prnProject" aria-label="' + escapeHtml(t('printer.location')) + '" ' +
-                  'data-action="filterPrinters" data-on="change" style="min-width:190px">' +
-                  '<option value="">' + escapeHtml(t('common.all')) + '</option>' +
-                  myProjects.map(function (v) {
-                    return '<option value="' + escapeHtml(v) + '"' + (v === projectValue ? ' selected' : '') + '>' + escapeHtml(v) + '</option>';
-                  }).join('') +
-                '</select>'
-              : '') +
+            /* v9.67 - a twenty-item project dropdown sat beside a search box that
+               already matches the same project name. One search box. */
           '</div>' +
           '<div id="printersTable"></div>' +
         '</div>' +
       '</div>';
 
+    /* v9.67 - a serial column that read «—» on every one of 696 rows looked like
+       missing data. It shows only when the register actually carries serials. */
+    const hasSerial = printers.some(function (p) { return !!(p.serial || p.SerialNumber || p.SerialNo || p.SN); });
     const columns = [
       { key:'id', label:t('printer.code'), className:'mono ltr', text: p => p.id },
       { key:'model', label:t('printer.model'), text: p => p.brand + ' ' + p.model,
         render: p => escapeHtml(p.brand) + ' ' + escapeHtml(p.model) },
-      { key:'serial', label:t('printer.serial'), className:'mono ltr',
+      ...(hasSerial ? [{ key:'serial', label:t('printer.serial'), className:'mono ltr',
         text: p => p.serial || p.SerialNumber || p.SerialNo || p.SN || '',
         render: p => {
           var v = p.serial || p.SerialNumber || p.SerialNo || p.SN || '';
           return v ? escapeHtml(v) : '<span style="opacity:.45">—</span>';
-        } },
+        } }] : []),
       { key:'locationId', label:t('printer.location'), text: p => locationMap[p.locationId] || p.locationId,
         render: p => escapeHtml(locationMap[p.locationId] || p.locationId) },
       { key:'type', label:t('printer.type'), text: p => t('printer.type.' + p.type),
@@ -6615,12 +6667,15 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       }).length;
     }
 
+    /* v9.67 - the «الإدارة» column read «—» on all 25 sites: the rows carry no
+       department. It appears only when the register has one. */
+    const hasDept = visible.some(l => !!(l.dept && String(l.dept).trim()));
     const columns = [
       { key:'id', label:'ID', className:'mono ltr', text: l => l.id },
       { key:'name', label:t('locations.name'), text: l => l.name },
       { key:'type', label:t('locations.type'), text: l => t('locations.' + l.type),
         render: l => escapeHtml(t('locations.' + l.type)) },
-      { key:'dept', label:t('locations.dept'), text: l => l.dept || '—', render: l => escapeHtml(l.dept || '—') },
+      ...(hasDept ? [{ key:'dept', label:t('locations.dept'), text: l => l.dept || '—', render: l => escapeHtml(l.dept || '—') }] : []),
       { key:'printers', label:t('locations.printers'), text: l => assetsAt(l), render: l => String(assetsAt(l)) }
     ];
 
@@ -6666,6 +6721,10 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       return;
     }
 
+    /* v9.67 - the queue showed the machine, the word «أحبار» and three unlabelled
+       icon buttons: the approver could not see who asked, why, or when. Every row
+       now carries the requester, the reason and the date, and the actions are
+       written out in words. */
     const pending = (await EMAK.API.requests.list()).filter(r => r.status === 'pending');
 
     root.innerHTML =
@@ -6677,22 +6736,26 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       '</div>';
 
     const columns = [
-      { key:'code', label:t('printer.code'), className:'mono ltr', text: r => r.code || '' },
-      { key:'printerModel', label:t('printer.model'), text: r => r.printerModel || '' },
-      { key:'locationName', label:t('printer.location'), text: r => r.locationName || '' },
-      { key:'type', label:t('req.type.toner'), text: r => t('req.type.' + r.type), render: r => escapeHtml(t('req.type.' + r.type)) },
-      { key:'createdAt', label:t('printer.at'), text: r => r.createdAt, render: r => escapeHtml(fmtDateShort(r.createdAt)) },
-      { key:'actions', label:'', sortable:false, exportable:false,
-        render: r => '<div class="u-row" style="gap:6px">' +
-          /* v9.47 — a technician approves and rejects too */
-          (Permissions.canViewApprovals()
-            ? '<button class="btn btn-sm btn-success" data-action="approveRequest" data-id="' + escapeHtml(r.id) + '" aria-label="' +
-                escapeHtml(t('req.approve')) + '" title="' + escapeHtml(t('req.approve')) + '">✅</button>' +
-              '<button class="btn btn-sm btn-danger" data-action="rejectRequest" data-id="' + escapeHtml(r.id) + '" aria-label="' +
-                escapeHtml(t('req.reject')) + '" title="' + escapeHtml(t('req.reject')) + '">❌</button>'
-            : '') +
-          '<button class="btn btn-sm btn-secondary" data-action="openRequestDetails" data-id="' + escapeHtml(r.id) + '" aria-label="' +
-            escapeHtml(t('a11y.open')) + '" title="' + escapeHtml(t('a11y.open')) + '">👁</button>' +
+      { key:'id', label:'#', className:'mono ltr', text: r => r.id },
+      { key:'requester', label:'مقدّم الطلب', text: r => r.employeeName || r.requester || '',
+        render: r => escapeHtml(r.employeeName || r.requester || '—') },
+      { key:'type', label:'نوع الطلب', text: r => t('req.type.' + r.type),
+        render: r => escapeHtml(t('req.type.' + r.type)) },
+      { key:'code', label:t('printer.code'), className:'mono ltr', text: r => r.code || '',
+        render: r => escapeHtml(r.code || '—') + (r.printerModel ? '<br><small style="opacity:.7">' + escapeHtml(r.printerModel) + '</small>' : '') },
+      { key:'locationName', label:t('printer.location'), text: r => r.locationName || '',
+        render: r => escapeHtml(r.locationName || '—') },
+      { key:'reason', label:'سبب الطلب', text: r => r.description || '',
+        render: r => '<span class="ap-reason">' + escapeHtml(r.description || '—') + '</span>' },
+      { key:'createdAt', label:'تاريخ الطلب', text: r => r.createdAt, render: r => escapeHtml(fmtDateShort(r.createdAt)) },
+      { key:'actions', label:'القرار', sortable:false, exportable:false,
+        render: r => '<div class="u-row" style="gap:6px;flex-wrap:wrap">' +
+          '<button class="btn btn-sm btn-success" data-action="approveRequest" data-id="' + escapeHtml(r.id) + '">✅ ' +
+            escapeHtml(t('req.approve')) + '</button>' +
+          '<button class="btn btn-sm btn-danger" data-action="rejectRequest" data-id="' + escapeHtml(r.id) + '">❌ ' +
+            escapeHtml(t('req.reject')) + '</button>' +
+          '<button class="btn btn-sm btn-secondary" data-action="openRequestDetails" data-id="' + escapeHtml(r.id) + '">👁 ' +
+            escapeHtml(t('a11y.open')) + '</button>' +
         '</div>' }
     ];
 
@@ -6935,27 +6998,43 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
   /* ================================== audit ================================ */
 
   async function renderAudit (root) {
-    const entries = await EMAK.API.audit.list();
+    const allEntries = await EMAK.API.audit.list();
+    const isLogin = e => /^(LOGIN|LOGOUT)$/i.test(String(e.action || ''));
+    const isVendor = e => String(e.action || '').indexOf('vendor') === 0;
 
+    /* v9.67 - the columns were named after a print request («تفاصيل طلب الطباعة»,
+       «ملاحظات») and the vendor's own actions sat between the sign-ins with no way
+       to pull them out. The columns now speak audit, the actions read in Arabic,
+       and the filter separates work, vendor actions and sign-ins. */
     root.innerHTML =
-      '<div class="card"><div class="card-header">📜 ' + escapeHtml(t('audit.title')) +
-        '<button class="btn btn-sm btn-secondary" style="margin-inline-start:auto" data-action="exportTable" data-target="#auditTable" data-name="emak_audit">📊 ' + escapeHtml(t('common.export')) + '</button></div>' +
-        '<div class="card-body"><div id="auditTable"></div></div></div>';
+      '<div class="card"><div class="card-header">📜 ' + escapeHtml(t('audit.title')) + '</div>' +
+        '<div class="card-body">' +
+          '<div class="filters" style="margin-bottom:12px">' +
+            '<select class="form-select form-select-sm" id="auditFilter" style="max-width:260px" aria-label="' + escapeHtml('نوع الأحداث') + '">' +
+              '<option value="work">أحداث العمل (بدون الدخول)</option>' +
+              '<option value="vendor">إجراءات المورد فقط</option>' +
+              '<option value="login">الدخول والخروج فقط</option>' +
+              '<option value="all">كل الأحداث</option>' +
+            '</select>' +
+          '</div>' +
+          '<div id="auditTable"></div>' +
+        '</div></div>';
 
     const columns = [
-      { key:'time', label:t('printer.at'), text: e => e.time, render: e => escapeHtml(fmtDate(e.time)) },
-      { key:'user', label:t('accounts.name'), text: e => e.user, render: e => escapeHtml(e.user) },
-      { key:'src', label:t('accounts.scope'), text: e => e.src, render: e => '<span class="badge badge-' + (e.src === 'IT' ? 'new' : 'approved') + '">' + escapeHtml(e.src) + '</span>' },
-      { key:'action', label:t('req.details'), text: e => e.action, render: e => escapeHtml(e.action) },
-      { key:'ref', label:'ID', className:'mono ltr', text: e => e.ticketId || e.requestId || '',
+      { key:'time', label:'التاريخ والوقت', text: e => e.time, render: e => escapeHtml(fmtDate(e.time)) },
+      { key:'action', label:'الحدث', text: e => e.action,
+        render: e => '<span class="badge badge-' + (String(e.action || '').indexOf('vendor') === 0 ? 'approved' : (isLogin(e) ? 'new' : 'working')) + '">' +
+          escapeHtml(AUDIT_AR[e.action] || e.action || '—') + '</span>' },
+      { key:'ref', label:'المرجع', className:'mono ltr', text: e => e.ticketId || e.requestId || '',
         render: e => escapeHtml(e.ticketId || e.requestId || '—') },
-      { key:'details', label:t('req.notes'), text: e => e.details || '', render: e => escapeHtml(e.details || '—') }
+      { key:'user', label:'المنفّذ', text: e => e.user, render: e => escapeHtml(e.user || '—') },
+      { key:'details', label:'التفاصيل', text: e => e.details || '', render: e => escapeHtml(e.details || '—') }
     ];
 
     const table = EMAK.DataTable.create({
       id: 'audit',
       columns: columns,
-      rows: entries,
+      rows: allEntries.filter(e => !isLogin(e)),
       pageSize: 25,
       sortKey: 'time',
       sortDir: 'desc',
@@ -6963,6 +7042,18 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       empty: { icon: '📜', text: t('audit.noRecords') }
     });
     table.mount(qs('#auditTable'));
+
+    const sel = qs('#auditFilter');
+    if (sel) {
+      sel.addEventListener('change', function () {
+        const v = sel.value;
+        const rows = v === 'vendor' ? allEntries.filter(isVendor)
+          : v === 'login' ? allEntries.filter(isLogin)
+          : v === 'all' ? allEntries
+          : allEntries.filter(e => !isLogin(e));
+        table.setRows(rows);
+      });
+    }
   }
 
   /* ================================ settings =============================== */
@@ -7010,7 +7101,18 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
           '<div class="u-row-wrap" style="margin-top:16px">' +
             '<button class="btn btn-primary" data-action="exportUnifiedExcel">📊 ' + escapeHtml(t('common.export')) + '</button>' +
             '<button class="btn btn-secondary" data-action="showSupportInstructions" data-force="1">ℹ️ ' + escapeHtml(t('settings.instructions')) + '</button>' +
-            '<button class="btn btn-secondary" data-action="resetPdSeed">🔄 ' + escapeHtml(t('settings.reset')) + '</button>' +
+          '</div>' +
+          /* v9.67 - a reset button sat between the language picker and the theme
+             picker with no word about what it clears. It has its own marked block
+             and says exactly what it does and does not delete. */
+          '<div style="margin-top:24px;border:1px solid #E6B0AA;background:#FDF3F2;border-radius:10px;padding:14px 16px">' +
+            '<h3 style="margin:0 0 6px;color:#8E1B12;font-size:1rem">⚠️ ' + escapeHtml(lang === 'ar' ? 'منطقة خطر' : 'Danger zone') + '</h3>' +
+            '<p style="margin:0 0 12px;font-size:.88rem;line-height:1.9;color:#7A1F16">' +
+              escapeHtml(lang === 'ar'
+                ? '«إعادة تعيين بيانات IT Desk» بتمسح النسخة المحفوظة على المتصفح من الطابعات والمواقع والطلبات المحلية، وبعدها البوابة بتحمّلها تاني من الخادم. مش بتمسح أي تذاكر ولا حسابات ولا قراءات عدادات على الخادم.'
+                : 'This clears the browser copy of the printers, sites and local requests, and the portal reloads them from the server. It deletes no tickets, accounts or meter readings on the server.') +
+            '</p>' +
+            '<button class="btn btn-danger" data-action="resetPdSeed">🔄 ' + escapeHtml(t('settings.reset')) + '</button>' +
           '</div>' +
         '</div>' +
       '</div>';
@@ -7079,10 +7181,15 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
         '<div class="card-body">' +
           '<div class="u-grid-2" style="margin-bottom:20px">' +
             '<div><strong>' + escapeHtml(t('accounts.name')) + ':</strong> ' + escapeHtml(isVendor ? 'Prime Advantage Technology' : account.name) + '</div>' +
-            '<div><strong>' + escapeHtml(t('accounts.username')) + ':</strong> <span class="mono">' + escapeHtml(account.username) + '</span></div>' +
+            /* v9.67 - the username and the employee id were the same number printed
+               twice, and «النطاق: all» was English in an Arabic screen */
+            (String(account.username || '') !== String(account.employeeId || '')
+              ? '<div><strong>' + escapeHtml(t('accounts.username')) + ':</strong> <span class="mono">' + escapeHtml(account.username) + '</span></div>'
+              : '') +
             '<div><strong>' + escapeHtml(t('it.employeeId')) + ':</strong> ' + escapeHtml(account.employeeId) + '</div>' +
             '<div><strong>' + escapeHtml(t('accounts.role')) + ':</strong> ' + escapeHtml(t('role.' + account.pdRole)) + '</div>' +
-            '<div><strong>' + escapeHtml(t('accounts.scope')) + ':</strong> ' + escapeHtml(account.scope) + '</div>' +
+            '<div><strong>' + escapeHtml(t('accounts.scope')) + ':</strong> ' +
+              escapeHtml(({ all: 'كل الإدارات', printer: 'موقع واحد', location: 'موقع واحد' })[String(account.scope || '')] || account.scope || '—') + '</div>' +
             '<div><strong>' + escapeHtml(t('accounts.location')) + ':</strong> ' + escapeHtml(account.locationId || '—') + '</div>' +
             (account.vendorCompany ? '<div><strong>' + escapeHtml('الشركة') + ':</strong> ' + escapeHtml(account.vendorCompany) + '</div>' : '') +
             (account.email ? '<div><strong>' + escapeHtml('البريد') + ':</strong> <span class="ltr">' + escapeHtml(account.email) + '</span></div>' : '') +
@@ -7091,9 +7198,11 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
           (isVendor
             ? '<p style="margin:0 0 6px;color:var(--pd-muted)">كلمة المرور تُدار من فريق IT.</p>'
             : '<div style="margin:0 0 14px"><button type="button" class="btn btn-secondary" data-action="openContact">📇 بيانات التواصل (البريد والموبايل)</button></div>') +
+          /* v9.67 - a vendor read the same password line twice in one screen */
+          (isVendor ? '' :
           '<div style="background:var(--pd-bg);border-radius:10px;padding:12px 14px;font-size:.9rem;line-height:1.8">' +
             '<strong>كلمة المرور</strong> — بتتغيّر عن طريق إدارة نظم المعلومات. كلّمهم على <span class="mono ltr">01200003193</span> وهما بيعملوها لك.' +
-          '</div>' +
+          '</div>') +
         '</div>' +
       '</div>';
 
@@ -7285,6 +7394,11 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
         if (brand.querySelector('.prime-mark') !== null) brand.innerHTML = brandOriginal.brandHtml;
       }
     }
+
+    /* v9.67 - the brand carries the company name; the sidebar chip repeated it a
+       third time under the menu. */
+    var foot = document.querySelector('.sidebar-footer');
+    if (foot) foot.style.display = isV ? 'none' : '';
 
     /* --- login screen --- */
     var logo = document.querySelector('.login-logo');
@@ -8647,6 +8761,25 @@ table tbody tr:last-child td{border-bottom:none!important}
   }
   window.emakIsVendorSession = isVendorSession;
 
+  /* v9.67 - the Worker refuses the admin lists to an employee (accounts, audit,
+     settings...). The page asked for them anyway on every employee screen, and
+     the 403 painted «forbidden» across «طلباتي» و«طلب جديد» و«بياناتي». His
+     session now answers empty and never asks. */
+  var ADMIN_LISTS = ['accounts', 'sessions', 'audit', 'settings', 'pushSubs', 'profileChanges'];
+  function isEmployeeSession () {
+    var u = (window.EMAK && EMAK.state && EMAK.state.user) || {};
+    var pd = String(u.pdRole || u.role || '').toLowerCase();
+    var rk = String(u.role || '').toLowerCase();
+    if (pd === 'vendor' || rk === 'vendor' || String(u.scope || '').toLowerCase() === 'printer-support') return false;
+    if (pd === 'admin' || pd === 'it' || pd === 'hq') return false;
+    if (rk === 'admin' || rk === 'it' || rk === 'technician') return false;
+    return true;
+  }
+  function mayReadList (list) {
+    if (ADMIN_LISTS.indexOf(String(list || '')) === -1) return true;
+    return !isEmployeeSession();
+  }
+
   function token () {
     try { return sessionStorage.getItem('emakToken') || localStorage.getItem('emakToken') || ''; }
     catch (e) { return ''; }
@@ -8702,6 +8835,8 @@ table tbody tr:last-child td{border-bottom:none!important}
     /* v9.55 - a vendor may read the request list only. Every other list is a 403
        for him, so the client answers empty instead of asking and failing. */
     if (isVendorSession() && list !== 'requests') return [];
+    /* v9.67 - an employee is refused these by the Worker: answer empty, no banner */
+    if (!mayReadList(list)) return [];
     if (cache[list]) return cache[list];
     if (inflight[list]) return inflight[list];
     inflight[list] = (async function () {
@@ -8741,6 +8876,8 @@ table tbody tr:last-child td{border-bottom:none!important}
     /* v9.55 - a vendor never sees the red banner: on his two screens a refused or
        failed read is logged and the screen stays quiet. Internal roles keep it. */
     if (isVendorSession()) return;
+    /* v9.67 - a list this role may not read is not a failure worth a banner */
+    if (e && e.list && !mayReadList(e.list)) return;
     var id = 'dataErrorBanner';
     if (document.getElementById(id)) return;
     var bar = document.createElement('div');
@@ -10282,7 +10419,8 @@ table tbody tr:last-child td{border-bottom:none!important}
   /* v9.62 - the status words a vendor sees, at module scope: both the register
      and his request screen read them. */
   var t0 = '';
-  var VENDOR_ST_AR = { approved: 'معتمد', working: 'قيد التنفيذ', done: 'مكتمل', completed: 'مكتمل' };
+  /* v9.67 - the two words he is allowed and only those two */
+  var VENDOR_ST_AR = { approved: 'قيد التنفيذ', working: 'قيد التنفيذ', done: 'تمت', completed: 'تمت' };
   var VENDOR_ST_STYLE = {
     approved: 'background:#E8F5E9;color:#1B5E20',
     working: 'background:#FFF4E0;color:#8A5300',
@@ -10317,7 +10455,7 @@ table tbody tr:last-child td{border-bottom:none!important}
     var actions = vendorActionsHtml(t);
     EMAK.Modal.open(
       '<div class="modal-header">' +
-        '<span class="modal-title">🖨️ ' + esc(t.assetId || t.id) + '</span>' +
+        '<span class="modal-title">🖨️ طلب #' + esc(t.id) + '</span>' +
         '<button class="icon-btn" data-action="closeModal" aria-label="إغلاق">✕</button>' +
       '</div>' +
       '<div class="modal-body">' +
@@ -10325,7 +10463,7 @@ table tbody tr:last-child td{border-bottom:none!important}
           '<div><strong>الماكينة:</strong> ' + esc(t.printerModel || '—') + '</div>' +
           '<div><strong>رقم الماكينة:</strong> <span class="mono ltr">' + esc(t.assetId || '') + '</span></div>' +
           '<div><strong>الموقع:</strong> ' + esc(t.locationName || '—') + '</div>' +
-          '<div><strong>نوع الطلب:</strong> ' + esc(t.serviceType || '') + '</div>' +
+          '<div><strong>نوع الطلب:</strong> ' + esc(KIND_AR[t.serviceType] || t.serviceType || '') + '</div>' +
           '<div><strong>الحالة:</strong> <span id="vnStatus">' + vendorChip(t.serverStatus, t.status) + '</span></div>' +
           '<div><strong>تاريخ الطلب:</strong> ' + esc(fmtDate(t.createdAt)) + '</div>' +
         '</div>' +
@@ -10335,7 +10473,10 @@ table tbody tr:last-child td{border-bottom:none!important}
         '<div id="vnTrail" class="u-mb-16" style="font-size:.88rem;background:var(--pd-bg);border-radius:8px;padding:10px 12px;line-height:1.9">' +
           '<div><strong>سجل الطلب:</strong></div>' +
           '<div>• أُنشئ الطلب: ' + esc(fmtDate(t.createdAt)) + '</div>' +
-          '<div>• الحالة الحالية: ' + esc(VENDOR_ST_AR[st] || t.status || '') +
+          (t.vendorTrail && t.vendorTrail.time
+            ? '<div>• ' + esc(vendorActionAr(t.vendorTrail.action)) + ': ' + esc(fmtDate(t.vendorTrail.time)) + '</div>'
+            : '') +
+          '<div>• الحالة الحالية: ' + esc(VENDOR_ST_AR[st] || '') +
             (t.modifiedAt ? ' — آخر تحديث: ' + esc(fmtDate(t.modifiedAt)) : '') + '</div>' +
           '<div>• الإجراءات تُسجَّل باسم <strong>Prime Advantage Technology</strong> ووقتها على الخادم.</div>' +
         '</div>' +
@@ -10380,7 +10521,7 @@ table tbody tr:last-child td{border-bottom:none!important}
         });
       } catch (e2) { /* the status change stands even if the trail row fails */ }
 
-      var label = status === 'working' ? 'قيد التنفيذ' : 'مكتمل';
+      var label = status === 'working' ? 'قيد التنفيذ' : 'تمت';
       var act = qs('#vnActions');
       if (act) {
         act.innerHTML =
@@ -10450,18 +10591,44 @@ table tbody tr:last-child td{border-bottom:none!important}
       var mine = (rows || []).filter(function (c) {
         return String(c.TicketId || '') === String(id) && c.IsInternal !== true;
       });
+      /* v9.67 - the note carried its author's name, which is an employee name on
+         a vendor's screen. He reads the note and its time, never who wrote it. */
+      var hideWho = !!(EMAK.Permissions.isVendor && EMAK.Permissions.isVendor());
       box.innerHTML = mine.length
         ? '<div style="opacity:.75;margin-bottom:6px">ملاحظات الطلب:</div>' + mine.map(function (c) {
             return '<div style="background:var(--pd-bg);padding:8px;border-radius:6px;margin-top:6px">' +
-              '<strong>' + esc(c.AuthorName || '') + '</strong> — <small>' + esc(fmtDate(c.CreatedAt)) + '</small><br>' +
+              '<strong>' + esc(hideWho ? 'ملاحظة' : (c.AuthorName || '')) + '</strong> — <small>' + esc(fmtDate(c.CreatedAt)) + '</small><br>' +
               esc(c.Body || '') + '</div>';
           }).join('')
         : '';
     } catch (e) { box.innerHTML = ''; }
   }
 
+  /* v9.67 - «آخر تحديث» read «—» on every row: the vendor's payload carries no
+     Modified. His own recorded action first, then the row's modified time, then
+     the request date — never a dash. */
+  var vendorLastNote = {};
+  function lastTouched (r) {
+    if (r.vendorTrail && r.vendorTrail.time) return r.vendorTrail.time;
+    var note = vendorLastNote[String(r.id)] || '';
+    if (note) return note;
+    return r.modifiedAt || r.createdAt || '';
+  }
+
   async function renderList (root) {
     var all = await EMAK.API.tickets.list();
+    /* v9.67 - his payload carries no Modified, so «آخر تحديث» read «—» on every
+       row. The notes he is allowed to read are the record he has of his own work. */
+    if (EMAK.Permissions.isVendor && EMAK.Permissions.isVendor()) {
+      try {
+        var allNotes = await window.emakData('comments');
+        (allNotes || []).forEach(function (c) {
+          var tid = String(c.TicketId || '');
+          var at = String(c.CreatedAt || '');
+          if (tid && at && (!vendorLastNote[tid] || at > vendorLastNote[tid])) vendorLastNote[tid] = at;
+        });
+      } catch (e) { /* no notes readable: the row keeps its own dates */ }
+    }
     /* v9.42 scoping fix: an employee sees only their own machine requests; IT,
        admin and HQ keep the full list. The Worker filters by role too, this is
        the second line of defence so a stale or unfiltered payload can never
@@ -10499,7 +10666,7 @@ table tbody tr:last-child td{border-bottom:none!important}
         '<td>' + esc(r.locationName || '') + '</td>' +
         '<td data-col="status">' + (isVendor ? vendorChip(r.serverStatus, r.status) : esc(rowStatus(r) || '')) + '</td>' +
         '<td>' + esc(fmtDate(r.createdAt)) + '</td>' +
-        (isVendor ? '<td data-col="updated">' + esc(r.modifiedAt ? fmtDate(r.modifiedAt) : '—') + '</td>' : '') +
+        (isVendor ? '<td data-col="updated">' + esc(lastTouched(r) ? fmtDate(lastTouched(r)) : '—') + '</td>' : '') +
         '</tr>';
     }).join('');
     root.innerHTML =
