@@ -10,7 +10,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v9.60';
+  var BUILD = 'v9.61';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   function check () {
@@ -3939,7 +3939,9 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       const fallback = (EMAK.Nav && EMAK.Nav.homeRoute) ? EMAK.Nav.homeRoute()
         : (Permissions.canSeeTeamDash() ? 'home' : 'my-devices');
       if (route === fallback || !routes[fallback] || !routes[fallback].perm()) return;
-      EMAK.Toast.error(t('msg.denied'));
+      /* v9.61 - a vendor is never shown an error for a screen that simply is not
+         his: the app falls back to his own route quietly. */
+      if (!(window.emakIsVendorSession && window.emakIsVendorSession())) EMAK.Toast.error(t('msg.denied'));
       route = fallback;
       params = null;
     }
@@ -7759,6 +7761,9 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
     /* printers */
     openPrinterCard: el => EMAK.printerActions.openCard(el.getAttribute('data-id')),
     saveMeterReading: el => EMAK.printerActions.saveMeter(el.getAttribute('data-id')),
+    openVendorRequest: el => EMAK.suppliesActions.openVendorRequest(el.getAttribute('data-id')),
+    vendorSetStatus: el => EMAK.suppliesActions.vendorSetStatus(el.getAttribute('data-id'), el.getAttribute('data-status')),
+    vendorAddNote: el => EMAK.suppliesActions.vendorAddNote(el.getAttribute('data-id')),
     filterPrinters: () => EMAK.views.printers.filter(),
 
     /* admin */
@@ -10168,6 +10173,111 @@ table tbody tr:last-child td{border-bottom:none!important}
       '</svg>';
   }
 
+  /* v9.61 - the vendor's working screen. He opens a row, reads the request, sets
+     one of the two states he is allowed, and leaves a note. Nothing here shows
+     employee identity: the rows the Worker sends a vendor carry none. */
+  async function openVendorRequest (id) {
+    var all = await EMAK.API.tickets.list();
+    var t = null;
+    for (var i = 0; i < all.length; i++) {
+      if (String(all[i].id) === String(id)) { t = all[i]; break; }
+    }
+    if (!t) return;
+    var st = String(t.serverStatus || '').toLowerCase();
+    var label = VENDOR_ST_AR[st] || t.status || '';
+    var desc = String(t.description || '').split(' — ').join('<br>');
+    var actions = '';
+    if (st === 'approved') {
+      actions += '<button class="btn btn-primary btn-block" data-action="vendorSetStatus" data-id="' + esc(t.id) + '" data-status="working">▶️ بدء التنفيذ</button>';
+    }
+    if (st === 'working') {
+      actions += '<button class="btn btn-success btn-block" data-action="vendorSetStatus" data-id="' + esc(t.id) + '" data-status="done">✅ تمت</button>';
+    }
+    EMAK.Modal.open(
+      '<div class="modal-header">' +
+        '<span class="modal-title">🖨️ ' + esc(t.assetId || t.id) + '</span>' +
+        '<button class="icon-btn" data-action="closeModal" aria-label="إغلاق">✕</button>' +
+      '</div>' +
+      '<div class="modal-body">' +
+        '<div class="u-grid-2" style="margin-bottom:16px">' +
+          '<div><strong>الماكينة:</strong> ' + esc(t.printerModel || '—') + '</div>' +
+          '<div><strong>رقم الماكينة:</strong> <span class="mono ltr">' + esc(t.assetId || '') + '</span></div>' +
+          '<div><strong>الموقع:</strong> ' + esc(t.locationName || '—') + '</div>' +
+          '<div><strong>نوع الطلب:</strong> ' + esc(t.serviceType || '') + '</div>' +
+          '<div><strong>الحالة:</strong> ' + esc(label) + '</div>' +
+          '<div><strong>تاريخ الطلب:</strong> ' + esc(fmtDate(t.createdAt)) + '</div>' +
+        '</div>' +
+        '<div style="background:var(--pd-bg);padding:12px;border-radius:8px;line-height:1.9;margin-bottom:16px">' +
+          (desc || '—') + '</div>' +
+        (actions ? '<div class="u-mb-16">' + actions + '</div>' : '') +
+        '<div class="form-group"><label for="vnBody">ملاحظة على الطلب</label>' +
+          '<textarea class="form-control" id="vnBody" rows="3" maxlength="1000" placeholder="اكتب ملاحظتك للفريق"></textarea>' +
+          '<div class="field-error" id="vnErr" role="alert"></div></div>' +
+        '<button class="btn btn-secondary btn-block" data-action="vendorAddNote" data-id="' + esc(t.id) + '">إضافة الملاحظة</button>' +
+        '<div id="vnList" style="margin-top:12px;font-size:.9rem"></div>' +
+      '</div>' +
+      '<div class="modal-footer"><button class="btn btn-secondary" data-action="closeModal">إغلاق</button></div>',
+      { size: 'lg' }
+    );
+    loadVendorNotes(t.id);
+  }
+
+  async function vendorSetStatus (id, status) {
+    var err = qs('#vnErr');
+    if (err) err.textContent = '';
+    try {
+      await EMAK.API.requests.update(String(id), { status: status });
+      EMAK.Modal.close();
+      EMAK.Toast.success(status === 'working' ? 'تم بدء التنفيذ' : 'تم إغلاق الطلب');
+      EMAK.Router.handle();
+    } catch (e) {
+      if (err) err.textContent = 'تعذر تحديث الحالة — جرّب تاني.';
+    }
+  }
+
+  async function vendorAddNote (id) {
+    var el = qs('#vnBody'), err = qs('#vnErr');
+    var text = el ? String(el.value || '').trim() : '';
+    if (err) err.textContent = '';
+    if (!text) { if (err) err.textContent = 'اكتب الملاحظة الأول.'; return; }
+    try {
+      await window.emakApiWrite('comments', 'create', null, {
+        Title: 'c-' + id + '-' + Date.now(),
+        TicketId: String(id),
+        AuthorEmployeeId: 'VENDOR',
+        AuthorName: 'Prime Advantage Technology',
+        Body: text.slice(0, 4000),
+        CreatedAt: new Date().toISOString(),
+        IsInternal: false
+      });
+      if (el) el.value = '';
+      loadVendorNotes(id);
+      EMAK.Toast.success('تم إضافة الملاحظة');
+    } catch (e) {
+      /* the server refuses a vendor note today; say it plainly and quietly,
+         never as a red error */
+      if (err) err.textContent = 'الملاحظات هتتفعّل بعد تحديث الخادم.';
+    }
+  }
+
+  async function loadVendorNotes (id) {
+    var box = qs('#vnList');
+    if (!box) return;
+    try {
+      var rows = await window.emakData('comments');
+      var mine = (rows || []).filter(function (c) {
+        return String(c.TicketId || '') === String(id) && c.IsInternal !== true;
+      });
+      box.innerHTML = mine.length
+        ? '<div style="opacity:.75;margin-bottom:6px">ملاحظات الطلب:</div>' + mine.map(function (c) {
+            return '<div style="background:var(--pd-bg);padding:8px;border-radius:6px;margin-top:6px">' +
+              '<strong>' + esc(c.AuthorName || '') + '</strong> — <small>' + esc(fmtDate(c.CreatedAt)) + '</small><br>' +
+              esc(c.Body || '') + '</div>';
+          }).join('')
+        : '';
+    } catch (e) { box.innerHTML = ''; }
+  }
+
   async function renderList (root) {
     var all = await EMAK.API.tickets.list();
     /* v9.42 scoping fix: an employee sees only their own machine requests; IT,
@@ -10197,7 +10307,10 @@ table tbody tr:last-child td{border-bottom:none!important}
       return VENDOR_ST_AR[st] || r.status;
     }
     var body = rows.map(function (r) {
-      return '<tr>' +
+      var rowAttr = isVendor
+        ? ' data-action="openVendorRequest" data-id="' + esc(r.id) + '" style="cursor:pointer"'
+        : '';
+      return '<tr' + rowAttr + '>' +
         '<td class="mono ltr">' + esc(r.id) + '</td>' +
         (isVendor ? '' : '<td>' + esc(r.employeeName || '') + '</td>') +
         '<td>' + esc(KIND_AR[r.serviceType] || r.serviceType || '') + '</td>' +
@@ -10520,6 +10633,11 @@ table tbody tr:last-child td{border-bottom:none!important}
 
   EMAK.views = EMAK.views || {};
   EMAK.views.supplies = { render: renderList };
+  EMAK.suppliesActions = {
+    openVendorRequest: openVendorRequest,
+    vendorSetStatus: vendorSetStatus,
+    vendorAddNote: vendorAddNote
+  };
   EMAK.views.suppliesNew = { render: renderNew };
 })(window.EMAK = window.EMAK || {});
 </script>
