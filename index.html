@@ -10,7 +10,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v9.74';
+  var BUILD = 'v9.75';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   function check () {
@@ -9090,7 +9090,7 @@ table tbody tr:last-child td{border-bottom:none!important}
     return 'done';
   };
   window.emakActionPill = function (text) {
-    return '<span class="act-pill">' + (text || '⏳ مستني إجراء منك') + '</span>';
+    return '<span class="act-pill">' + (text || '⏳ بانتظار إجراء منك') + '</span>';
   };
   window.emakDisplayJob = function (acc) {
     if (!acc) return '';
@@ -10858,7 +10858,7 @@ table tbody tr:last-child td{border-bottom:none!important}
         '<td>' + esc(r.locationName || '') + '</td>' +
         '<td data-col="status">' +
           (isVendor && String(r.serverStatus || '').toLowerCase() === 'approved'
-            ? '<div style="margin-bottom:6px">' + window.emakActionPill('⏳ مستني إجراء منك') + '</div>'
+            ? '<div style="margin-bottom:6px">' + window.emakActionPill('⏳ بانتظار إجراء منك') + '</div>'
             : '') +
           (isVendor ? vendorChip(r.serverStatus, r.status) : esc(rowStatus(r) || '')) + '</td>' +
         '<td>' + esc(fmtDate(r.createdAt)) + '</td>' +
