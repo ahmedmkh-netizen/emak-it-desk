@@ -10,7 +10,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v9.36';
+  var BUILD = 'v9.37';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   function check () {
@@ -1043,6 +1043,14 @@ class En{constructor(e,t,r,n,o,i,a,s){this.canonicalAuthority=e,this._canonicalA
     <button class="nav-item" data-action="navigate" data-route="it-new" data-tip="تذكرة جديدة" data-perm="canCreateItTicket">
       <svg class="ic" aria-hidden="true"><use href="#ic-plus"/></svg><span data-i18n="nav.itNew">تذكرة جديدة</span>
     </button>
+
+    <div class="nav-section" data-section="supplies" data-i18n="nav.section.supplies" data-perm="canUseIt">الأحبار والصيانة</div>
+    <button class="nav-item" data-action="navigate" data-route="supplies" data-perm="canUseIt" data-tip="سجل طلبات الطباعة">
+      <svg class="ic" aria-hidden="true"><use href="#ic-printer"/></svg><span data-i18n="nav.supplies">سجل طلبات الطباعة</span>
+    </button>
+    <button class="nav-item" data-action="navigate" data-route="supplies-new" data-perm="canCreateItTicket" data-tip="طلب طباعة جديد">
+      <svg class="ic" aria-hidden="true"><use href="#ic-plus"/></svg><span data-i18n="nav.suppliesNew">طلب طباعة جديد</span>
+    </button>
     <button class="nav-item" data-action="navigate" data-route="it-chat" data-perm="canUseIt" data-tip="المحادثات">
       <svg class="ic" aria-hidden="true"><use href="#ic-chat"/></svg><span data-i18n="nav.chat">المحادثات</span>
       <span class="badge" id="badgeChat" hidden>0</span>
@@ -1504,7 +1512,8 @@ class En{constructor(e,t,r,n,o,i,a,s){this.canonicalAuthority=e,this._canonicalA
       /* ---- shell / navigation ---- */
       'app.brand.sub':'نظم المعلومات',
       'nav.section.main':'الرئيسية','nav.section.it':'تذاكر الدعم الفني','nav.section.pd':'خدمات الدعم','nav.section.admin':'الإدارة',
-      'nav.home':'لوحة المتابعة','nav.itTickets':'تذاكر IT','nav.itNew':'تذكرة جديدة','nav.chat':'المحادثات','nav.iso':'نموذج ISO','nav.myDevices':'أجهزتي','msg.denied':'مش مصرّح','msg.deniedBody':'الشاشة دي مش متاحة لحسابك. كلّم الـIT لو محتاج صلاحية.',
+      'nav.home':'لوحة المتابعة','nav.itTickets':'تذاكر IT','nav.itNew':'تذكرة جديدة','nav.chat':'المحادثات','nav.iso':'نموذج ISO','nav.myDevices':'أجهزتي',
+      'nav.section.supplies':'الأحبار والصيانة','nav.supplies':'سجل طلبات الطباعة','nav.suppliesNew':'طلب طباعة جديد','msg.denied':'مش مصرّح','msg.deniedBody':'الشاشة دي مش متاحة لحسابك. كلّم الـIT لو محتاج صلاحية.',
       'nav.requests':'سجل طلبات الطباعة','nav.printers':'سجل الأجهزة','nav.locations':'المواقع والإدارات','nav.approvals':'اعتماد التذاكر','nav.assignment':'إسناد التذاكر','assign.title':'إسناد التذاكر','assign.unassigned':'تذاكر غير مسندة','assign.workload':'حمل الفنيين','assign.openTickets':'تذكرة مفتوحة','assign.assign':'تعيين','it.employee':'الموظف','it.type':'النوع',
       'nav.accounts':'إدارة الحسابات','nav.audit':'سجل التدقيق','nav.settings':'الإعدادات',
       'nav.homeShort':'الرئيسية','nav.requestsShort':'طلبات الطباعة','nav.printersShort':'الأجهزة','nav.itShort':'تذاكر','nav.more':'المزيد',
@@ -1668,7 +1677,8 @@ class En{constructor(e,t,r,n,o,i,a,s){this.canonicalAuthority=e,this._canonicalA
       /* ---- shell / navigation ---- */
       'app.brand.sub':'IT Department',
       'nav.section.main':'Main','nav.section.it':'IT Support Tickets','nav.section.pd':'Support Services','nav.section.admin':'Administration',
-      'nav.home':'Overview','nav.itTickets':'IT Tickets','nav.itNew':'New Ticket','nav.chat':'Chats','nav.iso':'ISO Form','nav.myDevices':'My Devices','msg.denied':'Not allowed','msg.deniedBody':'This screen is not available for your account. Contact IT if you need access.',
+      'nav.home':'Overview','nav.itTickets':'IT Tickets','nav.itNew':'New Ticket','nav.chat':'Chats','nav.iso':'ISO Form','nav.myDevices':'My Devices',
+      'nav.section.supplies':'Ink & Maintenance','nav.supplies':'Print requests','nav.suppliesNew':'New print request','msg.denied':'Not allowed','msg.deniedBody':'This screen is not available for your account. Contact IT if you need access.',
       'nav.requests':'Requests','nav.printers':'Asset Register','nav.locations':'Sites & Departments','nav.approvals':'Approvals','nav.assignment':'Assign tickets','assign.title':'Assign tickets','assign.unassigned':'Unassigned tickets','assign.workload':'Technician workload','assign.openTickets':'open tickets','assign.assign':'Assign','it.employee':'Employee','it.type':'Type',
       'nav.accounts':'User Accounts','nav.audit':'Audit Trail','nav.settings':'Settings',
       'nav.homeShort':'Home','nav.requestsShort':'Requests','nav.printersShort':'Assets','nav.itShort':'Tickets','nav.more':'More',
@@ -3897,6 +3907,8 @@ class En{constructor(e,t,r,n,o,i,a,s){this.canonicalAuthority=e,this._canonicalA
     'it-sla':     { title:'nav.sla',        section:'nav.section.it',    view:'itSla',      perm:() => Permissions.canUseIso() },
     'it-solutions': { title:'nav.solutions', section:'nav.section.it',  view:'itSolutions', perm:() => Permissions.canUseIt() },
     'it-weekly':   { title:'nav.weekly',    section:'nav.section.it',    view:'itWeekly',   perm:() => Permissions.canUseIso() },
+    'supplies':    { title:'nav.supplies',  section:'nav.section.supplies', view:'supplies',   perm:() => Permissions.canUseIt() },
+    'supplies-new':{ title:'nav.suppliesNew', section:'nav.section.supplies', view:'suppliesNew', perm:() => Permissions.canUseIt() && Permissions.canCreateItTicket() },
     'requests':   { title:'nav.requests',   section:'nav.section.pd',    view:'requests',   perm:() => Permissions.canUseRegisters() },
     'printers':   { title:'nav.printers',   section:'nav.section.pd',    view:'printers',   perm:() => Permissions.canUseRegisters() },
     'locations':  { title:'nav.locations',  section:'nav.section.pd',    view:'locations',  perm:() => Permissions.canUseRegisters() },
@@ -7897,7 +7909,7 @@ table tbody tr:last-child td{border-bottom:none!important}
 (function () {
   'use strict';
   window.EMAK_API = window.EMAK_API || 'https://broken-snowflake-1d26.ahmedmkh.workers.dev';
-  var BUILD = window.EMAK_PAGE_BUILD || 'v9.36';
+  var BUILD = window.EMAK_PAGE_BUILD || 'v9.37';
   window.EMAK_BUILD = BUILD;   // also the CORS preflight cache key: a new build never reuses an old preflight
   try {
     var st = document.getElementById('buildStamp');
@@ -9357,6 +9369,285 @@ table tbody tr:last-child td{border-bottom:none!important}
     document.body.appendChild(b);
   });
 })();
+</script>
+<script>
+/* ============================================================================
+   supplies.js — «الأحبار والصيانة»: print supplies and maintenance requests
+   (v9.37) A separate entry from «تذكرة دعم فني», but every request is an
+   ordinary ticket (RequestType toner / printer) so SLA, reports and the bell
+   keep working.
+   ========================================================================== */
+(function (EMAK) {
+  'use strict';
+  var esc = EMAK.dom.escapeHtml;
+  var qs = EMAK.dom.qs;
+  var fmtDate = EMAK.dom.fmtDate;
+
+  var KINDS = [
+    { v: 'toner', ar: 'حبر / تونر', supply: true },
+    { v: 'drum',  ar: 'درم',        supply: true },
+    { v: 'fuser', ar: 'سخان (فيوزر)', supply: true },
+    { v: 'maint', ar: 'صيانة',      supply: false }
+  ];
+  var KIND_AR = { toner: 'حبر / تونر', drum: 'درم', fuser: 'سخان', maint: 'صيانة', labels: 'استيكرات' };
+  /* a label printer takes rolls, not toner: its supplies are استيكرات + صيانة only,
+     and a page counter reading means nothing on it */
+  var LABEL_KINDS = [
+    { v: 'labels', ar: 'استيكرات', supply: false },
+    { v: 'maint',  ar: 'صيانة',    supply: false }
+  ];
+  function isLabelPrinter (p) {
+    var t = String((p && (p.field_2 || '')) + ' ' + (p && (p.field_1 || p.Title || '')));
+    return /zebra|zd2\d|label|استيكر|ملصق/i.test(t);
+  }
+
+  function kindOf (v) {
+    for (var i = 0; i < KINDS.length; i++) if (KINDS[i].v === v) return KINDS[i];
+    for (var j = 0; j < LABEL_KINDS.length; j++) if (LABEL_KINDS[j].v === v) return LABEL_KINDS[j];
+    return KINDS[0];
+  }
+  function modeAr (m) {
+    m = String(m || '').toLowerCase();
+    if (m === 'mono') return 'أبيض وأسود';
+    if (m === 'color') return 'ألوان';
+    if (m === 'label') return 'استيكرات';
+    return 'غير محدد';
+  }
+  function printerLabel (p) {
+    return (p.field_1 || p.Title || '') + ' — ' + (p.field_2 || '') +
+      (p.field_3 ? ' · ' + modeAr(p.field_3) : '') + (p.field_4 ? ' · ' + p.field_4 : '');
+  }
+  async function loadPrinters () { try { return await window.emakData('printers'); } catch (e) { return []; } }
+  async function loadReads () { try { return await window.emakData('meterReads'); } catch (e) { return []; } }
+  function lastReading (reads, code) {
+    var best = null;
+    (reads || []).forEach(function (r) {
+      if (String(r.PrinterCode || '') !== String(code)) return;
+      var n = Number(r.Value);
+      if (!isFinite(n)) return;
+      if (!best || n > best.n) best = { n: n, at: r.ReadAt || null };
+    });
+    return best;
+  }
+  function illustration () {
+    return '<svg viewBox="0 0 220 120" role="img" aria-label="طابعة" style="max-width:220px;height:auto">' +
+      '<rect x="34" y="10" width="152" height="34" rx="4" fill="#fff" stroke="#0B2A4A" stroke-width="3"/>' +
+      '<rect x="46" y="18" width="128" height="18" rx="2" fill="#E9EEF4"/>' +
+      '<rect x="18" y="44" width="184" height="52" rx="8" fill="#0B2A4A"/>' +
+      '<rect x="30" y="56" width="58" height="10" rx="2" fill="#3E5A78"/>' +
+      '<circle cx="176" cy="61" r="6" fill="#C00000"/>' +
+      '<rect x="52" y="88" width="116" height="26" rx="3" fill="#fff" stroke="#0B2A4A" stroke-width="3"/>' +
+      '<rect x="62" y="96" width="80" height="4" rx="2" fill="#C9D3DE"/>' +
+      '<rect x="62" y="104" width="56" height="4" rx="2" fill="#C9D3DE"/>' +
+      '<rect x="96" y="30" width="70" height="6" rx="3" fill="#C00000"/>' +
+      '</svg>';
+  }
+
+  async function renderList (root) {
+    var all = await EMAK.API.tickets.list();
+    var rows = all.filter(function (t) { return t.serviceType === 'toner' || t.serviceType === 'printer'; });
+    var body = rows.map(function (r) {
+      return '<tr>' +
+        '<td class="mono ltr">' + esc(r.id) + '</td>' +
+        '<td>' + esc(r.employeeName || '') + '</td>' +
+        '<td>' + esc(KIND_AR[r.serviceType] || r.serviceType || '') + '</td>' +
+        '<td class="mono ltr">' + esc(r.assetId || '') + '</td>' +
+        '<td>' + esc(r.locationName || '') + '</td>' +
+        '<td>' + esc(r.status || '') + '</td>' +
+        '<td>' + esc(fmtDate(r.createdAt)) + '</td>' +
+        '</tr>';
+    }).join('');
+    root.innerHTML =
+      '<div class="card">' +
+        '<div class="card-header">🖨️ سجل طلبات الطباعة' +
+          '<button class="btn btn-primary btn-sm" style="margin-inline-start:auto" data-action="navigate" data-route="supplies-new">➕ طلب طباعة جديد</button>' +
+        '</div>' +
+        '<div class="card-body">' +
+          (rows.length
+            ? '<div style="overflow:auto"><table class="table"><thead><tr><th>#</th><th>الموظف</th><th>نوع الطلب</th><th>الطابعة</th><th>الموقع</th><th>الحالة</th><th>التاريخ</th></tr></thead><tbody>' + body + '</tbody></table></div>'
+            : '<div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">' + illustration() +
+              '<div><strong>مفيش طلبات طباعة لسه.</strong><br><span style="opacity:.75">اطلب حبر أو درم أو سخان أو صيانة من «طلب طباعة جديد».</span></div></div>') +
+        '</div>' +
+      '</div>';
+  }
+
+  async function renderNew (root) {
+    var printers = await loadPrinters();
+    var reads = await loadReads();
+    var me = (EMAK.state && EMAK.state.user) || {};
+    var sorted = printers.filter(function (p) {
+      var t = String((p.field_2 || '') + ' ' + (p.field_1 || '') + ' ' + (p.Title || ''));
+      if (/camera|كاميرا|كاميره/i.test(t)) return false;   /* a camera is not a printer */
+      if (String(p.field_1 || p.Title || '') === '1155800002') return false;
+      return true;
+    }).sort(function (a, b) {
+      return String(a.field_4 || '').localeCompare(String(b.field_4 || ''), 'ar') ||
+             String(a.field_1 || '').localeCompare(String(b.field_1 || ''));
+    });
+    root.innerHTML =
+      '<div class="card">' +
+        '<div class="card-header">🖨️ طلب طباعة جديد</div>' +
+        '<div class="card-body">' +
+          '<div style="display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap;margin-bottom:16px">' +
+            '<div style="flex:0 0 auto">' + illustration() + '</div>' +
+            '<p style="flex:1 1 260px;margin:0;opacity:.8;line-height:1.7">اختار الطابعة ونوع الطلب. لو الطلب حبر أو درم أو سخان، قراءة العداد مطلوبة، ولازم تكون أكبر من أو تساوي آخر قراءة مسجّلة لنفس الماكينة.</p>' +
+          '</div>' +
+          '<form id="spForm" novalidate>' +
+            '<div class="form-group"><label class="required" for="spPrinter">الطابعة</label>' +
+              '<select class="form-control" id="spPrinter"><option value="">— اختار الطابعة —</option>' +
+                sorted.map(function (p) {
+                  var code = String(p.field_1 || p.Title || '');
+                  return '<option value="' + esc(code) + '">' + esc(printerLabel(p)) + '</option>';
+                }).join('') +
+              '</select></div>' +
+            '<div class="form-group"><label class="required" for="spKind">نوع الطلب</label>' +
+              '<select class="form-control" id="spKind">' +
+                KINDS.map(function (k) { return '<option value="' + k.v + '">' + esc(k.ar) + '</option>'; }).join('') +
+              '</select></div>' +
+            '<div class="form-group"><label for="spReading" id="spReadingLabel">قراءة العداد</label>' +
+              '<input class="form-control" id="spReading" type="number" min="0" step="1" inputmode="numeric" autocomplete="off">' +
+              '<div id="spLastRead" style="font-size:.8rem;color:var(--pd-muted);margin-top:6px"></div>' +
+              '<div class="field-error" id="spReadErr" role="alert"></div></div>' +
+            '<div class="form-group"><label for="spLoc">الموقع</label>' +
+              '<select class="form-control" id="spLoc"><option value="">— بدون —</option></select>' +
+              '<div id="spLocAuto" style="font-size:.78rem;color:#2E7D32;margin-top:4px;display:none">تم تحديد الموقع تلقائيًا من بياناتك — تقدر تغيّره.</div></div>' +
+            '<div class="form-group"><label for="spNotes">ملاحظات</label>' +
+              '<textarea class="form-control" id="spNotes" rows="3" placeholder="أي تفاصيل تساعد الفني"></textarea></div>' +
+            '<div class="field-error" id="spErr" role="alert"></div>' +
+            '<button type="submit" class="btn btn-primary btn-block" id="spSubmit">📤 إرسال الطلب</button>' +
+          '</form>' +
+        '</div>' +
+      '</div>';
+
+    var printerEl = qs('#spPrinter'), kindEl = qs('#spKind'), readEl = qs('#spReading'),
+        locEl = qs('#spLoc'), notesEl = qs('#spNotes'), errEl = qs('#spErr'),
+        readErr = qs('#spReadErr'), lastEl = qs('#spLastRead');
+
+    try {
+      var locs = await EMAK.API.printers.locations();
+      locs.forEach(function (l) {
+        var o = document.createElement('option');
+        o.value = l.name || l.id; o.textContent = l.name || l.id;
+        locEl.appendChild(o);
+      });
+    } catch (e) {}
+
+    function currentPrinter () {
+      var code = String(printerEl.value || '');
+      for (var i = 0; i < printers.length; i++) {
+        if (String(printers[i].field_1 || printers[i].Title || '') === code) return printers[i];
+      }
+      return null;
+    }
+    function refreshReadHint () {
+      var p = currentPrinter();
+      var k = kindOf(kindEl.value);
+      var label = qs('#spReadingLabel');
+      if (label) label.className = k.supply ? 'required' : '';
+      if (!p) { lastEl.textContent = ''; return; }
+      var last = lastReading(reads, p.field_1 || p.Title);
+      lastEl.textContent = last
+        ? 'آخر قراءة مسجّلة: ' + last.n + (last.at ? ' (' + fmtDate(last.at) + ')' : '')
+        : 'مفيش قراءة سابقة مسجّلة للماكينة دي.';
+    }
+    function rebuildKinds () {
+      var p = currentPrinter();
+      var set = isLabelPrinter(p) ? LABEL_KINDS : KINDS;
+      var keep = kindEl.value;
+      kindEl.innerHTML = set.map(function (k) { return '<option value="' + k.v + '">' + esc(k.ar) + '</option>'; }).join('');
+      for (var i = 0; i < kindEl.options.length; i++) if (kindEl.options[i].value === keep) kindEl.selectedIndex = i;
+      refreshReadHint();
+    }
+    printerEl.addEventListener('change', function () {
+      var p = currentPrinter();
+      rebuildKinds();
+      if (p && p.field_4) {
+        for (var i = 0; i < locEl.options.length; i++) {
+          if (locEl.options[i].value === p.field_4) { locEl.selectedIndex = i; break; }
+        }
+      }
+      refreshReadHint();
+    });
+    kindEl.addEventListener('change', refreshReadHint);
+    rebuildKinds();
+
+    (async function prefill () {
+      var emp = String(me.employeeId || me.username || '').trim();
+      var guess = String(me.locationId || '').trim();
+      if (!guess && emp) {
+        try {
+          var accs = await EMAK.API.accounts.list();
+          var own = accs.find(function (a) { return String(a.employeeId) === emp || String(a.username) === emp; });
+          if (own && own.locationId) guess = String(own.locationId).trim();
+        } catch (e) {}
+      }
+      if (!guess || !locEl) return;
+      for (var i = 0; i < locEl.options.length; i++) {
+        var v = String(locEl.options[i].value || '');
+        if (v && (v === guess || v.indexOf(guess) === 0 || guess.indexOf(v) === 0)) {
+          locEl.selectedIndex = i;
+          qs('#spLocAuto').style.display = '';
+          locEl.style.borderColor = '#2E7D32';
+          break;
+        }
+      }
+    })();
+
+    qs('#spForm').addEventListener('submit', async function (ev) {
+      ev.preventDefault();
+      errEl.textContent = ''; readErr.textContent = '';
+      var p = currentPrinter();
+      var k = kindOf(kindEl.value);
+      if (!p) { errEl.textContent = 'اختار الطابعة الأول.'; return; }
+      var code = String(p.field_1 || p.Title || '');
+      var raw = String(readEl.value || '').trim();
+      var reading = raw === '' ? null : Number(raw);
+      if (k.supply) {
+        if (reading == null || !isFinite(reading)) { readErr.textContent = 'قراءة العداد مطلوبة لطلب ' + k.ar + '.'; return; }
+        var last = lastReading(reads, code);
+        if (last && reading < last.n) { readErr.textContent = 'القراءة لازم تكون ' + last.n + ' أو أكبر.'; return; }
+      }
+      var notes = String(notesEl.value || '').trim();
+      var desc = k.ar + (reading != null ? ' — قراءة العداد: ' + reading : '') + (notes ? ' — ' + notes : '');
+      var emp = String(me.employeeId || me.username || '');
+      var stamp = new Date().toISOString().slice(0, 16).replace('T', ' ');
+      var btn = qs('#spSubmit');
+      btn.disabled = true; btn.textContent = '... جارٍ الإرسال';
+      try {
+        var created = await window.emakApiWrite('requests', 'create', null, {
+          Title: (k.v === 'labels' || k.supply ? 'toner' : 'printer') + ' - ' + emp + ' - ' + stamp,
+          RequestType: (k.v === 'labels' || k.supply) ? 'toner' : 'printer',
+          FaultDescription: desc.slice(0, 4000),
+          PrinterCode: code,
+          PrinterModel: String(p.field_2 || ''),
+          LocationName: String(locEl.value || '')
+        });
+        var ticketId = created && created.id ? String(created.id) : '';
+        if (reading != null) {
+          try {
+            await window.emakApiWrite('meterReads', 'create', null, {
+              Title: code + ' - ' + stamp,
+              PrinterCode: code,
+              Value: reading,
+              ReadAt: new Date().toISOString()
+            });
+          } catch (e2) {
+            EMAK.Toast.error('اتسجل الطلب لكن قراءة العداد لم تُحفظ — كلّم الـIT.');
+          }
+        }
+        EMAK.Toast.success('تم إرسال الطلب');
+        EMAK.Router.navigate('supplies');
+      } catch (e) {
+        btn.disabled = false; btn.textContent = '📤 إرسال الطلب';
+        errEl.textContent = 'تعذر الإرسال: ' + ((e && e.code) || 'خطأ');
+      }
+    });
+  }
+
+  EMAK.views = EMAK.views || {};
+  EMAK.views.supplies = { render: renderList };
+  EMAK.views.suppliesNew = { render: renderNew };
+})(window.EMAK = window.EMAK || {});
 </script>
 </body>
 </html>
