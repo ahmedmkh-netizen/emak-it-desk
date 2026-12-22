@@ -10,7 +10,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v9.40';
+  var BUILD = 'v9.41';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   function check () {
@@ -1037,6 +1037,9 @@ class En{constructor(e,t,r,n,o,i,a,s){this.canonicalAuthority=e,this._canonicalA
       <svg class="ic" aria-hidden="true"><use href="#ic-tickets"/></svg><span data-i18n="nav.itTickets">تذاكر IT</span>
       <span class="badge" id="badgeItTickets" hidden>0</span>
     </button>
+    <button class="nav-item" data-action="navigate" data-route="mobile-import" data-perm="canUseAdmin" data-tip="استيراد أرقام الموبايل">
+      <svg class="ic" aria-hidden="true"><use href="#ic-users"/></svg><span data-i18n="nav.mobileImport">استيراد أرقام الموبايل</span>
+    </button>
     <button class="nav-item" data-action="navigate" data-route="profile-changes" data-perm="canUseAdmin" data-tip="طلبات تعديل البيانات">
       <svg class="ic" aria-hidden="true"><use href="#ic-users"/></svg><span data-i18n="nav.profileChanges">طلبات تعديل البيانات</span>
     </button>
@@ -1511,7 +1514,7 @@ class En{constructor(e,t,r,n,o,i,a,s){this.canonicalAuthority=e,this._canonicalA
       'app.brand.sub':'نظم المعلومات',
       'nav.section.main':'الرئيسية','nav.section.it':'تذاكر الدعم الفني','nav.section.pd':'خدمات الدعم','nav.section.admin':'الإدارة',
       'nav.home':'لوحة المتابعة','nav.itTickets':'تذاكر IT','nav.itNew':'تذكرة جديدة','nav.chat':'المحادثات','nav.iso':'نموذج ISO','nav.myDevices':'أجهزتي',
-      'nav.section.supplies':'طلبات ماكينات التصوير والطابعات','nav.supplies':'سجل طلبات الماكينات','nav.suppliesNew':'طلب ماكينات جديد','nav.profileChanges':'طلبات تعديل البيانات','msg.denied':'مش مصرّح','msg.deniedBody':'الشاشة دي مش متاحة لحسابك. كلّم الـIT لو محتاج صلاحية.',
+      'nav.section.supplies':'طلبات ماكينات التصوير والطابعات','nav.supplies':'سجل طلبات الماكينات','nav.suppliesNew':'طلب ماكينات جديد','nav.profileChanges':'طلبات تعديل البيانات','nav.mobileImport':'استيراد أرقام الموبايل','msg.denied':'مش مصرّح','msg.deniedBody':'الشاشة دي مش متاحة لحسابك. كلّم الـIT لو محتاج صلاحية.',
       'nav.requests':'سجل طلبات الطباعة','nav.printers':'سجل الأجهزة','nav.locations':'المواقع والإدارات','nav.approvals':'اعتماد التذاكر','nav.assignment':'إسناد التذاكر','assign.title':'إسناد التذاكر','assign.unassigned':'تذاكر غير مسندة','assign.workload':'حمل الفنيين','assign.openTickets':'تذكرة مفتوحة','assign.assign':'تعيين','it.employee':'الموظف','it.type':'النوع',
       'nav.accounts':'إدارة الحسابات','nav.audit':'سجل التدقيق','nav.settings':'الإعدادات',
       'nav.homeShort':'الرئيسية','nav.requestsShort':'طلبات الطباعة','nav.printersShort':'الأجهزة','nav.itShort':'تذاكر','nav.more':'المزيد',
@@ -1676,7 +1679,7 @@ class En{constructor(e,t,r,n,o,i,a,s){this.canonicalAuthority=e,this._canonicalA
       'app.brand.sub':'IT Department',
       'nav.section.main':'Main','nav.section.it':'IT Support Tickets','nav.section.pd':'Support Services','nav.section.admin':'Administration',
       'nav.home':'Overview','nav.itTickets':'IT Tickets','nav.itNew':'New Ticket','nav.chat':'Chats','nav.iso':'ISO Form','nav.myDevices':'My Devices',
-      'nav.section.supplies':'Copier & Printer Requests','nav.supplies':'Machine requests','nav.suppliesNew':'New machine request','nav.profileChanges':'Profile change requests','msg.denied':'Not allowed','msg.deniedBody':'This screen is not available for your account. Contact IT if you need access.',
+      'nav.section.supplies':'Copier & Printer Requests','nav.supplies':'Machine requests','nav.suppliesNew':'New machine request','nav.profileChanges':'Profile change requests','nav.mobileImport':'Mobile import','msg.denied':'Not allowed','msg.deniedBody':'This screen is not available for your account. Contact IT if you need access.',
       'nav.requests':'Requests','nav.printers':'Asset Register','nav.locations':'Sites & Departments','nav.approvals':'Approvals','nav.assignment':'Assign tickets','assign.title':'Assign tickets','assign.unassigned':'Unassigned tickets','assign.workload':'Technician workload','assign.openTickets':'open tickets','assign.assign':'Assign','it.employee':'Employee','it.type':'Type',
       'nav.accounts':'User Accounts','nav.audit':'Audit Trail','nav.settings':'Settings',
       'nav.homeShort':'Home','nav.requestsShort':'Requests','nav.printersShort':'Assets','nav.itShort':'Tickets','nav.more':'More',
@@ -3908,6 +3911,7 @@ class En{constructor(e,t,r,n,o,i,a,s){this.canonicalAuthority=e,this._canonicalA
     'supplies':    { title:'nav.supplies',  section:'nav.section.supplies', view:'supplies',   perm:() => Permissions.canUseIt() },
     'supplies-new':{ title:'nav.suppliesNew', section:'nav.section.supplies', view:'suppliesNew', perm:() => Permissions.canUseIt() && Permissions.canCreateItTicket() },
     'profile-changes': { title:'nav.profileChanges', section:'nav.section.admin', view:'profileChanges', perm:() => Permissions.canUseAdmin() || Permissions.canUseIt() },
+    'mobile-import': { title:'nav.mobileImport', section:'nav.section.admin', view:'mobileImport', perm:() => Permissions.canUseAdmin() },
     'requests':   { title:'nav.requests',   section:'nav.section.pd',    view:'requests',   perm:() => Permissions.canUseRegisters() },
     'printers':   { title:'nav.printers',   section:'nav.section.pd',    view:'printers',   perm:() => Permissions.canUseRegisters() },
     'locations':  { title:'nav.locations',  section:'nav.section.pd',    view:'locations',  perm:() => Permissions.canUseRegisters() },
@@ -8000,7 +8004,7 @@ table tbody tr:last-child td{border-bottom:none!important}
 (function () {
   'use strict';
   window.EMAK_API = window.EMAK_API || 'https://broken-snowflake-1d26.ahmedmkh.workers.dev';
-  var BUILD = window.EMAK_PAGE_BUILD || 'v9.40';
+  var BUILD = window.EMAK_PAGE_BUILD || 'v9.41';
   window.EMAK_BUILD = BUILD;   // also the CORS preflight cache key: a new build never reuses an old preflight
   try {
     var st = document.getElementById('buildStamp');
@@ -9928,6 +9932,80 @@ table tbody tr:last-child td{border-bottom:none!important}
 
   EMAK.API = EMAK.API || {};
   EMAK.API.notifications = API;
+})(window.EMAK = window.EMAK || {});
+</script>
+<script>
+/* ============================================================================
+   mobile-import.js — admin-only bulk mobile import (v9.41)
+   The page is static and public, so phone numbers must never be embedded in it.
+   The admin pastes «EmployeeId,Mobile» lines here and the client writes each
+   account through /api {list:'accounts', action:'update', id, fields:{MobilePhone}}.
+   ========================================================================== */
+(function (EMAK) {
+  'use strict';
+  var esc = EMAK.dom.escapeHtml;
+  var qs = EMAK.dom.qs;
+
+  async function render (root) {
+    root.innerHTML =
+      '<div class="card">' +
+        '<div class="card-header">📱 استيراد أرقام الموبايل</div>' +
+        '<div class="card-body">' +
+          '<p style="line-height:1.7;opacity:.85">الصق سطر لكل موظف بالشكل <code class="ltr">EmployeeId,Mobile</code> — ' +
+          'مثال: <code class="ltr">1038,01150385689</code>. الأرقام مش بتتحفظ في الصفحة، بتتكتب على الحساب مباشرة.</p>' +
+          '<div class="form-group"><label for="miInput">البيانات</label>' +
+            '<textarea class="form-control ltr" id="miInput" rows="10" placeholder="1038,01150385689&#10;1400,0224042721" dir="ltr"></textarea></div>' +
+          '<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">' +
+            '<button class="btn btn-primary" id="miRun">استيراد</button>' +
+            '<span id="miProgress" style="font-size:.9rem;opacity:.8"></span>' +
+          '</div>' +
+          '<div id="miResult" style="margin-top:14px"></div>' +
+        '</div>' +
+      '</div>';
+
+    var input = qs('#miInput'), run = qs('#miRun'), prog = qs('#miProgress'), result = qs('#miResult');
+
+    run.addEventListener('click', async function () {
+      if (!Permissions.canUseAdmin()) { EMAK.Toast.error('الشاشة دي للمدير فقط'); return; }
+      var lines = String(input.value || '').split(/\r?\n/).map(function (x) { return x.trim(); }).filter(Boolean);
+      var pairs = [];
+      var bad = [];
+      lines.forEach(function (ln) {
+        var parts = ln.split(/[,;\t]/).map(function (x) { return x.trim(); });
+        if (parts.length < 2 || !parts[0] || !parts[1]) { bad.push(ln); return; }
+        var mobile = parts[1].replace(/\D/g, '');
+        if (mobile.length < 8) { bad.push(ln); return; }
+        pairs.push({ id: parts[0], mobile: mobile });
+      });
+      if (!pairs.length) { result.innerHTML = '<div class="field-error">مفيش سطور صحيحة.</div>'; return; }
+      run.disabled = true;
+      var ok = 0, failed = [], notFound = [];
+      var accounts = await EMAK.API.accounts.list();
+      var byEmp = {};
+      accounts.forEach(function (a) { byEmp[String(a.employeeId)] = a; });
+      for (var i = 0; i < pairs.length; i++) {
+        var p = pairs[i];
+        prog.textContent = 'جارٍ ' + (i + 1) + ' من ' + pairs.length;
+        var acc = byEmp[String(p.id)];
+        if (!acc || !acc.id) { notFound.push(p.id); continue; }
+        try {
+          await window.emakApiWrite('accounts', 'update', String(acc.id), { MobilePhone: p.mobile });
+          ok++;
+        } catch (e) { failed.push(p.id + ' (' + ((e && e.code) || 'خطأ') + ')'); }
+      }
+      run.disabled = false;
+      prog.textContent = '';
+      result.innerHTML =
+        '<div><strong>تم تحديث ' + ok + ' من ' + pairs.length + '.</strong></div>' +
+        (notFound.length ? '<div style="margin-top:8px">أرقام وظيفية غير موجودة (' + notFound.length + '): <span class="ltr">' + esc(notFound.join(', ')) + '</span></div>' : '') +
+        (failed.length ? '<div style="margin-top:8px;color:#B00020">فشل (' + failed.length + '): <span class="ltr">' + esc(failed.join(', ')) + '</span></div>' : '') +
+        (bad.length ? '<div style="margin-top:8px;opacity:.7">سطور غير صالحة (' + bad.length + ')</div>' : '');
+      EMAK.Toast.success('تم الاستيراد: ' + ok);
+    });
+  }
+
+  EMAK.views = EMAK.views || {};
+  EMAK.views.mobileImport = { render: render };
 })(window.EMAK = window.EMAK || {});
 </script>
 </body>
