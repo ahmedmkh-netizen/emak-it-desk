@@ -10,7 +10,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v9.80';
+  var BUILD = 'v9.81';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   function check () {
@@ -3002,8 +3002,25 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       canWorkOnTicket: roleKind !== 'employee',
       canAssignTicket: roleKind === 'admin',
       canHideTicket: roleKind === 'admin',
-      canDeleteTicket: roleKind === 'admin'
+      canDeleteTicket: roleKind === 'admin',
+      canComment: true
     };
+    /* v9.81 - «مستشار»: every screen and every record, and exactly one write — a
+       note. Everything that changes a ticket, an account or a setting is off. */
+    if (pdRole === 'consult') {
+      Object.assign(cache, {
+        isAdmin: false, isIT: false, isHQ: false, isProject: false, isVendor: false,
+        canCreate: false, canApprove: false, canWork: false, canCreateItTicket: false,
+        canManageAccounts: false, canConfirmPrinterType: false, canEnterMeter: false,
+        canUseApprovals: false, canUseAssignment: false, canUseAdmin: false,
+        canUseRegisters: false, canUseIso: false, canWorkOnTicket: false,
+        canAssignTicket: false, canHideTicket: false, canDeleteTicket: false,
+        canViewAllIt: true, canSeeAllRequests: true, canSeeAllLocations: true,
+        canSeeRegisters: true, canSeeHome: true, canSeeTeamDash: true,
+        canViewApprovals: true, canUseIt: true, canComment: true,
+        roleKind: 'consult'
+      });
+    }
     return cache;
   }
 
@@ -3041,6 +3058,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
     canAssignTicket: () => build().canAssignTicket,
     canHideTicket: () => build().canHideTicket,
     canDeleteTicket: () => build().canDeleteTicket,
+    canComment: () => build().canComment,
 
     /** Location visibility: admins/IT see everything, a vendor sees everything,
      *  everyone else only their own site. */
@@ -5151,9 +5169,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
           ? '<button class="btn btn-danger" data-action="deleteItTicket" data-id="' + escapeHtml(ticket.id) + '">🗑 حذف التذكرة</button>'
           : '') +
         '<input type="file" id="tkFormPhoto" accept="image/*,application/pdf" style="display:none">' +
-        /* v9.80 - hidden until the upload path exists: the platform exposes no
-           list-item attachment endpoint, so this button could only ever fail. */
-        '' +
+        '<button class="btn btn-secondary" data-action="attachFormPhoto" data-id="' + escapeHtml(ticket.id) + '">📎 إرفاق الفورم الموقّع</button>' +
         (Permissions.canUseIso()
           ? '<button class="btn btn-primary" data-action="printItTicket" data-id="' + escapeHtml(ticket.id) + '">🖨️ ' + escapeHtml('طباعة الفورم') + '</button>'
           : '') +
