@@ -530,20 +530,20 @@ html[dir="rtl"] .drawer.show{animation-name:drawerInRtl}
 /* v9.56 - vendor brand block: EMAK's mark small on top, PRIME directly beneath,
    one block on the sidebar's own navy (no second plate, no second header) */
 .sidebar-brand.prime{flex-direction:column;align-items:flex-start;gap:7px}
-.sidebar-brand.prime .prime-emak{display:flex;align-items:center;gap:6px;opacity:.9}
-.sidebar-brand.prime .prime-emak img{width:20px;height:20px;flex:0 0 20px;background:#fff;border-radius:4px;padding:1px;object-fit:contain}
-.sidebar-brand.prime .prime-emak span{font-size:.66rem;font-weight:600;letter-spacing:.02em;color:rgba(255,255,255,.72)}
-.sidebar-brand.prime .prime-mark{width:150px;max-width:100%;height:auto;background:transparent;padding:0;border-radius:0;object-fit:contain}
-.sidebar-brand.prime .prime-name{font-size:.7rem;font-weight:600;letter-spacing:.03em;color:#EAF0F6;opacity:.85;line-height:1.35;white-space:normal}
+.sidebar-brand.prime .prime-emak{display:flex;align-items:center;gap:10px;opacity:1;padding-bottom:10px;margin-bottom:10px;border-bottom:1px solid rgba(255,255,255,.18)}
+.sidebar-brand.prime .prime-emak img{width:46px;height:46px;flex:0 0 46px;background:#fff;border-radius:8px;padding:2px;object-fit:contain}
+.sidebar-brand.prime .prime-emak span{font-size:1rem;font-weight:700;letter-spacing:.01em;color:#fff;line-height:1.25}
+.sidebar-brand.prime .prime-mark{width:104px;max-width:100%;height:auto;background:transparent;padding:0;border-radius:0;object-fit:contain}
+.sidebar-brand.prime .prime-name{font-size:.64rem;font-weight:600;letter-spacing:.04em;color:#EAF0F6;opacity:.7;line-height:1.3;white-space:normal}
 .sidebar.collapsed .sidebar-brand.prime{align-items:center}
 .sidebar.collapsed .sidebar-brand.prime .prime-emak span,.sidebar.collapsed .sidebar-brand.prime .prime-name{display:none}
 .sidebar.collapsed .sidebar-brand.prime .prime-mark{width:46px}
 /* the same block on the white login card */
 .login-logo.prime{display:block;text-align:center}
 .login-logo.prime .prime-emak{display:flex;align-items:center;justify-content:center;gap:6px;margin-bottom:10px}
-.login-logo.prime .prime-emak img{width:20px;height:20px;background:#fff;border-radius:4px;padding:1px;object-fit:contain}
-.login-logo.prime .prime-emak span{font-size:.7rem;font-weight:600;color:#5A6B7B;letter-spacing:.02em}
-.login-logo.prime .prime-mark{width:150px;max-width:70%;height:auto;margin:0 auto;display:block}
+.login-logo.prime .prime-emak img{width:46px;height:46px;background:#fff;border-radius:8px;padding:2px;object-fit:contain}
+.login-logo.prime .prime-emak span{font-size:1rem;font-weight:700;color:var(--pd-text);letter-spacing:.01em}
+.login-logo.prime .prime-mark{width:104px;max-width:60%;height:auto;margin:0 auto;display:block}
 .login-logo.prime .prime-name{display:block;margin-top:8px;font-size:.8rem;font-weight:600;color:var(--pd-text);letter-spacing:.03em}
 .brand-content.prime .prime-emak{display:flex;align-items:center;justify-content:center;gap:6px;margin-bottom:12px}
 .brand-content.prime .prime-emak img{width:22px;height:22px;background:#fff;border-radius:4px;padding:1px;object-fit:contain}
@@ -2954,7 +2954,15 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
     canSeeRequest: function (request) {
       if (!EMAK.state.user) return false;
       if (Permissions.canSeeAllRequests()) return true;
-      if (Permissions.isVendor()) return ['approved', 'working', 'done'].indexOf(request.status) !== -1;
+      if (Permissions.isVendor()) {
+        /* v9.57 - a request row carries the server status or the Arabic display
+           status depending on which list mapped it. The machine-request register
+           maps to the Arabic one, so comparing only the English values hid every
+           approved and working row from the vendor: his register was always empty
+           even though the Worker sent him the rows. */
+        var vst = String((request && (request.serverStatus || request.status)) || '').toLowerCase();
+        return ['approved', 'working', 'done', 'قيد التنفيذ', 'مكتمل', 'تمت'].indexOf(vst) !== -1;
+      }
       if (Permissions.isHQ()) return request.createdBy === EMAK.state.user.username;
       if (Permissions.isProject()) return request.locationId === EMAK.state.user.locationId;
       return false;
@@ -4421,7 +4429,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
         '.contact-req{color:#C00000}' +
         '.contact-note{background:#FFF7E6;border:1px solid #F5D48A;border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.6;margin-bottom:14px}' +
       '</style>' +
-      (isEdit ? '<div class="contact-note">أي تعديل على بريد مسجّل بالفعل لا يُحفظ فورًا: بيتبعت طلب اعتماد للإدارة والفني.</div>' : '') +
+      (isEdit ? '<div class="contact-note">أي تعديل على البريد أو الموبايل لا يُحفظ فورًا: بيتبعت طلب اعتماد للإدارة والفني.</div>' : '') +
       '<p class="contact-lead">من فضلك أكّد بيانات التواصل — البريد بيتبعت عليه تحديثات التذكرة، والموبايل للتواصل السريع.</p>' +
       '<div class="contact-field">' +
         '<label for="contactEmail">البريد الإلكتروني <span style="font-weight:400;color:#7B8794">(اختياري)</span></label>' +
@@ -4821,6 +4829,18 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
         '<div class="u-mb-16"><strong>' + escapeHtml(t('it.description')) + ':</strong>' +
           '<div style="background:var(--pd-bg);padding:12px;border-radius:8px;margin-top:6px;white-space:pre-wrap">' +
           escapeHtml(ticket.description || '') + '</div></div>' +
+        (function () {
+          /* v9.57 - the requester may fix his own ticket's text while it is still new.
+             After that the technician is working on what it says, so the honest route
+             is the comment box below, which already accepts his note. */
+          var me = (EMAK.state && EMAK.state.user) || {};
+          var mineT = !!ticket.createdBy &&
+            (String(ticket.createdBy) === String(me.username || '') || String(ticket.createdBy) === String(me.employeeId || ''));
+          if (!mineT || String(ticket.serverStatus || '') !== 'pending') return '';
+          return '<div class="u-mb-16">' +
+            '<button class="btn btn-secondary btn-block" data-action="editMyRequest" data-id="' + escapeHtml(ticket.id) + '">✏️ تعديل وصف المشكلة</button>' +
+            '<div style="font-size:.8rem;color:var(--pd-muted);margin-top:6px">تقدر تعدّل الوصف لحد ما التذكرة تبدأ التنفيذ.</div></div>';
+        })() +
         (function(){
           /* read-back: the rating is visible to everyone who can open the ticket,
              not only to the person who gave it */
