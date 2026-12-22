@@ -10,7 +10,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v9.76';
+  var BUILD = 'v9.77';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   function check () {
@@ -1669,7 +1669,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       'accounts.resetPw':'إعادة تعيين كلمة المرور','accounts.resetPwBody':'سيتم إنشاء كلمة مرور مؤقتة لـ {name}، ويُطلب تغييرها عند أول تسجيل دخول، وستُغلق جميع الجلسات المفتوحة.','accounts.resetPwShown':'الباسورد المؤقت — ابعته للموظف:','accounts.resetPwOnce':'كلمة المرور هذه لن تُعرض مرة أخرى. في حال فقدانها، يُرجى إعادة التعيين.',
       'settings.title':'الإعدادات','settings.lang':'اللغة','settings.theme':'المظهر',
       'settings.instructions':'إعادة عرض تعليمات الدعم','settings.contrast':'تباين عالي',
-      'settings.assignment':'الإسناد الافتراضي للفني','settings.assignmentHint':'إسناد يدوي فقط: حدّد الفني المسؤول لكل قسم. عند إنشاء تذكرة من القسم ده، بيتسند تلقائيًا للفني ده — وتقدر تغيّره من نافذة التذكرة.','settings.assignmentNone':'لا يوجد إسناد افتراضي',
+      'settings.assignment':'الإسناد الافتراضي للفني','settings.assignmentHint':'إسناد يدوي فقط: يُحدَّد الفني المسؤول لكل قسم، وتُسند إليه تذاكر هذا القسم تلقائياً عند إنشائها، ويمكن تغييرها من نافذة التذكرة.','settings.assignmentNone':'لا يوجد إسناد افتراضي',
       'settings.reset':'إعادة تعيين بيانات IT Desk',
       'profile.title':'حسابي','profile.changePw':'تغيير كلمة المرور',
       'profile.currentPw':'كلمة المرور الحالية','profile.newPw':'كلمة المرور الجديدة','profile.confirmPw':'تأكيد كلمة المرور الجديدة',
@@ -1718,7 +1718,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       'support.contact':'التواصل مع الدعم','support.hours':'أوقات العمل','support.days':'الأحد - الخميس','support.time':'9:00 ص - 5:00 م',
       'support.rules':'قواعد هامة','support.rule1':'الحد الأقصى: تذكرة واحدة يومياً لكل مستخدم',
       'support.rule2':'سيتم الرد خلال 24 ساعة عمل','support.rule3':'يرجى وصف المشكلة بدقة لتسريع الحل',
-      'support.rule4':'في حال التذاكر العاجلة، اتصل مباشرة بالدعم','support.ok':'موافق، فهمت',
+      'support.rule4':'في حال التذاكر العاجلة، اتصل مباشرة بالدعم','support.ok':'تم الاطلاع',
 
       /* ---- draft / a11y / time ---- */
       'draft.saved':'تم حفظ مسودة تلقائياً','draft.clear':'حذف المسودة','draft.restored':'تم استرجاع المسودة المحفوظة',
@@ -5030,7 +5030,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
           field(t('it.assetId'), ticket.assetId) +
           field(t('it.assetType'), ticket.assetType) +
           field(t('it.serviceType'), window.emakServiceTypeAr(ticket.serviceType)) +
-          field(t('it.technician'), ticket.assignedName || ticket.technicianName || t('it.unassigned')) +
+          (canAssign ? '' : field(t('it.technician'), ticket.assignedName || ticket.technicianName || t('it.unassigned'))) +
           field(t('it.priority'), t('priority.' + EMAK.rules.priorityKey(ticket.priority))) +
           field(t('printer.at'), fmtDate(ticket.createdAt)) +
           field(t('it.status'), ticket.status) +
@@ -7233,7 +7233,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
             '<h3 style="margin:0 0 6px;color:#8E1B12;font-size:1rem">⚠️ ' + escapeHtml(lang === 'ar' ? 'منطقة خطر' : 'Danger zone') + '</h3>' +
             '<p style="margin:0 0 12px;font-size:.88rem;line-height:1.9;color:#7A1F16">' +
               escapeHtml(lang === 'ar'
-                ? '«إعادة تعيين بيانات IT Desk» بتمسح النسخة المحفوظة على المتصفح من الطابعات والمواقع والطلبات المحلية، وبعدها البوابة بتحمّلها تاني من الخادم. مش بتمسح أي تذاكر ولا حسابات ولا قراءات عدادات على الخادم.'
+                ? 'تعيد «إعادة تعيين بيانات IT Desk» تعيين النسخة المحفوظة على المتصفح من الطابعات والمواقع والطلبات المحلية، ثم تُعاد تحميلها. لا تحذف أي تذاكر أو حسابات أو قراءات عدادات.'
                 : 'This clears the browser copy of the printers, sites and local requests, and the portal reloads them from the server. It deletes no tickets, accounts or meter readings on the server.') +
             '</p>' +
             '<button class="btn btn-danger" data-action="resetPdSeed">🔄 ' + escapeHtml(t('settings.reset')) + '</button>' +
@@ -9017,7 +9017,7 @@ table tbody tr:last-child td{border-bottom:none!important}
     var what = (e && e.list) ? ('بيانات «' + (LIST_AR[e.list] || e.list) + '»') : 'البيانات';
     var why = (e && (e.code || e.message)) ? (' — ' + (e.code || e.message)) : '';
     var msg = document.createElement('span');
-    msg.textContent = 'تعذر تحميل ' + what + ' من الخادم' + why;
+    msg.textContent = 'تعذر تحميل ' + what + why;
     bar.appendChild(msg);
     var btn = document.createElement('button');
     btn.textContent = 'إعادة المحاولة';
@@ -10658,7 +10658,7 @@ table tbody tr:last-child td{border-bottom:none!important}
             : '') +
           '<div>• الحالة الحالية: ' + esc(VENDOR_ST_AR[st] || '') +
             (t.modifiedAt ? ' — آخر تحديث: ' + esc(fmtDate(t.modifiedAt)) : '') + '</div>' +
-          '<div>• الإجراءات تُسجَّل باسم <strong>Prime Advantage Technology</strong> ووقتها على الخادم.</div>' +
+          '<div>• تُسجَّل الإجراءات باسم <strong>Prime Advantage Technology</strong>.</div>' +
         '</div>' +
         '<div class="notes-band">' +
           '<div class="notes-band-head">📝 ملاحظات الطلب <span class="nb-count" id="vnCount" hidden></span></div>' +
@@ -10762,7 +10762,7 @@ table tbody tr:last-child td{border-bottom:none!important}
     } catch (e) {
       /* the server refuses a vendor note today; say it plainly and quietly,
          never as a red error */
-      if (err) err.textContent = 'الملاحظات هتتفعّل بعد تحديث الخادم.';
+      if (err) err.textContent = 'ستتوفر الملاحظات بعد اكتمال التحديث.';
     }
   }
 
@@ -11213,7 +11213,7 @@ table tbody tr:last-child td{border-bottom:none!important}
     var list = await rows();
     if (list === null) {
       root.innerHTML = '<div class="card"><div class="card-body">تعذر قراءة طلبات تعديل البيانات — ' +
-        'الخادم لا يعرض القائمة بعد.</div></div>';
+        'القائمة غير متاحة حالياً.</div></div>';
       return;
     }
     list = list.slice().sort(function (a, b) {
