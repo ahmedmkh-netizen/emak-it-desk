@@ -10,7 +10,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v11.8';
+  var BUILD = 'v11.9';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   function check () {
@@ -4815,7 +4815,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
         '.contact-note{background:#FFF7E6;border:1px solid #F5D48A;border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.6;margin-bottom:14px}' +
       '</style>' +
       (isEdit ? '<div class="contact-note">أي تعديل على البريد أو الهاتف المحمول لا يُحفظ فورًا: يُرسَل طلب اعتماد للإدارة والفني.</div>' : '') +
-      '<p class="contact-lead">من فضلك أكّد بيانات التواصل — البريد بيتبعت عليه تحديثات التذكرة، والهاتف المحمول للتواصل السريع.</p>' +
+      '<p class="contact-lead">من فضلك أكّد بيانات التواصل — يُرسَل إليه بريد تحديثات التذكرة، والهاتف المحمول للتواصل السريع.</p>' +
       '<div class="contact-field">' +
         '<label for="contactEmail">البريد الإلكتروني <span style="font-weight:400;color:#7B8794">(اختياري)</span></label>' +
         '<input id="contactEmail" type="email" inputmode="email" autocomplete="email" dir="ltr" placeholder="name@kharafi-egypt.com" value="' + escapeHtml(email || '') + '">' +
@@ -4873,7 +4873,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
     if (mobileErr) mobileErr.textContent = '';
     if (ev && !contactEmailOk(ev)) { if (emailErr) emailErr.textContent = 'صيغة البريد غير صحيحة'; bad = true; }
     if (!mv) { if (mobileErr) mobileErr.textContent = 'رقم الهاتف المحمول مطلوب'; bad = true; }
-    else if (!contactMobileOk(mv)) { if (mobileErr) mobileErr.textContent = 'لازم 11 رقم ويبدأ بـ 01'; bad = true; }
+    else if (!contactMobileOk(mv)) { if (mobileErr) mobileErr.textContent = 'يجب أن يكون 11 رقمًا ويبدأ بـ 01'; bad = true; }
     if (bad) return;
 
     /* v9.57 — an employee cannot write the accounts row: the Worker allows that
@@ -5921,7 +5921,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
     var ackEl = qs('#itAck');
     var ackErr = qs('#itAckError');
     if (ackEl && !ackEl.checked) {
-      if (ackErr) { ackErr.textContent = 'لازم توافق على الإقرار قبل إرسال التذكرة'; ackErr.classList.add('show'); }
+      if (ackErr) { ackErr.textContent = 'يجب الموافقة على الإقرار قبل إرسال التذكرة'; ackErr.classList.add('show'); }
       ackEl.focus();
       return;
     }
@@ -10549,7 +10549,7 @@ table tbody tr:last-child td{border-bottom:none!important}
     }
 
     /* الموقع يتعبّى لوحده: من حساب الموظف أو من أول جهاز باسمه، وأي اختيار لجهاز
-       بعد كده بيغيّره. الموظف يظل قادرًا على تغييره يدويًا. */
+       بعد ذلك يُغيّره. الموظف يظل قادرًا على تغييره يدويًا. */
     (async function prefillLocation () {
       var locEl = document.getElementById('tkLoc');
       if (!locEl) return;
@@ -10706,7 +10706,7 @@ table tbody tr:last-child td{border-bottom:none!important}
       var err = document.getElementById('tkError');
       var ackErr = document.getElementById('tkAckError');
       if (!ackBox || !ackBox.checked) {
-        if (ackErr) { ackErr.textContent = L('لازم توافق على الإقرار قبل إرسال التذكرة', 'You must accept the acknowledgement before sending'); ackErr.classList.add('show'); }
+        if (ackErr) { ackErr.textContent = L('يجب الموافقة على الإقرار قبل إرسال التذكرة', 'You must accept the acknowledgement before sending'); ackErr.classList.add('show'); }
         return;
       }
       var desc = document.getElementById('tkDesc').value.trim();
@@ -12157,7 +12157,7 @@ table tbody tr:last-child td{border-bottom:none!important}
           return;
         }
         var last = lastReading(reads, code);
-        if (last && reading < last.n) { readErr.textContent = 'القراءة لازم تكون ' + last.n + ' أو أكبر.'; return; }
+        if (last && reading < last.n) { readErr.textContent = 'يجب أن تكون القراءة ' + last.n + ' أو أكبر.'; return; }
       }
       var notes = String(notesEl.value || '').trim();
       var enteredAt = fmtNow();
