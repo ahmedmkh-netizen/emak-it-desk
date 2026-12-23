@@ -10,7 +10,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v11.39';
+  var BUILD = 'v11.40';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   function check () {
@@ -4446,10 +4446,10 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
     /* v9.105 - hidden: the chat wrote to browser storage only, so no message
        ever reached another person. A screen that looks like a chat and delivers
        nothing is worse than no screen; it comes back when it has a real list. */
-                        'supplies':    { title:'nav.supplies',  section:'nav.section.supplies', view:'supplies',   perm:() => Permissions.canUseIt() },
+                        'supplies':    { title:'nav.supplies',  section:'nav.section.supplies', view:'supplies',   perm:() => Permissions.roleKind() !== 'consult' && Permissions.canUseIt() },
     'supplies-new':{ title:'nav.suppliesNew', section:'nav.section.supplies', view:'suppliesNew', perm:() => Permissions.canUseIt() && Permissions.canCreateItTicket() },
-    'profile-changes': { title:'nav.profileChanges', section:'nav.section.admin', view:'profileChanges', perm:() => Permissions.canUseAdmin() || Permissions.canUseIt() },
-            'locations':  { title:'nav.locations',  section:'nav.section.pd',    view:'locations',  perm:() => Permissions.canSeeRegisters() },
+    'profile-changes': { title:'nav.profileChanges', section:'nav.section.admin', view:'profileChanges', perm:() => Permissions.roleKind() !== 'consult' && Permissions.canUseAdmin() || Permissions.canUseIt() },
+            'locations':  { title:'nav.locations',  section:'nav.section.pd',    view:'locations',  perm:() => Permissions.roleKind() !== 'consult' && Permissions.canSeeRegisters() },
     'approvals':  { title:'nav.approvals',  section:'nav.section.pd',    view:'approvals',  perm:() => Permissions.canViewApprovals() },
     'assignment': { title:'nav.assignment', section:'nav.section.it', view:'assignment', perm:() => Permissions.canUseAssignment() },
     'accounts':   { title:'nav.accounts',   section:'nav.section.admin', view:'accounts',   perm:() => Permissions.canUseAdmin() },
@@ -4457,7 +4457,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
     /* v9.96 — «التقارير»: management only; the consult reads everything, so he reads the numbers too. */
     /* v10.4 phase 1 */
     'my-tasks':   { title:'nav.myTasks',    section:'nav.section.main',  view:'myTasks',    perm:() => EMAK.views && EMAK.views.myTasks ? EMAK.views.myTasks.can() : false },
-    'board':      { title:'nav.board',      section:'nav.section.it',    view:'board',      perm:() => EMAK.views && EMAK.views.board ? EMAK.views.board.can() : false },
+    'board':      { title:'nav.board',      section:'nav.section.it',    view:'board',      perm:() => Permissions.roleKind() !== 'consult' && EMAK.views && EMAK.views.board ? EMAK.views.board.can() : false },
     'team-sla':   { title:'nav.teamSla',    section:'nav.section.pd',    view:'teamSla',    perm:() => EMAK.views && EMAK.views.teamSla ? EMAK.views.teamSla.can() : false },
     /* v10.7 phase 2 */
     'stock':      { title:'nav.stock',      section:'nav.section.pd',    view:'stock',      perm:() => EMAK.views && EMAK.views.stock ? EMAK.views.stock.can() : false },
@@ -4466,14 +4466,14 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
     /* v11.0 - التنبيهات: printer threshold alerts, built on real readings only */
     'alerts':     { title:'nav.alerts',     section:'nav.section.main',  view:'alerts',     perm:() => EMAK.views && EMAK.views.alerts ? EMAK.views.alerts.can() : false },
     /* v11.6 phase 3 */
-    'projects':   { title:'nav.projects',   section:'nav.section.pd',    view:'projects',   perm:() => EMAK.views && EMAK.views.projects ? EMAK.views.projects.can() : false },
+    'projects':   { title:'nav.projects',   section:'nav.section.pd',    view:'projects',   perm:() => Permissions.roleKind() !== 'consult' && EMAK.views && EMAK.views.projects ? EMAK.views.projects.can() : false },
     'asset-audit':{ title:'nav.assetAudit', section:'nav.section.pd',    view:'assetAudit', perm:() => EMAK.views && EMAK.views.assetAudit ? EMAK.views.assetAudit.can() : false },
     'display':    { title:'nav.display',    section:'nav.section.main',  view:'display',    perm:() => EMAK.views && EMAK.views.display ? EMAK.views.display.can() : false },
     'reports':    { title:'nav.reports',    section:'nav.section.admin', view:'reports',    perm:() => Permissions.canUseAdmin() || Permissions.roleKind() === 'consult' },
     'settings':   { title:'nav.settings',   section:'nav.section.admin', view:'settings',   perm:() => Permissions.canUseAdmin() },
     'profile':    { title:'profile.title',  section:null,                view:'profile',    perm:() => true },
     /* v9.44 — the three new destinations; every old route above still resolves */
-    'mine':       { title:'nav.mine',      section:null, view:'mine',      perm:() => true },
+    'mine':       { title:'nav.mine',      section:null, view:'mine',      perm:() => Permissions.roleKind() !== 'consult' && true },
     'new':        { title:'nav.newReq',    section:null, view:'newReq',    perm:() => Permissions.canUseIt() && Permissions.canCreateItTicket() },
     'machines':   { title:'nav.machines',  section:null, view:'machines',  perm:() => Permissions.canWorkOnTicket() }
   };
