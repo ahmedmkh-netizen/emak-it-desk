@@ -10,7 +10,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v10.2';
+  var BUILD = 'v10.3';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   function check () {
@@ -150,6 +150,8 @@
 .filters{display:flex;flex-wrap:nowrap;gap:10px;align-items:center;margin:0 0 18px;overflow-x:auto;padding-bottom:2px}
 .filters .chip,.filters .form-select-sm,.filters .search-box{flex:0 0 auto}
 .filters .search-box{min-width:240px}
+.btn-neutral{background:var(--pd-card);border:1px solid var(--pd-border);color:var(--pd-text)}
+.btn-neutral:hover{border-color:var(--pd-accent);color:var(--pd-accent);background:var(--pd-tint-2)}
 .empty-state{min-height:253px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:6px;
   padding:24px 16px;color:var(--pd-accent);opacity:1}
 .empty-state .icon{font-size:2.4rem;opacity:.9;margin:0}
@@ -203,8 +205,10 @@
 .pd-pri-medium{background:#EAF1FF;color:#215DEA}
 .pd-pri-low{background:#EDF7F0;color:#2C7A4B}
 .nav-item .badge{margin-inline-start:auto;min-width:20px;height:20px;padding:0 6px;border-radius:999px;
-  background:var(--pd-tint-2);color:var(--pd-accent);font-size:12px;font-weight:600;display:inline-flex;align-items:center;justify-content:center}
-.nav-item.active .badge{background:#fff;color:var(--pd-accent)}
+  background:#EEF1F6;color:var(--pd-muted);font-size:12px;font-weight:600;display:inline-flex;align-items:center;justify-content:center}
+.nav-item:hover .badge{background:#E6EAF2;color:var(--pd-text)}
+.nav-item.active .badge{background:var(--pd-tint-2);color:var(--pd-accent)}
+.nav-item .badge.badge-over{background:#FDECEE;color:#B42334}
 body.print-ticket > *:not(.modal-backdrop):not(.modal){display:none !important}
 body.print-ticket .modal{position:static !important;max-height:none !important;box-shadow:none !important;border:0 !important}
 body.print-ticket .modal-footer .tk-actions,body.print-ticket .tk-note-add{display:none !important}
@@ -5059,7 +5063,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       sortKey: 'createdAt',
       sortDir: 'desc',
       exportName: 'it_tickets',
-      rowClass: r => window.emakTone(r.serverStatus || r.status),
+      rowClass: () => '',   /* v10.3 - status colour lives in the chip, never the row */
       rowId: r => r.id,
       onRowClick: row => openTicketDetails(row.id),
       empty: {
@@ -8577,7 +8581,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
     const setBadge = function (id, count) {
       const el = qs('#' + id);
       if (!el) return;
-      el.textContent = count > 99 ? '99+' : String(count);
+      el.textContent = count > 999 ? '999+' : String(count);   /* v10.3 - the real count */
       el.hidden = !count;
       el.style.display = count ? '' : 'none';
     };
