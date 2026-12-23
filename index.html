@@ -2,7 +2,7 @@
 <html lang="ar" dir="rtl">
 <head>
 <link rel="manifest" href="./manifest.json">
-<meta name="theme-color" content="#C00000">
+<meta name="theme-color" content="#154ED4">
 <link rel="apple-touch-icon" href="./pwa/icon-192.png">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="EMAK IT Desk">
@@ -10,7 +10,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v9.105';
+  var BUILD = 'v10.0';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   function check () {
@@ -112,11 +112,13 @@
    ========================================================================== */
 
 :root{
-  /* --- brand / surface (unchanged) --- */
-  --pd-bg:#F4F6F8;--pd-card:#FFFFFF;--pd-text:#162A3B;
-  --pd-border:#DCE3E8;--pd-accent:#D84639;--pd-accent-hover:#BF4034;
-  --pd-sidebar-w:226px;--pd-topbar-h:70px;
-  --pd-radius:12px;--pd-shadow:0 2px 8px rgba(22,42,59,.08);
+  /* --- brand / surface (v10.0 — reference palette) --- */
+  --pd-bg:#F5F7FB;--pd-card:#FFFFFF;--pd-text:#1C304B;
+  --pd-navy:#162549;--pd-muted:#63728C;
+  --pd-border:#E3E8F1;--pd-accent:#215DEA;--pd-accent-hover:#2158E4;
+  --pd-tint:#DFEEFF;--pd-tint-2:#E9F0FF;--pd-theme:#154ED4;
+  --pd-sidebar-w:245px;--pd-topbar-h:64px;
+  --pd-radius:12px;--pd-shadow:0 1px 2px rgba(28,48,75,.06);
   --ui-font:'Segoe UI',Tahoma,Arial,sans-serif;
 
   /* --- semantic status colours (unchanged values) --- */
@@ -138,6 +140,53 @@
   --pd-touch:44px;            /* minimum comfortable touch target */
   --pd-content-max:1600px;
 }
+
+/* ---------- v10.0 — reference vocabulary, on our own classes ---------- */
+.v7-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));gap:16px;margin-bottom:18px}
+.v7-kpis > *{background:var(--pd-card);border:1px solid var(--pd-border);border-radius:16px;
+  box-shadow:0 2px 4px rgba(34,62,118,.02),0 5px 14px rgba(26,48,114,.02);
+  padding:17px 19px 18px;transition:transform .2s var(--pd-ease),box-shadow .2s var(--pd-ease)}
+.v7-kpis > *:hover{transform:translateY(-3px);box-shadow:0 7px 16px rgba(17,47,114,.07)}
+.filters{display:flex;flex-wrap:nowrap;gap:10px;align-items:center;margin:0 0 18px;overflow-x:auto;padding-bottom:2px}
+.filters .chip,.filters .form-select-sm,.filters .search-box{flex:0 0 auto}
+.filters .search-box{min-width:240px}
+.empty-state{min-height:253px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:6px;
+  padding:24px 16px;color:var(--pd-accent);opacity:1}
+.empty-state .icon{font-size:2.4rem;opacity:.9;margin:0}
+.empty-state h4{color:var(--pd-text);font-size:18px;margin:6px 0 0}
+.empty-state p{color:var(--pd-muted);font-size:14px;margin:0}
+.empty-state .btn{margin-top:10px}
+.nav-section{font-size:11px;letter-spacing:.4px;font-weight:600;color:#627C99;padding:0 14px;margin:12px 0 8px}
+.nav-item{min-height:39px;border-radius:7px}
+.nav-item.active{background:var(--pd-tint-2);color:var(--pd-accent);font-weight:600}
+
+/* ---------- v10.0 table rhythm ---------- */
+.table th,.table td{vertical-align:middle}
+.table tbody tr{height:64px}
+.table tbody td{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:0}
+.table tbody td .tk-desc{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.4;max-height:2.8em}
+.table td .mono.ltr{white-space:nowrap;vertical-align:middle}
+.table td .tk-longnum{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:inline-block;max-width:18ch}
+.table td .tk-note,.table td a{overflow-wrap:anywhere}
+
+/* ---------- v10.0 hero card (home) ---------- */
+.pd-hero{position:relative;isolation:isolate;overflow:hidden;border-radius:20px;padding:30px 32px;margin:0 0 18px;
+  min-height:210px;display:flex;flex-direction:column;justify-content:center;color:#fff;
+  background:radial-gradient(ellipse 55% 150% at 25% 35%,#3F91FF 0,#2569E9 42%,transparent 80%),
+             linear-gradient(115deg,#1556DF,#1543BF 70%,#1037A0);
+  box-shadow:0 5px 13px rgba(20,43,70,.18)}
+.pd-hero h2{margin:0 0 6px;font-size:24px;font-weight:700;line-height:1.35;color:#fff}
+.pd-hero p{margin:0;font-size:15px;line-height:1.6;color:rgba(255,255,255,.86);max-width:62ch}
+.pd-hero-chips{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 18px}
+.pd-chip{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:999px;
+  background:rgba(255,255,255,.14);color:#fff;font-size:14px;border:1px solid rgba(255,255,255,.22);white-space:nowrap}
+.pd-hero-cta{display:flex;flex-wrap:wrap;gap:10px}
+.pd-hero-cta .btn{height:42px;border-radius:11px;padding:0 18px;font-weight:600}
+.pd-hero-cta .btn-hero{background:#fff;color:var(--pd-theme);border:1px solid #fff}
+.pd-hero-cta .btn-hero:hover{background:var(--pd-tint)}
+.pd-hero-cta .btn-ghost{background:rgba(255,255,255,.10);color:#fff;border:1px solid rgba(255,255,255,.35)}
+.pd-hero-cta .btn-ghost:hover{background:rgba(255,255,255,.18)}
+body.dark-mode .pd-hero{background:linear-gradient(135deg,#0E1B2E 0%,#16305C 55%,#2158E4 100%)}
 
 /* ---------- dark theme (unchanged) ---------- */
 body.dark-mode{
@@ -610,6 +659,10 @@ html[dir="rtl"] .drawer.show{animation-name:drawerInRtl}
 .user-chip-info strong{display:block;font-size:.85rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .user-chip-info small{font-size:.7rem;opacity:.65}
 .main-area{display:flex;flex-direction:column;min-width:0}
+.btn,.form-control,.form-select{min-height:42px;border-radius:11px}
+.card{border-radius:14px;border:1px solid var(--pd-border);box-shadow:var(--pd-shadow)}
+.card-header{font-size:20px;font-weight:700;letter-spacing:0}
+.badge{font-size:14px;border-radius:999px}
 .topbar{height:var(--pd-topbar-h);background:var(--pd-card);border-bottom:1px solid var(--pd-border);display:flex;align-items:center;gap:16px;padding:0 24px;position:sticky;top:0;z-index:50}
 .topbar .breadcrumb{font-size:.9rem;opacity:.7;flex:1;display:flex;align-items:center;gap:6px;min-width:0}
 .topbar .breadcrumb strong{opacity:1;color:var(--pd-text)}
@@ -4335,8 +4388,9 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
   const SECTION = {
     'home': 'main', 'mine': 'main', 'new': 'main', 'my-devices': 'main', 'profile': 'account',
     'it-tickets': 'it', 'it-new': 'it', 'it-chat': 'it',
+    'it-iso': 'it', 'it-sla': 'it', 'it-solutions': 'it', 'it-weekly': 'it',
     'machines': 'pd', 'locations': 'pd', 'approvals': 'pd', 'requests': 'pd', 'printers': 'pd',
-    'accounts': 'admin', 'settings': 'admin', 'audit': 'admin', 'profile-changes': 'admin'
+    'reports': 'admin', 'accounts': 'admin', 'settings': 'admin', 'audit': 'admin', 'profile-changes': 'admin'
   };
   const SECTION_LABEL = { main: 'nav.section.main', it: 'nav.section.it', pd: 'nav.section.pd', admin: 'nav.section.admin', account: 'nav.section.account' };
 
@@ -4915,7 +4969,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       '</div>';
 
     const columns = [
-      { key:'id', label:'ID', className:'mono ltr nowrap', width:'7%', text: r => r.id },
+      { key:'id', label:'الرقم', className:'mono ltr nowrap', width:'9%', text: r => r.id },
       { key:'employeeName', label:t('it.employeeName'), width:'14%', text: r => r.employeeName || '' },
       { key:'serviceType', label:t('it.serviceType'), width:'11%', text: r => window.emakServiceTypeAr(r.serviceType),
         render: r => escapeHtml(window.emakServiceTypeAr(r.serviceType)) },
@@ -9152,18 +9206,18 @@ body:not(.is-authed) .fab-container{display:none!important}
 }
 
 /* ============================================================================
-   v6.0 theme — modern, formal, EMAK red + navy. Visual layer only.
+   v6.0 theme — visual layer only. v10.0: reference palette (blue on cool grey).
    ========================================================================== */
 :root{
-  --pd-accent:#D84639;
-  --pd-accent-2:#B3261E;
-  --pd-bg:#F7F8FA;
+  --pd-accent:#215DEA;
+  --pd-accent-2:#2158E4;
+  --pd-bg:#F5F7FB;
   --pd-card:#FFFFFF;
-  --pd-text:#1B2430;
-  --pd-muted:#667085;
-  --pd-border:#E7EAF0;
-  --pd-navy:#0F1E2E;
-  --pd-navy-2:#16293D;
+  --pd-text:#1C304B;
+  --pd-muted:#63728C;
+  --pd-border:#E3E8F1;
+  --pd-navy:#162549;
+  --pd-navy-2:#1B3A78;
   --pd-radius:16px;
   --pd-radius-sm:10px;
   --pd-shadow:0 1px 3px rgba(16,24,40,.06), 0 8px 24px rgba(16,24,40,.04);
@@ -10825,7 +10879,7 @@ table tbody tr:last-child td{border-bottom:none!important}
   document.body.insertAdjacentHTML('afterbegin', SPRITE);
 
   var CSS = '<style>' +
-    ':root{--pd-bg:#F7F8FA;--pd-accent:#D84639;--pd-text:#1B2733;--v7-amber:#F39C12;--v7-green:#2E9E5B;--v7-blue:#2D7FF9;--v7-navy:#0F1E2E}' +
+    ':root{--pd-bg:#F5F7FB;--pd-accent:#215DEA;--pd-accent-hover:#2158E4;--pd-text:#1C304B;--pd-muted:#63728C;--pd-border:#E3E8F1;--v7-amber:#F39C12;--v7-green:#2E9E5B;--v7-blue:#215DEA;--v7-navy:#162549}' +
     '.stat-grid{display:none!important}' +
     '.v7-kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin:16px 0}' +
     '@media (max-width:1100px){.v7-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}' +
@@ -10858,8 +10912,28 @@ table tbody tr:last-child td{border-bottom:none!important}
   EMAK.views.home.render = async function (root) {
     /* the dashboard re-renders on every visit: drop the previous block first so
        the KPI row can never be duplicated */
-    [].slice.call(document.querySelectorAll('.v7-kpis,.v7-charts')).forEach(function (n) { n.remove(); });
+    [].slice.call(document.querySelectorAll('.v7-kpis,.v7-charts,.pd-hero')).forEach(function (n) { n.remove(); });
     await original.call(this, root);
+    /* v10.0 — one wide hero card above the dashboard: the service promise, the
+       five services, and the two actions people actually take from here. */
+    if (!root.querySelector('.pd-hero')) {
+      root.insertAdjacentHTML('afterbegin',
+        '<section class="pd-hero" aria-label="مركز الدعم الفني">' +
+          '<h2>الدعم الفني والأجهزة في مكان واحد</h2>' +
+          '<p>اطلب حبرًا أو صيانة لطابعتك، أو افتح تذكرة دعم فني، وتابع حالتها حتى الإغلاق — بخطوات واضحة ومتابعة مسجّلة.</p>' +
+          '<div class="pd-hero-chips">' +
+            '<span class="pd-chip">🖨️ حبر وتونر</span>' +
+            '<span class="pd-chip">🧰 درم</span>' +
+            '<span class="pd-chip">🔥 سخان</span>' +
+            '<span class="pd-chip">🛠️ صيانة</span>' +
+            '<span class="pd-chip">💻 دعم فني</span>' +
+          '</div>' +
+          '<div class="pd-hero-cta">' +
+            '<button class="btn btn-hero" data-action="navigate" data-route="it-new">＋ تذكرة جديدة</button>' +
+            '<button class="btn btn-ghost" data-action="navigate" data-route="it-tickets">تذاكري</button>' +
+          '</div>' +
+        '</section>');
+    }
 
     var requests = [], tickets = [], accounts = [], printers = [], assets = [];
     try { requests = await EMAK.API.requests.list(); } catch (e) {}
@@ -10926,7 +11000,7 @@ table tbody tr:last-child td{border-bottom:none!important}
       card('var(--v7-amber)', 'بانتظار الاعتماد', pending, 'لم تُسند بعد', 'clock') +
       card('var(--v7-blue)', 'قيد التنفيذ', working, 'مع الفنيين', 'wrench') +
       card('var(--v7-green)', 'مكتملة', done, 'تم حلها', 'check') +
-      card('#D84639', 'متأخرة', late, 'أكثر من 3 أيام', 'alert') +
+      card('#E5484D', 'متأخرة', late, 'أكثر من 3 أيام', 'alert') +
       card('var(--v7-navy)', 'الأجهزة المسجلة', assets.length || '—', 'سجل الأصول', 'devices') +
       '</div>';
 
@@ -10962,7 +11036,7 @@ table tbody tr:last-child td{border-bottom:none!important}
     var v7c1 = new Chart(document.getElementById('v7Monthly'), {
       type: 'bar',
       data: { labels: months.map(function (m) { return m.label; }),
-        datasets: [{ label: 'تذاكر', data: perMonth, backgroundColor: '#D84639', borderRadius: 5, maxBarThickness: 34 }] },
+        datasets: [{ label: 'تذاكر', data: perMonth, backgroundColor: '#215DEA', borderRadius: 5, maxBarThickness: 34 }] },
       options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } },
         scales: { x: { ticks: { font: font }, grid: { display: false } },
                   y: { ticks: { font: font, precision: 0 }, grid: { color: '#EEF1F5' }, beginAtZero: true } } }
