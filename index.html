@@ -10,7 +10,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v9.101';
+  var BUILD = 'v9.102';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   function check () {
@@ -3006,28 +3006,32 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
     const pdRole = user && user.pdRole;
     const role = user && user.role;
     /* one role kind drives every menu and route decision */
+    /* v9.102 — «technician» and «it» are one role: the account screen writes
+       «technician» for «دعم فني», and it used to land as an employee because every
+       technician power keyed on «it» alone. patch22 makes the Worker agree. */
+    const isTechRole = role === 'it' || role === 'technician' || pdRole === 'it' || pdRole === 'technician';
     const roleKind = (role === 'admin' || pdRole === 'admin') ? 'admin'
-      : (role === 'it' || role === 'technician' || pdRole === 'it') ? 'tech'
+      : isTechRole ? 'tech'
       : 'employee';
     cache = {
       isAdmin: pdRole === 'admin',
-      isIT: pdRole === 'it',
+      isIT: pdRole === 'it' || pdRole === 'technician',
       isHQ: pdRole === 'hq',
       isProject: pdRole === 'project',
       isVendor: pdRole === 'vendor',
-      canCreate: ['admin', 'it', 'hq', 'project'].indexOf(pdRole) !== -1,
+      canCreate: ['admin', 'it', 'technician', 'hq', 'project'].indexOf(pdRole) !== -1,
       canApprove: roleKind === 'admin' || roleKind === 'tech',
-      canWork: ['admin', 'it', 'vendor'].indexOf(pdRole) !== -1,
+      canWork: ['admin', 'it', 'technician', 'vendor'].indexOf(pdRole) !== -1,
       canCreateItTicket: ['user', 'technician', 'admin'].indexOf(role) !== -1,
       canViewAllIt: roleKind !== 'employee',
-      canSeeAllLocations: ['admin', 'it'].indexOf(pdRole) !== -1,
-      canSeeAllRequests: ['admin', 'it'].indexOf(pdRole) !== -1,
+      canSeeAllLocations: ['admin', 'it', 'technician'].indexOf(pdRole) !== -1,
+      canSeeAllRequests: ['admin', 'it', 'technician'].indexOf(pdRole) !== -1,
       canManageAccounts: pdRole === 'admin',
-      canConfirmPrinterType: ['admin', 'it'].indexOf(pdRole) !== -1,
-      canEnterMeter: ['admin', 'it', 'hq', 'project'].indexOf(pdRole) !== -1,
+      canConfirmPrinterType: ['admin', 'it', 'technician'].indexOf(pdRole) !== -1,
+      canEnterMeter: ['admin', 'it', 'technician', 'hq', 'project'].indexOf(pdRole) !== -1,
       // an external service vendor sees machine requests only: never IT tickets
       // and never employee data
-      canUseIt: ['admin', 'it', 'hq', 'project', 'user', 'technician'].indexOf(pdRole) !== -1,
+      canUseIt: ['admin', 'it', 'technician', 'hq', 'project', 'user'].indexOf(pdRole) !== -1,
       /* role-based navigation */
       roleKind: roleKind,
       isTech: roleKind === 'tech',
