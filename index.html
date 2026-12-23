@@ -10,7 +10,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v9.104';
+  var BUILD = 'v9.105';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   function check () {
@@ -1683,7 +1683,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       'it.helpSupport':'الدعم الفني: 01200003193 | it.support@kharafi-egypt.com',
       'it.helpNotes':'الحد الأقصى: تذكرة واحدة يومياً — الرد خلال 24 ساعة',
       'it.phoneInvalid':'رقم الهاتف غير صحيح (11 رقم يبدأ بـ 01)',
-      'it.attachHelp':'الحد الأقصى 25 ميجابايت لكل ملف — صور أو PDF',
+      'it.attachHelp':'الحد الأقصى 10 ميجابايت لكل ملف — صور أو PDF',
       'it.technician':'الفني المسؤول','it.problem':'المشكلة','it.status':'الحالة','tk.last7':'آخر 7 أيام','tk.last30':'آخر 30 يوم','it.unassigned':'غير مُسند','it.requestDateTime':'تاريخ ووقت التذكرة',
       'it.dailyLeft':'المتبقي اليوم: {n} تذكرة',
       'it.dailyUsed':'تم استهلاك تذكرة اليوم',
@@ -1855,7 +1855,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       'it.helpSupport':'IT Support: 01200003193 | it.support@kharafi-egypt.com',
       'it.helpNotes':'Max: One ticket per day — Response within 24 hours',
       'it.phoneInvalid':'Invalid phone number (11 digits starting with 01)',
-      'it.attachHelp':'Max 25 MB per file — images or PDF',
+      'it.attachHelp':'Max 10 MB per file — images or PDF',
       'it.technician':'Assigned technician','it.problem':'Problem','it.status':'Status','tk.last7':'Last 7 days','tk.last30':'Last 30 days','it.unassigned':'Unassigned','it.requestDateTime':'Request date & time',
       'it.dailyLeft':'Remaining today: {n}','it.dailyUsed':'Today\'s ticket already used',
 
@@ -4061,7 +4061,10 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
     'my-devices': { title:'nav.myDevices',  section:'nav.section.main',  view:'myDevices',  perm:() => !(Permissions.isVendor && Permissions.isVendor()) },
     'it-tickets': { title:'nav.itTickets',  section:'nav.section.it',    view:'itTickets',  perm:() => Permissions.canUseIt() },
     'it-new':     { title:'nav.itNew',      section:'nav.section.it',    view:'itNew',      perm:() => Permissions.canUseIt() && Permissions.canCreateItTicket() },
-    'it-chat':    { title:'nav.chat',       section:'nav.section.it',    view:'itChat',     perm:() => !(Permissions.isVendor && Permissions.isVendor()) },
+    /* v9.105 - hidden: the chat wrote to browser storage only, so no message
+       ever reached another person. A screen that looks like a chat and delivers
+       nothing is worse than no screen; it comes back when it has a real list. */
+    'it-chat':    { title:'nav.chat',       section:'nav.section.it',    view:'itChat',     perm:() => false },
     'it-iso':     { title:'nav.iso',        section:'nav.section.it',    view:'itIso',      perm:() => Permissions.canUseIso() },
     'it-sla':     { title:'nav.sla',        section:'nav.section.it',    view:'itSla',      perm:() => Permissions.canUseIso() },
     'it-solutions': { title:'nav.solutions', section:'nav.section.it',  view:'itSolutions', perm:() => Permissions.canUseIt() },
@@ -5272,7 +5275,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
           '<input type="file" id="tkFormPhoto" accept="image/*,application/pdf" style="display:none">' +
           /* v9.95c — a reader who cannot work a ticket is not offered the upload. The
              Worker refuses it too, so this is the first line, not the only one.
-             v9.104 — the ticket's own requester may attach: the Worker has always
+             v9.105 — the ticket's own requester may attach: the Worker has always
              allowed it, but the screen hid the control, so the employee who raises
              the ticket could not attach the signed form at all. */
           (canAttachToTicket(ticket)
@@ -5300,7 +5303,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
     loadTicketTrail(ticket);
   }
 
-  /* v9.104 — who may attach to a ticket: staff who work tickets, and the ticket's
+  /* v9.105 — who may attach to a ticket: staff who work tickets, and the ticket's
      own requester, exactly the rule the Worker applies. */
   function canAttachToTicket (ticket) {
     if (Permissions.canWorkOnTicket()) return true;
@@ -5337,6 +5340,32 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
     } catch (e) { box.innerHTML = '<span style="opacity:.7">تعذر تحميل الملفات.</span>'; }
   }
 
+  /* v9.105 — an employee has no ticket screen, so the signed-form attachment had
+     nowhere to live for the person who raises the ticket. This opens only that
+     ticket's files: no internal notes, no staff controls. */
+  async function openTicketFiles (ticketId) {
+    var list = await EMAK.API.tickets.list();
+    var ticket = (list || []).find(function (x) { return String(x.id) === String(ticketId); });
+    if (!ticket) { EMAK.Toast.error('تعذر فتح التذكرة.'); return; }
+    if (!canAttachToTicket(ticket)) { EMAK.Toast.error('هذه التذكرة ليست لك.'); return; }
+    EMAK.Modal.open(
+      '<div class="modal-header"><span class="modal-title">📎 ملفات التذكرة رقم ' + escapeHtml(String(ticket.id)) + '</span>' +
+        '<button class="icon-btn" data-action="closeModal" aria-label="إغلاق">✕</button></div>' +
+      '<div class="modal-body">' +
+        '<p style="margin:0 0 10px;opacity:.8;font-size:.9rem">' + escapeHtml(t('it.attachHelp')) + '</p>' +
+        '<input type="file" id="tkFormPhoto" accept="image/*,application/pdf" style="display:none">' +
+        '<div id="tkFiles" style="font-size:.9rem">… جارٍ التحميل</div>' +
+      '</div>' +
+      '<div class="modal-footer tk-modal-footer"><div class="tk-actions" role="group" aria-label="إجراءات الملفات">' +
+        '<button class="btn btn-primary" data-action="attachFormPhoto" data-id="' + escapeHtml(String(ticket.id)) + '">' +
+          '<span class="tk-ic" aria-hidden="true">📎</span><span class="tk-lb">إرفاق الملف الموقّع</span></button>' +
+        '<button class="btn btn-secondary" data-action="closeModal">' + escapeHtml(t('common.close')) + '</button>' +
+      '</div></div>',
+      { size: 'md' }
+    );
+    setTimeout(function () { loadTicketFiles(ticket.id); }, 120);
+  }
+
   function toggleTicketFiles (ticketId) {
     var band = qs('#tkFilesBand');
     if (!band) return;
@@ -5371,10 +5400,10 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
     input.onchange = function () {
       var f = input.files && input.files[0];
       if (!f) return;
-      /* v9.79 - a signed page can be a photo or a scanned PDF, and a phone photo
-         of it is often 3-6 MB. The server takes both up to 25 MB now. */
+      /* v9.105 - he set the ceiling at 10 MB; the Worker checks the same number,
+         so the page refuses first with the same figure in Arabic. */
       if (!/^(image\/|application\/pdf)/i.test(f.type)) { EMAK.Toast.error('يجب أن يكون الملف صورة أو ملف PDF.'); return; }
-      if (f.size > 25 * 1024 * 1024) { EMAK.Toast.error('حجم الملف يتجاوز 25 ميجابايت. يُرجى اختيار ملف أصغر.'); return; }
+      if (f.size > 10 * 1024 * 1024) { EMAK.Toast.error('حجم الملف يتجاوز 10 ميجابايت. يُرجى اختيار ملف أصغر.'); return; }
       var reader = new FileReader();
       reader.onload = async function () {
         var b64 = String(reader.result || '').split(',')[1] || '';
@@ -6191,6 +6220,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
   EMAK.views.itIso = { render: renderIso };
 
   EMAK.itActions = {
+    openTicketFiles: openTicketFiles,
     openTicketDetails: openTicketDetails,
     saveTicketUpdate: saveTicketUpdate,
     toggleEmployeeFields: toggleEmployeeFields,
@@ -7140,7 +7170,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
   const ROLES = ['admin', 'it', 'hq', 'project', 'vendor', 'user', 'technician', 'consult'];
   const SCOPES = ['all', 'hq', 'project', 'vendor'];
 
-  /* v9.104 — every write to the accounts list answers with the list itself, so the
+  /* v9.105 — every write to the accounts list answers with the list itself, so the
      screen never re-reads a lagging list and never shows a stale one. */
   var accAuthoritative = { ts: 0, rows: null };
   function accFromServerRows (rows) {
@@ -7259,7 +7289,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       return table;
     }
     var accTable = mountAccountsTable(accounts);
-    /* v9.104 — a created account is written on the server at once, but the list
+    /* v9.105 — a created account is written on the server at once, but the list
        endpoint answers from a short-lived cache, so the new row did not appear
        until a minute later and the screen looked as if nothing had happened.
        The row is now added to the table the moment the server confirms it. */
@@ -8709,6 +8739,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
     openPrinterCard: el => EMAK.printerActions.openCard(el.getAttribute('data-id')),
     saveMeterReading: el => EMAK.printerActions.saveMeter(el.getAttribute('data-id')),
     openVendorRequest: el => EMAK.suppliesActions.openVendorRequest(el.getAttribute('data-id')),
+    openTicketFiles: el => EMAK.itActions.openTicketFiles(el.getAttribute('data-id')),
     vendorSetStatus: el => EMAK.suppliesActions.vendorSetStatus(el.getAttribute('data-id'), el.getAttribute('data-status')),
     vendorAddNote: el => EMAK.suppliesActions.vendorAddNote(el.getAttribute('data-id')),
     filterPrinters: () => EMAK.views.printers.filter(),
@@ -8866,13 +8897,25 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
 
   function setupOfflineDetection () {
     const banner = qs('#offlineBanner');
-    const update = function (online) {
+    let warned = false;
+    const paint = function (online) {
       if (banner) banner.classList.toggle('show', !online);
-      if (!online) EMAK.Toast.warning(t('msg.offline'));
+      if (!online && !warned) { warned = true; EMAK.Toast.warning(t('msg.offline')); }
+      if (online) warned = false;
     };
-    window.addEventListener('online', function () { update(true); EMAK.Toast.success(t('msg.online')); });
-    window.addEventListener('offline', function () { update(false); });
-    update(navigator.onLine !== false);
+    /* v9.105 — navigator.onLine reports "offline" in some sessions while every
+       request still succeeds, and the banner then told the user the system was
+       running locally when it was not. The banner is painted only after a real
+       request has failed. */
+    const probe = function () {
+      var url = String(window.EMAK_API || '').replace(/\/+$/, '') + '/version';
+      fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}', cache: 'no-store' })
+        .then(function () { paint(true); })
+        .catch(function () { paint(false); });
+    };
+    window.addEventListener('online', function () { paint(true); EMAK.Toast.success(t('msg.online')); });
+    window.addEventListener('offline', function () { probe(); });
+    if (navigator.onLine === false) probe();
   }
 
   function setupShortcuts () {
@@ -11503,7 +11546,8 @@ table tbody tr:last-child td{border-bottom:none!important}
             : '') +
           (isVendor ? vendorChip(r.serverStatus, r.status) : esc(rowStatus(r) || '')) + '</td>' +
         '<td>' + esc(fmtDate(r.createdAt)) + '</td>' +
-        (isVendor ? '<td data-col="updated">' + esc(lastTouched(r) ? fmtDate(lastTouched(r)) : '—') + '</td>' : '') +
+        (isVendor ? '<td data-col="updated">' + esc(lastTouched(r) ? fmtDate(lastTouched(r)) : '—') + '</td>'
+                  : '<td><button class="btn btn-sm btn-secondary" data-action="openTicketFiles" data-id="' + esc(r.id) + '" title="ملفات التذكرة" aria-label="ملفات التذكرة">📎</button></td>') +
         '</tr>';
     }).join('');
     root.innerHTML =
@@ -11517,7 +11561,7 @@ table tbody tr:last-child td{border-bottom:none!important}
         '</div>' +
         '<div class="card-body">' +
           (rows.length
-            ? '<div style="overflow:auto"><table class="table"><thead><tr><th>#</th>' + (isVendor ? '' : '<th>الموظف</th>') + '<th>نوع الطلب</th><th>الطابعة</th><th>الموقع</th><th>الحالة</th><th>التاريخ</th>' + (isVendor ? '<th>آخر تحديث</th>' : '') + '</tr></thead><tbody>' + body + '</tbody></table></div>'
+            ? '<div style="overflow:auto"><table class="table"><thead><tr><th>#</th>' + (isVendor ? '' : '<th>الموظف</th>') + '<th>نوع الطلب</th><th>الطابعة</th><th>الموقع</th><th>الحالة</th><th>التاريخ</th>' + (isVendor ? '<th>آخر تحديث</th>' : '<th>الملفات</th>') + '</tr></thead><tbody>' + body + '</tbody></table></div>'
             : '<div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">' + illustration() +
               '<div><strong>لا توجد طلبات طباعة حتى الآن.</strong><br><span style="opacity:.75">اطلب حبر أو درم أو سخان أو صيانة من «طلب طباعة جديد».</span></div></div>') +
         '</div>' +
