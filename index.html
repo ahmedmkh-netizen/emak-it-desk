@@ -10,7 +10,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v11.41';
+  var BUILD = 'v11.42';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   function check () {
@@ -7612,7 +7612,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
   /* v9.83 - «consult» is a real role now: it can be created here and it reads
      everything while writing nothing but a note. */
   const ROLES = ['admin', 'it', 'hq', 'project', 'vendor', 'user', 'technician', 'consult'];
-  const SCOPES = ['all', 'hq', 'project', 'vendor'];
+  const SCOPES = ['', 'all', 'hq', 'project', 'vendor'];
 
   /* v9.105 — every write to the accounts list answers with the list itself, so the
      screen never re-reads a lagging list and never shows a stale one. */
@@ -7797,7 +7797,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
             '<input class="form-control" id="accLocation" value="' + escapeHtml(account ? (account.locationId || '') : '') + '" placeholder="HQ-01 / PRJ-03"></div>' +
           '<div class="form-group"><label for="accScope">' + escapeHtml(t('accounts.scope')) + '</label>' +
             '<select class="form-select" id="accScope">' +
-              SCOPES.map(s => '<option value="' + s + '"' + (account && account.scope === s ? ' selected' : '') + '>' + s + '</option>').join('') +
+              SCOPES.map(s => '<option value="' + s + '"' + (account && account.scope === s ? ' selected' : '') + '>' + (s ? s : escapeHtml(t('role.user'))) + '</option>').join('') +
             '</select></div>' +
           '<button type="submit" class="btn btn-primary btn-block">💾 ' + escapeHtml(t('common.save')) + '</button>' +
         '</form>' +
