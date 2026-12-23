@@ -10,7 +10,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v11.18';
+  var BUILD = 'v11.19';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   function check () {
@@ -13636,6 +13636,8 @@ table tbody tr:last-child td{border-bottom:none!important}
   'use strict';
   if (!EMAK || !EMAK.views) return;
   var esc = EMAK.dom.escapeHtml, P = EMAK.Permissions;
+  /* v11.19 — this block had no `tr`, so its screens threw ReferenceError and the shell showed «حدث خطأ»; the helper is local to the block, never global. */
+  var tr = function (k) { try { return (EMAK.i18n && EMAK.i18n.t) ? EMAK.i18n.t(k) : k; } catch (e) { return k; } };
   function token () { try { return sessionStorage.getItem('emakToken') || localStorage.getItem('emakToken') || ''; } catch (e) { return ''; } }
   function base () { return String(window.EMAK_API || '').replace(/\/+$/, ''); }
   function post (path, body) {
