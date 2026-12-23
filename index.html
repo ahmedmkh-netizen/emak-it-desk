@@ -10,7 +10,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v11.15';
+  var BUILD = 'v11.16';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   function check () {
@@ -1767,6 +1767,15 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
 
       /* ---- home ---- */
       'home.title':'مركز الدعم الفني','home.subtitle':'الدعم الفني والأجهزة في الإدارة والمشروعات',
+      /* v11.16 — the home chrome, so the first screen reads fully in either language */
+      'hero.title':'الدعم الفني والأجهزة',
+      'hero.body':'اطلب حبرًا أو صيانة لطابعتك، أو افتح تذكرة دعم فني، وتابع حالتها حتى الإغلاق — بخطوات واضحة ومتابعة مسجّلة.',
+      'hero.new':'تذكرة جديدة','hero.display':'شاشة العرض','hero.quick':'الخدمات السريعة',
+      'qs.toner':'حبر وتونر','qs.tonerSub':'اطلب حبرًا أو تونرًا لطابعتك',
+      'qs.drum':'درم','qs.drumSub':'استبدال وحدة الدرم',
+      'qs.fuser':'سخان','qs.fuserSub':'استبدال السخان (الفيوزر)',
+      'qs.maint':'صيانة','qs.maintSub':'صيانة دورية أو إصلاح عطل',
+      'qs.support':'دعم فني','qs.supportSub':'مشكلة في الأنظمة أو الأجهزة',
       'home.newReq':'تذكرة جديدة','home.printersBtn':'سجل الأجهزة',
       'home.recentRequests':'آخر 5 طلبات طباعة','home.recentTickets':'آخر 5 تذاكر','home.activity':'آخر الأنشطة',
       'home.chart.title':'توزيع التذاكر حسب النوع',
@@ -1939,6 +1948,14 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
 
       /* ---- home ---- */
       'home.title':'IT Service Desk','home.subtitle':'IT support & devices across HQ and projects',
+      'hero.title':'IT support and devices',
+      'hero.body':'Request toner or a printer repair, open a support ticket, and follow it through to closure — clear steps, a recorded trail.',
+      'hero.new':'New ticket','hero.display':'Task display','hero.quick':'Quick services',
+      'qs.toner':'Toner & ink','qs.tonerSub':'Order toner or ink for your printer',
+      'qs.drum':'Drum unit','qs.drumSub':'Replace the drum unit',
+      'qs.fuser':'Fuser','qs.fuserSub':'Replace the fuser unit',
+      'qs.maint':'Maintenance','qs.maintSub':'Scheduled service or a fault repair',
+      'qs.support':'IT support','qs.supportSub':'A problem with a system or a device',
       'home.newReq':'New Request','home.printersBtn':'Asset Register',
       'home.recentRequests':'Latest 5 Requests','home.recentTickets':'Latest 5 Tickets','home.activity':'Recent Activity',
       'home.chart.title':'Requests by Type',
@@ -11141,6 +11158,10 @@ table tbody tr:last-child td{border-bottom:none!important}
   }
 
   var escHtml = (window.EMAK && EMAK.dom && EMAK.dom.escapeHtml) || function (v) { return String(v == null ? '' : v); };
+  /* v11.16 — this block runs after the i18n module, so the dictionary is in scope */
+  var tr = function (k) {
+    try { return (window.EMAK && EMAK.i18n && EMAK.i18n.t) ? EMAK.i18n.t(k) : k; } catch (e) { return k; }
+  };
   var escapeHtml = escHtml; /* v10.8 — the hero/quick-service blocks below call escapeHtml; alias it in this scope */
   var original = EMAK.views.home.render;
   EMAK.views.home.render = async function (root) {
@@ -11158,23 +11179,26 @@ table tbody tr:last-child td{border-bottom:none!important}
        an inline illustration, the five quick services. */
     if (!root.querySelector('.pd-hero')) {
       var nowD = new Date();
-      var dateLine = nowD.toLocaleDateString('ar-EG', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+      /* v11.16 — one date format per language, and the same underlying date */
+      var langNow = (window.EMAK && EMAK.state && EMAK.state.lang) || 'ar';
+      var dateLine = nowD.toLocaleDateString(langNow === 'en' ? 'en-GB' : 'ar-EG',
+        { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
       var svc = [
-        { ic: '🖨️', t: 'حبر وتونر', s: 'اطلب حبرًا أو تونرًا لطابعتك', tone: 'a' },
-        { ic: '🧰', t: 'درم', s: 'استبدال وحدة الدرم', tone: 'b' },
-        { ic: '🔥', t: 'سخان', s: 'استبدال السخان (الفيوزر)', tone: 'c' },
-        { ic: '🛠️', t: 'صيانة', s: 'صيانة دورية أو إصلاح عطل', tone: 'd' },
-        { ic: '💻', t: 'دعم فني', s: 'مشكلة في الأنظمة أو الأجهزة', tone: 'e' }
+        { ic: '🖨️', t: tr('qs.toner'), s: tr('qs.tonerSub'), tone: 'a' },
+        { ic: '🧰', t: tr('qs.drum'), s: tr('qs.drumSub'), tone: 'b' },
+        { ic: '🔥', t: tr('qs.fuser'), s: tr('qs.fuserSub'), tone: 'c' },
+        { ic: '🛠️', t: tr('qs.maint'), s: tr('qs.maintSub'), tone: 'd' },
+        { ic: '💻', t: tr('qs.support'), s: tr('qs.supportSub'), tone: 'e' }
       ];
       root.insertAdjacentHTML('afterbegin',
-        '<section class="pd-hero" aria-label="مركز الدعم الفني">' +
+        '<section class="pd-hero" aria-label="' + escapeHtml(tr('home.title')) + '">' +
           '<div class="pd-hero-copy">' +
             '<div class="pd-hero-date"><span aria-hidden="true">📅</span> ' + escapeHtml(dateLine) + '</div>' +
-            '<h2>الدعم الفني والأجهزة</h2>' +
-            '<p>اطلب حبرًا أو صيانة لطابعتك، أو افتح تذكرة دعم فني، وتابع حالتها حتى الإغلاق — بخطوات واضحة ومتابعة مسجّلة.</p>' +
+            '<h2>' + escapeHtml(tr('hero.title')) + '</h2>' +
+            '<p>' + escapeHtml(tr('hero.body')) + '</p>' +
             '<div class="pd-hero-cta">' +
-              '<button class="btn btn-hero" data-action="navigate" data-route="it-new">＋ تذكرة جديدة</button>' +
-              '<button class="btn btn-ghost" data-action="navigate" data-route="it-tickets">شاشة العرض</button>' +
+              '<button class="btn btn-hero" data-action="navigate" data-route="it-new">＋ ' + escapeHtml(tr('hero.new')) + '</button>' +
+              '<button class="btn btn-ghost" data-action="navigate" data-route="it-tickets">' + escapeHtml(tr('hero.display')) + '</button>' +
             '</div>' +
           '</div>' +
           '<div class="pd-hero-art" aria-hidden="true">' +
@@ -11197,8 +11221,8 @@ table tbody tr:last-child td{border-bottom:none!important}
             '</svg>' +
           '</div>' +
         '</section>' +
-        '<section class="pd-quick" aria-label="الخدمات السريعة">' +
-          '<div class="pd-quick-head"><h3>الخدمات السريعة</h3></div>' +
+        '<section class="pd-quick" aria-label="' + escapeHtml(tr('hero.quick')) + '">' +
+          '<div class="pd-quick-head"><h3>' + escapeHtml(tr('hero.quick')) + '</h3></div>' +
           '<div class="pd-quick-grid">' +
             svc.map(function (x) {
               return '<button class="pd-qcard" data-action="navigate" data-route="it-new">' +
