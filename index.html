@@ -10,7 +10,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v11.42';
+  var BUILD = 'v11.43';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   function check () {
@@ -1443,8 +1443,8 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
    *  demo driver and a real HTTP backend (see assets/js/core/api.js). */
   const CONFIG = {
     version: '3.1.0',
-    apiMode: 'local',            // 'local' | 'http'
-    apiBaseUrl: '',              // e.g. 'https://portal.emak.local/api' once server.js exists
+    apiMode: 'http',             // 'local' | 'http'
+    apiBaseUrl: 'https://broken-snowflake-1d26.ahmedmkh.workers.dev',   // the live Worker
     apiTimeoutMs: 15000,
     apiRetries: 2,
     sessionTtlHours: 12,
