@@ -10,7 +10,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v10.8';
+  var BUILD = 'v10.9';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   function check () {
@@ -13242,10 +13242,12 @@ table tbody tr:last-child td{border-bottom:none!important}
       });
       var withRead = 0, without = 0, max = 0;
       var rows = printers.map(function (p) {
-        var code = String(p.field_1 || p.Title || '');
+        var code = String(p.code || p.title || p.id || '');
         var rec = byPrinter[code] || null;
+        /* the machines list already carries the last meter reading: meter + lastRead */
+        if (p.meter !== null && p.meter !== undefined && p.meter !== '') rec = { v: Number(p.meter) || 0, at: p.lastRead || '' };
         if (rec) { withRead++; if (rec.v > max) max = rec.v; } else without++;
-        return { code: code, title: p.Title || '', model: p.field_2 || p.field_4 || '', rec: rec };
+        return { code: code, title: p.title || '', model: p.model || p.brand || '', rec: rec };
       });
       var kpis = kpi(printers.length, 'عدد الطابعات', '🖨️', 'a') + kpi(withRead, 'مسجّلة القراءة', '✅', 'b') +
                  kpi(without, 'بلا قراءة', '⚠️', 'c') + kpi(max || '—', 'أعلى قراءة', '📈', 'e');
