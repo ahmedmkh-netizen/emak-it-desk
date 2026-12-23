@@ -10,7 +10,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v11.11';
+  var BUILD = 'v11.12';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   function check () {
@@ -13280,7 +13280,10 @@ table tbody tr:last-child td{border-bottom:none!important}
     btn.addEventListener('click', async function () {
       var err = document.getElementById('tfErr');
       var fail = function (msg) {
-        if (err) { err.textContent = msg; err.classList.add('show'); }
+        if (!err) return;
+        err.textContent = msg;
+        err.classList.add('show');
+        try { err.scrollIntoView({ block: 'center' }); } catch (e) {}
       };
       if (err) { err.textContent = ''; err.classList.remove('show'); }
       var g = function (id) { var el = document.getElementById(id); return el ? String(el.value || '') : ''; };
