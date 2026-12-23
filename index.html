@@ -10,7 +10,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v9.94';
+  var BUILD = 'v9.95';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   function check () {
@@ -4251,7 +4251,11 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
     vendor:   [['mine'], ['profile']],
     tech:     [['home'], ['it-tickets', 'machines'], ['locations', 'approvals'], ['profile']],
     manager:  [['home'], ['it-tickets', 'machines'], ['locations', 'approvals'],
-               ['accounts', 'settings', 'audit'], ['profile']]
+               ['accounts', 'settings', 'audit'], ['profile']],
+    /* v9.95 — «مستشار»: the dashboard, every ticket and the approvals queue as read
+       screens, plus his own details. He had been falling through to the employee
+       menu, so the account that was handed over saw none of it. */
+    consult:  [['home'], ['it-tickets'], ['approvals'], ['profile']]
   };
 
   const LABEL = {
@@ -4275,7 +4279,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
   function roleKey () {
     const k = kind();
     if (EMAK.Permissions.isVendor && EMAK.Permissions.isVendor()) return 'vendor';
-    return k === 'admin' ? 'manager' : (k === 'tech' ? 'tech' : 'employee');
+    return k === 'admin' ? 'manager' : (k === 'tech' ? 'tech' : (k === 'consult' ? 'consult' : 'employee'));
   }
 
   /** the same predicate the router uses, so an item is never shown and then refused */
@@ -5243,7 +5247,11 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       '<div class="modal-footer tk-modal-footer">' +
         '<div class="tk-actions" role="group" aria-label="إجراءات التذكرة">' +
           '<input type="file" id="tkFormPhoto" accept="image/*,application/pdf" style="display:none">' +
-          '<button class="btn btn-primary" data-action="attachFormPhoto" data-id="' + escapeHtml(ticket.id) + '"><span class="tk-ic" aria-hidden="true">📎</span><span class="tk-lb">إرفاق الملف الموقّع</span></button>' +
+          /* v9.95c — a reader who cannot work a ticket is not offered the upload. The
+             Worker refuses it too, so this is the first line, not the only one. */
+          (Permissions.canWorkOnTicket()
+            ? '<button class="btn btn-primary" data-action="attachFormPhoto" data-id="' + escapeHtml(ticket.id) + '"><span class="tk-ic" aria-hidden="true">📎</span><span class="tk-lb">إرفاق الملف الموقّع</span></button>'
+            : '') +
           '<button class="btn btn-secondary" data-action="toggleTicketFiles" data-id="' + escapeHtml(ticket.id) + '"><span class="tk-ic" aria-hidden="true">🗂</span><span class="tk-lb">الملفات المرفقة</span><span class="tk-badge" id="tkFilesBadge" hidden>0</span></button>' +
           (Permissions.canUseIso()
             ? '<button class="btn btn-secondary" data-action="printItTicket" data-id="' + escapeHtml(ticket.id) + '"><span class="tk-ic" aria-hidden="true">🖨️</span><span class="tk-lb">' + escapeHtml('طباعة الفورم') + '</span></button>'
@@ -7144,7 +7152,11 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       if (!q) return true;
       var hay = [a.name, a.username, a.employeeId, a.mobile, a.title].map(accNorm).join(' | ');
       var digits = String(a.mobile || '').replace(/\D/g, '');
-      return hay.indexOf(q) !== -1 || (digits && digits.indexOf(q.replace(/\D/g, '')) !== -1);
+      var qd = q.replace(/\D/g, '');
+      /* v9.95b — an empty digit string matches every number, so a text query was
+         matching every account that has a mobile. Only compare digits when the
+         query actually contains some. */
+      return hay.indexOf(q) !== -1 || (qd !== '' && digits.indexOf(qd) !== -1);
     }
     function mountAccountsTable (rows) {
       var table = EMAK.DataTable.create({
