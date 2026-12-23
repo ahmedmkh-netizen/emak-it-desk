@@ -10,7 +10,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v10.9';
+  var BUILD = 'v11.0';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   function check () {
@@ -1741,7 +1741,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       /* ---- shell / navigation ---- */
       'app.brand.sub':'نظم المعلومات',
       'nav.section.main':'الرئيسية','nav.section.it':'تذاكر الدعم الفني','nav.section.pd':'خدمات الدعم','nav.section.admin':'الإدارة',
-      'nav.home':'لوحة المتابعة','nav.itTickets':'تذاكر IT','nav.itNew':'تذكرة جديدة','nav.chat':'المحادثات','nav.myTasks':'مهامي','nav.board':'عرض بورد','nav.teamSla':'الفريق والمهل','nav.stock':'قطع الغيار والمخزون','nav.printerLife':'استبدال الطابعات','nav.vendors':'الموردون','nav.iso':'نموذج ISO','nav.myDevices':'أجهزتي',
+      'nav.home':'لوحة المتابعة','nav.itTickets':'تذاكر IT','nav.itNew':'تذكرة جديدة','nav.chat':'المحادثات','nav.myTasks':'مهامي','nav.board':'عرض بورد','nav.teamSla':'الفريق والمهل','nav.stock':'قطع الغيار والمخزون','nav.printerLife':'استبدال الطابعات','nav.vendors':'الموردون','nav.alerts':'التنبيهات','nav.iso':'نموذج ISO','nav.myDevices':'أجهزتي',
       'nav.mine':'طلباتي','nav.newReq':'طلب جديد','nav.machines':'الماكينات','nav.profileTab':'بياناتي',
       'nav.teamDash':'لوحة الفريق','nav.locShort':'المواقع',
       'nav.tabMachines':'الماكينات','nav.tabSupport':'الدعم الفني','nav.tabRequests':'الطلبات','nav.tabPrinters':'الطابعات',
@@ -1913,7 +1913,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       /* ---- shell / navigation ---- */
       'app.brand.sub':'IT Department',
       'nav.section.main':'Main','nav.section.it':'IT Support Tickets','nav.section.pd':'Support Services','nav.section.admin':'Administration',
-      'nav.home':'Overview','nav.itTickets':'IT Tickets','nav.itNew':'New Ticket','nav.chat':'Chats','nav.myTasks':'My Tasks','nav.board':'Board View','nav.teamSla':'Team & SLA','nav.stock':'Parts & Stock','nav.printerLife':'Printer Life','nav.vendors':'Vendors','nav.iso':'ISO Form','nav.myDevices':'My Devices',
+      'nav.home':'Overview','nav.itTickets':'IT Tickets','nav.itNew':'New Ticket','nav.chat':'Chats','nav.myTasks':'My Tasks','nav.board':'Board View','nav.teamSla':'Team & SLA','nav.stock':'Parts & Stock','nav.printerLife':'Printer Life','nav.vendors':'Vendors','nav.alerts':'Alerts','nav.iso':'ISO Form','nav.myDevices':'My Devices',
       'nav.mine':'My Requests','nav.newReq':'New Request','nav.machines':'Machines','nav.profileTab':'My Profile',
       'nav.teamDash':'Team Dashboard','nav.locShort':'Sites',
       'nav.tabMachines':'Machines','nav.tabSupport':'IT Support','nav.tabRequests':'Requests','nav.tabPrinters':'Printers',
@@ -4216,6 +4216,8 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
     'stock':      { title:'nav.stock',      section:'nav.section.pd',    view:'stock',      perm:() => EMAK.views && EMAK.views.stock ? EMAK.views.stock.can() : false },
     'printer-life': { title:'nav.printerLife', section:'nav.section.pd', view:'printerLife', perm:() => EMAK.views && EMAK.views.printerLife ? EMAK.views.printerLife.can() : false },
     'vendors':    { title:'nav.vendors',    section:'nav.section.admin', view:'vendors',    perm:() => EMAK.views && EMAK.views.vendors ? EMAK.views.vendors.can() : false },
+    /* v11.0 - التنبيهات: printer threshold alerts, built on real readings only */
+    'alerts':     { title:'nav.alerts',     section:'nav.section.main',  view:'alerts',     perm:() => EMAK.views && EMAK.views.alerts ? EMAK.views.alerts.can() : false },
     'reports':    { title:'nav.reports',    section:'nav.section.admin', view:'reports',    perm:() => Permissions.canUseAdmin() || Permissions.roleKind() === 'consult' },
     'settings':   { title:'nav.settings',   section:'nav.section.admin', view:'settings',   perm:() => Permissions.canUseAdmin() },
     'profile':    { title:'profile.title',  section:null,                view:'profile',    perm:() => true },
@@ -4409,7 +4411,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
     'locations': 'nav.locShort', 'approvals': 'nav.approvals', 'accounts': 'nav.accounts',
     'settings': 'nav.settings', 'audit': 'nav.audit', 'reports': 'nav.reports',
     'my-tasks': 'nav.myTasks', 'board': 'nav.board', 'team-sla': 'nav.teamSla',
-    'stock': 'nav.stock', 'printer-life': 'nav.printerLife', 'vendors': 'nav.vendors'
+    'stock': 'nav.stock', 'printer-life': 'nav.printerLife', 'vendors': 'nav.vendors', 'alerts': 'nav.alerts'
   };
 
   const ICON = {
@@ -7712,6 +7714,14 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
     const settings = await EMAK.API.settings.get();
     const defaults = settings.defaultTechnicians || {};
     const accountsList = await EMAK.API.accounts.list();
+    /* v11.0 — printer replacement thresholds, owned by management */
+    const thrByModel = settings.printerThresholds || {};
+    const thrDefault = settings.printerThresholdDefault || '';
+    let thrModels = [];
+    try {
+      const thrPrinters = await EMAK.API.printers.list();
+      thrModels = Array.from(new Set(thrPrinters.map(p => String(p.model || p.brand || '').trim()).filter(Boolean))).sort();
+    } catch (e) { thrModels = []; }
     const assignTechOptions = '<option value="">' + escapeHtml(t('it.unassigned')) + '</option>' +
       accountsList.filter(a => a.role === 'technician' || a.pdRole === 'it')
         .map(a => '<option value="' + escapeHtml(a.username) + '">' + escapeHtml(a.name) + '</option>').join('');
@@ -7750,6 +7760,15 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
           '</form>' +
           '<div id="assignList" style="margin-top:12px"></div>' +
           '</div>' +
+          '<div class="form-block"><h3>' + escapeHtml(lang === 'ar' ? 'حدود استبدال الطابعات' : 'Printer replacement thresholds') + '</h3>' +
+          '<p style="margin:0 0 12px;font-size:.85rem;opacity:.75">' + escapeHtml(lang === 'ar'
+            ? 'الحد هو عدد الأوراق الذي عند بلوغه يُستبدل الجهاز. يُترك فارغًا («غير محدد») حتى تحدده الإدارة، ولا يُحتسب أي جهاز طبيعيًا أو متجاوزًا قبل ذلك.'
+            : 'The threshold is the page count at which a machine is replaced. Left empty («not set») until management sets it; no machine counts as normal or overdue before that.') + '</p>' +
+          '<div class="form-group" style="max-width:340px"><label for="thrDefault">' + escapeHtml(lang === 'ar' ? 'حد افتراضي لكل الطرازات' : 'Default threshold for every model') + '</label>' +
+            '<input class="form-control" id="thrDefault" inputmode="numeric" autocomplete="off" value="' + escapeHtml(String(thrDefault || '')) + '" placeholder="' + escapeHtml(lang === 'ar' ? 'غير محدد' : 'Not set') + '"></div>' +
+          '<div id="thrList" style="margin:12px 0"></div>' +
+          '<button class="btn btn-primary" id="thrSave">💾 ' + escapeHtml(t('common.save')) + '</button>' +
+          '</div>' +
           '<div class="form-block"><h3>' + escapeHtml(lang === 'ar' ? 'أدوات' : 'Tools') + '</h3>' +
           '<div class="u-row-wrap">' +
             '<button class="btn btn-primary" data-action="exportUnifiedExcel">📊 ' + escapeHtml(t('common.export')) + '</button>' +
@@ -7771,6 +7790,39 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       '</div>';
 
     renderAssignments(defaults, accountsList);
+
+    /* v11.0 — the per-model threshold table and its save */
+    const thrHost = qs('#thrList');
+    if (thrHost) {
+      thrHost.innerHTML = thrModels.length
+        ? '<div class="table-wrap"><table class="data"><thead><tr><th scope="col">' + escapeHtml(lang === 'ar' ? 'الطراز' : 'Model') +
+          '</th><th scope="col">' + escapeHtml(lang === 'ar' ? 'حد الاستبدال (أوراق)' : 'Threshold (pages)') + '</th></tr></thead><tbody>' +
+          thrModels.map(function (m) {
+            const v = thrByModel[m] !== undefined ? thrByModel[m] : (thrByModel[m.toUpperCase()] !== undefined ? thrByModel[m.toUpperCase()] : '');
+            return '<tr><td>' + escapeHtml(m) + '</td><td style="max-width:200px">' +
+              '<input class="form-control" data-thr-model="' + escapeHtml(m) + '" inputmode="numeric" autocomplete="off" value="' + escapeHtml(String(v)) + '" placeholder="' + escapeHtml(lang === 'ar' ? 'غير محدد' : 'Not set') + '"></td></tr>';
+          }).join('') + '</tbody></table></div>'
+        : '<div style="font-size:.85rem;opacity:.6">' + escapeHtml(t('common.noData')) + '</div>';
+    }
+    const thrBtn = qs('#thrSave');
+    if (thrBtn) {
+      thrBtn.addEventListener('click', async function () {
+        const current = await EMAK.API.settings.get();
+        const map = {};
+        [].slice.call(document.querySelectorAll('[data-thr-model]')).forEach(function (inp) {
+          const n = Number(String(inp.value || '').replace(/[,\s]/g, ''));
+          if (n > 0) map[inp.getAttribute('data-thr-model')] = n;
+        });
+        const dEl = qs('#thrDefault');
+        const d = Number(String((dEl && dEl.value) || '').replace(/[,\s]/g, ''));
+        await EMAK.API.settings.save(Object.assign({}, current, {
+          printerThresholds: map,
+          printerThresholdDefault: d > 0 ? d : 0
+        }));
+        EMAK.Toast.success(t('msg.saved'));
+        await EMAK.Router.handle();
+      });
+    }
 
     const form = qs('#assignForm');
     if (form) {
@@ -13227,40 +13279,220 @@ table tbody tr:last-child td{border-bottom:none!important}
     }
   };
 
+  /* v11.0 — reading, history and threshold state for a printer. One place, used
+     by both «استبدال الطابعات» and «التنبيهات», so the two screens can never
+     disagree. Nothing is invented: a printer with no reading stays «بلا قراءة»,
+     and a reading with no threshold set by management stays «غير محدد». */
+  function printerThresholdFor (settings, model) {
+    var byModel = (settings && settings.printerThresholds) || {};
+    var key = String(model || '').trim();
+    var v = byModel[key] !== undefined ? byModel[key] : byModel[key.toUpperCase()];
+    var n = Number(v);
+    if (n > 0) return n;
+    var d = Number(settings && settings.printerThresholdDefault);
+    return d > 0 ? d : 0;
+  }
+
+  function printerLatestRead (meterMap, p) {
+    var arr = (meterMap && (meterMap[String(p.id)] || meterMap[String(p.code)])) || [];
+    if (!arr.length) return null;
+    var last = arr[arr.length - 1];
+    var v = Number(last.value !== undefined ? last.value : last.Value);
+    return {
+      value: isNaN(v) ? 0 : v,
+      at: last.at || last.At || '',
+      by: last.by || last.By || '',
+      count: arr.length,
+      all: arr
+    };
+  }
+
+  function printerState (read, threshold) {
+    if (!read) return { key: 'none', label: 'بلا قراءة', cls: 'medium', margin: null };
+    if (!threshold) return { key: 'unset', label: 'غير محدد', cls: 'low', margin: null };
+    var margin = threshold - read.value;
+    if (margin < 0) return { key: 'over', label: 'تجاوز الحد', cls: 'urgent', margin: margin };
+    if (margin <= Math.round(threshold * 0.1)) return { key: 'near', label: 'قرب الاستبدال', cls: 'medium', margin: margin };
+    return { key: 'ok', label: 'طبيعي', cls: 'low', margin: margin };
+  }
+
+  function printerRows (printers, meterMap, settings) {
+    return (printers || []).map(function (p) {
+      var model = p.model || p.brand || '';
+      var threshold = printerThresholdFor(settings, model);
+      var read = printerLatestRead(meterMap, p);
+      return {
+        p: p,
+        code: String(p.code || p.title || p.id || ''),
+        model: model,
+        threshold: threshold,
+        read: read,
+        state: printerState(read, threshold)
+      };
+    });
+  }
+
+  function fmtReadAt (v) {
+    if (!v) return '—';
+    var s = String(v);
+    return s.length >= 10 ? s.slice(0, 10) : s;
+  }
+
+  function openReadModal (root, row) {
+    if (!row) return;
+    var today = new Date().toISOString().slice(0, 10);
+    EMAK.Modal.open(
+      '<div class="modal-header accent-info"><span class="modal-title">تسجيل قراءة العداد</span>' +
+        '<button class="icon-btn" data-action="closeModal" aria-label="إغلاق">✕</button></div>' +
+      '<div class="modal-body">' +
+        '<p style="margin:0 0 14px;font-size:.9rem">' + esc(row.code) + ' — ' + esc(row.model || '—') + '</p>' +
+        '<div class="form-group"><label for="plVal" class="required">قراءة العداد</label>' +
+          '<input class="form-control" id="plVal" inputmode="numeric" autocomplete="off" placeholder="مثال: 125400"></div>' +
+        '<div class="form-group"><label for="plDate">تاريخ القراءة</label>' +
+          '<input class="form-control" id="plDate" type="date" value="' + today + '"></div>' +
+        '<div class="field-error" id="plErr" role="alert"></div>' +
+        '<p style="margin:6px 0 0;font-size:.78rem;color:var(--pd-muted)">تُسجَّل القراءة باسم من أدخلها، وتبقى في سجل الجهاز.</p>' +
+      '</div>' +
+      '<div class="modal-footer">' +
+        '<button class="btn btn-secondary" data-action="closeModal">إلغاء</button>' +
+        '<button class="btn btn-primary" id="plSave">حفظ القراءة</button>' +
+      '</div>',
+      { focus: '#plVal' }
+    );
+    var btn = document.getElementById('plSave');
+    if (!btn) return;
+    btn.addEventListener('click', async function () {
+      var valEl = document.getElementById('plVal');
+      var dateEl = document.getElementById('plDate');
+      var err = document.getElementById('plErr');
+      var raw = String((valEl && valEl.value) || '').replace(/[,\s]/g, '').trim();
+      var day = String((dateEl && dateEl.value) || '').trim();
+      function fail (msg) {
+        if (err) { err.textContent = msg; err.classList.add('show'); }
+        if (valEl) { valEl.classList.add('error'); valEl.focus(); }
+      }
+      if (!/^\d+$/.test(raw) || Number(raw) <= 0) return fail('أدخل قراءة رقمية أكبر من صفر.');
+      btn.disabled = true;
+      try {
+        await EMAK.API.printers.saveMeter(row.p.id, Number(raw), day || undefined);
+        EMAK.Modal.close();
+        EMAK.Toast.success('تم تسجيل القراءة');
+        await printerLife.render(root);
+      } catch (e) {
+        btn.disabled = false;
+        if (e && e.code === 'conflict') fail('القراءة مقفلة بعد الاعتماد ولا تُعدَّل.');
+        else fail('تعذّر حفظ القراءة، حاول مرة أخرى.');
+      }
+    });
+  }
+
+  function openHistoryModal (row) {
+    if (!row || !row.read) return;
+    var all = row.read.all.slice().reverse();
+    EMAK.Modal.open(
+      '<div class="modal-header accent-info"><span class="modal-title">سجل قراءات العداد</span>' +
+        '<button class="icon-btn" data-action="closeModal" aria-label="إغلاق">✕</button></div>' +
+      '<div class="modal-body">' +
+        '<p style="margin:0 0 12px;font-size:.9rem">' + esc(row.code) + ' — ' + esc(row.model || '—') + '</p>' +
+        '<div style="overflow:auto"><table class="table"><thead><tr><th>القراءة</th><th>التاريخ</th><th>سجّلها</th></tr></thead><tbody>' +
+        all.map(function (r) {
+          var v = Number(r.value !== undefined ? r.value : r.Value);
+          return '<tr><td>' + (isNaN(v) ? '—' : v) + '</td><td>' + esc(fmtReadAt(r.at || r.At)) + '</td><td>' + esc(r.by || r.By || '—') + '</td></tr>';
+        }).join('') +
+        '</tbody></table></div>' +
+      '</div>' +
+      '<div class="modal-footer"><button class="btn btn-secondary" data-action="closeModal">إغلاق</button></div>',
+      { focus: '.modal-footer .btn' }
+    );
+  }
+
   var printerLife = {
     can: function () { return !!(P.canWorkOnTicket && P.canWorkOnTicket()) || !!(P.isHQ && P.isHQ()); },
     render: async function (root) {
       var printers = await EMAK.API.printers.list();
-      var readsRes = await list('meterReads');
-      var reads = readsRes.rows || [];
-      var byPrinter = {};
-      reads.forEach(function (r) {
-        var key = String(r.PrinterId || r.Printer || '');
-        var v = Number(r.Reading || r.Value || 0);
-        if (!key) return;
-        if (!byPrinter[key] || v > byPrinter[key].v) byPrinter[key] = { v: v, at: r.At || r.Created || '' };
-      });
-      var withRead = 0, without = 0, max = 0;
-      var rows = printers.map(function (p) {
-        var code = String(p.code || p.title || p.id || '');
-        var rec = byPrinter[code] || null;
-        /* the machines list already carries the last meter reading: meter + lastRead */
-        if (p.meter !== null && p.meter !== undefined && p.meter !== '') rec = { v: Number(p.meter) || 0, at: p.lastRead || '' };
-        if (rec) { withRead++; if (rec.v > max) max = rec.v; } else without++;
-        return { code: code, title: p.title || '', model: p.model || p.brand || '', rec: rec };
-      });
-      var kpis = kpi(printers.length, 'عدد الطابعات', '🖨️', 'a') + kpi(withRead, 'مسجّلة القراءة', '✅', 'b') +
-                 kpi(without, 'بلا قراءة', '⚠️', 'c') + kpi(max || '—', 'أعلى قراءة', '📈', 'e');
+      var meterMap = {};
+      try { meterMap = (await EMAK.API.printers.meterReads()) || {}; } catch (e) { meterMap = {}; }
+      var settings = {};
+      try { settings = (await EMAK.API.settings.get()) || {}; } catch (e) { settings = {}; }
+
+      var rows = printerRows(printers, meterMap, settings);
+      var counts = { none: 0, unset: 0, ok: 0, near: 0, over: 0 };
+      rows.forEach(function (r) { counts[r.state.key] = (counts[r.state.key] || 0) + 1; });
+      var canWrite = !!(P.canEnterMeter && P.canEnterMeter());
+
+      var kpis = kpi(rows.length, 'عدد الطابعات', '🖨️', 'a') +
+                 kpi(counts.none, 'بلا قراءة', '⚠️', 'c') +
+                 kpi(counts.near, 'قرب الاستبدال', '⏳', 'd') +
+                 kpi(counts.over, 'تجاوز الحد', '🚨', 'e');
+
       var body = rows.length
-        ? '<div style="overflow:auto"><table class="table"><thead><tr><th>الماكينة</th><th>الطراز</th><th>آخر قراءة</th><th>تاريخ القراءة</th><th>الحالة</th></tr></thead><tbody>' +
-          rows.slice(0, 200).map(function (r) {
+        ? '<div style="overflow:auto"><table class="table"><thead><tr>' +
+            '<th>الماكينة</th><th>الطراز</th><th>آخر قراءة</th><th>تاريخ القراءة</th>' +
+            '<th>حد الاستبدال</th><th>المتبقي</th><th>الحالة</th>' + (canWrite ? '<th>إجراء</th>' : '') +
+          '</tr></thead><tbody>' +
+          rows.slice(0, 300).map(function (r) {
+            var acts = canWrite
+              ? '<td style="white-space:nowrap"><button class="btn btn-sm btn-secondary" data-pl-read="' + esc(String(r.p.id)) + '">تسجيل قراءة</button>' +
+                (r.read && r.read.count > 1 ? ' <button class="btn btn-sm btn-secondary" data-pl-hist="' + esc(String(r.p.id)) + '">السجل</button>' : '') + '</td>'
+              : '';
             return '<tr><td>' + esc(r.code) + '</td><td>' + esc(r.model || '—') + '</td>' +
-              '<td>' + (r.rec ? r.rec.v : '—') + '</td><td>' + esc(r.rec ? String(r.rec.at).slice(0, 10) : '—') + '</td>' +
-              '<td><span class="pd-pri pd-pri-' + (r.rec ? 'low' : 'medium') + '">' + (r.rec ? 'مسجّلة' : 'بلا قراءة') + '</span></td></tr>';
+              '<td>' + (r.read ? r.read.value : '—') + '</td>' +
+              '<td>' + esc(r.read ? fmtReadAt(r.read.at) : '—') + '</td>' +
+              '<td>' + (r.threshold ? r.threshold : 'غير محدد') + '</td>' +
+              '<td>' + (r.state.margin === null ? '—' : r.state.margin) + '</td>' +
+              '<td><span class="pd-pri pd-pri-' + r.state.cls + '">' + r.state.label + '</span></td>' + acts + '</tr>';
           }).join('') + '</tbody></table></div>' +
-          '<p style="margin:10px 0 0;color:var(--pd-muted);font-size:13px">حد الاستبدال لكل ماكينة يُحدَّد بقرار من الإدارة؛ الشاشة تعرض القراءات المسجّلة ولا تفترض حدًا من عندها.</p>'
+          '<p style="margin:10px 0 0;color:var(--pd-muted);font-size:13px">' +
+            'القراءات تُسجَّل تدريجيًا عند وصولها، ولكل جهاز سجل كامل بمن سجّلها وتاريخها. ' +
+            'وحد الاستبدال تحدده الإدارة لكل طراز من الإعدادات؛ وما لم يُحدَّد يظهر «غير محدد»، ولا يُحتسب الجهاز طبيعيًا ولا متجاوزًا قبل ذلك.' +
+          '</p>'
         : emptyBox('🖨️', 'لا توجد طابعات مسجّلة', 'تُضاف الطابعات من سجل الأجهزة.');
+
       root.innerHTML = shell('استبدال الطابعات', kpis, body);
+      if (!canWrite) return;
+
+      var byId = {};
+      rows.forEach(function (r) { byId[String(r.p.id)] = r; });
+      [].slice.call(root.querySelectorAll('[data-pl-read]')).forEach(function (b) {
+        b.addEventListener('click', function () { openReadModal(root, byId[b.getAttribute('data-pl-read')]); });
+      });
+      [].slice.call(root.querySelectorAll('[data-pl-hist]')).forEach(function (b) {
+        b.addEventListener('click', function () { openHistoryModal(byId[b.getAttribute('data-pl-hist')]); });
+      });
+    }
+  };
+
+  var alerts = {
+    can: function () { return !!(P.canWorkOnTicket && P.canWorkOnTicket()) || !!(P.isHQ && P.isHQ()); },
+    render: async function (root) {
+      var printers = await EMAK.API.printers.list();
+      var meterMap = {};
+      try { meterMap = (await EMAK.API.printers.meterReads()) || {}; } catch (e) { meterMap = {}; }
+      var settings = {};
+      try { settings = (await EMAK.API.settings.get()) || {}; } catch (e) { settings = {}; }
+
+      var all = printerRows(printers, meterMap, settings);
+      var rows = all.filter(function (r) { return r.state.key === 'over' || r.state.key === 'near'; });
+      var over = rows.filter(function (r) { return r.state.key === 'over'; }).length;
+
+      var kpis = kpi(rows.length, 'تنبيهات الطابعات', '🔔', 'a') +
+                 kpi(over, 'تجاوز الحد', '🚨', 'e') +
+                 kpi(rows.length - over, 'قرب الاستبدال', '⏳', 'd');
+
+      var body = rows.length
+        ? '<div style="overflow:auto"><table class="table"><thead><tr>' +
+            '<th>الماكينة</th><th>الطراز</th><th>آخر قراءة</th><th>تاريخ القراءة</th><th>حد الاستبدال</th><th>المتبقي</th><th>الحالة</th>' +
+          '</tr></thead><tbody>' +
+          rows.map(function (r) {
+            return '<tr><td>' + esc(r.code) + '</td><td>' + esc(r.model || '—') + '</td>' +
+              '<td>' + r.read.value + '</td><td>' + esc(fmtReadAt(r.read.at)) + '</td>' +
+              '<td>' + r.threshold + '</td><td>' + r.state.margin + '</td>' +
+              '<td><span class="pd-pri pd-pri-' + r.state.cls + '">' + r.state.label + '</span></td></tr>';
+          }).join('') + '</tbody></table></div>' +
+          '<p style="margin:10px 0 0;color:var(--pd-muted);font-size:13px">التنبيهات مبنية على القراءات المسجّلة فعلًا وحدود الاستبدال المعتمدة من الإدارة؛ لا تُطلق تنبيهًا على جهاز بلا قراءة أو بلا حد.</p>'
+        : emptyBox('🔔', 'لا توجد تنبيهات', 'تظهر هنا الطابعات التي تقترب من حد الاستبدال أو تتجاوزه، بمجرد تسجيل قراءاتها وتحديد الحد.');
+
+      root.innerHTML = shell('التنبيهات', kpis, body, 'ما يحتاج انتباهًا الآن، من القراءات المسجّلة.');
     }
   };
 
@@ -13295,6 +13527,7 @@ table tbody tr:last-child td{border-bottom:none!important}
   EMAK.views.stock = stock;
   EMAK.views.printerLife = printerLife;
   EMAK.views.vendors = vendors;
+  EMAK.views.alerts = alerts;
 })(window.EMAK = window.EMAK || {});
 </script>
 </body>
