@@ -10,7 +10,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v11.34';
+  var BUILD = 'v11.35';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   function check () {
@@ -11460,10 +11460,10 @@ table tbody tr:last-child td{border-bottom:none!important}
         { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
       var svc = [
         { k: 'toner', ic: '🖨️', t: tr('qs.toner'), s: tr('qs.tonerSub'), tone: 'a' },
-        { ic: '🧰', t: tr('qs.drum'), s: tr('qs.drumSub'), tone: 'b' },
-        { ic: '🔥', t: tr('qs.fuser'), s: tr('qs.fuserSub'), tone: 'c' },
-        { ic: '🛠️', t: tr('qs.maint'), s: tr('qs.maintSub'), tone: 'd' },
-        { ic: '💻', t: tr('qs.support'), s: tr('qs.supportSub'), tone: 'e' }
+        { k: 'drum', ic: '🧰', t: tr('qs.drum'), s: tr('qs.drumSub'), tone: 'b' },
+        { k: 'fuser', ic: '🔥', t: tr('qs.fuser'), s: tr('qs.fuserSub'), tone: 'c' },
+        { k: 'maint', ic: '🛠️', t: tr('qs.maint'), s: tr('qs.maintSub'), tone: 'd' },
+        { k: 'support', ic: '💻', t: tr('qs.support'), s: tr('qs.supportSub'), tone: 'e' }
       ];
       root.insertAdjacentHTML('afterbegin',
         '<section class="pd-hero" aria-label="' + escapeHtml(tr('home.title')) + '">' +
