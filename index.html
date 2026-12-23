@@ -10,7 +10,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v9.99';
+  var BUILD = 'v9.100';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   function check () {
@@ -10743,6 +10743,7 @@ table tbody tr:last-child td{border-bottom:none!important}
       '<div class="sub">' + (sub || '') + '</div></div>';
   }
 
+  var escHtml = (window.EMAK && EMAK.dom && EMAK.dom.escapeHtml) || function (v) { return String(v == null ? '' : v); };
   var original = EMAK.views.home.render;
   EMAK.views.home.render = async function (root) {
     /* the dashboard re-renders on every visit: drop the previous block first so
@@ -10793,8 +10794,8 @@ table tbody tr:last-child td{border-bottom:none!important}
     var unowned = openRows.filter(function (r) { return !hasTech(r) && ageMs(r) > 3600000; });
     function alertList (list) {
       return list.slice(0, 5).map(function (r) {
-        return '<li><a href="#it-tickets" style="color:inherit"><strong>' + escapeHtml(String(r.id || '')) + '</strong> — ' +
-          escapeHtml(String(r.employeeName || r.createdByName || r.locationName || '')) +
+        return '<li><a href="#it-tickets" style="color:inherit"><strong>' + escHtml(String(r.id || '')) + '</strong> — ' +
+          escHtml(String(r.employeeName || r.createdByName || r.locationName || '')) +
           ' <span style="opacity:.75">(' + ageAr(ageMs(r)) + ')</span></a></li>';
       }).join('') + (list.length > 5 ? '<li style="opacity:.75">و' + (list.length - 5) + ' غيرها</li>' : '');
     }
