@@ -10,7 +10,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v11.35';
+  var BUILD = 'v11.36';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   function check () {
@@ -12347,16 +12347,14 @@ table tbody tr:last-child td{border-bottom:none!important}
       '</div>';
 
     var printerEl = qs('#spPrinter'), kindEl = qs('#spKind'), readEl = qs('#spReading'),
-        readColorEl = qs('#spReadingColor'), colorWrap = qs('#spColorWrap'),
+        locEl = qs('#spLoc'), notesEl = qs('#spNotes'), errEl = qs('#spErr'),
+        readErr = qs('#spReadErr'), lastEl = qs('#spLastRead'), projectEl = qs('#spProject');
     /* v11.34 - the service the card promised: chosen in the form, and for toner the
        machine field is where he starts. Nothing else about the form changes. */
     if (wanted && kindEl) {
       try { kindEl.value = wanted; kindEl.dispatchEvent(new Event('change', { bubbles: true })); } catch (e) {}
       try { if (wanted === 'toner' && printerEl) setTimeout(function () { printerEl.focus(); }, 150); } catch (e) {}
     }
-        readColorEl = qs('#spReadingColor'), colorWrap = qs('#spColorWrap'),
-        locEl = qs('#spLoc'), notesEl = qs('#spNotes'), errEl = qs('#spErr'),
-        readErr = qs('#spReadErr'), lastEl = qs('#spLastRead'), projectEl = qs('#spProject');
 
     /* v9.52 — the printer list follows the chosen project; empty means every project */
     function fillPrinterOptions (project) {
