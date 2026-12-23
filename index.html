@@ -10,7 +10,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v9.103';
+  var BUILD = 'v9.104';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   function check () {
@@ -5271,8 +5271,11 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
         '<div class="tk-actions" role="group" aria-label="إجراءات التذكرة">' +
           '<input type="file" id="tkFormPhoto" accept="image/*,application/pdf" style="display:none">' +
           /* v9.95c — a reader who cannot work a ticket is not offered the upload. The
-             Worker refuses it too, so this is the first line, not the only one. */
-          (Permissions.canWorkOnTicket()
+             Worker refuses it too, so this is the first line, not the only one.
+             v9.104 — the ticket's own requester may attach: the Worker has always
+             allowed it, but the screen hid the control, so the employee who raises
+             the ticket could not attach the signed form at all. */
+          (canAttachToTicket(ticket)
             ? '<button class="btn btn-primary" data-action="attachFormPhoto" data-id="' + escapeHtml(ticket.id) + '"><span class="tk-ic" aria-hidden="true">📎</span><span class="tk-lb">إرفاق الملف الموقّع</span></button>'
             : '') +
           '<button class="btn btn-secondary" data-action="toggleTicketFiles" data-id="' + escapeHtml(ticket.id) + '"><span class="tk-ic" aria-hidden="true">🗂</span><span class="tk-lb">الملفات المرفقة</span><span class="tk-badge" id="tkFilesBadge" hidden>0</span></button>' +
@@ -5295,6 +5298,16 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
     setTimeout(function () { loadComments(ticket.id); }, 80);
     setTimeout(function () { loadTicketFiles(ticket.id); }, 120);
     loadTicketTrail(ticket);
+  }
+
+  /* v9.104 — who may attach to a ticket: staff who work tickets, and the ticket's
+     own requester, exactly the rule the Worker applies. */
+  function canAttachToTicket (ticket) {
+    if (Permissions.canWorkOnTicket()) return true;
+    var u = EMAK.state.user || {};
+    var me = String(u.employeeId || u.username || '');
+    if (!me || !ticket) return false;
+    return String(ticket.createdBy || '') === me || String(ticket.reportedForId || '') === me;
   }
 
   /* ------------------------ signed form attachment ---------------------- */
@@ -7127,11 +7140,46 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
   const ROLES = ['admin', 'it', 'hq', 'project', 'vendor', 'user', 'technician', 'consult'];
   const SCOPES = ['all', 'hq', 'project', 'vendor'];
 
+  /* v9.104 — every write to the accounts list answers with the list itself, so the
+     screen never re-reads a lagging list and never shows a stale one. */
+  var accAuthoritative = { ts: 0, rows: null };
+  function accFromServerRows (rows) {
+    return (rows || []).map(function (r) {
+      function g (a, b) { return r[a] !== undefined && r[a] !== null ? r[a] : r[b]; }
+      var emp = String(g('employeeId', 'EmployeeId') || '');
+      var loc = g('locationId', 'LocationId');
+      var locId = loc && typeof loc === 'object' ? (loc.LookupValue || loc.Title || '') : loc;
+      return {
+        id: String(g('id', 'ID') || ''),
+        mobile: String(g('mobile', 'Mobile') || g('mobile', 'MobilePhone') || ''),
+        username: emp, employeeId: emp,
+        name: String(g('name', 'Name') || '') || emp,
+        nameEN: String(g('nameEN', 'NameEN') || ''),
+        jobAR: String(g('jobAR', 'JobAR') || ''), jobEN: String(g('jobEN', 'JobEN') || ''),
+        email: String(g('email', 'Email') || ''),
+        role: String(g('role', 'Role') || ''), pdRole: String(g('role', 'Role') || ''),
+        scope: String(g('scope', 'Scope') || ''),
+        locationId: locId ? String(locId) : null,
+        active: g('active', 'Active') !== false,
+        protected: g('protected', 'IsOwner') === true
+      };
+    });
+  }
+  function accRemember (body) {
+    if (body && Array.isArray(body.rows)) {
+      accAuthoritative = { ts: Date.now(), rows: accFromServerRows(body.rows) };
+      return true;
+    }
+    return false;
+  }
+
   /* ================================ accounts =============================== */
 
   async function renderAccounts (root) {
     if (!Permissions.canManageAccounts()) return;
-    const accounts = await EMAK.API.accounts.list();
+    const fetched = await EMAK.API.accounts.list();
+    var accounts = (accAuthoritative.rows && (Date.now() - accAuthoritative.ts) < 180000)
+      ? accAuthoritative.rows.slice() : fetched;
 
     root.innerHTML =
       '<div class="card">' +
@@ -7211,15 +7259,15 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       return table;
     }
     var accTable = mountAccountsTable(accounts);
-    /* v9.103 — a created account is written on the server at once, but the list
+    /* v9.104 — a created account is written on the server at once, but the list
        endpoint answers from a short-lived cache, so the new row did not appear
        until a minute later and the screen looked as if nothing had happened.
        The row is now added to the table the moment the server confirms it. */
     window.__emakAccounts = {
       rows: accounts,
-      add: function (row) {
+      show: function () {
         try {
-          accounts.unshift(row);
+          if (accAuthoritative.rows) { accounts = accAuthoritative.rows.slice(); }
           mountAccountsTable(accounts);
         } catch (e) {}
       }
@@ -7317,7 +7365,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
 
     try {
       if (isEdit) {
-        await EMAK.API.accounts.update(account.username, payload);
+        accRemember(await EMAK.API.accounts.update(account.username, payload));
       } else {
         const password = qs('#accPassword').value;
         if (password.length < 8) { EMAK.Toast.error(t('msg.pwMin8')); return; }
@@ -7343,22 +7391,12 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
         const jr = await resp.json().catch(function () { return null; });
         if (resp.status === 409) throw new EMAK.API.ApiError('conflict', 'username-taken', 409);
         if (!resp.ok || !jr || !jr.ok) throw new EMAK.API.ApiError('http', 'create_failed', resp.status);
+        accRemember(jr);
       }
       EMAK.Modal.close();
       EMAK.Toast.success(t('msg.saved'));
       await EMAK.Router.handle();
-      if (!isEdit && window.__emakAccounts && window.__emakAccounts.add) {
-        window.__emakAccounts.add({
-          name: name,
-          username: username,
-          employeeId: payload.employeeId || username,
-          role: payload.role,
-          pdRole: payload.role,
-          scope: payload.scope,
-          locationId: payload.locationId,
-          active: true
-        });
-      }
+      if (window.__emakAccounts && window.__emakAccounts.show) window.__emakAccounts.show();
     } catch (error) {
       if (error && error.code === 'conflict') EMAK.Toast.error(t('msg.usernameTaken'));
       else EMAK.Toast.error(t('msg.saveFailed'));
@@ -7414,7 +7452,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
     if (!account) return;
     if (account.protected) { EMAK.Toast.warning(t('accounts.protected')); return; }
     try {
-      await EMAK.API.accounts.update(username, { active: account.active === false });
+      accRemember(await EMAK.API.accounts.update(username, { active: account.active === false }));
       EMAK.Toast.success(t('msg.saved'));
       await EMAK.Router.handle();
     } catch (error) {
@@ -7637,7 +7675,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
           /* v9.67 - a vendor read the same password line twice in one screen */
           (isVendor ? '' :
           '<div style="background:var(--pd-bg);border-radius:10px;padding:12px 14px;font-size:.9rem;line-height:1.8">' +
-            '<strong>كلمة المرور</strong> — بتتغيّر عن طريق إدارة نظم المعلومات. كلّمهم على <span class="mono ltr">01200003193</span> وهما بيعملوها لك.' +
+            '<strong>كلمة المرور</strong> — تُغيَّر عن طريق إدارة نظم المعلومات. للتواصل: <span class="mono ltr">01200003193</span>.' +
           '</div>') +
         '</div>' +
       '</div>';
