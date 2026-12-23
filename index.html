@@ -10,7 +10,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v11.19';
+  var BUILD = 'v11.20';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   function check () {
@@ -1802,6 +1802,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       'st.col.item':'الصنف','st.col.qty':'الرصيد','st.col.min':'الحد الأدنى','st.col.loc':'الموقع','st.col.state':'الحالة',
       'st.available':'متوفر',
       'bd.screen':'عرض بورد','bd.grid':'شبكة','bd.list':'قائمة',
+      'bd.st.new':'جديد','bd.st.appr':'معتمد','bd.st.work':'قيد التنفيذ','bd.st.done':'مكتمل','bd.st.rej':'مرفوض',
       'bd.dragHint':'اسحب التذكرة إلى عمود آخر لتغيير حالتها؛ يُكتب التغيير نفسه الذي تكتبه نافذة التذكرة.',
       'bd.emptyCol':'لا توجد تذاكر','bd.moved':'تم تحديث حالة التذكرة','bd.moveFail':'تعذر تحديث الحالة. يُرجى المحاولة مرة أخرى.',
       'home.newReq':'تذكرة جديدة','home.printersBtn':'سجل الأجهزة',
@@ -2008,6 +2009,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       'st.col.item':'Item','st.col.qty':'On hand','st.col.min':'Minimum','st.col.loc':'Location','st.col.state':'Status',
       'st.available':'In stock',
       'bd.screen':'Board view','bd.grid':'Grid','bd.list':'List',
+      'bd.st.new':'New','bd.st.appr':'Approved','bd.st.work':'In progress','bd.st.done':'Done','bd.st.rej':'Rejected',
       'bd.dragHint':'Drag a ticket to another column to change its status; it writes the same change the ticket window writes.',
       'bd.emptyCol':'No tickets','bd.moved':'Ticket status updated','bd.moveFail':'Could not update the status. Please try again.',
       'home.newReq':'New Request','home.printersBtn':'Asset Register',
@@ -13523,11 +13525,13 @@ table tbody tr:last-child td{border-bottom:none!important}
     render: async function (root) {
       var rows = await EMAK.API.tickets.list();
       var cols = ['جديد', 'معتمد', 'قيد التنفيذ', 'مكتمل', 'مرفوض'];
+      var ST_KEY = { 'جديد': 'bd.st.new', 'معتمد': 'bd.st.appr', 'قيد التنفيذ': 'bd.st.work', 'مكتمل': 'bd.st.done', 'مرفوض': 'bd.st.rej' };
+      var stLabel = function (x) { return tr(ST_KEY[x] || x); };
       var writable = !!(P.canWorkOnTicket && P.canWorkOnTicket());
       var counts = {};
       cols.forEach(function (c) { counts[c] = rows.filter(function (r) { return String(r.status) === c; }).length; });
       var kpis = cols.map(function (c, i) {
-        return kpi(counts[c], c, ['📥', '👍', '⚙️', '✅', '⛔'][i], ['a', 'd', 'e', 'b', 'c'][i]);
+        return kpi(counts[c], stLabel(c), ['📥', '👍', '⚙️', '✅', '⛔'][i], ['a', 'd', 'e', 'b', 'c'][i]);
       }).join('');
       var mode = 'grid';
       try { mode = localStorage.getItem('emakBoardMode') === 'list' ? 'list' : 'grid'; } catch (e) {}
@@ -13544,7 +13548,7 @@ table tbody tr:last-child td{border-bottom:none!important}
             '<div class="pd-bcard-t">' + esc(String(r.description || r.title || '').slice(0, 90)) + '</div>' +
             '<div class="pd-bcard-f">' + esc(r.employeeName || '') + '</div></article>';
         }).join('') || '<div class="pd-bempty">' + esc(tr('bd.emptyCol')) + '</div>';
-        return '<section class="pd-bcol" data-state="' + esc(c) + '"><header>' + esc(c) + '<span>' + counts[c] + '</span></header>' + cards + '</section>';
+        return '<section class="pd-bcol" data-state="' + esc(c) + '"><header>' + esc(stLabel(c)) + '<span>' + counts[c] + '</span></header>' + cards + '</section>';
       }).join('') + '</div>' +
         (writable ? '<p style="margin:10px 0 0;color:var(--pd-muted);font-size:13px">' + esc(tr('bd.dragHint')) + '</p>' : '');
       root.innerHTML = shell(tr('bd.screen'), kpis, body);
