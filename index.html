@@ -10,7 +10,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v11.5';
+  var BUILD = 'v11.6';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   function check () {
@@ -1741,7 +1741,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       /* ---- shell / navigation ---- */
       'app.brand.sub':'نظم المعلومات',
       'nav.section.main':'الرئيسية','nav.section.it':'تذاكر الدعم الفني','nav.section.pd':'خدمات الدعم','nav.section.admin':'الإدارة',
-      'nav.home':'لوحة المتابعة','nav.itTickets':'تذاكر IT','nav.itNew':'تذكرة جديدة','nav.chat':'المحادثات','nav.myTasks':'مهامي','nav.board':'عرض بورد','nav.teamSla':'الفريق والمهل','nav.stock':'قطع الغيار والمخزون','nav.printerLife':'استبدال الطابعات','nav.vendors':'الموردون','nav.alerts':'التنبيهات','nav.iso':'نموذج ISO','nav.myDevices':'أجهزتي',
+      'nav.home':'لوحة المتابعة','nav.itTickets':'تذاكر IT','nav.itNew':'تذكرة جديدة','nav.chat':'المحادثات','nav.myTasks':'مهامي','nav.board':'عرض بورد','nav.teamSla':'الفريق والمهل','nav.stock':'قطع الغيار والمخزون','nav.printerLife':'استبدال الطابعات','nav.vendors':'الموردون','nav.alerts':'التنبيهات','nav.projects':'المشاريع','nav.assetAudit':'مراجعة حصر الأصول','nav.display':'شاشة العرض','nav.iso':'نموذج ISO','nav.myDevices':'أجهزتي',
       'nav.mine':'طلباتي','nav.newReq':'طلب جديد','nav.machines':'الماكينات','nav.profileTab':'بياناتي',
       'nav.teamDash':'لوحة الفريق','nav.locShort':'المواقع',
       'nav.tabMachines':'الماكينات','nav.tabSupport':'الدعم الفني','nav.tabRequests':'الطلبات','nav.tabPrinters':'الطابعات',
@@ -1913,7 +1913,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       /* ---- shell / navigation ---- */
       'app.brand.sub':'IT Department',
       'nav.section.main':'Main','nav.section.it':'IT Support Tickets','nav.section.pd':'Support Services','nav.section.admin':'Administration',
-      'nav.home':'Overview','nav.itTickets':'IT Tickets','nav.itNew':'New Ticket','nav.chat':'Chats','nav.myTasks':'My Tasks','nav.board':'Board View','nav.teamSla':'Team & SLA','nav.stock':'Parts & Stock','nav.printerLife':'Printer Life','nav.vendors':'Vendors','nav.alerts':'Alerts','nav.iso':'ISO Form','nav.myDevices':'My Devices',
+      'nav.home':'Overview','nav.itTickets':'IT Tickets','nav.itNew':'New Ticket','nav.chat':'Chats','nav.myTasks':'My Tasks','nav.board':'Board View','nav.teamSla':'Team & SLA','nav.stock':'Parts & Stock','nav.printerLife':'Printer Life','nav.vendors':'Vendors','nav.alerts':'Alerts','nav.projects':'Projects','nav.assetAudit':'Asset Audit','nav.display':'Display Board','nav.iso':'ISO Form','nav.myDevices':'My Devices',
       'nav.mine':'My Requests','nav.newReq':'New Request','nav.machines':'Machines','nav.profileTab':'My Profile',
       'nav.teamDash':'Team Dashboard','nav.locShort':'Sites',
       'nav.tabMachines':'Machines','nav.tabSupport':'IT Support','nav.tabRequests':'Requests','nav.tabPrinters':'Printers',
@@ -4218,6 +4218,10 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
     'vendors':    { title:'nav.vendors',    section:'nav.section.admin', view:'vendors',    perm:() => EMAK.views && EMAK.views.vendors ? EMAK.views.vendors.can() : false },
     /* v11.0 - التنبيهات: printer threshold alerts, built on real readings only */
     'alerts':     { title:'nav.alerts',     section:'nav.section.main',  view:'alerts',     perm:() => EMAK.views && EMAK.views.alerts ? EMAK.views.alerts.can() : false },
+    /* v11.6 phase 3 */
+    'projects':   { title:'nav.projects',   section:'nav.section.pd',    view:'projects',   perm:() => EMAK.views && EMAK.views.projects ? EMAK.views.projects.can() : false },
+    'asset-audit':{ title:'nav.assetAudit', section:'nav.section.pd',    view:'assetAudit', perm:() => EMAK.views && EMAK.views.assetAudit ? EMAK.views.assetAudit.can() : false },
+    'display':    { title:'nav.display',    section:'nav.section.main',  view:'display',    perm:() => EMAK.views && EMAK.views.display ? EMAK.views.display.can() : false },
     'reports':    { title:'nav.reports',    section:'nav.section.admin', view:'reports',    perm:() => Permissions.canUseAdmin() || Permissions.roleKind() === 'consult' },
     'settings':   { title:'nav.settings',   section:'nav.section.admin', view:'settings',   perm:() => Permissions.canUseAdmin() },
     'profile':    { title:'profile.title',  section:null,                view:'profile',    perm:() => true },
@@ -4396,9 +4400,9 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
     /* v9.54 - the service vendor is not an employee: his list and his own details,
        nothing else. «أجهزتي» and «طلب جديد» are employee destinations. */
     vendor:   [['mine'], ['profile']],
-    tech:     [['home'], ['it-tickets', 'board', 'machines'], ['locations', 'approvals', 'team-sla', 'my-tasks'], ['stock', 'printer-life', 'alerts'], ['profile']],
+    tech:     [['home'], ['it-tickets', 'board', 'machines'], ['locations', 'approvals', 'team-sla', 'my-tasks'], ['stock', 'printer-life', 'alerts', 'projects', 'asset-audit'], ['display', 'profile']],
     manager:  [['home'], ['it-tickets', 'board', 'machines'], ['locations', 'approvals', 'team-sla', 'my-tasks'],
-               ['stock', 'printer-life', 'alerts'], ['reports', 'vendors', 'accounts', 'settings', 'audit'], ['profile']],
+               ['stock', 'printer-life', 'alerts', 'projects', 'asset-audit'], ['reports', 'vendors', 'accounts', 'settings', 'audit'], ['display', 'profile']],
     /* v9.95 — «مستشار»: the dashboard, every ticket and the approvals queue as read
        screens, plus his own details. He had been falling through to the employee
        menu, so the account that was handed over saw none of it. */
@@ -4411,7 +4415,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
     'locations': 'nav.locShort', 'approvals': 'nav.approvals', 'accounts': 'nav.accounts',
     'settings': 'nav.settings', 'audit': 'nav.audit', 'reports': 'nav.reports',
     'my-tasks': 'nav.myTasks', 'board': 'nav.board', 'team-sla': 'nav.teamSla',
-    'stock': 'nav.stock', 'printer-life': 'nav.printerLife', 'vendors': 'nav.vendors', 'alerts': 'nav.alerts'
+    'stock': 'nav.stock', 'printer-life': 'nav.printerLife', 'vendors': 'nav.vendors', 'alerts': 'nav.alerts', 'projects': 'nav.projects', 'asset-audit': 'nav.assetAudit', 'display': 'nav.display'
   };
 
   const ICON = {
@@ -13640,6 +13644,144 @@ table tbody tr:last-child td{border-bottom:none!important}
     }
   };
 
+  /* v11.6 — phase 3: المشاريع، مراجعة حصر الأصول، شاشة العرض.
+     Everything here reads the asset register and the ticket list as they are.
+     No project is invented: a project exists because asset records name it, and a
+     record with no project is counted as «بلا مشروع», not dropped. */
+  function assetProject (a) { return String(a.ProjectName || '').trim(); }
+  function assetCode (a) { return String(a.AssetCode || a.Title || '').trim(); }
+
+  function assetCompleteness (a) {
+    var missing = [];
+    if (!assetCode(a)) missing.push('كود الأصل');
+    if (!String(a.DeviceName || '').trim()) missing.push('اسم الجهاز');
+    if (!String(a.DeviceTypeAR || a.DeviceTypeEN || '').trim()) missing.push('نوع الجهاز');
+    if (!assetProject(a)) missing.push('المشروع');
+    if (!String(a.SerialNumber || '').trim()) missing.push('السيريال');
+    return missing;
+  }
+
+  var projects = {
+    can: function () { return !!(P.canWorkOnTicket && P.canWorkOnTicket()) || !!(P.isHQ && P.isHQ()); },
+    render: async function (root) {
+      var assets = [];
+      try { assets = await window.emakData('assets'); } catch (e) { assets = []; }
+
+      var byProject = {};
+      assets.forEach(function (a) {
+        var name = assetProject(a);
+        if (!name) return;
+        if (!byProject[name]) byProject[name] = { name: name, code: String(a.ProjectCode || ''), count: 0, types: {}, noSerial: 0 };
+        var p = byProject[name];
+        p.count++;
+        var t = String(a.DeviceTypeAR || a.DeviceTypeEN || '').trim();
+        if (t) p.types[t] = (p.types[t] || 0) + 1;
+        if (!String(a.SerialNumber || '').trim()) p.noSerial++;
+      });
+      var rows = Object.keys(byProject).map(function (k) { return byProject[k]; })
+        .sort(function (a, b) { return b.count - a.count; });
+      var noProject = assets.filter(function (a) { return !assetProject(a); }).length;
+      var withCode = rows.filter(function (r) { return r.code; }).length;
+
+      var kpis = kpi(rows.length, 'عدد المشاريع', '🏗️', 'a') +
+                 kpi(assets.length - noProject, 'أجهزة داخل مشاريع', '🖥️', 'b') +
+                 kpi(withCode, 'مشاريع بكود', '🔖', 'e') +
+                 kpi(noProject, 'أجهزة بلا مشروع', '⚠️', 'c');
+
+      var body = rows.length
+        ? '<div style="overflow:auto"><table class="table"><thead><tr>' +
+            '<th>المشروع</th><th>الكود</th><th>عدد الأجهزة</th><th>أنواع الأجهزة</th><th>بلا سيريال</th>' +
+          '</tr></thead><tbody>' +
+          rows.map(function (r) {
+            var types = Object.keys(r.types).sort(function (a, b) { return r.types[b] - r.types[a]; }).slice(0, 3)
+              .map(function (t) { return esc(t) + ' (' + r.types[t] + ')'; }).join(' · ');
+            return '<tr><td>' + esc(r.name) + '</td><td class="mono ltr">' + (r.code ? esc(r.code) : '<span style="color:var(--pd-muted)">غير محدد</span>') + '</td>' +
+              '<td>' + r.count + '</td><td>' + (types || '—') + '</td>' +
+              '<td>' + (r.noSerial ? r.noSerial : '—') + '</td></tr>';
+          }).join('') + '</tbody></table></div>' +
+          '<p style="margin:10px 0 0;color:var(--pd-muted);font-size:13px">المشاريع تُقرأ من سجل الأصول كما هي: يظهر المشروع لأن أجهزته مسجّلة باسمه، والجهاز الذي لا مشروع له يُحتسب «أجهزة بلا مشروع» ولا يُوزَّع على مشروع من عندنا.</p>'
+        : emptyBox('🏗️', 'لا توجد مشاريع في سجل الأصول', 'تظهر المشاريع هنا بمجرد تسجيل أجهزتها في حصر الأصول.');
+
+      root.innerHTML = shell('المشاريع', kpis, body, 'من سجل الأصول: عدد الأجهزة وأنواعها لكل مشروع.');
+    }
+  };
+
+  var assetAudit = {
+    can: function () { return !!(P.canWorkOnTicket && P.canWorkOnTicket()) || !!(P.isHQ && P.isHQ()); },
+    render: async function (root) {
+      var assets = [];
+      try { assets = await window.emakData('assets'); } catch (e) { assets = []; }
+
+      var rows = assets.map(function (a) {
+        var missing = assetCompleteness(a);
+        return {
+          code: assetCode(a),
+          name: String(a.DeviceName || '').trim(),
+          type: String(a.DeviceTypeAR || a.DeviceTypeEN || '').trim(),
+          project: assetProject(a),
+          serial: String(a.SerialNumber || '').trim(),
+          missing: missing
+        };
+      });
+      var complete = rows.filter(function (r) { return r.missing.length === 0; }).length;
+      var partial = rows.length - complete;
+
+      var kpis = kpi(rows.length, 'إجمالي الأصول', '🗂️', 'a') +
+                 kpi(complete, 'مكتمل البيانات', '✅', 'b') +
+                 kpi(partial, 'ناقص بيانات', '⚠️', 'c') +
+                 kpi(rows.filter(function (r) { return !r.project; }).length, 'بلا مشروع', '📍', 'd');
+
+      var body = rows.length
+        ? '<div style="overflow:auto"><table class="table"><thead><tr>' +
+            '<th>كود الأصل</th><th>الجهاز</th><th>النوع</th><th>المشروع</th><th>السيريال</th><th>الحالة</th>' +
+          '</tr></thead><tbody>' +
+          rows.slice(0, 300).map(function (r) {
+            var state = r.missing.length
+              ? '<span class="pd-pri pd-pri-medium">ناقص: ' + esc(r.missing.join('، ')) + '</span>'
+              : '<span class="pd-pri pd-pri-low">مكتمل</span>';
+            return '<tr><td class="mono ltr">' + (r.code ? esc(r.code) : '—') + '</td><td>' + esc(r.name || '—') + '</td>' +
+              '<td>' + esc(r.type || '—') + '</td><td>' + esc(r.project || '—') + '</td>' +
+              '<td class="mono ltr">' + esc(r.serial || '—') + '</td><td>' + state + '</td></tr>';
+          }).join('') + '</tbody></table></div>' +
+          (rows.length > 300 ? '<p style="margin:8px 0 0;color:var(--pd-muted);font-size:12px">يُعرض أول 300 أصل من ' + rows.length + '.</p>' : '') +
+          '<p style="margin:10px 0 0;color:var(--pd-muted);font-size:13px">المراجعة تقيس اكتمال البيانات المسجّلة فقط: كود الأصل، اسم الجهاز، النوع، المشروع، السيريال. لا تُصحح ولا تُخمّن قيمة ناقصة.</p>'
+        : emptyBox('🗂️', 'سجل الأصول فارغ', 'تُراجع الأصول بمجرد وجود سجلات في حصر الأصول.');
+
+      root.innerHTML = shell('مراجعة حصر الأصول', kpis, body, 'ما هو مسجّل وما هو ناقص في سجل الأصول، بلا تعديل.');
+    }
+  };
+
+  var display = {
+    can: function () { return !!(P.canWorkOnTicket && P.canWorkOnTicket()) || !!(P.isHQ && P.isHQ()); },
+    render: async function (root) {
+      var tickets = [];
+      try { tickets = await EMAK.API.tickets.list(); } catch (e) { tickets = []; }
+      var printers = [];
+      try { printers = await EMAK.API.printers.list(); } catch (e) { printers = []; }
+      var meterMap = {};
+      try { meterMap = (await EMAK.API.printers.meterReads()) || {}; } catch (e) { meterMap = {}; }
+      var settings = {};
+      try { settings = (await EMAK.API.settings.get()) || {}; } catch (e) { settings = {}; }
+
+      var open = tickets.filter(function (t) { return !/مكتمل|مغلق|done|closed/i.test(String(t.status || t.Status || '')); });
+      var period = periodStart(new Date());
+      var rows = printerRows(printers, meterMap, settings, period);
+      var needReading = rows.filter(function (r) { return r.periodKey === 'missing'; }).length;
+
+      function big (n, label, tone) {
+        return '<div class="pd-kpi" style="flex-direction:column;align-items:flex-start;--k:var(--pd-accent)">' +
+          '<div class="pd-kpi-n" style="font-size:44px">' + esc(String(n)) + '</div>' +
+          '<div class="pd-kpi-l" style="font-size:15px">' + esc(label) + '</div></div>';
+      }
+      var kpis = big(open.length, 'تذاكر مفتوحة', 'a') + big(needReading, 'طابعات مطلوب قراءتها', 'c') +
+                 big(rows.length, 'طابعات في الخدمة', 'b') + big(tickets.length, 'إجمالي التذاكر', 'e');
+
+      var body = '<div class="pd-kpis" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">' + kpis + '</div>' +
+        '<p style="margin:6px 0 0;color:var(--pd-muted);font-size:14px">' + esc(periodLabel(period)) + ' — شاشة عرض للمتابعة اليومية.</p>';
+
+      root.innerHTML = shell('شاشة العرض', '', body);
+    }
+  };
   var vendors = {
     can: function () { return !!(P.canManageAccounts && P.canManageAccounts()) || !!(P.isHQ && P.isHQ()); },
     render: async function (root) {
@@ -13683,6 +13825,9 @@ table tbody tr:last-child td{border-bottom:none!important}
   EMAK.views.printerLife = printerLife;
   EMAK.views.vendors = vendors;
   EMAK.views.alerts = alerts;
+  EMAK.views.projects = projects;
+  EMAK.views.assetAudit = assetAudit;
+  EMAK.views.display = display;
 })(window.EMAK = window.EMAK || {});
 </script>
 </body>
