@@ -10,7 +10,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v11.13';
+  var BUILD = 'v11.14';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   function check () {
@@ -253,13 +253,15 @@ body.print-ticket .modal-footer .tk-actions,body.print-ticket .tk-note-add{displ
 .table td .tk-note,.table td a{overflow-wrap:anywhere}
 
 /* ---------- v10.0 hero card (home) ---------- */
-.pd-hero{position:relative;isolation:isolate;overflow:hidden;border-radius:20px;padding:30px 32px;margin:0 0 18px;
-  min-height:210px;display:flex;flex-direction:column;justify-content:center;color:#fff;
+.pd-hero{position:relative;isolation:isolate;overflow:hidden;border-radius:20px;padding:22px 26px;margin:0 0 18px;
+  min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 236px;align-items:center;gap:22px;color:#fff;
   background:radial-gradient(ellipse 55% 150% at 25% 35%,#3F91FF 0,#2569E9 42%,transparent 80%),
              linear-gradient(115deg,#1556DF,#1543BF 70%,#1037A0);
   box-shadow:0 5px 13px rgba(20,43,70,.18)}
-.pd-hero h2{margin:0 0 6px;font-size:24px;font-weight:700;line-height:1.35;color:#fff}
-.pd-hero p{margin:0;font-size:15px;line-height:1.6;color:rgba(255,255,255,.86);max-width:62ch}
+.pd-hero h2{margin:0 0 6px;font-size:34px;font-weight:700;line-height:1.25;color:#fff}
+.pd-hero p{margin:0 0 14px;font-size:14.5px;line-height:1.55;color:rgba(255,255,255,.86);max-width:52ch}
+.pd-hero-art svg{max-width:236px}
+@media(max-width:1000px){.pd-hero{grid-template-columns:minmax(0,1fr) 190px;gap:16px}.pd-hero h2{font-size:29px}}
 .pd-hero-chips{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 18px}
 .pd-chip{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:999px;
   background:rgba(255,255,255,.14);color:#fff;font-size:14px;border:1px solid rgba(255,255,255,.22);white-space:nowrap}
