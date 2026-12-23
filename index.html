@@ -10,7 +10,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v11.44';
+  var BUILD = 'v11.45';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   function check () {
@@ -1755,7 +1755,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       'app.brand.sub':'نظم المعلومات',
       'nav.section.main':'مساحة العمل','nav.section.it':'تذاكر الدعم الفني','nav.section.pd':'خدمات الدعم','nav.section.team':'أدوات الفريق','nav.section.admin':'الإدارة',
       'nav.home':'لوحة المتابعة','nav.itTickets':'تذاكر IT','nav.itNew':'تذكرة جديدة','nav.chat':'المحادثات','nav.myTasks':'مهامي','nav.sla':'تقرير SLA الشهري','nav.weekly':'التقرير الأسبوعي','nav.solutions':'قاعدة الحلول','nav.board':'عرض بورد','nav.teamSla':'الفريق والمهل','nav.stock':'قطع الغيار والمخزون','nav.printerLife':'استبدال الطابعات','nav.vendors':'الموردون','nav.alerts':'التنبيهات','nav.projects':'المشاريع','nav.assetAudit':'مراجعة حصر الأصول','nav.display':'شاشة العرض','nav.iso':'نموذج ISO','nav.myDevices':'أجهزتي',
-      'nav.mine':'طلباتي','nav.newReq':'طلب جديد','nav.machines':'الماكينات','nav.profileTab':'بياناتي',
+      'nav.mine':'طلباتي','nav.newReq':'تذكرة جديدة','nav.machines':'الماكينات','nav.profileTab':'بياناتي',
       'nav.teamDash':'لوحة الفريق','nav.locShort':'المواقع',
       'nav.tabMachines':'الماكينات','nav.tabSupport':'الدعم الفني','nav.tabRequests':'الطلبات','nav.tabPrinters':'الطابعات',
       'nav.tabReadings':'قراءات العدادات','nav.tabPrintShort':'طباعة','nav.tabSupportShort':'دعم','nav.tabPrintFull':'ماكينات التصوير والطابعات','nav.tabSupportFull':'طلب دعم فني',
@@ -1777,9 +1777,9 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       'qs.maint':'صيانة','qs.maintSub':'صيانة دورية أو إصلاح عطل',
       'qs.support':'دعم فني','qs.supportSub':'مشكلة في الأنظمة أو الأجهزة',
       /* v11.17 — مهامي and its form */
-      'tk.screen':'مهامي','tk.open':'مهام مفتوحة','tk.late':'متأخرة','tk.done':'مكتملة','tk.total':'الإجمالي',
-      'tk.f.mine':'مهامي','tk.f.open':'معلقة','tk.f.appr':'بانتظار الموافقة','tk.f.late':'متأخرة',
-      'tk.f.done':'مكتملة','tk.f.week':'هذا الأسبوع','tk.f.month':'هذا الشهر',
+      'tk.screen':'مهامي','tk.open':'مهام مفتوحة','tk.late':'متأخرة','tk.done':'مكتمل','tk.total':'الإجمالي',
+      'tk.f.mine':'مهامي','tk.f.open':'مفتوحة','tk.f.appr':'بانتظار الموافقة','tk.f.late':'متأخرة',
+      'tk.f.done':'مكتمل','tk.f.week':'هذا الأسبوع','tk.f.month':'هذا الشهر',
       'tk.col.task':'المهمة','tk.col.assignee':'المسؤول','tk.col.prio':'الأولوية','tk.col.state':'الحالة',
       'tk.col.due':'الاستحقاق','tk.col.tags':'الوسوم',
       'tk.off':'مخزن المهام غير مفعّل بعد','tk.offSub':'الشاشة وصلاحياتها جاهزة، ويُفعّل المخزن مع تحديث قاعدة البيانات القادم. لا تُعرض أرقام غير حقيقية.',
@@ -1792,7 +1792,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       'tk.storeOff':'مخزن المهام غير مفعّل بعد — لم يُحفظ شيء. يُفعّل مع تحديث قاعدة البيانات القادم.',
       'tk.errSave':'تعذر الحفظ — يُرجى المحاولة مرة أخرى.','tk.saved':'تم حفظ المهمة','tk.added':'تمت إضافة المهمة',
       'tk.noPerm':'لا تملك صلاحية تعديل المهام.','tk.stateOnly':'يمكنك تغيير حالة مهمتك فقط؛ بقية الحقول يعدّلها الفريق.',
-      'tk.st.new':'مفتوحة','tk.st.work':'قيد التنفيذ','tk.st.appr':'بانتظار الموافقة','tk.st.done':'مكتملة',
+      'tk.st.new':'مفتوحة','tk.st.work':'قيد التنفيذ','tk.st.appr':'بانتظار الموافقة','tk.st.done':'مكتمل',
       'tk.pr.urgent':'عاجل','tk.pr.high':'مهم','tk.pr.normal':'عادي',
       /* v11.18 — قطع الغيار والمخزون and عرض بورد */
       'st.screen':'قطع الغيار والمخزون','st.items':'أصناف مسجّلة','st.low':'تحت الحد',
@@ -1810,7 +1810,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
          placeholder and the clock, so an English home reads fully English. */
       'home.panelLatest':'أحدث الطلبات','home.panelStatus':'حالة الطلبات','home.viewAll':'عرض الكل',
       'home.noRequests':'لا توجد طلبات بعد.','home.stPending':'بانتظار الاعتماد','home.stWorking':'قيد التنفيذ',
-      'home.stDone':'مكتملة','home.stLate':'متأخرة','search.ph':'بحث سريع...',
+      'home.stDone':'مكتمل','home.stLate':'متأخرة','search.ph':'بحث سريع...',
       /* v11.28 — the accounts search box and its mobile column */
       'ac.searchPh':'ابحث بالاسم أو الرقم الوظيفي أو الهاتف المحمول','ac.searchAria':'بحث في الحسابات',
       /* v11.27 — the audit action words and the report's device-type words are stored
@@ -1821,7 +1821,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       /* v11.26 — سجل التدقيق and التقارير, and the profile's mobile label */
       'au.filter':'نوع الأحداث','au.work':'أحداث العمل (بدون الدخول)','au.vendor':'إجراءات المورد فقط',
       'au.login':'الدخول والخروج فقط','au.all':'كل الأحداث','au.time':'التاريخ والوقت','au.action':'الحدث',
-      'au.ref':'المرجع','au.user':'المنفّذ','au.details':'التفاصيل',
+      'au.ref':'المرجع','au.user':'بواسطة','au.details':'التفاصيل',
       'rp.title':'التقارير','rp.scope':'نطاق التقرير','rp.prev':'‹ السابق','rp.next':'التالي ›',
       'rp.anchor':'تاريخ داخل الفترة','rp.week':'أسبوعي','rp.month':'شهري',
       'rp.xls':'⬇️ تنزيل الجدول','rp.pdf':'🖨️ طباعة','rp.send':'✉️ إرسال',
@@ -1856,7 +1856,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       /* v11.23 — الموردون، التنبيهات، شاشة العرض، and the printer threshold states */
       'vn.count':'عدد الموردين','vn.approved':'طلبات معتمدة له','vn.done':'طلبات مكتملة','vn.active':'حسابات نشطة',
       'vn.vendor':'المورد','vn.account':'الحساب','vn.printers':'الطابعات المسندة','vn.approvedCol':'طلبات معتمدة',
-      'vn.doneCol':'مكتملة','vn.total':'الإجمالي','vn.state':'الحالة','vn.on':'نشط','vn.off':'موقوف',
+      'vn.doneCol':'مكتمل','vn.total':'الإجمالي','vn.state':'الحالة','vn.on':'نشط','vn.off':'موقوف',
       'vn.noPrinters':'لا توجد طابعات مسندة للمورد','vn.empty':'لا يوجد موردون بعد',
       'vn.emptySub':'أضف حساب مورد من إدارة الحسابات ليظهر هنا.',
       'vn.title':'الموردون','vn.sub':'ما يراه المورد هو الطلبات المعتمدة له فقط، بحالتين: قيد التنفيذ وتمت.',
@@ -1884,14 +1884,14 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       /* v11.21 — تذاكر IT: status and service-type labels, the chips, the SLA line
          and the rating block read from the dictionary. Stored values never change. */
       'it.hidden':'المخفية','it.colNo':'الرقم','it.restore':'استعادة التذكرة',
-      'it.vendorStart':'بدء التنفيذ','it.vendorDone':'تمت','it.viewTicket':'عرض التذكرة',
+      'it.vendorStart':'بدء التنفيذ','it.vendorDone':'مكتمل','it.viewTicket':'عرض التذكرة',
       'it.slaLate':'متأخرة عن SLA','it.remaining':'متبقي','it.lessThanHour':'أقل من ساعة',
       'unit.hour':'س','it.serial':'السيريال','it.missing':'بيانات ناقصة',
       'it.readTotal':'إجمالي القراءة','it.bwColor':'(أبيض وأسود + ألوان)',
       'it.editDesc':'✏️ تعديل وصف المشكلة','it.editHint':'تقدر تعدّل الوصف لحد ما التذكرة تبدأ التنفيذ.',
       'it.rating':'تقييم الخدمة','it.of5':'من 5','it.rated':'سجّلت',
       'it.ratePrompt':'قيّم الخدمة من 1 إلى 5','it.stepCreated':'أُنشئت التذكرة',
-      'svc.toner':'حبر / تونر','svc.drum':'درم','svc.fuser':'سخان','svc.maint':'صيانة',
+      'svc.toner':'حبر وتونر','svc.drum':'درم','svc.fuser':'سخان','svc.maint':'صيانة',
       'svc.labels':'استيكرات','svc.parts':'قطع غيار','svc.computer':'حاسب مكتبي','svc.laptop':'حاسب محمول',
       'svc.printer':'طابعة','svc.network':'شبكة','svc.software':'برمجيات','svc.other':'أخرى',
       'bd.dragHint':'اسحب التذكرة إلى عمود آخر لتغيير حالتها؛ يُكتب التغيير نفسه الذي تكتبه نافذة التذكرة.',
@@ -1900,7 +1900,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       'home.recentRequests':'آخر 5 طلبات طباعة','home.recentTickets':'آخر 5 تذاكر','home.activity':'آخر الأنشطة',
       'home.chart.title':'توزيع التذاكر حسب النوع',
       'stat.printers':'الأجهزة','stat.locations':'المواقع','stat.pending':'بانتظار الاعتماد','stat.working':'قيد التنفيذ',
-      'stat.done':'مكتملة','stat.itTickets':'تذاكر IT',
+      'stat.done':'مكتمل','stat.itTickets':'تذاكر IT',
       'dash.scope':'النطاق','dash.scope.all':'كل النطاق','dash.scope.mine':'موقعي فقط',
 
       /* ---- shared ---- */
@@ -1915,7 +1915,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       'status.pending':'بانتظار الاعتماد','status.approved':'معتمد','status.rejected':'مرفوض','status.working':'قيد التنفيذ','status.done':'مكتمل',
       'status.new':'جديد','status.inprogress':'قيد التنفيذ','status.completed':'مكتمل','status.clarify':'تحت التوضيح',
       'priority.low':'منخفض','priority.medium':'متوسط','priority.high':'عاجل',
-      'req.type.toner':'أحبار','req.type.computer':'حاسب مكتبي','req.type.laptop':'حاسب محمول','req.type.printer':'طابعة','req.type.network':'شبكة / إنترنت','req.type.email':'بريد إلكتروني','req.type.software':'برنامج','req.type.other':'أخرى','req.type.parts':'قطع غيار','req.type.maintenance':'بلاغ صيانة',
+      'req.type.toner':'أحبار','req.type.computer':'حاسب مكتبي','req.type.laptop':'حاسب محمول','req.type.printer':'طابعة','req.type.network':'شبكة / إنترنت','req.type.email':'بريد إلكتروني','req.type.software':'برمجيات','req.type.other':'أخرى','req.type.parts':'قطع غيار','req.type.maintenance':'بلاغ صيانة',
 
       /* ---- requests ---- */
       'req.create':'طلب طباعة جديد','req.details':'تفاصيل طلب الطباعة','req.timeline':'سجل الأحداث',
@@ -1930,14 +1930,14 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       'req.by':'بواسطة','req.selectPrinter':'— اختر طابعة —','req.partNamePh':'اسم القطعة','req.newTitle':'طلب طباعة جديد',
 
       /* ---- printers ---- */
-      'printer.title':'بطاقة الطابعة','printer.at':'التاريخ','printer.model':'الموديل','printer.serial':'السيريال','printer.code':'الكود','printer.location':'الموقع',
+      'printer.title':'بطاقة الطابعة','printer.at':'التاريخ','printer.model':'الطراز','printer.serial':'السيريال','printer.code':'الكود','printer.location':'الموقع',
       'printer.type':'نوع الطباعة','printer.requests':'طلبات الطباعة المرتبطة','printer.meter':'قراءة العداد',
       'printer.meter.enter':'أدخل قراءة العداد','printer.meter.warn':'تحذير: القراءة تُدخل مرة واحدة فقط ولا يمكن تغييرها',
       'printer.meter.confirm':'تأكيد القراءة','printer.meter.locked':'مقفلة','printer.meter.by':'بواسطة','printer.meter.at':'التاريخ',
       'printer.meter.review':'راجع القيمة قبل التأكيد','printer.meter.confirmQ':'هل أنت متأكد؟ لا يمكن التعديل بعد الحفظ',
       'printer.map':'رابط الخريطة','printer.map.paste':'الصق رابط Google Maps أو الإحداثيات',
       'printer.map.current':'استخدام موقعي الحالي','printer.map.invalid':'رابط غير موثوق','printer.confirmType':'تأكيد نوع الطباعة',
-      'printer.type.mono':'B/W','printer.type.color':'Color','printer.type.verify':'تحتاج تحقق',
+      'printer.type.mono':'أبيض وأسود','printer.type.color':'ألوان','printer.type.verify':'تحتاج تحقق',
       'printer.openMap':'فتح الخريطة','printer.lastRead':'آخر قراءة',
 
       /* ---- IT tickets ---- */
@@ -1985,7 +1985,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       'role.opt.consult':'مستشار — قراءة وتعليق',
 
       /* ---- locations ---- */
-      'locations.name':'الاسم','locations.type':'النوع','locations.dept':'الإدارة','locations.printers':'الأجهزة',
+      'locations.name':'الاسم','locations.type':'النوع','locations.dept':'القسم','locations.printers':'الأجهزة',
       'locations.project':'مشروع','locations.hq':'إدارة',
 
       /* ---- notifications ---- */
@@ -2003,7 +2003,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       'msg.loginOk':'مرحباً بك','msg.loginFail':'بيانات الدخول غير صحيحة',
       'msg.saved':'تم الحفظ','msg.deleted':'تم الحذف','msg.created':'تم الإنشاء بنجاح',
       'msg.error':'حدث خطأ','msg.confirm':'هل أنت متأكد؟',
-      'msg.limitDaily':'وصلت للحد اليومي',
+      'msg.limitDaily':'وصلت للحد اليومي المسموح به',
       'msg.limitDailyMaintenance':'وصلت لحد بلاغات الصيانة اليومي — بلاغ واحد في اليوم',
       'msg.vendorScope':'حسابك مخصص لطلبات الماكينات فقط','msg.limitMonthly':'وصلت للحد الشهري',
       'msg.meterSaved':'تم حفظ القراءة','msg.meterLocked':'القراءة مقفلة مسبقاً',
@@ -2055,7 +2055,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       /* ---- shell / navigation ---- */
       'app.brand.sub':'IT Department',
       'nav.section.main':'Workspace','nav.section.it':'IT Support Tickets','nav.section.pd':'Support Services','nav.section.team':'Team tools','nav.section.admin':'Administration',
-      'nav.home':'Overview','nav.itTickets':'IT Tickets','nav.itNew':'New Ticket','nav.chat':'Chats','nav.myTasks':'My Tasks','nav.sla':'Monthly SLA report','nav.weekly':'Weekly report','nav.solutions':'Solutions base','nav.board':'Board View','nav.teamSla':'Team & SLA','nav.stock':'Parts & Stock','nav.printerLife':'Printer Life','nav.vendors':'Vendors','nav.alerts':'Alerts','nav.projects':'Projects','nav.assetAudit':'Asset Audit','nav.display':'Display Board','nav.iso':'ISO Form','nav.myDevices':'My Devices',
+      'nav.home':'Overview','nav.itTickets':'IT Tickets','nav.itNew':'New Ticket','nav.chat':'Chats','nav.myTasks':'My Tasks','nav.sla':'Monthly SLA report','nav.weekly':'Weekly report','nav.solutions':'Solutions base','nav.board':'Board View','nav.teamSla':'Team & SLA','nav.stock':'Parts & Stock','nav.printerLife':'Printer Life','nav.vendors':'Vendors','nav.alerts':'Alerts','nav.projects':'Projects','nav.assetAudit':'Asset Audit','nav.display':'Display Board','nav.iso':'ISO Form','nav.myDevices':'My Devices','nav.section.account':'Account','it.today':'Today','role.opt.consult':'Consultant',
       'nav.mine':'My Requests','nav.newReq':'New Request','nav.machines':'Machines','nav.profileTab':'My Profile',
       'nav.teamDash':'Team Dashboard','nav.locShort':'Sites',
       'nav.tabMachines':'Machines','nav.tabSupport':'IT Support','nav.tabRequests':'Requests','nav.tabPrinters':'Printers',
