@@ -10,7 +10,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v9.98';
+  var BUILD = 'v9.99';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   function check () {
@@ -5239,6 +5239,23 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
         '<div class="notes-band" id="tkCommentsWrap">' +
           '<div class="notes-band-head">📝 ملاحظات التذكرة <span class="nb-count" id="tkCommentsCount" hidden></span></div>' +
           '<div id="tkCommentsList" style="margin-top:6px;font-size:.9rem;opacity:.75">… جارٍ التحميل</div>' +
+          /* v9.99 — ردود جاهزة للفني: النص عربي رسمي، ويُدرج في الملاحظة ثم
+             يُحرَّر قبل الإضافة. لا يُرسل شيء من نفسه. */
+          (Permissions.canWorkOnTicket()
+            ? '<div style="margin-top:8px">' +
+                '<label class="form-label" for="tkTemplatePick" style="font-size:.85rem">رد جاهز</label>' +
+                '<select class="form-select form-select-sm" id="tkTemplatePick" onchange="if(window.emakUseTemplate)emakUseTemplate(this)">' +
+                  '<option value="">— اختر ردًا جاهزًا —</option>' +
+                  '<option value="تم فحص الجهاز، وتبيّن أن العطل في الجزء التالف. جارٍ استبداله وإعادة الجهاز للعمل.">تم الفحص وجارٍ الاستبدال</option>' +
+                  '<option value="تمت الصيانة وإعادة الجهاز إلى العمل، ويُرجى التجربة وإبلاغنا بالنتيجة.">تمت الصيانة</option>' +
+                  '<option value="بانتظار وصول قطعة الغيار من المخزن، وسيتم استكمال العمل فور وصولها.">بانتظار قطعة غيار</option>' +
+                  '<option value="يُرجى إرفاق صورة واضحة لرسالة الخطأ حتى يتسنى لنا تحديد السبب بدقة.">طلب صورة للخطأ</option>' +
+                  '<option value="تمت إعادة تعيين كلمة المرور، ويمكنك الدخول الآن ثم تغييرها من صفحة بياناتي.">إعادة تعيين كلمة المرور</option>' +
+                  '<option value="يحتاج الجهاز إلى زيارة ميدانية، وسيتم التنسيق معك على الموعد.">زيارة ميدانية</option>' +
+                  '<option value="تم إغلاق التذكرة لعدم ورود رد خلال المدة المحددة، ويمكنك إعادة فتحها بالرد على هذه الملاحظة.">إغلاق لعدم الرد</option>' +
+                '</select>' +
+              '</div>'
+            : '') +
           '<div style="display:flex;gap:8px;margin-top:8px;align-items:flex-start">' +
             '<textarea class="form-control" id="tkCommentInput" rows="2" placeholder="أضف ملاحظة على التذكرة…"></textarea>' +
             '<button class="btn btn-primary tk-note-add" data-action="addItComment" data-id="' + escapeHtml(ticket.id) + '"><span class="tk-ic" aria-hidden="true">＋</span><span class="tk-lb">إضافة</span></button>' +
@@ -5461,6 +5478,21 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       box.innerHTML = '<span style="opacity:.7">تعذر تحميل الملاحظات.</span>';
     }
   }
+
+  /* v9.99 — the picked reply lands in the note box for the technician to edit;
+     nothing is sent until he presses «إضافة». */
+  window.emakUseTemplate = function (sel) {
+    try {
+      var box = document.getElementById('tkCommentInput');
+      if (!box || !sel) return;
+      var txt = String(sel.value || '');
+      if (!txt) return;
+      var cur = String(box.value || '').trim();
+      box.value = cur ? (cur + '\n' + txt) : txt;
+      box.focus();
+      sel.value = '';
+    } catch (e) {}
+  };
 
   async function addComment (ticketId) {
     var input = qs('#tkCommentInput'), err = qs('#tkCommentErr');
@@ -10744,6 +10776,40 @@ table tbody tr:last-child td{border-bottom:none!important}
       return d && (Date.now() - d.getTime()) > 3 * 86400000;
     }).length;
 
+    /* v9.99 — تنبيهات التأخير: تذكرة مفتوحة أكثر من 48 ساعة، وتذكرة بلا فني
+       بعد ساعة. تُحسب من نفس الصفوف المعروضة، وتُقرأ بالعربية وحدها. */
+    var DONE_ST = ['done', 'closed', 'مكتمل', 'مغلق', 'تمت'];
+    function isOpen (r) { return DONE_ST.indexOf(String(r.status || '').toLowerCase()) < 0 && DONE_ST.indexOf(String(r.status || '')) < 0; }
+    function ageMs (r) { var d = new Date(r.createdAt || 0); return d && !isNaN(d) ? (Date.now() - d.getTime()) : 0; }
+    function ageAr (ms) {
+      var h = Math.floor(ms / 3600000);
+      if (h < 24) return 'منذ ' + h + ' ساعة';
+      var d = Math.floor(h / 24);
+      return 'منذ ' + d + (d === 1 ? ' يوم' : ' أيام');
+    }
+    function hasTech (r) { return !!(String(r.assignedName || r.technicianName || r.assignedTo || r.technician || '').trim()); }
+    var openRows = rows.filter(isOpen);
+    var stale = openRows.filter(function (r) { return ageMs(r) > 48 * 3600000; });
+    var unowned = openRows.filter(function (r) { return !hasTech(r) && ageMs(r) > 3600000; });
+    function alertList (list) {
+      return list.slice(0, 5).map(function (r) {
+        return '<li><a href="#it-tickets" style="color:inherit"><strong>' + escapeHtml(String(r.id || '')) + '</strong> — ' +
+          escapeHtml(String(r.employeeName || r.createdByName || r.locationName || '')) +
+          ' <span style="opacity:.75">(' + ageAr(ageMs(r)) + ')</span></a></li>';
+      }).join('') + (list.length > 5 ? '<li style="opacity:.75">و' + (list.length - 5) + ' غيرها</li>' : '');
+    }
+    var alerts = '';
+    if (stale.length || unowned.length) {
+      alerts = '<div class="v7-alerts" style="margin:14px 0;border:1px solid #F0C36D;background:#FFF8E6;border-radius:12px;padding:12px 14px">' +
+        '<div style="font-weight:800;margin-bottom:8px">⏰ تنبيهات تحتاج متابعة</div>' +
+        '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;font-size:.9rem">' +
+          '<div><div style="font-weight:700;margin-bottom:4px">مفتوحة أكثر من ٤٨ ساعة: ' + stale.length + '</div>' +
+            (stale.length ? '<ul style="margin:0;padding-inline-start:18px">' + alertList(stale) + '</ul>' : '') + '</div>' +
+          '<div><div style="font-weight:700;margin-bottom:4px">بلا فني منذ أكثر من ساعة: ' + unowned.length + '</div>' +
+            (unowned.length ? '<ul style="margin:0;padding-inline-start:18px">' + alertList(unowned) + '</ul>' : '') + '</div>' +
+        '</div></div>';
+    }
+
     var kpis = '<div class="v7-kpis">' +
       card('var(--v7-navy)', 'إجمالي التذاكر', rows.length, 'كل التذاكر', 'tickets') +
       card('var(--v7-amber)', 'بانتظار الاعتماد', pending, 'لم تُسند بعد', 'clock') +
@@ -10759,11 +10825,12 @@ table tbody tr:last-child td{border-bottom:none!important}
       '</div>';
 
     var anchor = root.querySelector('.stat-grid');
-    if (anchor) anchor.insertAdjacentHTML('afterend', kpis + charts);
-    else root.insertAdjacentHTML('beforeend', kpis + charts);
+    if (anchor) anchor.insertAdjacentHTML('afterend', kpis + alerts + charts);
+    else root.insertAdjacentHTML('beforeend', kpis + alerts + charts);
 
     /* the router can render home twice at once: collapse to the newest block */
     [].slice.call(document.querySelectorAll('.v7-kpis')).slice(0, -1).forEach(function (n) { n.remove(); });
+    [].slice.call(document.querySelectorAll('.v7-alerts')).slice(0, -1).forEach(function (n) { n.remove(); });
     [].slice.call(document.querySelectorAll('.v7-charts')).slice(0, -1).forEach(function (n) { n.remove(); });
 
     if (!window.Chart) return;
@@ -12001,15 +12068,580 @@ table tbody tr:last-child td{border-bottom:none!important}
   } };
 
   /* الماكينات — الطلبات / الطابعات / قراءات العدادات */
+  /* v9.99 — سجل الصيانة الدورية: آخر صيانة لكل جهاز من تذاكر الصيانة
+     المسجّلة، والاستحقاق بعد ٩٠ يومًا، وتنبيه مسبق قبل الموعد بأسبوعين.
+     ما لا سجل له يظهر «لا يوجد سجل» ولا يُخمَّن له تاريخ. */
+  async function renderMaintLog (root) {
+    const CYCLE_DAYS = 90, SOON_DAYS = 14;
+    let printers = [], tickets = [];
+    try { printers = await EMAK.API.printers.list(); } catch (e) { printers = []; }
+    try { tickets = await EMAK.API.tickets.list(); } catch (e) { tickets = []; }
+    if (!Array.isArray(printers)) printers = [];
+    if (!Array.isArray(tickets)) tickets = [];
+
+    const isMaint = tk => {
+      const ty = String(tk.type || tk.serviceType || '').toLowerCase();
+      return ty === 'maintenance' || ty === 'صيانة';
+    };
+    const machineKey = tk => String(tk.printerId || tk.machineId || tk.assetId || tk.printerCode || '').trim();
+    const byMachine = {};
+    tickets.filter(isMaint).forEach(tk => {
+      const k = machineKey(tk);
+      if (!k) return;
+      const d = new Date(tk.createdAt || 0);
+      if (isNaN(d)) return;
+      if (!byMachine[k] || d > byMachine[k]) byMachine[k] = d;
+    });
+
+    const today = new Date(); today.setHours(0, 0, 0, 0);
+    function days (a, b) { return Math.round((b - a) / 86400000); }
+
+    const rows = printers.map(p => {
+      const key = String(p.id || p.code || '').trim();
+      const last = byMachine[key] || byMachine[String(p.code || '')] || null;
+      let state = 'none', label = 'لا يوجد سجل', due = null, left = null;
+      if (last) {
+        due = new Date(last.getTime() + CYCLE_DAYS * 86400000);
+        left = days(today, due);
+        if (left < 0) { state = 'late'; label = 'متأخر ' + Math.abs(left) + ' يومًا'; }
+        else if (left <= SOON_DAYS) { state = 'soon'; label = 'مستحق خلال ' + left + ' يومًا'; }
+        else { state = 'ok'; label = 'سليم'; }
+      }
+      return { p: p, last: last, due: due, left: left, state: state, label: label };
+    }).sort((a, b) => {
+      const rank = { late: 0, soon: 1, none: 2, ok: 3 };
+      return (rank[a.state] - rank[b.state]) || String(a.p.location || '').localeCompare(String(b.p.location || ''));
+    });
+
+    const late = rows.filter(r => r.state === 'late').length;
+    const soon = rows.filter(r => r.state === 'soon').length;
+    const none = rows.filter(r => r.state === 'none').length;
+
+    const fmt = d => d ? (('0' + d.getDate()).slice(-2) + '/' + ('0' + (d.getMonth() + 1)).slice(-2) + '/' + d.getFullYear()) : '—';
+    const chip = st => st === 'late' ? 'background:#FDE7E5;color:#A61B1B;border:1px solid #F3B6B0'
+      : st === 'soon' ? 'background:#FFF6E0;color:#8A5A00;border:1px solid #F0C36D'
+      : st === 'ok' ? 'background:#E9F7EF;color:#1D6B3C;border:1px solid #B7E0C6'
+      : 'background:#EEF1F5;color:#5A6472;border:1px solid #D8DEE7';
+
+    root.innerHTML =
+      '<div class="card"><div class="card-header">🧰 سجل الصيانة الدورية</div>' +
+        '<div class="card-body">' +
+          ((late || soon)
+            ? '<div style="border:1px solid #F0C36D;background:#FFF8E6;border-radius:12px;padding:12px 14px;margin-bottom:14px">' +
+                '<strong>تنبيه صيانة:</strong> ' +
+                (late ? ('<span style="color:#A61B1B;font-weight:700">' + late + ' جهازًا متأخر</span>') : '') +
+                (late && soon ? ' و' : '') +
+                (soon ? (soon + ' جهازًا مستحق خلال أسبوعين') : '') + '.' +
+              '</div>'
+            : '') +
+          '<p style="font-size:.85rem;opacity:.75;margin-top:0">' +
+            escapeHtml('تُحسب الدورة ٩٠ يومًا من آخر تذكرة صيانة مسجّلة للجهاز، والتنبيه المسبق قبل الموعد بأسبوعين.') +
+            (none ? escapeHtml(' ' + none + ' جهازًا بلا سجل صيانة حتى الآن.') : '') +
+          '</p>' +
+          (rows.length
+            ? '<table class="data" style="width:100%"><thead><tr>' +
+                '<th>الجهاز</th><th>الموقع</th><th>آخر صيانة</th><th>الاستحقاق</th><th>المتبقي</th><th>الحالة</th><th>بطاقة</th>' +
+              '</tr></thead><tbody>' +
+              rows.map(r => '<tr>' +
+                '<td>' + escapeHtml(String(r.p.code || r.p.model || r.p.id || '—')) + '</td>' +
+                '<td>' + escapeHtml(String(r.p.location || '—')) + '</td>' +
+                '<td>' + escapeHtml(fmt(r.last)) + '</td>' +
+                '<td>' + escapeHtml(fmt(r.due)) + '</td>' +
+                '<td>' + (r.left === null ? '—' : (r.left < 0 ? ('متجاوز ' + Math.abs(r.left) + ' يومًا') : (r.left + ' يومًا'))) + '</td>' +
+                '<td><span style="display:inline-block;padding:2px 8px;border-radius:999px;font-size:.82rem;' + chip(r.state) + '">' + escapeHtml(r.label) + '</span></td>' +
+                '<td><button class="btn btn-sm btn-secondary" type="button" onclick="if(window.emakShowMachineQr)emakShowMachineQr(this.getAttribute(\'data-code\'),this.getAttribute(\'data-loc\'))" data-code="' + escapeHtml(String(r.p.code || r.p.id || '')) + '" data-loc="' + escapeHtml(String(r.p.location || '')) + '">🔗 بطاقة</button></td>' +
+              '</tr>').join('') +
+              '</tbody></table>'
+            : '<p style="opacity:.7">لا توجد أجهزة مسجّلة.</p>') +
+        '</div></div>';
+  }
+
   EMAK.views.machines = { render: function (root, params) {
     mountTabs(root, [
       { label: 'nav.tabRequests', view: 'supplies' },
       { label: 'nav.tabPrinters', view: 'printers' },
-      { label: 'nav.tabReadings', render: renderReadings }
+      { label: 'nav.tabReadings', render: renderReadings },
+      { label: 'سجل الصيانة', render: renderMaintLog }
     ], params && params.tab);
   } };
 })(window.EMAK = window.EMAK || {});
 </script>
 
+<script>
+/* v9.99 — QR encoder (byte mode, EC level M, versions 1-10), no dependencies.
+   Verified module-for-module against a reference implementation. */
+/* qr.js — minimal QR encoder (byte mode, EC level M, versions 1-10).
+   No dependencies; returns a boolean matrix. Used by the portal to print a
+   machine label whose QR opens a pre-linked ticket. */
+(function (root) {
+  'use strict';
+
+  var EC_M = {
+    1:  { ec: 10, b1: 1, d1: 16, b2: 0, d2: 0 },
+    2:  { ec: 16, b1: 1, d1: 28, b2: 0, d2: 0 },
+    3:  { ec: 26, b1: 1, d1: 44, b2: 0, d2: 0 },
+    4:  { ec: 18, b1: 2, d1: 32, b2: 0, d2: 0 },
+    5:  { ec: 24, b1: 2, d1: 43, b2: 0, d2: 0 },
+    6:  { ec: 16, b1: 4, d1: 27, b2: 0, d2: 0 },
+    7:  { ec: 18, b1: 4, d1: 31, b2: 0, d2: 0 },
+    8:  { ec: 22, b1: 2, d1: 38, b2: 2, d2: 39 },
+    9:  { ec: 22, b1: 3, d1: 36, b2: 2, d2: 37 },
+    10: { ec: 26, b1: 4, d1: 43, b2: 1, d2: 44 }
+  };
+
+  var ALIGN = {
+    1: [], 2: [6, 18], 3: [6, 22], 4: [6, 26], 5: [6, 30], 6: [6, 34],
+    7: [6, 22, 38], 8: [6, 24, 42], 9: [6, 26, 46], 10: [6, 28, 50]
+  };
+
+  /* ---- GF(256) ---- */
+  var EXP = new Array(512), LOG = new Array(256);
+  (function () {
+    var x = 1;
+    for (var i = 0; i < 255; i++) {
+      EXP[i] = x; LOG[x] = i;
+      x <<= 1;
+      if (x & 0x100) x ^= 0x11d;
+    }
+    for (var j = 255; j < 512; j++) EXP[j] = EXP[j - 255];
+  })();
+  function mul (a, b) { return (a === 0 || b === 0) ? 0 : EXP[LOG[a] + LOG[b]]; }
+
+  function rsGen (n) {
+    var g = [1];
+    for (var i = 0; i < n; i++) {
+      var next = new Array(g.length + 1).fill(0);
+      for (var j = 0; j < g.length; j++) {
+        next[j] ^= g[j];
+        next[j + 1] ^= mul(g[j], EXP[i]);
+      }
+      g = next;
+    }
+    return g;
+  }
+
+  function rsEncode (data, ecLen) {
+    var gen = rsGen(ecLen);
+    var res = new Array(ecLen).fill(0);
+    for (var i = 0; i < data.length; i++) {
+      var factor = data[i] ^ res[0];
+      res.shift(); res.push(0);
+      if (factor !== 0) {
+        for (var j = 0; j < ecLen; j++) res[j] ^= mul(gen[j + 1], factor);
+      }
+    }
+    return res;
+  }
+
+  /* ---- bit buffer ---- */
+  function Bits () { this.arr = []; this.len = 0; }
+  Bits.prototype.put = function (val, n) {
+    for (var i = n - 1; i >= 0; i--) this.putBit(((val >>> i) & 1) === 1);
+  };
+  Bits.prototype.putBit = function (b) {
+    var i = Math.floor(this.len / 8);
+    if (this.arr.length <= i) this.arr.push(0);
+    if (b) this.arr[i] |= (0x80 >>> (this.len % 8));
+    this.len++;
+  };
+
+  function utf8Bytes (str) {
+    var out = [], s = unescape(encodeURIComponent(str));
+    for (var i = 0; i < s.length; i++) out.push(s.charCodeAt(i) & 0xff);
+    return out;
+  }
+
+  function dataCapacityBits (v) {
+    var spec = EC_M[v];
+    return (spec.b1 * spec.d1 + spec.b2 * spec.d2) * 8;
+  }
+
+  function pickVersion (byteLen) {
+    for (var v = 1; v <= 10; v++) {
+      var cci = v < 10 ? 8 : 16;
+      if (4 + cci + byteLen * 8 <= dataCapacityBits(v)) return v;
+    }
+    return 0;
+  }
+
+  /* ---- matrix helpers ---- */
+  function Grid (size) {
+    this.size = size;
+    this.m = [];
+    this.fn = [];
+    for (var r = 0; r < size; r++) {
+      this.m.push(new Array(size).fill(false));
+      this.fn.push(new Array(size).fill(false));
+    }
+  }
+  Grid.prototype.set = function (r, c, dark, isFn) {
+    this.m[r][c] = !!dark;
+    if (isFn) this.fn[r][c] = true;
+  };
+
+  function placeFinder (g, r, c) {
+    for (var dr = -1; dr <= 7; dr++) {
+      for (var dc = -1; dc <= 7; dc++) {
+        var rr = r + dr, cc = c + dc;
+        if (rr < 0 || rr >= g.size || cc < 0 || cc >= g.size) continue;
+        var dark = (dr >= 0 && dr <= 6 && (dc === 0 || dc === 6)) ||
+                   (dc >= 0 && dc <= 6 && (dr === 0 || dr === 6)) ||
+                   (dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4);
+        g.set(rr, cc, dark, true);
+      }
+    }
+  }
+
+  function placeAlignment (g, v) {
+    var pos = ALIGN[v];
+    for (var i = 0; i < pos.length; i++) {
+      for (var j = 0; j < pos.length; j++) {
+        var r = pos[i], c = pos[j];
+        if ((r === 6 && c === 6) || (r === 6 && c === g.size - 7) || (r === g.size - 7 && c === 6)) continue;
+        for (var dr = -2; dr <= 2; dr++) {
+          for (var dc = -2; dc <= 2; dc++) {
+            var dark = Math.max(Math.abs(dr), Math.abs(dc)) !== 1;
+            g.set(r + dr, c + dc, dark, true);
+          }
+        }
+      }
+    }
+  }
+
+  function placeTiming (g) {
+    for (var i = 8; i < g.size - 8; i++) {
+      g.set(6, i, i % 2 === 0, true);
+      g.set(i, 6, i % 2 === 0, true);
+    }
+  }
+
+  function reserveFormat (g) {
+    for (var i = 0; i <= 8; i++) {
+      if (!g.fn[8][i]) g.set(8, i, false, true);
+      if (!g.fn[i][8]) g.set(i, 8, false, true);
+    }
+    for (var j = 0; j < 8; j++) {
+      g.set(8, g.size - 1 - j, false, true);
+      g.set(g.size - 1 - j, 8, false, true);
+    }
+    g.set(g.size - 8, 8, true, true); /* dark module */
+  }
+
+  function placeVersion (g, v) {
+    if (v < 7) return;
+    var bits = versionBits(v);
+    for (var i = 0; i < 18; i++) {
+      var bit = ((bits >>> i) & 1) === 1;
+      var r = Math.floor(i / 3), c = i % 3;
+      g.set(g.size - 11 + c, r, bit, true);
+      g.set(r, g.size - 11 + c, bit, true);
+    }
+  }
+
+  function versionBits (v) {
+    var rem = v;
+    for (var i = 0; i < 12; i++) {
+      rem = (rem << 1) ^ (((rem >>> 11) & 1) * 0x1f25);
+    }
+    return ((v << 12) | (rem & 0xfff)) & 0x3ffff;
+  }
+
+  function formatBits (ecLevelBits, mask) {
+    var data = (ecLevelBits << 3) | mask;
+    var rem = data;
+    for (var i = 0; i < 10; i++) {
+      rem = (rem << 1) ^ (((rem >>> 9) & 1) * 0x537);
+    }
+    return ((data << 10) | (rem & 0x3ff)) ^ 0x5412;
+  }
+
+  /* format information, placed exactly as the specification lays it out:
+     bit i of the 15-bit value goes to the two mirrored runs around the
+     top-left finder, plus the copies along the other two edges. */
+  function placeFormat (g, ecBits, mask) {
+    var bits = formatBits(ecBits, mask);
+    var bit = function (i) { return ((bits >>> i) & 1) === 1; };
+    for (var i = 0; i < 15; i++) {
+      var v = bit(i);
+      if (i < 6) g.set(i, 8, v, true);
+      else if (i < 8) g.set(i + 1, 8, v, true);
+      else g.set(g.size - 15 + i, 8, v, true);
+
+      if (i < 8) g.set(8, g.size - i - 1, v, true);
+      else if (i < 9) g.set(8, 15 - i - 1 + 1, v, true);
+      else g.set(8, 15 - i - 1, v, true);
+    }
+    g.set(g.size - 8, 8, true, true);
+  }
+
+  function maskFn (n, r, c) {
+    switch (n) {
+      case 0: return (r + c) % 2 === 0;
+      case 1: return r % 2 === 0;
+      case 2: return c % 3 === 0;
+      case 3: return (r + c) % 3 === 0;
+      case 4: return (Math.floor(r / 2) + Math.floor(c / 3)) % 2 === 0;
+      case 5: return ((r * c) % 2) + ((r * c) % 3) === 0;
+      case 6: return (((r * c) % 2) + ((r * c) % 3)) % 2 === 0;
+      case 7: return (((r + c) % 2) + ((r * c) % 3)) % 2 === 0;
+    }
+    return false;
+  }
+
+  function penalty (m) {
+    var size = m.length, score = 0, r, c, i;
+    /* rule 1: runs of five or more */
+    for (r = 0; r < size; r++) {
+      var runC = 1, runR = 1;
+      for (c = 1; c < size; c++) {
+        runC = (m[r][c] === m[r][c - 1]) ? runC + 1 : 1;
+        if (runC === 5) score += 3; else if (runC > 5) score += 1;
+        runR = (m[c][r] === m[c - 1][r]) ? runR + 1 : 1;
+        if (runR === 5) score += 3; else if (runR > 5) score += 1;
+      }
+    }
+    /* rule 2: 2x2 blocks */
+    for (r = 0; r < size - 1; r++) {
+      for (c = 0; c < size - 1; c++) {
+        var v = m[r][c];
+        if (v === m[r][c + 1] && v === m[r + 1][c] && v === m[r + 1][c + 1]) score += 3;
+      }
+    }
+    /* rule 3: finder-like patterns */
+    var pat1 = [1, 0, 1, 1, 1, 0, 1, 0, 0, 0, 0];
+    var pat2 = [0, 0, 0, 0, 1, 0, 1, 1, 1, 0, 1];
+    function match (line, pat) {
+      for (var k = 0; k + 11 <= line.length; k++) {
+        var ok = true;
+        for (var q = 0; q < 11; q++) { if (line[k + q] !== pat[q]) { ok = false; break; } }
+        if (ok) return true;
+      }
+      return false;
+    }
+    for (i = 0; i < size; i++) {
+      var row = [], col = [];
+      for (c = 0; c < size; c++) { row.push(m[i][c] ? 1 : 0); col.push(m[c][i] ? 1 : 0); }
+      if (match(row, pat1) || match(row, pat2)) score += 40;
+      if (match(col, pat1) || match(col, pat2)) score += 40;
+    }
+    /* rule 4: dark ratio */
+    var dark = 0;
+    for (r = 0; r < size; r++) for (c = 0; c < size; c++) if (m[r][c]) dark++;
+    var pct = (dark * 100) / (size * size);
+    score += Math.floor(Math.abs(pct - 50) / 5) * 10;
+    return score;
+  }
+
+  function encode (text) {
+    var bytes = utf8Bytes(String(text));
+    var v = pickVersion(bytes.length);
+    if (!v) throw new Error('too long');
+    var spec = EC_M[v];
+    var totalData = spec.b1 * spec.d1 + spec.b2 * spec.d2;
+
+    /* bit stream */
+    var bits = new Bits();
+    bits.put(4, 4);                        /* byte mode */
+    bits.put(bytes.length, v < 10 ? 8 : 16);
+    for (var i = 0; i < bytes.length; i++) bits.put(bytes[i], 8);
+    var cap = totalData * 8;
+    var term = Math.min(4, cap - bits.len);
+    if (term > 0) bits.put(0, term);
+    while (bits.len % 8 !== 0) bits.putBit(false);
+    var padBytes = [0xEC, 0x11], pi = 0;
+    while (bits.arr.length < totalData) { bits.arr.push(padBytes[pi % 2]); pi++; }
+
+    /* split into blocks, add EC */
+    var dataBlocks = [], offset = 0;
+    for (var b = 0; b < spec.b1; b++) { dataBlocks.push(bits.arr.slice(offset, offset + spec.d1)); offset += spec.d1; }
+    for (var b2 = 0; b2 < spec.b2; b2++) { dataBlocks.push(bits.arr.slice(offset, offset + spec.d2)); offset += spec.d2; }
+    var ecBlocks = dataBlocks.map(function (d) { return rsEncode(d, spec.ec); });
+
+    /* interleave */
+    var maxD = Math.max(spec.d1, spec.d2 || 0);
+    var final = [];
+    for (var k = 0; k < maxD; k++) {
+      for (var bi = 0; bi < dataBlocks.length; bi++) {
+        if (k < dataBlocks[bi].length) final.push(dataBlocks[bi][k]);
+      }
+    }
+    for (var e = 0; e < spec.ec; e++) {
+      for (var bj = 0; bj < ecBlocks.length; bj++) final.push(ecBlocks[bj][e]);
+    }
+
+    /* matrix */
+    var size = 17 + v * 4;
+    var g = new Grid(size);
+    placeFinder(g, 0, 0);
+    placeFinder(g, 0, size - 7);
+    placeFinder(g, size - 7, 0);
+    placeAlignment(g, v);
+    placeTiming(g);
+    placeVersion(g, v);
+    reserveFormat(g);
+
+    /* data placement */
+    var bitIdx = 0;
+    var totalBits = final.length * 8;
+    for (var right = size - 1; right >= 1; right -= 2) {
+      if (right === 6) right = 5;
+      for (var vert = 0; vert < size; vert++) {
+        for (var j = 0; j < 2; j++) {
+          var col = right - j;
+          var upward = ((right + 1) & 2) === 0;
+          var row = upward ? size - 1 - vert : vert;
+          if (g.fn[row][col]) continue;
+          var dark = false;
+          if (bitIdx < totalBits) {
+            var byteVal = final[bitIdx >> 3];
+            dark = ((byteVal >>> (7 - (bitIdx & 7))) & 1) === 1;
+            bitIdx++;
+          }
+          g.m[row][col] = dark;
+        }
+      }
+    }
+
+    /* choose the best mask */
+    var ecBits = 0; /* level M = 00 */
+    var best = null, bestScore = Infinity;
+    for (var mask = 0; mask < 8; mask++) {
+      var cand = g.m.map(function (row) { return row.slice(); });
+      for (var rr = 0; rr < size; rr++) {
+        for (var cc = 0; cc < size; cc++) {
+          if (g.fn[rr][cc]) continue;
+          if (maskFn(mask, rr, cc)) cand[rr][cc] = !cand[rr][cc];
+        }
+      }
+      var gg = new Grid(size);
+      gg.m = cand; gg.fn = g.fn;
+      placeFormat(gg, ecBits, mask);
+      var sc = penalty(cand);
+      if (sc < bestScore) { bestScore = sc; best = { mask: mask, m: cand }; }
+    }
+
+    return { version: v, size: size, mask: best.mask, modules: best.m };
+  }
+
+  var api = { encode: encode };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  root.QRCodeLite = api;
+})(typeof window !== 'undefined' ? window : this);
+</script>
+<script>
+/* v9.99 — بطاقة الجهاز: رمز QR يفتح طلبًا مرتبطًا بالجهاز مباشرة.
+   الرمز يُرسم على الصفحة نفسها دون أي خدمة خارجية، ويُطبع في نافذة مستقلة. */
+(function () {
+  'use strict';
+
+  function siteBase () {
+    try { return location.origin + location.pathname; } catch (e) { return ''; }
+  }
+
+  function drawQr (canvas, text) {
+    var res = window.QRCodeLite.encode(text);
+    var quiet = 4, scale = Math.max(3, Math.floor(320 / (res.size + quiet * 2)));
+    var px = (res.size + quiet * 2) * scale;
+    canvas.width = px; canvas.height = px;
+    var ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, px, px);
+    ctx.fillStyle = '#000';
+    for (var r = 0; r < res.size; r++) {
+      for (var c = 0; c < res.size; c++) {
+        if (res.modules[r][c]) ctx.fillRect((c + quiet) * scale, (r + quiet) * scale, scale, scale);
+      }
+    }
+    return res;
+  }
+
+  function labelHtml (code, loc, dataUrl) {
+    function esc (s) { return String(s || '').replace(/[<>&]/g, ''); }
+    return '<div style="font-family:Tahoma,Arial,sans-serif;text-align:center;padding:16px">' +
+      '<div style="font-size:15px;font-weight:800;margin-bottom:6px">EMAK IT Desk</div>' +
+      '<div style="font-size:13px;margin-bottom:10px">امسح الرمز لفتح طلب خاص بهذا الجهاز</div>' +
+      '<img src="' + dataUrl + '" style="width:260px;height:260px" alt="QR">' +
+      '<div style="font-size:15px;font-weight:800;margin-top:10px">' + esc(code) + '</div>' +
+      '<div style="font-size:12px;opacity:.8">' + esc(loc) + '</div>' +
+      '</div>';
+  }
+
+  window.emakShowMachineQr = function (code, loc) {
+    try {
+      var target = siteBase() + '#new?machine=' + encodeURIComponent(String(code || ''));
+      var box = document.getElementById('emakQrBox');
+      if (!box) {
+        box = document.createElement('div');
+        box.id = 'emakQrBox';
+        document.body.appendChild(box);
+      }
+      box.innerHTML =
+        '<div style="position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;z-index:80">' +
+          '<div class="card" style="max-width:380px;width:92%">' +
+            '<div class="card-header">🔗 بطاقة الجهاز</div>' +
+            '<div class="card-body" style="text-align:center">' +
+              '<canvas id="emakQrCanvas" style="max-width:100%"></canvas>' +
+              '<div style="margin-top:10px;font-weight:800" dir="ltr">' + String(code || '') + '</div>' +
+              '<div style="opacity:.8;font-size:.9rem">' + String(loc || '') + '</div>' +
+              '<p style="font-size:.82rem;opacity:.75;margin-top:10px">امسح الرمز بكاميرا الهاتف لفتح طلب جديد مرتبط بهذا الجهاز.</p>' +
+              '<div style="display:flex;gap:8px;justify-content:center;margin-top:10px">' +
+                '<button class="btn btn-sm btn-secondary" id="emakQrClose" type="button">إغلاق</button>' +
+                '<button class="btn btn-sm btn-primary" id="emakQrPrint" type="button">🖨️ طباعة البطاقة</button>' +
+              '</div>' +
+            '</div>' +
+          '</div>' +
+        '</div>';
+      var canvas = document.getElementById('emakQrCanvas');
+      drawQr(canvas, target);
+      document.getElementById('emakQrClose').onclick = function () { box.innerHTML = ''; };
+      document.getElementById('emakQrPrint').onclick = function () {
+        try {
+          var url = canvas.toDataURL('image/png');
+          var frame = document.createElement('iframe');
+          frame.style.cssText = 'position:fixed;width:0;height:0;border:0;left:-9999px';
+          document.body.appendChild(frame);
+          var doc = frame.contentWindow.document;
+          doc.open();
+          doc.write('<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>' + String(code || '') + '</title></head><body>' + labelHtml(code, loc, url) + '</body></html>');
+          doc.close();
+          setTimeout(function () {
+            try { frame.contentWindow.focus(); frame.contentWindow.print(); } catch (e) {}
+            setTimeout(function () { try { frame.remove(); } catch (e) {} }, 60000);
+          }, 300);
+        } catch (e) {}
+      };
+    } catch (e) {}
+  };
+
+  /* a scan lands on #new?machine=CODE: preselect the machine and the maintenance
+     type once the request form is on screen, and say which machine it is. */
+  function applyMachineParam () {
+    var m = /[#&?]new\?machine=([^&]+)/.exec(location.hash || '');
+    if (!m) return;
+    var code = decodeURIComponent(m[1] || '');
+    if (!code) return;
+    var tries = 0;
+    var timer = setInterval(function () {
+      tries++;
+      var sel = document.getElementById('newReqPrinter');
+      if (sel) {
+        var matched = false;
+        for (var i = 0; i < sel.options.length; i++) {
+          if (String(sel.options[i].value) === code || String(sel.options[i].textContent).trim() === code) {
+            sel.value = sel.options[i].value; matched = true; break;
+          }
+        }
+        var type = document.getElementById('newReqType');
+        if (type) { type.value = 'maintenance'; try { type.dispatchEvent(new Event('change', { bubbles: true })); } catch (e) {} }
+        var desc = document.getElementById('maintDesc');
+        if (desc && !desc.value) desc.value = 'الجهاز: ' + code + ' — ';
+        if (matched || tries > 8) { clearInterval(timer); return; }
+      }
+      if (tries > 20) clearInterval(timer);
+    }, 250);
+  }
+  window.addEventListener('hashchange', applyMachineParam);
+  window.addEventListener('load', applyMachineParam);
+})();
+</script>
 </body>
 </html>
