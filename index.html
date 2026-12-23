@@ -10,7 +10,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v11.31';
+  var BUILD = 'v11.32';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   function check () {
@@ -5823,7 +5823,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
   }
 
   async function deleteTicketFile (ticketId, name) {
-    if (!window.confirm('حذف الملف «' + name + '» من هذه التذكرة؟')) return;
+    if (!(await window.emakConfirm({ title: 'حذف الملف', text: 'حذف الملف «' + name + '» من هذه التذكرة؟', confirmText: 'حذف' }))) return;
     try {
       var t = '';
       try { t = sessionStorage.getItem('emakToken') || localStorage.getItem('emakToken') || ''; } catch (e) {}
@@ -5884,7 +5884,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
   /* --------------------------- hide / restore --------------------------- */
   async function hideTicket (id) {
     if (!Permissions.canHideTicket()) return;
-    if (!window.confirm('إخفاء التذكرة ' + id + '؟\nهتختفي من كل القوائم والأعداد عند الجميع، وتقدر تستعيدها من فلتر «المخفية».')) return;
+    if (!(await window.emakConfirm({ title: 'إخفاء التذكرة ' + id, text: 'هتختفي من كل القوائم والأعداد عند الجميع، وتقدر تستعيدها من فلتر «المخفية».', confirmText: 'إخفاء' }))) return;
     var me = (EMAK.state && EMAK.state.user) || {};
     try {
       await window.emakApiWrite('requests', 'update', String(id), {
@@ -5914,7 +5914,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
   /* ------------------------------- delete ------------------------------- */
   async function deleteTicket (id) {
     if (!Permissions.canDeleteTicket()) return;
-    if (!window.confirm('حذف التذكرة ' + id + ' نهائيًا؟\nستُحذف من قاعدة البيانات ومن جميع القوائم، ولن يمكن استعادتها. للإخفاء فقط، استخدم «إخفاء التذكرة».')) return;
+    if (!(await window.emakConfirm({ title: 'حذف التذكرة ' + id + ' نهائيًا', text: 'ستُحذف من قاعدة البيانات ومن جميع القوائم، ولن يمكن استعادتها. للإخفاء فقط، استخدم «إخفاء التذكرة».', confirmText: 'حذف نهائي' }))) return;
     try {
       await window.emakApiWrite('requests', 'delete', String(id), {});
       EMAK.Modal.close();
@@ -14503,6 +14503,65 @@ table tbody tr:last-child td{border-bottom:none!important}
   EMAK.views.assetAudit = assetAudit;
   EMAK.views.display = display;
 })(window.EMAK = window.EMAK || {});
+</script>
+
+<script>
+/* ============================================================================
+   v11.32 — vendored libraries, loaded on demand and never from a CDN.
+   Chart.js stays a plain <script> because the home dashboard needs it on the
+   first paint; SweetAlert2 and jsPDF are fetched the first time a screen asks
+   for them, so a visitor who never deletes a ticket never downloads them.
+   ========================================================================== */
+(function () {
+  'use strict';
+  var FILES = {
+    swal: '/vendor/sweetalert2.all.min.js',
+    jspdf: '/vendor/jspdf.umd.min.js'
+  };
+  var pending = {};
+  window.emakLib = function (name) {
+    if (name === 'swal' && window.Swal) return Promise.resolve(window.Swal);
+    if (name === 'jspdf' && window.jspdf) return Promise.resolve(window.jspdf);
+    var file = FILES[name];
+    if (!file) return Promise.reject(new Error('unknown library'));
+    if (pending[name]) return pending[name];
+    pending[name] = new Promise(function (resolve, reject) {
+      var s = document.createElement('script');
+      s.src = file;
+      s.async = true;
+      s.onload = function () { resolve(window.Swal || window.jspdf); };
+      s.onerror = function () { pending[name] = null; reject(new Error('load failed')); };
+      document.head.appendChild(s);
+    });
+    return pending[name];
+  };
+
+  /* one confirmation for the destructive actions: SweetAlert2 when it loads,
+     the browser's own dialog when it does not, so the action never dead-ends. */
+  window.emakConfirm = function (opts) {
+    var o = opts || {};
+    var text = o.text || '';
+    var title = o.title || '';
+    var rtl = (document.documentElement.lang || 'ar') === 'ar';
+    return window.emakLib('swal').then(function (Swal) {
+      return Swal.fire({
+        title: title,
+        text: text,
+        icon: o.icon || 'warning',
+        showCancelButton: true,
+        confirmButtonText: o.confirmText || (rtl ? 'تأكيد' : 'Confirm'),
+        cancelButtonText: o.cancelText || (rtl ? 'إلغاء' : 'Cancel'),
+        confirmButtonColor: o.danger === false ? '#215DEA' : '#C0392B',
+        cancelButtonColor: '#6B7785',
+        reverseButtons: rtl,
+        customClass: { popup: rtl ? 'emak-swal-rtl' : '' },
+        didOpen: function (el) { try { el.setAttribute('dir', rtl ? 'rtl' : 'ltr'); } catch (e) {} }
+      }).then(function (r) { return !!(r && r.isConfirmed); });
+    }).catch(function () {
+      return Promise.resolve(window.confirm((title ? title + '\n' : '') + text));
+    });
+  };
+})();
 </script>
 </body>
 </html>
