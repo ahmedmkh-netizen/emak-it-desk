@@ -10,7 +10,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v10.5';
+  var BUILD = 'v10.6';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   function check () {
@@ -4386,24 +4386,25 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
 
   /* role kind -> destinations, grouped; a rule is drawn between groups */
   const NAV = {
-    employee: [['mine', 'new', 'my-devices', 'profile']],
+    employee: [['mine', 'my-tasks', 'new', 'my-devices', 'profile']],
     /* v9.54 - the service vendor is not an employee: his list and his own details,
        nothing else. «أجهزتي» and «طلب جديد» are employee destinations. */
     vendor:   [['mine'], ['profile']],
-    tech:     [['home'], ['it-tickets', 'machines'], ['locations', 'approvals'], ['profile']],
-    manager:  [['home'], ['it-tickets', 'machines'], ['locations', 'approvals'],
+    tech:     [['home'], ['it-tickets', 'board', 'machines'], ['locations', 'approvals', 'team-sla', 'my-tasks'], ['profile']],
+    manager:  [['home'], ['it-tickets', 'board', 'machines'], ['locations', 'approvals', 'team-sla', 'my-tasks'],
                ['reports', 'accounts', 'settings', 'audit'], ['profile']],
     /* v9.95 — «مستشار»: the dashboard, every ticket and the approvals queue as read
        screens, plus his own details. He had been falling through to the employee
        menu, so the account that was handed over saw none of it. */
-    consult:  [['home'], ['it-tickets'], ['approvals'], ['reports'], ['profile']]
+    consult:  [['home'], ['it-tickets'], ['approvals'], ['team-sla', 'my-tasks'], ['reports'], ['profile']]
   };
 
   const LABEL = {
     'mine': 'nav.mine', 'new': 'nav.newReq', 'my-devices': 'nav.myDevices', 'profile': 'nav.profileTab',
     'home': 'nav.home', 'it-tickets': 'nav.itTickets', 'machines': 'nav.machines',
     'locations': 'nav.locShort', 'approvals': 'nav.approvals', 'accounts': 'nav.accounts',
-    'settings': 'nav.settings', 'audit': 'nav.audit', 'reports': 'nav.reports'
+    'settings': 'nav.settings', 'audit': 'nav.audit', 'reports': 'nav.reports',
+    'my-tasks': 'nav.myTasks', 'board': 'nav.board', 'team-sla': 'nav.teamSla'
   };
 
   const ICON = {
