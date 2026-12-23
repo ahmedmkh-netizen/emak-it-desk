@@ -10,7 +10,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v11.27';
+  var BUILD = 'v11.28';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   function check () {
@@ -1804,6 +1804,8 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       'bd.screen':'عرض بورد','bd.grid':'شبكة','bd.list':'قائمة',
       /* v11.20 — ticket status words are data values; these are their display labels */
       'bd.st.new':'جديد','bd.st.appr':'معتمد','bd.st.work':'قيد التنفيذ','bd.st.done':'مكتمل','bd.st.rej':'مرفوض',
+      /* v11.28 — the accounts search box and its mobile column */
+      'ac.searchPh':'ابحث بالاسم أو الرقم الوظيفي أو الهاتف المحمول','ac.searchAria':'بحث في الحسابات',
       /* v11.27 — the audit action words and the report's device-type words are stored
          data; these are their display labels, so a stored value never leaks. */
       'au.act.login':'تسجيل دخول','au.act.logout':'تسجيل خروج','au.act.view':'عرض تذكرة',
@@ -2092,6 +2094,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       'st.available':'In stock',
       'bd.screen':'Board view','bd.grid':'Grid','bd.list':'List',
       'bd.st.new':'New','bd.st.appr':'Approved','bd.st.work':'In progress','bd.st.done':'Done','bd.st.rej':'Rejected',
+      'ac.searchPh':'Search by name, employee number or mobile','ac.searchAria':'Search accounts',
       'au.act.login':'Signed in','au.act.logout':'Signed out','au.act.view':'Viewed a ticket',
       'au.act.create':'Created a ticket','au.act.update':'Updated a ticket',
       'au.act.vendorStart':'Vendor started the work','au.act.vendorDone':'Vendor finished the request',
@@ -7656,7 +7659,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
         '<div class="card-body">' +
           '<div class="u-row" style="gap:10px;align-items:center;margin-bottom:10px;flex-wrap:wrap">' +
             '<input id="accSearch" class="form-control" type="search" style="max-width:380px" ' +
-              'placeholder="ابحث بالاسم أو الرقم الوظيفي أو الهاتف المحمول" aria-label="بحث في الحسابات">' +
+              'placeholder="' + escapeHtml(t('ac.searchPh')) + '" aria-label="' + escapeHtml(t('ac.searchAria')) + '">' +
             '<span id="accSearchCount" style="font-size:.9rem;opacity:.8"></span>' +
           '</div>' +
           '<div id="accountsTable"></div></div>' +
@@ -7665,7 +7668,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
     const columns = [
       { key:'name', label:t('accounts.name'), text: a => a.name, render: a => escapeHtml(a.name) },
       { key:'username', label:t('accounts.username'), className:'mono ltr', text: a => a.username },
-      { key:'mobile', label:'الهاتف المحمول', className:'mono ltr', text: a => a.mobile || '—',
+      { key:'mobile', label:t('it.mobile'), className:'mono ltr', text: a => a.mobile || '—',
         render: a => a.mobile ? '<span class="mono ltr">' + escapeHtml(a.mobile) + '</span>' : '—' },
       { key:'pdRole', label:t('accounts.role'), text: a => t('role.' + a.pdRole), render: a => escapeHtml(t('role.' + a.pdRole)) },
       { key:'scope', label:t('accounts.scope'), text: a => t('scope.' + a.scope), render: a => escapeHtml(t('scope.' + a.scope)) },
