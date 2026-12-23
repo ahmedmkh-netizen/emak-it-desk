@@ -10,7 +10,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v11.36';
+  var BUILD = 'v11.37';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   function check () {
@@ -12347,6 +12347,7 @@ table tbody tr:last-child td{border-bottom:none!important}
       '</div>';
 
     var printerEl = qs('#spPrinter'), kindEl = qs('#spKind'), readEl = qs('#spReading'),
+        readColorEl = qs('#spReadingColor'), colorWrap = qs('#spColorWrap'),
         locEl = qs('#spLoc'), notesEl = qs('#spNotes'), errEl = qs('#spErr'),
         readErr = qs('#spReadErr'), lastEl = qs('#spLastRead'), projectEl = qs('#spProject');
     /* v11.34 - the service the card promised: chosen in the form, and for toner the
