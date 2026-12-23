@@ -10,7 +10,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v9.100';
+  var BUILD = 'v9.101';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   function check () {
@@ -12073,6 +12073,8 @@ table tbody tr:last-child td{border-bottom:none!important}
      المسجّلة، والاستحقاق بعد ٩٠ يومًا، وتنبيه مسبق قبل الموعد بأسبوعين.
      ما لا سجل له يظهر «لا يوجد سجل» ولا يُخمَّن له تاريخ. */
   async function renderMaintLog (root) {
+    /* this block has no escapeHtml in scope; define one here */
+    const esc = (window.EMAK && EMAK.dom && EMAK.dom.escapeHtml) || function (v) { return String(v == null ? '' : v); };
     const CYCLE_DAYS = 90, SOON_DAYS = 14;
     let printers = [], tickets = [];
     try { printers = await EMAK.API.printers.list(); } catch (e) { printers = []; }
@@ -12136,21 +12138,21 @@ table tbody tr:last-child td{border-bottom:none!important}
               '</div>'
             : '') +
           '<p style="font-size:.85rem;opacity:.75;margin-top:0">' +
-            escapeHtml('تُحسب الدورة ٩٠ يومًا من آخر تذكرة صيانة مسجّلة للجهاز، والتنبيه المسبق قبل الموعد بأسبوعين.') +
-            (none ? escapeHtml(' ' + none + ' جهازًا بلا سجل صيانة حتى الآن.') : '') +
+            esc('تُحسب الدورة ٩٠ يومًا من آخر تذكرة صيانة مسجّلة للجهاز، والتنبيه المسبق قبل الموعد بأسبوعين.') +
+            (none ? esc(' ' + none + ' جهازًا بلا سجل صيانة حتى الآن.') : '') +
           '</p>' +
           (rows.length
             ? '<table class="data" style="width:100%"><thead><tr>' +
                 '<th>الجهاز</th><th>الموقع</th><th>آخر صيانة</th><th>الاستحقاق</th><th>المتبقي</th><th>الحالة</th><th>بطاقة</th>' +
               '</tr></thead><tbody>' +
               rows.map(r => '<tr>' +
-                '<td>' + escapeHtml(String(r.p.code || r.p.model || r.p.id || '—')) + '</td>' +
-                '<td>' + escapeHtml(String(r.p.location || '—')) + '</td>' +
-                '<td>' + escapeHtml(fmt(r.last)) + '</td>' +
-                '<td>' + escapeHtml(fmt(r.due)) + '</td>' +
+                '<td>' + esc(String(r.p.code || r.p.model || r.p.id || '—')) + '</td>' +
+                '<td>' + esc(String(r.p.location || '—')) + '</td>' +
+                '<td>' + esc(fmt(r.last)) + '</td>' +
+                '<td>' + esc(fmt(r.due)) + '</td>' +
                 '<td>' + (r.left === null ? '—' : (r.left < 0 ? ('متجاوز ' + Math.abs(r.left) + ' يومًا') : (r.left + ' يومًا'))) + '</td>' +
-                '<td><span style="display:inline-block;padding:2px 8px;border-radius:999px;font-size:.82rem;' + chip(r.state) + '">' + escapeHtml(r.label) + '</span></td>' +
-                '<td><button class="btn btn-sm btn-secondary" type="button" onclick="if(window.emakShowMachineQr)emakShowMachineQr(this.getAttribute(\'data-code\'),this.getAttribute(\'data-loc\'))" data-code="' + escapeHtml(String(r.p.code || r.p.id || '')) + '" data-loc="' + escapeHtml(String(r.p.location || '')) + '">🔗 بطاقة</button></td>' +
+                '<td><span style="display:inline-block;padding:2px 8px;border-radius:999px;font-size:.82rem;' + chip(r.state) + '">' + esc(r.label) + '</span></td>' +
+                '<td><button class="btn btn-sm btn-secondary" type="button" onclick="if(window.emakShowMachineQr)emakShowMachineQr(this.getAttribute(\'data-code\'),this.getAttribute(\'data-loc\'))" data-code="' + esc(String(r.p.code || r.p.id || '')) + '" data-loc="' + esc(String(r.p.location || '')) + '">🔗 بطاقة</button></td>' +
               '</tr>').join('') +
               '</tbody></table>'
             : '<p style="opacity:.7">لا توجد أجهزة مسجّلة.</p>') +
