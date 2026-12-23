@@ -10,7 +10,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v11.21';
+  var BUILD = 'v11.22';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   function check () {
@@ -1803,6 +1803,14 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       'st.available':'متوفر',
       'bd.screen':'عرض بورد','bd.grid':'شبكة','bd.list':'قائمة',
       'bd.st.new':'جديد','bd.st.appr':'معتمد','bd.st.work':'قيد التنفيذ','bd.st.done':'مكتمل','bd.st.rej':'مرفوض',
+      /* v11.22 — الماكينات: the request log, its columns, the new-request card and
+         the maintenance log read from the dictionary. */
+      'mac.title':'سجل طلبات الماكينات','mac.new':'طلب ماكينات جديد','mac.files':'ملفات التذكرة',
+      'mac.employee':'الموظف','mac.kind':'نوع الطلب','mac.printer':'الطابعة','mac.loc':'الموقع',
+      'mac.state':'الحالة','mac.date':'التاريخ','mac.updated':'آخر تحديث',
+      'mac.empty':'لا توجد طلبات طباعة حتى الآن.',
+      'mac.emptySub':'اطلب حبر أو درم أو سخان أو صيانة من «طلب طباعة جديد».',
+      'mac.maintLog':'سجل الصيانة','mac.noDevices':'لا توجد أجهزة مسجّلة.',
       /* v11.21 — تذاكر IT: status and service-type labels, the chips, the SLA line
          and the rating block read from the dictionary. Stored values never change. */
       'it.hidden':'المخفية','it.colNo':'الرقم','it.restore':'استعادة التذكرة',
@@ -2023,6 +2031,12 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       'st.available':'In stock',
       'bd.screen':'Board view','bd.grid':'Grid','bd.list':'List',
       'bd.st.new':'New','bd.st.appr':'Approved','bd.st.work':'In progress','bd.st.done':'Done','bd.st.rej':'Rejected',
+      'mac.title':'Machine requests log','mac.new':'New machine request','mac.files':'Ticket files',
+      'mac.employee':'Employee','mac.kind':'Request type','mac.printer':'Printer','mac.loc':'Site',
+      'mac.state':'Status','mac.date':'Date','mac.updated':'Last update',
+      'mac.empty':'No print requests yet.',
+      'mac.emptySub':'Ask for toner, a drum, a fuser or maintenance from “New print request”.',
+      'mac.maintLog':'Maintenance log','mac.noDevices':'No devices recorded.',
       'it.hidden':'Hidden','it.colNo':'No.','it.restore':'Restore ticket',
       'it.vendorStart':'Start work','it.vendorDone':'Done','it.viewTicket':'View ticket',
       'it.slaLate':'Past SLA','it.remaining':'remaining','it.lessThanHour':'less than an hour',
@@ -11726,6 +11740,8 @@ table tbody tr:last-child td{border-bottom:none!important}
   var esc = EMAK.dom.escapeHtml;
   var qs = EMAK.dom.qs;
   var fmtDate = EMAK.dom.fmtDate;
+  /* v11.22 - this block had no translator; one local helper, never a global */
+  var tx = function (k) { try { return (EMAK.i18n && EMAK.i18n.t) ? EMAK.i18n.t(k) : k; } catch (e) { return k; } };
 
   var KINDS = [
     { v: 'toner', ar: 'حبر / تونر', supply: true },
@@ -12054,23 +12070,23 @@ table tbody tr:last-child td{border-bottom:none!important}
           (isVendor ? vendorChip(r.serverStatus, r.status) : esc(rowStatus(r) || '')) + '</td>' +
         '<td>' + esc(fmtDate(r.createdAt)) + '</td>' +
         (isVendor ? '<td data-col="updated">' + esc(lastTouched(r) ? fmtDate(lastTouched(r)) : '—') + '</td>'
-                  : '<td><button class="btn btn-sm btn-secondary" data-action="openTicketFiles" data-id="' + esc(r.id) + '" title="ملفات التذكرة" aria-label="ملفات التذكرة">📎</button></td>') +
+                  : '<td><button class="btn btn-sm btn-secondary" data-action="openTicketFiles" data-id="' + esc(r.id) + '" title="' + esc(tx('mac.files')) + '" aria-label="' + esc(tx('mac.files')) + '">📎</button></td>') +
         '</tr>';
     }).join('');
     root.innerHTML =
       '<div class="card">' +
-        '<div class="card-header">🖨️ سجل طلبات الماكينات' +
+        '<div class="card-header">🖨️ ' + esc(tx('mac.title')) +
           /* only when this role may create one and «طلب جديد» is not already a menu destination */
           ((EMAK.Permissions.canCreateItTicket && EMAK.Permissions.canCreateItTicket()) &&
            !(EMAK.Nav && EMAK.Nav.has && EMAK.Nav.has('new'))
-            ? '<button class="btn btn-primary btn-sm" style="margin-inline-start:auto" data-action="navigate" data-route="supplies-new">➕ طلب ماكينات جديد</button>'
+            ? '<button class="btn btn-primary btn-sm" style="margin-inline-start:auto" data-action="navigate" data-route="supplies-new">➕ ' + esc(tx('mac.new')) + '</button>'
             : '') +
         '</div>' +
         '<div class="card-body">' +
           (rows.length
-            ? '<div style="overflow:auto"><table class="table"><thead><tr><th>#</th>' + (isVendor ? '' : '<th>الموظف</th>') + '<th>نوع الطلب</th><th>الطابعة</th><th>الموقع</th><th>الحالة</th><th>التاريخ</th>' + (isVendor ? '<th>آخر تحديث</th>' : '<th>الملفات</th>') + '</tr></thead><tbody>' + body + '</tbody></table></div>'
+            ? '<div style="overflow:auto"><table class="table"><thead><tr><th>#</th>' + (isVendor ? '' : '<th>' + esc(tx('mac.employee')) + '</th>') + '<th>' + esc(tx('mac.kind')) + '</th><th>' + esc(tx('mac.printer')) + '</th><th>' + esc(tx('mac.loc')) + '</th><th>' + esc(tx('mac.state')) + '</th><th>' + esc(tx('mac.date')) + '</th>' + (isVendor ? '<th>' + esc(tx('mac.updated')) + '</th>' : '<th>' + esc(tx('mac.files')) + '</th>') + '</tr></thead><tbody>' + body + '</tbody></table></div>'
             : '<div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">' + illustration() +
-              '<div><strong>لا توجد طلبات طباعة حتى الآن.</strong><br><span style="opacity:.75">اطلب حبر أو درم أو سخان أو صيانة من «طلب طباعة جديد».</span></div></div>') +
+              '<div><strong>' + esc(tx('mac.empty')) + '</strong><br><span style="opacity:.75">' + esc(tx('mac.emptySub')) + '</span></div></div>') +
         '</div>' +
       '</div>';
   }
@@ -12116,7 +12132,7 @@ table tbody tr:last-child td{border-bottom:none!important}
 
     root.innerHTML =
       '<div class="card">' +
-        '<div class="card-header">🖨️ طلب ماكينات جديد</div>' +
+        '<div class="card-header">🖨️ ' + esc(tx('mac.new')) + '</div>' +
         '<div class="card-body">' +
           '<div style="display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap;margin-bottom:16px">' +
             '<div style="flex:0 0 auto">' + illustration() + '</div>' +
@@ -12745,7 +12761,7 @@ table tbody tr:last-child td{border-bottom:none!important}
       : 'background:#EEF1F5;color:#5A6472;border:1px solid #D8DEE7';
 
     root.innerHTML =
-      '<div class="card"><div class="card-header">🧰 سجل الصيانة الدورية</div>' +
+      '<div class="card"><div class="card-header">🧰 ' + esc(tx('mac.maintLog')) + '</div>' +
         '<div class="card-body">' +
           ((late || soon)
             ? '<div style="border:1px solid #F0C36D;background:#FFF8E6;border-radius:12px;padding:12px 14px;margin-bottom:14px">' +
@@ -12773,7 +12789,7 @@ table tbody tr:last-child td{border-bottom:none!important}
                 '<td><button class="btn btn-sm btn-secondary" type="button" onclick="if(window.emakShowMachineQr)emakShowMachineQr(this.getAttribute(\'data-code\'),this.getAttribute(\'data-loc\'))" data-code="' + esc(String(r.p.code || r.p.id || '')) + '" data-loc="' + esc(String(r.p.location || '')) + '">🔗 بطاقة</button></td>' +
               '</tr>').join('') +
               '</tbody></table>'
-            : '<p style="opacity:.7">لا توجد أجهزة مسجّلة.</p>') +
+            : '<p style="opacity:.7">' + esc(tx('mac.noDevices')) + '</p>') +
         '</div></div>';
   }
 
