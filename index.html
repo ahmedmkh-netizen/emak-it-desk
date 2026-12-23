@@ -10,7 +10,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v11.28';
+  var BUILD = 'v11.29';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   function check () {
@@ -1362,7 +1362,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       <div class="topbar-actions">
         <div class="search-box menu-anchor">
           <span class="icon" aria-hidden="true">🔍</span>
-          <input class="form-control" id="globalSearch" type="search" placeholder="بحث سريع..." aria-label="بحث سريع"
+          <input class="form-control" id="globalSearch" type="search" data-i18n-placeholder="search.ph" placeholder="بحث سريع..." aria-label="بحث سريع"
                  style="padding:6px 10px 6px 34px;font-size:.85rem" autocomplete="off"
                  data-action="quickSearch" data-on="input">
           <div class="search-results" id="searchResults" role="listbox" aria-label="نتائج البحث"></div>
@@ -1804,6 +1804,11 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       'bd.screen':'عرض بورد','bd.grid':'شبكة','bd.list':'قائمة',
       /* v11.20 — ticket status words are data values; these are their display labels */
       'bd.st.new':'جديد','bd.st.appr':'معتمد','bd.st.work':'قيد التنفيذ','bd.st.done':'مكتمل','bd.st.rej':'مرفوض',
+      /* v11.29 — the home dashboard's two panels, its status rows, the quick-search
+         placeholder and the clock, so an English home reads fully English. */
+      'home.panelLatest':'أحدث الطلبات','home.panelStatus':'حالة الطلبات','home.viewAll':'عرض الكل',
+      'home.noRequests':'لا توجد طلبات بعد.','home.stPending':'بانتظار الاعتماد','home.stWorking':'قيد التنفيذ',
+      'home.stDone':'مكتملة','home.stLate':'متأخرة','search.ph':'بحث سريع...',
       /* v11.28 — the accounts search box and its mobile column */
       'ac.searchPh':'ابحث بالاسم أو الرقم الوظيفي أو الهاتف المحمول','ac.searchAria':'بحث في الحسابات',
       /* v11.27 — the audit action words and the report's device-type words are stored
@@ -2094,6 +2099,9 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       'st.available':'In stock',
       'bd.screen':'Board view','bd.grid':'Grid','bd.list':'List',
       'bd.st.new':'New','bd.st.appr':'Approved','bd.st.work':'In progress','bd.st.done':'Done','bd.st.rej':'Rejected',
+      'home.panelLatest':'Latest requests','home.panelStatus':'Request status','home.viewAll':'View all',
+      'home.noRequests':'No requests yet.','home.stPending':'Pending approval','home.stWorking':'In progress',
+      'home.stDone':'Completed','home.stLate':'Overdue','search.ph':'Quick search...',
       'ac.searchPh':'Search by name, employee number or mobile','ac.searchAria':'Search accounts',
       'au.act.login':'Signed in','au.act.logout':'Signed out','au.act.view':'Viewed a ticket',
       'au.act.create':'Created a ticket','au.act.update':'Updated a ticket',
@@ -9016,7 +9024,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
     const el = qs('#currentDateTime');
     if (!el) return;
     try {
-      el.textContent = new Intl.DateTimeFormat(state.lang === 'ar' ? 'ar-EG' : 'en-GB', {
+      el.textContent = new Intl.DateTimeFormat(document.documentElement.lang === 'en' ? 'en-GB' : 'ar-EG', {
         timeZone: EMAK.CONFIG.timeZone, dateStyle: 'short', timeStyle: 'short'
       }).format(new Date());
     } catch (e) {
@@ -11576,21 +11584,21 @@ table tbody tr:last-child td{border-bottom:none!important}
         '<span class="t">' + escapeHtml(String(label).slice(0, 70)) + '</span>' +
         '<span class="pd-pri pd-pri-' + (String(r.status || '') === 'جديد' ? 'medium' : 'low') + '">' +
           escapeHtml(window.emakReqStateAr ? window.emakReqStateAr(r) : String(r.status || '')) + '</span></div>';
-    }).join('') || '<div class="pd-prow"><span class="t" style="opacity:.7">لا توجد طلبات بعد.</span></div>';
+    }).join('') || '<div class="pd-prow"><span class="t" style="opacity:.7">' + escapeHtml(t('home.noRequests')) + '</span></div>';
     var statRows = [
-      { c: '#F5A524', t: 'بانتظار الاعتماد', n: pending },
-      { c: '#215DEA', t: 'قيد التنفيذ', n: working },
-      { c: '#2E9E5B', t: 'مكتملة', n: done },
-      { c: '#E5484D', t: 'متأخرة', n: late }
+      { c: '#F5A524', t: t('home.stPending'), n: pending },
+      { c: '#215DEA', t: t('home.stWorking'), n: working },
+      { c: '#2E9E5B', t: t('home.stDone'), n: done },
+      { c: '#E5484D', t: t('home.stLate'), n: late }
     ].map(function (x) {
       return '<div class="pd-srow"><span class="dot" style="background:' + x.c + '"></span><span>' + x.t + '</span>' +
         '<span class="n">' + x.n + '</span></div>';
     }).join('');
     var panels = '<div class="pd-panels">' +
-      '<div class="pd-panel"><div class="pd-panel-h"><span>أحدث الطلبات</span>' +
-        '<a data-action="navigate" data-route="it-tickets">عرض الكل</a></div>' +
+      '<div class="pd-panel"><div class="pd-panel-h"><span>' + escapeHtml(t('home.panelLatest')) + '</span>' +
+        '<a data-action="navigate" data-route="it-tickets">' + escapeHtml(t('home.viewAll')) + '</a></div>' +
         '<div class="pd-plist">' + latestRows + '</div></div>' +
-      '<div class="pd-panel"><div class="pd-panel-h"><span>حالة الطلبات</span></div>' +
+      '<div class="pd-panel"><div class="pd-panel-h"><span>' + escapeHtml(t('home.panelStatus')) + '</span></div>' +
         '<div class="pd-stats">' + statRows + '</div></div>' +
       '</div>';
 
