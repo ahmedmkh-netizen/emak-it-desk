@@ -10,7 +10,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v11.9';
+  var BUILD = 'v11.10';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   function check () {
@@ -459,6 +459,8 @@ table.data th[aria-sort="descending"]::after{content:' ▼';opacity:1}
 .badge-inprogress{background:#FFF3CD;color:#856404}
 .badge-completed{background:#D4EDDA;color:#155724}
 .filters{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px;align-items:center}
+mark.hl{background:#ffe58a;color:inherit;border-radius:3px;padding:0 1px}
+.chip-n{display:inline-block;margin-inline-start:6px;padding:0 6px;border-radius:9px;background:rgba(0,0,0,.08);font-size:11px;font-weight:600}
 .search-box{position:relative;flex:1;min-width:200px}
 .search-box input{padding-inline-start:38px}
 .search-box .icon{position:absolute;inset-inline-start:12px;top:50%;transform:translateY(-50%);opacity:.5}
@@ -13149,6 +13151,62 @@ table tbody tr:last-child td{border-bottom:none!important}
     return d.toLocaleDateString('ar-EG', { day: 'numeric', month: 'short', year: 'numeric' });
   }
 
+  /* v11.10 — highlight the search term in whatever a screen search leaves on
+     screen. It runs after the screen's own filter handler, so it only ever marks
+     rows that survived that filter, and it unwraps its own marks before re-marking. */
+  function hlUnwrap(scope) {
+    var marks = scope.querySelectorAll('mark.hl');
+    for (var i = 0; i < marks.length; i++) {
+      var m = marks[i];
+      var parent = m.parentNode;
+      if (!parent) continue;
+      parent.replaceChild(document.createTextNode(m.textContent), m);
+      parent.normalize();
+    }
+  }
+  function hlApply(scope, q) {
+    hlUnwrap(scope);
+    if (!q || q.length < 2) return;
+    var needle = q.toLowerCase();
+    var walker = document.createTreeWalker(scope, NodeFilter.SHOW_TEXT, {
+      acceptNode: function (n) {
+        if (!n.nodeValue || n.nodeValue.toLowerCase().indexOf(needle) === -1) return NodeFilter.FILTER_REJECT;
+        var p = n.parentNode;
+        while (p && p !== scope) {
+          var tag = (p.tagName || '').toLowerCase();
+          if (tag === 'script' || tag === 'style' || tag === 'mark' || tag === 'input' || tag === 'textarea') return NodeFilter.FILTER_REJECT;
+          p = p.parentNode;
+        }
+        return NodeFilter.FILTER_ACCEPT;
+      }
+    });
+    var hits = [];
+    while (walker.nextNode()) hits.push(walker.currentNode);
+    hits.slice(0, 400).forEach(function (node) {
+      var text = node.nodeValue, low = text.toLowerCase(), frag = document.createDocumentFragment(), at = 0, idx;
+      while ((idx = low.indexOf(needle, at)) > -1) {
+        if (idx > at) frag.appendChild(document.createTextNode(text.slice(at, idx)));
+        var mk = document.createElement('mark');
+        mk.className = 'hl';
+        mk.textContent = text.slice(idx, idx + q.length);
+        frag.appendChild(mk);
+        at = idx + q.length;
+      }
+      if (at < text.length) frag.appendChild(document.createTextNode(text.slice(at)));
+      if (node.parentNode) node.parentNode.replaceChild(frag, node);
+    });
+  }
+  document.addEventListener('input', function (ev) {
+    var el = ev.target;
+    if (!el || String(el.type || '').toLowerCase() !== 'search') return;
+    if (el.id === 'globalSearch') return;
+    var q = String(el.value || '').trim();
+    setTimeout(function () {
+      var scope = document.querySelector('.pd-content, main, .app-main') || document.body;
+      hlApply(scope, q);
+    }, 220);
+  }, false);
+
   var myTasks = {
     can: function () { return !(P.isVendor && P.isVendor()); },
     render: async function (root) {
@@ -13163,6 +13221,32 @@ table tbody tr:last-child td{border-bottom:none!important}
       });
       var seeAll = (P.canWorkOnTicket && P.canWorkOnTicket()) || (P.isHQ && P.isHQ());
       if (!seeAll) rows = rows.filter(function (r) { return !r.assignee || r.assignee === me; });
+      /* v11.10 — the seven task filters. They narrow the same list the screen already
+         loads, so they keep working the moment the task store answers. */
+      var allRows = rows.slice();
+      var today = new Date(); today.setHours(0, 0, 0, 0);
+      var weekEnd = new Date(today.getTime() + 7 * 864e5);
+      var monthEnd = new Date(today.getFullYear(), today.getMonth() + 1, 0, 23, 59, 59);
+      var FILTERS = [
+        { k: 'mine',   label: 'مهامي',             test: function (r) { return !r.assignee || r.assignee === me; } },
+        { k: 'open',   label: 'معلقة',             test: function (r) { return r.state !== 'مكتملة'; } },
+        { k: 'appr',   label: 'بانتظار الموافقة',  test: function (r) { return String(r.state).indexOf('موافقة') > -1 || String(r.state).indexOf('اعتماد') > -1; } },
+        { k: 'late',   label: 'متأخرة',            test: function (r) { return r.state !== 'مكتملة' && r.due && new Date(r.due) < today; } },
+        { k: 'done',   label: 'مكتملة',            test: function (r) { return r.state === 'مكتملة'; } },
+        { k: 'week',   label: 'هذا الأسبوع',       test: function (r) { var d = r.due ? new Date(r.due) : null; return !!d && d >= today && d <= weekEnd; } },
+        { k: 'month',  label: 'هذا الشهر',         test: function (r) { var d = r.due ? new Date(r.due) : null; return !!d && d >= today && d <= monthEnd; } }
+      ];
+      var activeFilter = myTasks.filter || '';
+      if (activeFilter) {
+        var f = FILTERS.filter(function (x) { return x.k === activeFilter; })[0];
+        if (f) rows = rows.filter(f.test);
+      }
+      var chips = '<div class="filters" style="margin:0 0 12px">' +
+        FILTERS.map(function (x) {
+          var n = allRows.filter(x.test).length;
+          return '<button class="chip' + (activeFilter === x.k ? ' active' : '') + '" data-tfilter="' + x.k + '">' +
+            esc(x.label) + ' <span class="chip-n">' + n + '</span></button>';
+        }).join('') + '</div>';
       var open = rows.filter(function (r) { return r.state !== 'مكتملة'; }).length;
       var late = rows.filter(function (r) { return r.state !== 'مكتملة' && r.due && new Date(r.due) < new Date(); }).length;
       var done = rows.filter(function (r) { return r.state === 'مكتملة'; }).length;
@@ -13170,20 +13254,30 @@ table tbody tr:last-child td{border-bottom:none!important}
                  kpi(done, 'مكتملة', '✅', 'b') + kpi(rows.length, 'الإجمالي', '📋', 'e');
       var body;
       if (!res.ok) {
-        body = emptyBox('🗂️', 'مخزن المهام غير مفعّل بعد',
+        body = chips + emptyBox('🗂️', 'مخزن المهام غير مفعّل بعد',
           'الشاشة وصلاحياتها جاهزة، ويُفعّل المخزن مع تحديث قاعدة البيانات القادم. لا تُعرض أرقام غير حقيقية.', '');
       } else if (!rows.length) {
-        body = emptyBox('🗂️', 'لا توجد مهام بعد', 'أنشئ مهمة لتبدأ متابعتها هنا.', '');
+        body = chips + emptyBox('🗂️', 'لا توجد مهام بعد',
+          activeFilter ? 'لا توجد مهام مطابقة لهذا الفلتر.' : 'أنشئ مهمة لتبدأ متابعتها هنا.', '');
       } else {
-        body = '<div style="overflow:auto"><table class="table"><thead><tr><th>المهمة</th><th>المسؤول</th><th>الأولوية</th><th>الحالة</th><th>الاستحقاق</th><th>الوسوم</th></tr></thead><tbody>' +
+        body = chips + '<div style="overflow:auto"><table class="table"><thead><tr><th>المهمة</th><th>المسؤول</th><th>الأولوية</th><th>الحالة</th><th>الاستحقاق</th><th>الوسوم</th></tr></thead><tbody>' +
           rows.map(function (r) {
-            return '<tr><td>' + esc(r.title || '—') + '</td><td>' + esc(r.assignee || '—') + '</td>' +
+            return '<tr><td>' + esc(r.title || '—') +
+              (r.notes ? '<div style="font-size:12px;color:var(--pd-muted);margin-top:2px">' + esc(String(r.notes).slice(0, 90)) + '</div>' : '') +
+              '</td><td>' + esc(r.assignee || '—') + '</td>' +
               '<td><span class="pd-pri pd-pri-' + (r.priority === 'عاجل' ? 'urgent' : r.priority === 'مهم' ? 'high' : 'medium') + '">' + esc(r.priority) + '</span></td>' +
               '<td><span class="pd-pri pd-pri-' + (r.state === 'مكتملة' ? 'low' : 'medium') + '">' + esc(r.state) + '</span></td>' +
               '<td>' + esc(fmtDay(r.due)) + '</td><td>' + esc(r.tags || '—') + '</td></tr>';
           }).join('') + '</tbody></table></div>';
       }
       root.innerHTML = shell('مهامي', kpis, body);
+      root.querySelectorAll('[data-tfilter]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var k = b.getAttribute('data-tfilter');
+          myTasks.filter = myTasks.filter === k ? '' : k;
+          myTasks.render(root);
+        });
+      });
     }
   };
 
