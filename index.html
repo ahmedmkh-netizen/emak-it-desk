@@ -10,7 +10,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v11.17';
+  var BUILD = 'v11.18';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   function check () {
@@ -1794,6 +1794,16 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       'tk.noPerm':'لا تملك صلاحية تعديل المهام.','tk.stateOnly':'يمكنك تغيير حالة مهمتك فقط؛ بقية الحقول يعدّلها الفريق.',
       'tk.st.new':'مفتوحة','tk.st.work':'قيد التنفيذ','tk.st.appr':'بانتظار الموافقة','tk.st.done':'مكتملة',
       'tk.pr.urgent':'عاجل','tk.pr.high':'مهم','tk.pr.normal':'عادي',
+      /* v11.18 — قطع الغيار والمخزون and عرض بورد */
+      'st.screen':'قطع الغيار والمخزون','st.items':'أصناف مسجّلة','st.low':'تحت الحد',
+      'st.moves':'حركة هذا الشهر','st.noStore':'أصناف بلا مخزن',
+      'st.off':'مخزن قطع الغيار غير مفعّل بعد','st.offSub':'الشاشة وصلاحياتها جاهزة، ويُفعّل المخزن مع تحديث قاعدة البيانات القادم. لا تُعرض أرقام غير حقيقية.',
+      'st.none':'لا توجد أصناف بعد','st.noneSub':'أضف صنفًا ليظهر رصيده وحدّه الأدنى هنا.',
+      'st.col.item':'الصنف','st.col.qty':'الرصيد','st.col.min':'الحد الأدنى','st.col.loc':'الموقع','st.col.state':'الحالة',
+      'st.available':'متوفر',
+      'bd.screen':'عرض بورد','bd.grid':'شبكة','bd.list':'قائمة',
+      'bd.dragHint':'اسحب التذكرة إلى عمود آخر لتغيير حالتها؛ يُكتب التغيير نفسه الذي تكتبه نافذة التذكرة.',
+      'bd.emptyCol':'لا توجد تذاكر','bd.moved':'تم تحديث حالة التذكرة','bd.moveFail':'تعذر تحديث الحالة. يُرجى المحاولة مرة أخرى.',
       'home.newReq':'تذكرة جديدة','home.printersBtn':'سجل الأجهزة',
       'home.recentRequests':'آخر 5 طلبات طباعة','home.recentTickets':'آخر 5 تذاكر','home.activity':'آخر الأنشطة',
       'home.chart.title':'توزيع التذاكر حسب النوع',
@@ -1991,6 +2001,15 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       'tk.noPerm':'You do not have permission to edit tasks.','tk.stateOnly':'You can change the status of your own task; the team edits the other fields.',
       'tk.st.new':'Open','tk.st.work':'In progress','tk.st.appr':'Awaiting approval','tk.st.done':'Completed',
       'tk.pr.urgent':'Urgent','tk.pr.high':'High','tk.pr.normal':'Normal',
+      'st.screen':'Spare parts & stock','st.items':'Items recorded','st.low':'Below minimum',
+      'st.moves':'Movements this month','st.noStore':'Items with no location',
+      'st.off':'The stock store is not enabled yet','st.offSub':'The screen and its permissions are ready; the store opens with the next database update. No numbers are shown that are not real.',
+      'st.none':'No items yet','st.noneSub':'Add an item and its balance and minimum will show here.',
+      'st.col.item':'Item','st.col.qty':'On hand','st.col.min':'Minimum','st.col.loc':'Location','st.col.state':'Status',
+      'st.available':'In stock',
+      'bd.screen':'Board view','bd.grid':'Grid','bd.list':'List',
+      'bd.dragHint':'Drag a ticket to another column to change its status; it writes the same change the ticket window writes.',
+      'bd.emptyCol':'No tickets','bd.moved':'Ticket status updated','bd.moveFail':'Could not update the status. Please try again.',
       'home.newReq':'New Request','home.printersBtn':'Asset Register',
       'home.recentRequests':'Latest 5 Requests','home.recentTickets':'Latest 5 Tickets','home.activity':'Recent Activity',
       'home.chart.title':'Requests by Type',
@@ -13513,8 +13532,8 @@ table tbody tr:last-child td{border-bottom:none!important}
       var mode = 'grid';
       try { mode = localStorage.getItem('emakBoardMode') === 'list' ? 'list' : 'grid'; } catch (e) {}
       var body = '<div class="pd-btoolbar">' +
-          '<button class="btn btn-sm' + (mode === 'grid' ? ' btn-primary' : ' btn-secondary') + '" data-bmode="grid">▦ ' + esc('شبكة') + '</button>' +
-          '<button class="btn btn-sm' + (mode === 'list' ? ' btn-primary' : ' btn-secondary') + '" data-bmode="list">☰ ' + esc('قائمة') + '</button>' +
+          '<button class="btn btn-sm' + (mode === 'grid' ? ' btn-primary' : ' btn-secondary') + '" data-bmode="grid">▦ ' + esc(tr('bd.grid')) + '</button>' +
+          '<button class="btn btn-sm' + (mode === 'list' ? ' btn-primary' : ' btn-secondary') + '" data-bmode="list">☰ ' + esc(tr('bd.list')) + '</button>' +
         '</div>' +
         '<div class="pd-board' + (mode === 'list' ? ' pd-aslist' : '') + '">' + cols.map(function (c) {
         var cards = rows.filter(function (r) { return String(r.status) === c; }).map(function (r) {
@@ -13524,11 +13543,11 @@ table tbody tr:last-child td{border-bottom:none!important}
             esc(EMAK.i18n.t('priority.' + EMAK.rules.priorityKey(r.priority))) + '</span></div>' +
             '<div class="pd-bcard-t">' + esc(String(r.description || r.title || '').slice(0, 90)) + '</div>' +
             '<div class="pd-bcard-f">' + esc(r.employeeName || '') + '</div></article>';
-        }).join('') || '<div class="pd-bempty">لا توجد تذاكر</div>';
+        }).join('') || '<div class="pd-bempty">' + esc(tr('bd.emptyCol')) + '</div>';
         return '<section class="pd-bcol" data-state="' + esc(c) + '"><header>' + esc(c) + '<span>' + counts[c] + '</span></header>' + cards + '</section>';
       }).join('') + '</div>' +
-        (writable ? '<p style="margin:10px 0 0;color:var(--pd-muted);font-size:13px">اسحب التذكرة إلى عمود آخر لتغيير حالتها؛ يُكتب التغيير نفسه الذي تكتبه نافذة التذكرة.</p>' : '');
-      root.innerHTML = shell('عرض بورد', kpis, body);
+        (writable ? '<p style="margin:10px 0 0;color:var(--pd-muted);font-size:13px">' + esc(tr('bd.dragHint')) + '</p>' : '');
+      root.innerHTML = shell(tr('bd.screen'), kpis, body);
 
       var boardEl = root.querySelector('.pd-board');
       root.querySelectorAll('[data-bmode]').forEach(function (b) {
@@ -13558,8 +13577,8 @@ table tbody tr:last-child td{border-bottom:none!important}
           if (!dragged) return;
           var id = dragged.getAttribute('data-ticket'), to = col.getAttribute('data-state');
           var r = await post('/api', { list: 'requests', action: 'update', id: id, fields: { Status: to } });
-          if (r.ok) { EMAK.Toast.success('تم تحديث حالة التذكرة'); board.render(root); }
-          else EMAK.Toast.error('تعذر تحديث الحالة. يُرجى المحاولة مرة أخرى.');
+          if (r.ok) { EMAK.Toast.success(tr('bd.moved')); board.render(root); }
+          else EMAK.Toast.error(tr('bd.moveFail'));
         });
       });
     }
@@ -13645,18 +13664,18 @@ table tbody tr:last-child td{border-bottom:none!important}
       var res = await list('stock');
       var rows = res.rows || [];
       var low = rows.filter(function (r) { return Number(r.Quantity || 0) <= Number(r.Minimum || 0); }).length;
-      var kpis = kpi(rows.length, 'أصناف مسجّلة', '📦', 'a') + kpi(low, 'تحت الحد', '⚠️', 'c') +
-                 kpi(0, 'حركة هذا الشهر', '🔁', 'e') + kpi(0, 'أصناف بلا مخزن', '🗄️', 'd');
+      var kpis = kpi(rows.length, tr('st.items'), '📦', 'a') + kpi(low, tr('st.low'), '⚠️', 'c') +
+                 kpi(0, tr('st.moves'), '🔁', 'e') + kpi(0, tr('st.noStore'), '🗄️', 'd');
       var body = !res.ok
-        ? emptyBox('📦', 'مخزن قطع الغيار غير مفعّل بعد', 'الشاشة وصلاحياتها جاهزة، ويُفعّل المخزن مع تحديث قاعدة البيانات القادم. لا تُعرض أرقام غير حقيقية.')
-        : (!rows.length ? emptyBox('📦', 'لا توجد أصناف بعد', 'أضف صنفًا ليظهر رصيده وحدّه الأدنى هنا.')
-          : '<div style="overflow:auto"><table class="table"><thead><tr><th>الصنف</th><th>الرصيد</th><th>الحد الأدنى</th><th>الموقع</th><th>الحالة</th></tr></thead><tbody>' +
+        ? emptyBox('📦', tr('st.off'), tr('st.offSub'))
+        : (!rows.length ? emptyBox('📦', tr('st.none'), tr('st.noneSub'))
+          : '<div style="overflow:auto"><table class="table"><thead><tr><th>' + esc(tr('st.col.item')) + '</th><th>' + esc(tr('st.col.qty')) + '</th><th>' + esc(tr('st.col.min')) + '</th><th>' + esc(tr('st.col.loc')) + '</th><th>' + esc(tr('st.col.state')) + '</th></tr></thead><tbody>' +
             rows.map(function (r) {
               var q = Number(r.Quantity || 0), m = Number(r.Minimum || 0);
               return '<tr><td>' + esc(r.Title || '—') + '</td><td>' + q + '</td><td>' + m + '</td><td>' + esc(r.Location || '—') + '</td>' +
-                '<td><span class="pd-pri pd-pri-' + (q <= m ? 'urgent' : 'low') + '">' + (q <= m ? 'تحت الحد' : 'متوفر') + '</span></td></tr>';
+                '<td><span class="pd-pri pd-pri-' + (q <= m ? 'urgent' : 'low') + '">' + esc(q <= m ? tr('st.low') : tr('st.available')) + '</span></td></tr>';
             }).join('') + '</tbody></table></div>');
-      root.innerHTML = shell('قطع الغيار والمخزون', kpis, body);
+      root.innerHTML = shell(tr('st.screen'), kpis, body);
     }
   };
 
