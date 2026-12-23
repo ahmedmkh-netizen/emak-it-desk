@@ -10,7 +10,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v11.23';
+  var BUILD = 'v11.24';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   function check () {
@@ -1803,6 +1803,28 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       'st.available':'متوفر',
       'bd.screen':'عرض بورد','bd.grid':'شبكة','bd.list':'قائمة',
       'bd.st.new':'جديد','bd.st.appr':'معتمد','bd.st.work':'قيد التنفيذ','bd.st.done':'مكتمل','bd.st.rej':'مرفوض',
+      /* v11.24 — الفريق والمهل، المشاريع، مراجعة حصر الأصول، and the period month names */
+      'tm.title':'الفريق والمهل',
+      'mon.1':'يناير','mon.2':'فبراير','mon.3':'مارس','mon.4':'أبريل','mon.5':'مايو','mon.6':'يونيو','mon.7':'يوليو','mon.8':'أغسطس','mon.9':'سبتمبر','mon.10':'أكتوبر','mon.11':'نوفمبر','mon.12':'ديسمبر','tm.techs':'عدد الفنيين','tm.unassigned':'تذاكر بلا فني',
+      'tm.overdue':'متأخرة عن المهل','tm.target':'هدف الإغلاق','tm.days':'أيام',
+      'tm.tech':'الفني','tm.open':'مفتوحة','tm.late':'متأخرة','tm.avg':'متوسط الإغلاق',
+      'tm.total':'الإجمالي','tm.sla':'المهل','tm.within':'داخل المهل','tm.over':'تجاوز',
+      'tm.empty':'لا يوجد فنيون بعد','tm.emptySub':'أضف حساب فني من إدارة الحسابات ليظهر هنا.',
+      'tm.sub':'هدف الإغلاق','tm.subTail':'أيام من تاريخ التذكرة.',
+      'pj.title':'المشاريع','pj.count':'عدد المشاريع','pj.inside':'أجهزة داخل مشاريع',
+      'pj.withCode':'مشاريع بكود','pj.noProject':'أجهزة بلا مشروع',
+      'pj.project':'المشروع','pj.code':'الكود','pj.devices':'عدد الأجهزة',
+      'pj.types':'أنواع الأجهزة','pj.noSerial':'بلا سيريال','pj.notSet':'غير محدد',
+      'pj.note':'المشاريع تُقرأ من سجل الأصول كما هي: يظهر المشروع لأن أجهزته مسجّلة باسمه، والجهاز الذي لا مشروع له يُحتسب «أجهزة بلا مشروع» ولا يُوزَّع على مشروع من عندنا.',
+      'pj.empty':'لا توجد مشاريع في سجل الأصول','pj.emptySub':'تظهر المشاريع هنا بمجرد تسجيل أجهزتها في حصر الأصول.',
+      'pj.sub':'من سجل الأصول: عدد الأجهزة وأنواعها لكل مشروع.',
+      'as.title':'مراجعة حصر الأصول','as.all':'إجمالي الأصول','as.complete':'مكتمل البيانات',
+      'as.partial':'ناقص بيانات','as.noProject':'بلا مشروع','as.code':'كود الأصل','as.device':'الجهاز',
+      'as.type':'النوع','as.project':'المشروع','as.serial':'السيريال','as.state':'الحالة',
+      'as.missing':'ناقص','as.done':'مكتمل',
+      'as.empty':'سجل الأصول فارغ','as.emptySub':'تُراجع الأصول بمجرد وجود سجلات في حصر الأصول.',
+      'as.sub':'ما هو مسجّل وما هو ناقص في سجل الأصول، بلا تعديل.',
+      'as.limit':'يُعرض أول 300 أصل من','as.note':'المراجعة تقيس اكتمال البيانات المسجّلة فقط: كود الأصل، اسم الجهاز، النوع، المشروع، السيريال. لا تُصحح ولا تُخمّن قيمة ناقصة.',
       /* v11.23 — الموردون، التنبيهات، شاشة العرض، and the printer threshold states */
       'vn.count':'عدد الموردين','vn.approved':'طلبات معتمدة له','vn.done':'طلبات مكتملة','vn.active':'حسابات نشطة',
       'vn.vendor':'المورد','vn.account':'الحساب','vn.printers':'الطابعات المسندة','vn.approvedCol':'طلبات معتمدة',
@@ -2051,6 +2073,27 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       'st.available':'In stock',
       'bd.screen':'Board view','bd.grid':'Grid','bd.list':'List',
       'bd.st.new':'New','bd.st.appr':'Approved','bd.st.work':'In progress','bd.st.done':'Done','bd.st.rej':'Rejected',
+      'tm.title':'Team & SLA',
+      'mon.1':'January','mon.2':'February','mon.3':'March','mon.4':'April','mon.5':'May','mon.6':'June','mon.7':'July','mon.8':'August','mon.9':'September','mon.10':'October','mon.11':'November','mon.12':'December','tm.techs':'Technicians','tm.unassigned':'Tickets with no technician',
+      'tm.overdue':'Past the SLA','tm.target':'Closure target','tm.days':'days',
+      'tm.tech':'Technician','tm.open':'Open','tm.late':'Overdue','tm.avg':'Average closure',
+      'tm.total':'Total','tm.sla':'SLA','tm.within':'Within SLA','tm.over':'Over',
+      'tm.empty':'No technicians yet','tm.emptySub':'Add a technician account from User Accounts and it appears here.',
+      'tm.sub':'Closure target','tm.subTail':'days from the ticket date.',
+      'pj.title':'Projects','pj.count':'Projects','pj.inside':'Devices inside projects',
+      'pj.withCode':'Projects with a code','pj.noProject':'Devices with no project',
+      'pj.project':'Project','pj.code':'Code','pj.devices':'Devices',
+      'pj.types':'Device types','pj.noSerial':'No serial','pj.notSet':'Not set',
+      'pj.note':'Projects are read from the asset register as they are: a project appears because its devices name it, and a device with no project counts as “devices with no project” rather than being assigned to one by us.',
+      'pj.empty':'No projects in the asset register','pj.emptySub':'Projects appear here as soon as their devices are registered in the asset audit.',
+      'pj.sub':'From the asset register: the number of devices and their types for each project.',
+      'as.title':'Asset audit','as.all':'Total assets','as.complete':'Complete records',
+      'as.partial':'Incomplete records','as.noProject':'No project','as.code':'Asset code','as.device':'Device',
+      'as.type':'Type','as.project':'Project','as.serial':'Serial','as.state':'Status',
+      'as.missing':'Missing','as.done':'Complete',
+      'as.empty':'The asset register is empty','as.emptySub':'Assets are audited as soon as the asset audit holds records.',
+      'as.sub':'What is recorded and what is missing in the asset register, with nothing changed.',
+      'as.limit':'Showing the first 300 assets of','as.note':'The audit measures how complete the recorded data is only: asset code, device name, type, project, serial. No value is corrected or guessed.',
       'vn.count':'Vendors','vn.approved':'Requests approved','vn.done':'Requests completed','vn.active':'Active accounts',
       'vn.vendor':'Vendor','vn.account':'Account','vn.printers':'Assigned printers','vn.approvedCol':'Approved requests',
       'vn.doneCol':'Completed','vn.total':'Total','vn.state':'Status','vn.on':'Active','vn.off':'Suspended',
@@ -13717,18 +13760,18 @@ table tbody tr:last-child td{border-bottom:none!important}
       var all = techs.map(function (a) { return { name: a.name || a.username, user: a.username, s: stat(a.username) }; });
       var unassigned = rows.filter(function (r) { return !r.assignedTo && ['مكتمل', 'مرفوض'].indexOf(String(r.status)) < 0; }).length;
       var overdueAll = all.reduce(function (n, t) { return n + t.s.overdue; }, 0);
-      var kpis = kpi(all.length, 'عدد الفنيين', '👥', 'a') + kpi(unassigned, 'تذاكر بلا فني', '📥', 'd') +
-                 kpi(overdueAll, 'متأخرة عن المهل', '⏰', 'c') + kpi(SLA + ' أيام', 'هدف الإغلاق', '🎯', 'e');
+      var kpis = kpi(all.length, tr('tm.techs'), '👥', 'a') + kpi(unassigned, tr('tm.unassigned'), '📥', 'd') +
+                 kpi(overdueAll, tr('tm.overdue'), '⏰', 'c') + kpi(SLA + ' ' + tr('tm.days'), tr('tm.target'), '🎯', 'e');
       var body = all.length
-        ? '<div style="overflow:auto"><table class="table"><thead><tr><th>الفني</th><th>مفتوحة</th><th>متأخرة</th><th>متوسط الإغلاق</th><th>الإجمالي</th><th>المهل</th></tr></thead><tbody>' +
+        ? '<div style="overflow:auto"><table class="table"><thead><tr>' + esc(tr('tm.tech')) + '</th><th>' + esc(tr('tm.open')) + '</th><th>' + esc(tr('tm.late')) + '</th><th>' + esc(tr('tm.avg')) + '</th><th>' + esc(tr('tm.total')) + '</th><th>' + esc(tr('tm.sla')) + '</th></tr></thead><tbody>' +
           all.map(function (t) {
             var ok = t.s.overdue === 0;
             return '<tr><td>' + esc(t.name) + '</td><td>' + t.s.open + '</td><td>' + t.s.overdue + '</td>' +
-              '<td>' + (t.s.avg === null ? '—' : t.s.avg + ' يوم') + '</td><td>' + t.s.total + '</td>' +
-              '<td><span class="pd-pri pd-pri-' + (ok ? 'low' : 'urgent') + '">' + (ok ? 'داخل المهل' : 'تجاوز') + '</span></td></tr>';
+              '<td>' + (t.s.avg === null ? '—' : t.s.avg + ' ' + esc(tr('tm.days'))) + '</td><td>' + t.s.total + '</td>' +
+              '<td><span class="pd-pri pd-pri-' + (ok ? 'low' : 'urgent') + '">' + (ok ? tr('tm.within') : tr('tm.over')) + '</span></td></tr>';
           }).join('') + '</tbody></table></div>'
-        : emptyBox('👥', 'لا يوجد فنيون بعد', 'أضف حساب فني من إدارة الحسابات ليظهر هنا.', '');
-      root.innerHTML = shell('الفريق والمهل', kpis, body, 'هدف الإغلاق ' + SLA + ' أيام من تاريخ التذكرة.');
+        : emptyBox('👥', tr('tm.empty'), tr('tm.emptySub'), '');
+      root.innerHTML = shell(tr('tm.title'), kpis, body, tr('tm.sub') + ' ' + SLA + ' ' + tr('tm.subTail'));
     }
   };
 
@@ -13808,9 +13851,14 @@ table tbody tr:last-child td{border-bottom:none!important}
     return new Date(start.getFullYear(), start.getMonth() + 1, 21, 23, 59, 59);
   }
 
+  /* v11.24 — the month name follows the screen's language; the Arabic list stays the fallback */
+  function monthName (i) {
+    var k = 'mon.' + (i + 1), lab = tr(k);
+    return (lab && lab !== k) ? lab : AR_MONTHS[i];
+  }
   function periodLabel (start) {
     var end = periodEnd(start);
-    return start.getDate() + ' ' + AR_MONTHS[start.getMonth()] + ' – ' + end.getDate() + ' ' + AR_MONTHS[end.getMonth()];
+    return start.getDate() + ' ' + monthName(start.getMonth()) + ' – ' + end.getDate() + ' ' + monthName(end.getMonth());
   }
 
   function periodOf (iso) {
@@ -14178,26 +14226,26 @@ table tbody tr:last-child td{border-bottom:none!important}
       var noProject = assets.filter(function (a) { return !assetProject(a); }).length;
       var withCode = rows.filter(function (r) { return r.code; }).length;
 
-      var kpis = kpi(rows.length, 'عدد المشاريع', '🏗️', 'a') +
-                 kpi(assets.length - noProject, 'أجهزة داخل مشاريع', '🖥️', 'b') +
-                 kpi(withCode, 'مشاريع بكود', '🔖', 'e') +
-                 kpi(noProject, 'أجهزة بلا مشروع', '⚠️', 'c');
+      var kpis = kpi(rows.length, tr('pj.count'), '🏗️', 'a') +
+                 kpi(assets.length - noProject, tr('pj.inside'), '🖥️', 'b') +
+                 kpi(withCode, tr('pj.withCode'), '🔖', 'e') +
+                 kpi(noProject, tr('pj.noProject'), '⚠️', 'c');
 
       var body = rows.length
         ? '<div style="overflow:auto"><table class="table"><thead><tr>' +
-            '<th>المشروع</th><th>الكود</th><th>عدد الأجهزة</th><th>أنواع الأجهزة</th><th>بلا سيريال</th>' +
+            '<th>' + esc(tr('pj.project')) + '</th><th>' + esc(tr('pj.code')) + '</th><th>' + esc(tr('pj.devices')) + '</th><th>' + esc(tr('pj.types')) + '</th><th>' + esc(tr('pj.noSerial')) + '</th>' +
           '</tr></thead><tbody>' +
           rows.map(function (r) {
             var types = Object.keys(r.types).sort(function (a, b) { return r.types[b] - r.types[a]; }).slice(0, 3)
               .map(function (t) { return esc(t) + ' (' + r.types[t] + ')'; }).join(' · ');
-            return '<tr><td>' + esc(r.name) + '</td><td class="mono ltr">' + (r.code ? esc(r.code) : '<span style="color:var(--pd-muted)">غير محدد</span>') + '</td>' +
+            return '<tr><td>' + esc(r.name) + '</td><td class="mono ltr">' + (r.code ? esc(r.code) : '<span style="color:var(--pd-muted)">' + esc(tr('pj.notSet')) + '</span>') + '</td>' +
               '<td>' + r.count + '</td><td>' + (types || '—') + '</td>' +
               '<td>' + (r.noSerial ? r.noSerial : '—') + '</td></tr>';
           }).join('') + '</tbody></table></div>' +
-          '<p style="margin:10px 0 0;color:var(--pd-muted);font-size:13px">المشاريع تُقرأ من سجل الأصول كما هي: يظهر المشروع لأن أجهزته مسجّلة باسمه، والجهاز الذي لا مشروع له يُحتسب «أجهزة بلا مشروع» ولا يُوزَّع على مشروع من عندنا.</p>'
-        : emptyBox('🏗️', 'لا توجد مشاريع في سجل الأصول', 'تظهر المشاريع هنا بمجرد تسجيل أجهزتها في حصر الأصول.');
+          '<p style="margin:10px 0 0;color:var(--pd-muted);font-size:13px">' + esc(tr('pj.note')) + '</p>'
+        : emptyBox('🏗️', tr('pj.empty'), tr('pj.emptySub'));
 
-      root.innerHTML = shell('المشاريع', kpis, body, 'من سجل الأصول: عدد الأجهزة وأنواعها لكل مشروع.');
+      root.innerHTML = shell(tr('pj.title'), kpis, body, tr('pj.sub'));
     }
   };
 
@@ -14221,28 +14269,28 @@ table tbody tr:last-child td{border-bottom:none!important}
       var complete = rows.filter(function (r) { return r.missing.length === 0; }).length;
       var partial = rows.length - complete;
 
-      var kpis = kpi(rows.length, 'إجمالي الأصول', '🗂️', 'a') +
-                 kpi(complete, 'مكتمل البيانات', '✅', 'b') +
-                 kpi(partial, 'ناقص بيانات', '⚠️', 'c') +
-                 kpi(rows.filter(function (r) { return !r.project; }).length, 'بلا مشروع', '📍', 'd');
+      var kpis = kpi(rows.length, tr('as.all'), '🗂️', 'a') +
+                 kpi(complete, tr('as.complete'), '✅', 'b') +
+                 kpi(partial, tr('as.partial'), '⚠️', 'c') +
+                 kpi(rows.filter(function (r) { return !r.project; }).length, tr('as.noProject'), '📍', 'd');
 
       var body = rows.length
         ? '<div style="overflow:auto"><table class="table"><thead><tr>' +
-            '<th>كود الأصل</th><th>الجهاز</th><th>النوع</th><th>المشروع</th><th>السيريال</th><th>الحالة</th>' +
+            '<th>' + esc(tr('as.code')) + '</th><th>' + esc(tr('as.device')) + '</th><th>' + esc(tr('as.type')) + '</th><th>' + esc(tr('as.project')) + '</th><th>' + esc(tr('as.serial')) + '</th><th>' + esc(tr('as.state')) + '</th>' +
           '</tr></thead><tbody>' +
           rows.slice(0, 300).map(function (r) {
             var state = r.missing.length
-              ? '<span class="pd-pri pd-pri-medium">ناقص: ' + esc(r.missing.join('، ')) + '</span>'
-              : '<span class="pd-pri pd-pri-low">مكتمل</span>';
+              ? '<span class="pd-pri pd-pri-medium">' + esc(tr('as.missing')) + ': ' + esc(r.missing.join('، ')) + '</span>'
+              : '<span class="pd-pri pd-pri-low">' + esc(tr('as.done')) + '</span>';
             return '<tr><td class="mono ltr">' + (r.code ? esc(r.code) : '—') + '</td><td>' + esc(r.name || '—') + '</td>' +
               '<td>' + esc(r.type || '—') + '</td><td>' + esc(r.project || '—') + '</td>' +
               '<td class="mono ltr">' + esc(r.serial || '—') + '</td><td>' + state + '</td></tr>';
           }).join('') + '</tbody></table></div>' +
-          (rows.length > 300 ? '<p style="margin:8px 0 0;color:var(--pd-muted);font-size:12px">يُعرض أول 300 أصل من ' + rows.length + '.</p>' : '') +
-          '<p style="margin:10px 0 0;color:var(--pd-muted);font-size:13px">المراجعة تقيس اكتمال البيانات المسجّلة فقط: كود الأصل، اسم الجهاز، النوع، المشروع، السيريال. لا تُصحح ولا تُخمّن قيمة ناقصة.</p>'
-        : emptyBox('🗂️', 'سجل الأصول فارغ', 'تُراجع الأصول بمجرد وجود سجلات في حصر الأصول.');
+          (rows.length > 300 ? '<p style="margin:8px 0 0;color:var(--pd-muted);font-size:12px">' + esc(tr('as.limit')) + ' ' + rows.length + '.</p>' : '') +
+          '<p style="margin:10px 0 0;color:var(--pd-muted);font-size:13px">' + esc(tr('as.note')) + '</p>'
+        : emptyBox('🗂️', tr('as.empty'), tr('as.emptySub'));
 
-      root.innerHTML = shell('مراجعة حصر الأصول', kpis, body, 'ما هو مسجّل وما هو ناقص في سجل الأصول، بلا تعديل.');
+      root.innerHTML = shell(tr('as.title'), kpis, body, tr('as.sub'));
     }
   };
 
