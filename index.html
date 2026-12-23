@@ -10,7 +10,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v11.37';
+  var BUILD = 'v11.38';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   function check () {
@@ -4446,17 +4446,10 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
     /* v9.105 - hidden: the chat wrote to browser storage only, so no message
        ever reached another person. A screen that looks like a chat and delivers
        nothing is worse than no screen; it comes back when it has a real list. */
-    'it-chat':    { title:'nav.chat',       section:'nav.section.it',    view:'itChat',     perm:() => false },
-    'it-iso':     { title:'nav.iso',        section:'nav.section.it',    view:'itIso',      perm:() => Permissions.canUseIso() },
-    'it-sla':     { title:'nav.sla',        section:'nav.section.it',    view:'itSla',      perm:() => Permissions.canUseIso() },
-    'it-solutions': { title:'nav.solutions', section:'nav.section.it',  view:'itSolutions', perm:() => Permissions.canUseIt() },
-    'it-weekly':   { title:'nav.weekly',    section:'nav.section.it',    view:'itWeekly',   perm:() => Permissions.canUseIso() },
-    'supplies':    { title:'nav.supplies',  section:'nav.section.supplies', view:'supplies',   perm:() => Permissions.canUseIt() },
+                        'supplies':    { title:'nav.supplies',  section:'nav.section.supplies', view:'supplies',   perm:() => Permissions.canUseIt() },
     'supplies-new':{ title:'nav.suppliesNew', section:'nav.section.supplies', view:'suppliesNew', perm:() => Permissions.canUseIt() && Permissions.canCreateItTicket() },
     'profile-changes': { title:'nav.profileChanges', section:'nav.section.admin', view:'profileChanges', perm:() => Permissions.canUseAdmin() || Permissions.canUseIt() },
-    'requests':   { title:'nav.requests',   section:'nav.section.pd',    view:'requests',   perm:() => Permissions.canUseRegisters() },
-    'printers':   { title:'nav.printers',   section:'nav.section.pd',    view:'printers',   perm:() => Permissions.canUseRegisters() },
-    'locations':  { title:'nav.locations',  section:'nav.section.pd',    view:'locations',  perm:() => Permissions.canSeeRegisters() },
+            'locations':  { title:'nav.locations',  section:'nav.section.pd',    view:'locations',  perm:() => Permissions.canSeeRegisters() },
     'approvals':  { title:'nav.approvals',  section:'nav.section.pd',    view:'approvals',  perm:() => Permissions.canViewApprovals() },
     'assignment': { title:'nav.assignment', section:'nav.section.it', view:'assignment', perm:() => Permissions.canUseAssignment() },
     'accounts':   { title:'nav.accounts',   section:'nav.section.admin', view:'accounts',   perm:() => Permissions.canUseAdmin() },
@@ -13665,6 +13658,10 @@ table tbody tr:last-child td{border-bottom:none!important}
   var myTasks = {
     can: function () { return !(P.isVendor && P.isVendor()); },
     render: async function (root) {
+      /* v11.38 - draw this screen's own shell at once: on a slow task store the
+         previous screen stayed up for seconds and read as a menu item that does nothing. */
+      root.innerHTML = '<div class="card"><div class="card-body" aria-busy="true" style="padding:26px;text-align:center;opacity:.7">' +
+        ((EMAK.i18n && EMAK.i18n.t) ? EMAK.i18n.t('common.loading') : '') + '</div></div>';
       var me = String((EMAK.state.user || {}).username || '');
       var res = await list('tasks');
       var rows = (res.rows || []).map(function (r) {
@@ -14586,6 +14583,50 @@ table tbody tr:last-child td{border-bottom:none!important}
       return Promise.resolve(window.confirm((title ? title + '\n' : '') + text));
     });
   };
+})();
+</script>
+<script>
+/* v11.38 — one owner per job. The ISO form, the monthly SLA report, the weekly
+   report and the solutions base had no entry point at all (reachable only by
+   typing the address); each becomes a tab inside the screen that owns its work,
+   and their standalone routes are gone. */
+(function () {
+  var esc = (EMAK.dom && EMAK.dom.escapeHtml) || function (x) { return String(x); };
+  var tr = function (k) { try { return (EMAK.i18n && EMAK.i18n.t) ? EMAK.i18n.t(k) : k; } catch (e) { return k; } };
+  function fold (name, ownLabel, extras) {
+    var view = EMAK.views && EMAK.views[name];
+    if (!view || typeof view.render !== 'function' || view.__folded) return;
+    var base = view.render;
+    var tabs = [{ label: ownLabel, render: function (body, p) { return base.call(view, body, p); } }]
+      .concat(extras.map(function (x) {
+        return { label: x.label, render: function (body, p) {
+          var v = EMAK.views && EMAK.views[x.view];
+          if (!v || typeof v.render !== 'function') { body.innerHTML = '<div class="card"><div class="card-body">—</div></div>'; return null; }
+          return v.render(body, p);
+        } };
+      }));
+    view.__folded = true;
+    view.render = function (root, params) {
+      var start = Math.max(0, Math.min(tabs.length - 1, Number((params && params.tab) || 0)));
+      root.innerHTML = '<div class="tabbar" role="tablist">' + tabs.map(function (tb, i) {
+        return '<button type="button" class="chip' + (i === start ? ' active' : '') + '" role="tab" data-ftab="' + i + '" aria-selected="' + (i === start ? 'true' : 'false') + '">' + esc(tr(tb.label)) + '</button>';
+      }).join('') + '</div><div id="ftabBody"></div>';
+      var body = root.querySelector('#ftabBody');
+      var btns = Array.prototype.slice.call(root.querySelectorAll('.tabbar .chip'));
+      function open (i) {
+        btns.forEach(function (b, n) { b.classList.toggle('active', n === i); b.setAttribute('aria-selected', n === i ? 'true' : 'false'); });
+        body.innerHTML = '<div style="padding:26px;text-align:center;opacity:.7">' + esc(tr('common.loading')) + '</div>';
+        try { return tabs[i].render(body, params); } catch (e) {
+          body.innerHTML = '<div class="card"><div class="card-body">' + esc(String((e && e.message) || e)) + '</div></div>';
+          return null;
+        }
+      }
+      btns.forEach(function (b, i) { b.addEventListener('click', function () { open(i); }); });
+      return open(start);
+    };
+  }
+  fold('itTickets', 'nav.itTickets', [{ label: 'nav.iso', view: 'itIso' }, { label: 'nav.solutions', view: 'itSolutions' }]);
+  fold('teamSla', 'nav.teamSla', [{ label: 'nav.sla', view: 'itSla' }, { label: 'nav.weekly', view: 'itWeekly' }]);
 })();
 </script>
 </body>
