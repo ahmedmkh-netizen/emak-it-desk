@@ -10,7 +10,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v11.10';
+  var BUILD = 'v11.11';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   function check () {
@@ -13207,6 +13207,118 @@ table tbody tr:last-child td{border-bottom:none!important}
     }, 220);
   }, false);
 
+  /* v11.11 — a task is written by admin and IT; the employee a task is assigned
+     to may move its state and nothing else; everyone else reads. The Worker holds
+     the same rule, so the screen only decides what it offers, never what is allowed. */
+  var TASK_STATES = ['مفتوحة', 'قيد التنفيذ', 'بانتظار الموافقة', 'مكتملة'];
+  var TASK_PRIOS = ['عاجل', 'مهم', 'عادي'];
+  var TASK_STORE_OFF = 'مخزن المهام غير مفعّل بعد — لم يُحفظ شيء. يُفعّل مع تحديث قاعدة البيانات القادم.';
+
+  function canWriteTasks () { return !!(P.canWorkOnTicket && P.canWorkOnTicket()) || !!(P.isHQ && P.isHQ()); }
+  function myEmpId () { return String((EMAK.state.user || {}).username || ''); }
+  function taskOwn (row) {
+    var me = myEmpId();
+    return !!row && !!me && String(row.assignee || '') === me;
+  }
+  function taskStoreOff (r) {
+    if (!r) return false;
+    if (r.status === 404) return true;
+    var e = r.body && (r.body.error || r.body.code);
+    return e === 'list_not_found' || e === 'unknown_list' || e === 'not_found';
+  }
+
+  function taskFormHtml (row) {
+    var write = canWriteTasks();
+    var own = taskOwn(row);
+    var stateOnly = !write && own;
+    var ro = write ? '' : ' disabled';
+    var val = function (k, d) { return row && row[k] ? String(row[k]) : (d || ''); };
+    var opts = function (arr, cur) {
+      return arr.map(function (x) {
+        return '<option value="' + esc(x) + '"' + (String(cur) === x ? ' selected' : '') + '>' + esc(x) + '</option>';
+      }).join('');
+    };
+    var head = row ? 'تعديل مهمة' : 'مهمة جديدة';
+    var body =
+      '<div class="modal-header accent-info">' +
+        '<span class="modal-title">🗂️ ' + esc(head) + '</span>' +
+        '<button class="icon-btn" data-action="closeModal" aria-label="إغلاق">✕</button>' +
+      '</div>' +
+      '<div class="modal-body">' +
+        (stateOnly ? '<p style="margin:0 0 12px;font-size:13px;color:var(--pd-muted)">يمكنك تغيير حالة مهمتك فقط؛ بقية الحقول يعدّلها الفريق.</p>' : '') +
+        '<div class="form-group"><label for="tfTitle">عنوان المهمة *</label>' +
+          '<input class="form-control" id="tfTitle" maxlength="160" value="' + esc(val('title')) + '"' + ro + '></div>' +
+        '<div class="form-group"><label for="tfAssignee">المسؤول</label>' +
+          '<input class="form-control" id="tfAssignee" maxlength="120" value="' + esc(val('assignee')) + '" placeholder="اسم الموظف أو رقمه"' + ro + '></div>' +
+        '<div class="form-group"><label for="tfPriority">الأولوية</label>' +
+          '<select class="form-control" id="tfPriority"' + ro + '>' + opts(TASK_PRIOS, val('priority', 'عادي')) + '</select></div>' +
+        '<div class="form-group"><label for="tfDue">تاريخ الاستحقاق</label>' +
+          '<input class="form-control" id="tfDue" type="date" value="' + esc(String(val('due')).slice(0, 10)) + '"' + ro + '></div>' +
+        '<div class="form-group"><label for="tfState">الحالة</label>' +
+          '<select class="form-control" id="tfState">' + opts(TASK_STATES, val('state', 'مفتوحة')) + '</select></div>' +
+        '<div class="form-group"><label for="tfNotes">ملاحظات</label>' +
+          '<textarea class="form-control" id="tfNotes" rows="3" maxlength="1000"' + ro + '>' + esc(val('notes')) + '</textarea></div>' +
+        '<div class="form-group"><label for="tfTags">الوسوم</label>' +
+          '<input class="form-control" id="tfTags" maxlength="160" value="' + esc(val('tags')) + '" placeholder="مثال: طابعات، صيانة"' + ro + '></div>' +
+        '<div class="field-error" id="tfErr" role="alert"></div>' +
+      '</div>' +
+      '<div class="modal-footer" style="gap:8px">' +
+        '<button type="button" class="btn btn-secondary" data-action="closeModal">إلغاء</button>' +
+        '<button type="button" class="btn btn-primary" id="tfSave">💾 حفظ</button>' +
+      '</div>';
+    return body;
+  }
+
+  function taskFormOpen (root, row) {
+    if (!canWriteTasks() && !taskOwn(row)) {
+      EMAK.Toast.warning('لا تملك صلاحية تعديل المهام.');
+      return;
+    }
+    EMAK.Modal.open(taskFormHtml(row), { size: 'lg' });
+    var btn = document.getElementById('tfSave');
+    if (!btn) return;
+    btn.addEventListener('click', async function () {
+      var err = document.getElementById('tfErr');
+      var fail = function (msg) {
+        if (err) { err.textContent = msg; err.classList.add('show'); }
+      };
+      if (err) { err.textContent = ''; err.classList.remove('show'); }
+      var g = function (id) { var el = document.getElementById(id); return el ? String(el.value || '') : ''; };
+      var stateOnly = !canWriteTasks() && taskOwn(row);
+      var fields;
+      if (stateOnly) {
+        fields = { Status: g('tfState') };
+      } else {
+        var title = g('tfTitle').trim();
+        if (!title) { fail('عنوان المهمة مطلوب.'); return; }
+        var due = g('tfDue');
+        if (due && isNaN(new Date(due).getTime())) { fail('تاريخ الاستحقاق غير صحيح.'); return; }
+        fields = {
+          Title: title,
+          AssignedTo: g('tfAssignee').trim(),
+          Priority: g('tfPriority'),
+          DueDate: due,
+          Status: g('tfState'),
+          Notes: g('tfNotes').trim(),
+          Tags: g('tfTags').trim()
+        };
+      }
+      btn.disabled = true;
+      var payload = { list: 'tasks', action: row ? 'update' : 'create', fields: fields };
+      if (row) payload.id = row.id;
+      var r = await post('/api', payload);
+      btn.disabled = false;
+      if (r.ok) {
+        EMAK.Modal.close();
+        EMAK.Toast.success(row ? 'تم حفظ المهمة' : 'تمت إضافة المهمة');
+        myTasks.render(root);
+        return;
+      }
+      if (taskStoreOff(r)) { fail(TASK_STORE_OFF); return; }
+      fail('تعذر الحفظ — يُرجى المحاولة مرة أخرى.');
+    });
+  }
+
   var myTasks = {
     can: function () { return !(P.isVendor && P.isVendor()); },
     render: async function (root) {
@@ -13214,9 +13326,11 @@ table tbody tr:last-child td{border-bottom:none!important}
       var res = await list('tasks');
       var rows = (res.rows || []).map(function (r) {
         return {
-          id: String(r.__id || r.ID || ''), title: r.Title || '', assignee: String(r.Assignee || ''),
-          priority: r.Priority || 'عادي', state: r.State || 'مفتوحة',
-          due: r.Due || '', tags: r.Tags || '', notes: r.Notes || ''
+          id: String(r.__id || r.ID || ''), title: r.Title || '',
+          assignee: String(r.AssignedTo || r.Assignee || ''),
+          priority: r.Priority || 'عادي',
+          state: r.Status || r.State || 'مفتوحة',
+          due: r.DueDate || r.Due || '', tags: r.Tags || '', notes: r.Notes || ''
         };
       });
       var seeAll = (P.canWorkOnTicket && P.canWorkOnTicket()) || (P.isHQ && P.isHQ());
@@ -13241,7 +13355,11 @@ table tbody tr:last-child td{border-bottom:none!important}
         var f = FILTERS.filter(function (x) { return x.k === activeFilter; })[0];
         if (f) rows = rows.filter(f.test);
       }
-      var chips = '<div class="filters" style="margin:0 0 12px">' +
+      var canWrite = canWriteTasks();
+      var newBtn = canWrite
+        ? '<button class="btn btn-primary btn-sm" id="taskNew" style="margin-inline-start:auto">＋ مهمة جديدة</button>'
+        : '';
+      var chips = '<div class="filters" style="margin:0 0 12px;align-items:center">' + newBtn +
         FILTERS.map(function (x) {
           var n = allRows.filter(x.test).length;
           return '<button class="chip' + (activeFilter === x.k ? ' active' : '') + '" data-tfilter="' + x.k + '">' +
@@ -13255,14 +13373,15 @@ table tbody tr:last-child td{border-bottom:none!important}
       var body;
       if (!res.ok) {
         body = chips + emptyBox('🗂️', 'مخزن المهام غير مفعّل بعد',
-          'الشاشة وصلاحياتها جاهزة، ويُفعّل المخزن مع تحديث قاعدة البيانات القادم. لا تُعرض أرقام غير حقيقية.', '');
+          'الشاشة وصلاحياتها جاهزة، ويُفعّل المخزن مع تحديث قاعدة البيانات القادم. لا تُعرض أرقام غير حقيقية.',
+          canWrite ? '<button class="btn btn-primary" id="taskNew2" style="margin-top:10px">＋ مهمة جديدة</button>' : '');
       } else if (!rows.length) {
         body = chips + emptyBox('🗂️', 'لا توجد مهام بعد',
           activeFilter ? 'لا توجد مهام مطابقة لهذا الفلتر.' : 'أنشئ مهمة لتبدأ متابعتها هنا.', '');
       } else {
         body = chips + '<div style="overflow:auto"><table class="table"><thead><tr><th>المهمة</th><th>المسؤول</th><th>الأولوية</th><th>الحالة</th><th>الاستحقاق</th><th>الوسوم</th></tr></thead><tbody>' +
           rows.map(function (r) {
-            return '<tr><td>' + esc(r.title || '—') +
+            return '<tr data-task-id="' + esc(String(r.id)) + '"><td>' + esc(r.title || '—') +
               (r.notes ? '<div style="font-size:12px;color:var(--pd-muted);margin-top:2px">' + esc(String(r.notes).slice(0, 90)) + '</div>' : '') +
               '</td><td>' + esc(r.assignee || '—') + '</td>' +
               '<td><span class="pd-pri pd-pri-' + (r.priority === 'عاجل' ? 'urgent' : r.priority === 'مهم' ? 'high' : 'medium') + '">' + esc(r.priority) + '</span></td>' +
@@ -13271,6 +13390,16 @@ table tbody tr:last-child td{border-bottom:none!important}
           }).join('') + '</tbody></table></div>';
       }
       root.innerHTML = shell('مهامي', kpis, body);
+      var nb = root.querySelector('#taskNew') || root.querySelector('#taskNew2');
+      if (nb) nb.addEventListener('click', function () { taskFormOpen(root, null); });
+      root.querySelectorAll('tr[data-task-id]').forEach(function (tr) {
+        tr.style.cursor = 'pointer';
+        tr.addEventListener('click', function () {
+          var id = tr.getAttribute('data-task-id');
+          var row = allRows.filter(function (x) { return String(x.id) === id; })[0];
+          if (row) taskFormOpen(root, row);
+        });
+      });
       root.querySelectorAll('[data-tfilter]').forEach(function (b) {
         b.addEventListener('click', function () {
           var k = b.getAttribute('data-tfilter');
