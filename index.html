@@ -10,7 +10,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v11.12';
+  var BUILD = 'v11.13';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   function check () {
@@ -733,6 +733,7 @@ html[dir="rtl"] .drawer.show{animation-name:drawerInRtl}
 .nav-section[data-section="main"]::before{background:var(--pd-accent)}
 .nav-section[data-section="it"]::before{background:#3498db}
 .nav-section[data-section="pd"]::before{background:#9b59b6}
+.nav-section[data-section="team"]::before{background:#2ec4b6}
 .nav-section[data-section="admin"]::before{background:#f39c12}
 .sidebar.collapsed .nav-section{justify-content:center;padding:10px 0}
 .sidebar.collapsed .nav-section::before{width:10px;height:10px}
@@ -1342,7 +1343,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
     <div class="nav-list" id="navList"></div>
 
     <div class="sidebar-footer">
-      <button class="user-chip" data-action="navigate" data-route="profile">
+      <button class="user-chip" type="button">
         <span class="user-avatar" id="userAvatar" aria-hidden="true">?</span>
         <span class="user-chip-info"><strong id="userName">---</strong><small id="userRole">---</small></span>
       </button>
@@ -1750,7 +1751,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
 
       /* ---- shell / navigation ---- */
       'app.brand.sub':'نظم المعلومات',
-      'nav.section.main':'الرئيسية','nav.section.it':'تذاكر الدعم الفني','nav.section.pd':'خدمات الدعم','nav.section.admin':'الإدارة',
+      'nav.section.main':'مساحة العمل','nav.section.it':'تذاكر الدعم الفني','nav.section.pd':'خدمات الدعم','nav.section.team':'أدوات الفريق','nav.section.admin':'الإدارة',
       'nav.home':'لوحة المتابعة','nav.itTickets':'تذاكر IT','nav.itNew':'تذكرة جديدة','nav.chat':'المحادثات','nav.myTasks':'مهامي','nav.board':'عرض بورد','nav.teamSla':'الفريق والمهل','nav.stock':'قطع الغيار والمخزون','nav.printerLife':'استبدال الطابعات','nav.vendors':'الموردون','nav.alerts':'التنبيهات','nav.projects':'المشاريع','nav.assetAudit':'مراجعة حصر الأصول','nav.display':'شاشة العرض','nav.iso':'نموذج ISO','nav.myDevices':'أجهزتي',
       'nav.mine':'طلباتي','nav.newReq':'طلب جديد','nav.machines':'الماكينات','nav.profileTab':'بياناتي',
       'nav.teamDash':'لوحة الفريق','nav.locShort':'المواقع',
@@ -1922,7 +1923,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
 
       /* ---- shell / navigation ---- */
       'app.brand.sub':'IT Department',
-      'nav.section.main':'Main','nav.section.it':'IT Support Tickets','nav.section.pd':'Support Services','nav.section.admin':'Administration',
+      'nav.section.main':'Workspace','nav.section.it':'IT Support Tickets','nav.section.pd':'Support Services','nav.section.team':'Team tools','nav.section.admin':'Administration',
       'nav.home':'Overview','nav.itTickets':'IT Tickets','nav.itNew':'New Ticket','nav.chat':'Chats','nav.myTasks':'My Tasks','nav.board':'Board View','nav.teamSla':'Team & SLA','nav.stock':'Parts & Stock','nav.printerLife':'Printer Life','nav.vendors':'Vendors','nav.alerts':'Alerts','nav.projects':'Projects','nav.assetAudit':'Asset Audit','nav.display':'Display Board','nav.iso':'ISO Form','nav.myDevices':'My Devices',
       'nav.mine':'My Requests','nav.newReq':'New Request','nav.machines':'Machines','nav.profileTab':'My Profile',
       'nav.teamDash':'Team Dashboard','nav.locShort':'Sites',
@@ -4406,17 +4407,25 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
 
   /* role kind -> destinations, grouped; a rule is drawn between groups */
   const NAV = {
-    employee: [['mine', 'my-tasks', 'new', 'my-devices', 'profile']],
+    /* v11.13 — consolidation. The account has one entry, the user chip at the foot
+       of the sidebar, so «بياناتي» is not repeated as a menu row. Nothing is lost:
+       the chip opens the same screen. Groups below are ordered so each one lands
+       under its own heading. */
+    employee: [['mine', 'new', 'my-devices', 'my-tasks'], ['profile']],
     /* v9.54 - the service vendor is not an employee: his list and his own details,
        nothing else. «أجهزتي» and «طلب جديد» are employee destinations. */
     vendor:   [['mine'], ['profile']],
-    tech:     [['home'], ['it-tickets', 'board', 'machines'], ['locations', 'approvals', 'team-sla', 'my-tasks'], ['stock', 'printer-life', 'alerts', 'projects', 'asset-audit'], ['display', 'profile']],
-    manager:  [['home'], ['it-tickets', 'board', 'machines'], ['locations', 'approvals', 'team-sla', 'my-tasks'],
-               ['stock', 'printer-life', 'alerts', 'projects', 'asset-audit'], ['reports', 'vendors', 'accounts', 'settings', 'audit'], ['display', 'profile']],
+    tech:     [['home', 'it-tickets', 'board', 'my-tasks'],
+               ['machines', 'locations', 'approvals', 'team-sla', 'stock', 'printer-life', 'alerts', 'projects', 'asset-audit', 'display'],
+               ['profile']],
+    manager:  [['home', 'it-tickets', 'board', 'my-tasks'],
+               ['machines', 'locations', 'approvals', 'team-sla', 'stock', 'printer-life', 'alerts', 'projects', 'asset-audit', 'display'],
+               ['reports', 'vendors', 'accounts', 'settings', 'audit'],
+               ['profile']],
     /* v9.95 — «مستشار»: the dashboard, every ticket and the approvals queue as read
        screens, plus his own details. He had been falling through to the employee
        menu, so the account that was handed over saw none of it. */
-    consult:  [['home'], ['it-tickets'], ['approvals'], ['team-sla', 'my-tasks'], ['reports'], ['profile']]
+    consult:  [['home', 'it-tickets', 'my-tasks'], ['approvals', 'team-sla'], ['reports'], ['profile']]
   };
 
   const LABEL = {
@@ -4489,15 +4498,17 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
   /* v9.72 - the menu was one flat list with hairlines between the groups. Each
      group now carries its Arabic heading, the way the reference does. */
   const SECTION = {
-    'home': 'main', 'mine': 'main', 'new': 'main', 'my-devices': 'main', 'profile': 'account',
-    'it-tickets': 'it', 'it-new': 'it', 'it-chat': 'it',
-    'it-iso': 'it', 'it-sla': 'it', 'it-solutions': 'it', 'it-weekly': 'it',
-    'machines': 'pd', 'locations': 'pd', 'approvals': 'pd', 'requests': 'pd', 'printers': 'pd',
+    /* v11.13 — the reference's four bands: مساحة العمل، أدوات الفريق، الإدارة، الحساب */
+    'home': 'main', 'mine': 'main', 'new': 'main', 'my-devices': 'main', 'my-tasks': 'main',
+    'it-tickets': 'main', 'board': 'main', 'display': 'main',
+    'it-new': 'main', 'it-chat': 'main', 'it-iso': 'main', 'it-sla': 'main', 'it-solutions': 'main', 'it-weekly': 'main',
+    'machines': 'team', 'locations': 'team', 'approvals': 'team', 'requests': 'team', 'printers': 'team',
+    'team-sla': 'team', 'stock': 'team', 'printer-life': 'team', 'alerts': 'team',
+    'projects': 'team', 'asset-audit': 'team',
     'reports': 'admin', 'accounts': 'admin', 'settings': 'admin', 'audit': 'admin', 'profile-changes': 'admin',
-    'my-tasks': 'main', 'board': 'it', 'team-sla': 'pd',
-    'stock': 'pd', 'printer-life': 'pd', 'vendors': 'admin'
+    'vendors': 'admin', 'profile': 'account'
   };
-  const SECTION_LABEL = { main: 'nav.section.main', it: 'nav.section.it', pd: 'nav.section.pd', admin: 'nav.section.admin', account: 'nav.section.account' };
+  const SECTION_LABEL = { main: 'nav.section.main', it: 'nav.section.it', pd: 'nav.section.pd', team: 'nav.section.team', admin: 'nav.section.admin', account: 'nav.section.account' };
 
   function render () {
     const list = document.getElementById('navList');
