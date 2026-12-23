@@ -10,7 +10,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v11.24';
+  var BUILD = 'v11.25';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   function check () {
@@ -1803,6 +1803,19 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       'st.available':'متوفر',
       'bd.screen':'عرض بورد','bd.grid':'شبكة','bd.list':'قائمة',
       'bd.st.new':'جديد','bd.st.appr':'معتمد','bd.st.work':'قيد التنفيذ','bd.st.done':'مكتمل','bd.st.rej':'مرفوض',
+      /* v11.25 — سجل التدقيق and التقارير, and the profile's mobile label */
+      'au.filter':'نوع الأحداث','au.work':'أحداث العمل (بدون الدخول)','au.vendor':'إجراءات المورد فقط',
+      'au.login':'الدخول والخروج فقط','au.all':'كل الأحداث','au.time':'التاريخ والوقت','au.action':'الحدث',
+      'au.ref':'المرجع','au.user':'المنفّذ','au.details':'التفاصيل',
+      'rp.title':'التقارير','rp.scope':'نطاق التقرير','rp.prev':'‹ السابق','rp.next':'التالي ›',
+      'rp.anchor':'تاريخ داخل الفترة','rp.week':'أسبوعي','rp.month':'شهري',
+      'rp.xls':'⬇️ تنزيل الجدول','rp.pdf':'🖨️ طباعة','rp.send':'✉️ إرسال',
+      'rp.incoming':'تذاكر واردة','rp.closed':'تذاكر مغلقة','rp.avgClose':'متوسط زمن الإغلاق',
+      'rp.topFaults':'أكثر الأعطال تكرارًا','rp.faultDist':'🔧 توزيع الأعطال','rp.techLoad':'👷 حمل الفنيين',
+      'rp.faultType':'نوع العطل','rp.ticketCount':'عدد التذاكر','rp.tech':'الفني','rp.tickets':'تذاكر',
+      'rp.closedCol':'مغلقة','rp.avgCol':'متوسط الإغلاق','rp.empty':'لا توجد تذاكر في هذه الفترة.',
+      'rp.period':'الفترة:','rp.periodNote':'التذاكر الواردة تُحسب بتاريخ فتحها، والمغلقة بتاريخ إغلاقها.',
+      'rp.monthOf':'شهر','rp.weekFrom':'الأسبوع من','rp.weekTo':'إلى','unit.day':'يوم','unit.hours':'ساعة',
       /* v11.24 — الفريق والمهل، المشاريع، مراجعة حصر الأصول، and the period month names */
       'tm.title':'الفريق والمهل',
       'mon.1':'يناير','mon.2':'فبراير','mon.3':'مارس','mon.4':'أبريل','mon.5':'مايو','mon.6':'يونيو','mon.7':'يوليو','mon.8':'أغسطس','mon.9':'سبتمبر','mon.10':'أكتوبر','mon.11':'نوفمبر','mon.12':'ديسمبر','tm.techs':'عدد الفنيين','tm.unassigned':'تذاكر بلا فني',
@@ -1926,7 +1939,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       'it.helpNotes':'الحد الأقصى: تذكرة واحدة يومياً — الرد خلال 24 ساعة',
       'it.phoneInvalid':'رقم الهاتف غير صحيح (11 رقم يبدأ بـ 01)',
       'it.attachHelp':'الحد الأقصى 10 ميجابايت لكل ملف — صور أو PDF',
-      'it.technician':'الفني المسؤول','it.problem':'المشكلة','it.status':'الحالة','tk.last7':'آخر 7 أيام','tk.last30':'آخر 30 يوم','it.unassigned':'غير مُسند','it.requestDateTime':'تاريخ ووقت التذكرة',
+      'it.technician':'الفني المسؤول','it.problem':'المشكلة','it.status':'الحالة','tk.last7':'آخر 7 أيام','tk.last30':'آخر 30 يوم','it.unassigned':t('it.unassigned'),'it.requestDateTime':'تاريخ ووقت التذكرة',
       'it.dailyLeft':'المتبقي اليوم: {n} تذكرة',
       'it.dailyUsed':'تم استهلاك تذكرة اليوم',
 
@@ -2073,6 +2086,18 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       'st.available':'In stock',
       'bd.screen':'Board view','bd.grid':'Grid','bd.list':'List',
       'bd.st.new':'New','bd.st.appr':'Approved','bd.st.work':'In progress','bd.st.done':'Done','bd.st.rej':'Rejected',
+      'au.filter':'Event type','au.work':'Work events (without sign-in)','au.vendor':'Vendor actions only',
+      'au.login':'Sign-in and sign-out only','au.all':'All events','au.time':'Date and time','au.action':'Event',
+      'au.ref':'Reference','au.user':'By','au.details':'Details',
+      'rp.title':'Reports','rp.scope':'Report range','rp.prev':'‹ Previous','rp.next':'Next ›',
+      'rp.anchor':'A date inside the period','rp.week':'Weekly','rp.month':'Monthly',
+      'rp.xls':'⬇️ Download the table','rp.pdf':'🖨️ Print','rp.send':'✉️ Send',
+      'rp.incoming':'Tickets received','rp.closed':'Tickets closed','rp.avgClose':'Average closure time',
+      'rp.topFaults':'Most frequent faults','rp.faultDist':'🔧 Fault distribution','rp.techLoad':'👷 Technician load',
+      'rp.faultType':'Fault type','rp.ticketCount':'Tickets','rp.tech':'Technician','rp.tickets':'Tickets',
+      'rp.closedCol':'Closed','rp.avgCol':'Average closure','rp.empty':'No tickets in this period.',
+      'rp.period':'Period:','rp.periodNote':'Received tickets are counted by the date they were opened, closed ones by the date they were closed.',
+      'rp.monthOf':'Month of','rp.weekFrom':'Week from','rp.weekTo':'to','unit.day':'day','unit.hours':'hours',
       'tm.title':'Team & SLA',
       'mon.1':'January','mon.2':'February','mon.3':'March','mon.4':'April','mon.5':'May','mon.6':'June','mon.7':'July','mon.8':'August','mon.9':'September','mon.10':'October','mon.11':'November','mon.12':'December','tm.techs':'Technicians','tm.unassigned':'Tickets with no technician',
       'tm.overdue':'Past the SLA','tm.target':'Closure target','tm.days':'days',
@@ -7896,25 +7921,25 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       '<div class="card"><div class="card-header">📜 ' + escapeHtml(t('audit.title')) + '</div>' +
         '<div class="card-body">' +
           '<div class="filters" style="margin-bottom:12px">' +
-            '<select class="form-select form-select-sm" id="auditFilter" style="max-width:260px" aria-label="' + escapeHtml('نوع الأحداث') + '">' +
-              '<option value="work">أحداث العمل (بدون الدخول)</option>' +
-              '<option value="vendor">إجراءات المورد فقط</option>' +
-              '<option value="login">الدخول والخروج فقط</option>' +
-              '<option value="all">كل الأحداث</option>' +
+            '<select class="form-select form-select-sm" id="auditFilter" style="max-width:260px" aria-label="' + escapeHtml(t('au.filter')) + '">' +
+              '<option value="work">' + escapeHtml(t('au.work')) + '</option>' +
+              '<option value="vendor">' + escapeHtml(t('au.vendor')) + '</option>' +
+              '<option value="login">' + escapeHtml(t('au.login')) + '</option>' +
+              '<option value="all">' + escapeHtml(t('au.all')) + '</option>' +
             '</select>' +
           '</div>' +
           '<div id="auditTable"></div>' +
         '</div></div>';
 
     const columns = [
-      { key:'time', label:'التاريخ والوقت', text: e => e.time, render: e => escapeHtml(fmtDate(e.time)) },
-      { key:'action', label:'الحدث', text: e => e.action,
+      { key:'time', label:t('au.time'), text: e => e.time, render: e => escapeHtml(fmtDate(e.time)) },
+      { key:'action', label:t('au.action'), text: e => e.action,
         render: e => '<span class="badge badge-' + (String(e.action || '').indexOf('vendor') === 0 ? 'approved' : (isLogin(e) ? 'new' : 'working')) + '">' +
           escapeHtml(((typeof AUDIT_AR !== 'undefined' && AUDIT_AR) || (window.AUDIT_AR || {}))[e.action] || e.action || '—') + '</span>' },
-      { key:'ref', label:'المرجع', className:'mono ltr', text: e => e.ticketId || e.requestId || '',
+      { key:'ref', label:t('au.ref'), className:'mono ltr', text: e => e.ticketId || e.requestId || '',
         render: e => escapeHtml(e.ticketId || e.requestId || '—') },
-      { key:'user', label:'المنفّذ', text: e => e.user, render: e => escapeHtml(e.user || '—') },
-      { key:'details', label:'التفاصيل', text: e => e.details || '', render: e => escapeHtml(e.details || '—') }
+      { key:'user', label:t('au.user'), text: e => e.user, render: e => escapeHtml(e.user || '—') },
+      { key:'details', label:t('au.details'), text: e => e.details || '', render: e => escapeHtml(e.details || '—') }
     ];
 
     const table = EMAK.DataTable.create({
@@ -8160,7 +8185,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
             '<div><strong>' + escapeHtml(t('accounts.location')) + ':</strong> ' + escapeHtml(account.locationId || '—') + '</div>' +
             (account.vendorCompany ? '<div><strong>' + escapeHtml('الشركة') + ':</strong> ' + escapeHtml(account.vendorCompany) + '</div>' : '') +
             (account.email ? '<div><strong>' + escapeHtml('البريد') + ':</strong> <span class="ltr">' + escapeHtml(account.email) + '</span></div>' : '') +
-            (account.mobile ? '<div><strong>' + escapeHtml('الهاتف المحمول') + ':</strong> <span class="mono ltr">' + escapeHtml(account.mobile) + '</span></div>' : '') +
+            (account.mobile ? '<div><strong>' + escapeHtml(t('it.mobile')) + ':</strong> <span class="mono ltr">' + escapeHtml(account.mobile) + '</span></div>' : '') +
           '</div>' +
           '</div>' +
           '<div class="form-block"><h3>' + escapeHtml(lang === 'ar' ? 'الأمان والتواصل' : 'Security & contact') + '</h3>' +
@@ -8190,6 +8215,8 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
     phone: 'هاتف', scanner: 'ماسح ضوئي', it: 'دعم فني', other: 'أخرى'
   };
   const REPORT_MONTHS = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+  /* v11.25 - the report's month name follows the screen's language; the Arabic list stays the fallback */
+  function rpMonth (i) { const k = 'mon.' + (i + 1), lab = t(k); return (lab && lab !== k) ? lab : REPORT_MONTHS[i]; }
 
   function reportPad (n) { return ('0' + n).slice(-2); }
   function reportDate (d) { return reportPad(d.getDate()) + '/' + reportPad(d.getMonth() + 1) + '/' + d.getFullYear(); }
@@ -8204,10 +8231,10 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
   function reportDuration (ms) {
     if (!ms || ms < 0) return '—';
     const h = ms / 3600000;
-    if (h < 1) return 'أقل من ساعة';
-    if (h < 48) return (Math.round(h * 10) / 10).toFixed(1).replace('.', '٫') + ' ساعة';
+    if (h < 1) return t('it.lessThanHour');
+    if (h < 48) return (Math.round(h * 10) / 10).toFixed(1).replace('.', '٫') + ' ' + t('unit.hours');
     const d = h / 24;
-    return (Math.round(d * 10) / 10).toFixed(1).replace('.', '٫') + ' يوم';
+    return (Math.round(d * 10) / 10).toFixed(1).replace('.', '٫') + ' ' + t('unit.day');
   }
   function reportStartOfWeek (d) {
     const x = new Date(d.getTime());
@@ -8219,12 +8246,12 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
     if (mode === 'month') {
       const s = new Date(anchor.getFullYear(), anchor.getMonth(), 1);
       const e = new Date(anchor.getFullYear(), anchor.getMonth() + 1, 1);
-      return { start: s, end: e, label: 'شهر ' + REPORT_MONTHS[s.getMonth()] + ' ' + s.getFullYear() };
+      return { start: s, end: e, label: t('rp.monthOf') + ' ' + rpMonth(s.getMonth()) + ' ' + s.getFullYear() };
     }
     const s = reportStartOfWeek(anchor);
     const e = new Date(s.getTime());
     e.setDate(s.getDate() + 7);
-    return { start: s, end: e, label: 'الأسبوع من ' + reportDate(s) + ' إلى ' + reportDate(new Date(e.getTime() - 86400000)) };
+    return { start: s, end: e, label: t('rp.weekFrom') + ' ' + reportDate(s) + ' ' + t('rp.weekTo') + ' ' + reportDate(new Date(e.getTime() - 86400000)) };
   }
   function reportClosedAt (tk) { return tk.completedAt || tk.closedAt || null; }
   function reportTechName (tk) { return String(tk.assignedName || tk.technicianName || '').trim(); }
@@ -8236,21 +8263,21 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
 
     const state = { mode: 'week', anchor: new Date() };
     root.innerHTML =
-      '<div class="card"><div class="card-header">📊 ' + escapeHtml('التقارير') + '</div>' +
+      '<div class="card"><div class="card-header">📊 ' + escapeHtml(t('rp.title')) + '</div>' +
         '<div class="card-body">' +
           '<div class="filters" style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px">' +
-            '<select class="form-select form-select-sm" id="repMode" style="max-width:150px" aria-label="نطاق التقرير">' +
-              '<option value="week">أسبوعي</option>' +
-              '<option value="month">شهري</option>' +
+            '<select class="form-select form-select-sm" id="repMode" style="max-width:150px" aria-label="' + escapeHtml(t('rp.scope')) + '">' +
+              '<option value="week">' + escapeHtml(t('rp.week')) + '</option>' +
+              '<option value="month">' + escapeHtml(t('rp.month')) + '</option>' +
             '</select>' +
-            '<button class="btn btn-sm btn-secondary" id="repPrev" type="button" aria-label="الفترة السابقة">‹ السابق</button>' +
+            '<button class="btn btn-sm btn-secondary" id="repPrev" type="button" aria-label="' + escapeHtml(t('rp.prev')) + '">' + escapeHtml(t('rp.prev')) + '</button>' +
             '<div id="repLabel" style="font-weight:700"></div>' +
-            '<button class="btn btn-sm btn-secondary" id="repNext" type="button" aria-label="الفترة التالية">التالي ›</button>' +
-            '<input type="date" lang="ar-EG" class="form-input form-input-sm" id="repAnchor" style="max-width:170px" aria-label="تاريخ داخل الفترة">' +
+            '<button class="btn btn-sm btn-secondary" id="repNext" type="button" aria-label="' + escapeHtml(t('rp.next')) + '">' + escapeHtml(t('rp.next')) + '</button>' +
+            '<input type="date" lang="ar-EG" class="form-input form-input-sm" id="repAnchor" style="max-width:170px" aria-label="' + escapeHtml(t('rp.anchor')) + '">' +
             '<div style="margin-inline-start:auto;display:flex;gap:8px">' +
-              '<button class="btn btn-sm btn-secondary" id="repXls" type="button">⬇️ تنزيل الجدول</button>' +
-              '<button class="btn btn-sm btn-secondary" id="repPdf" type="button">🖨️ طباعة</button>' +
-              '<button class="btn btn-sm btn-primary" id="repSend" type="button">✉️ إرسال</button>' +
+              '<button class="btn btn-sm btn-secondary" id="repXls" type="button">' + escapeHtml(t('rp.xls')) + '</button>' +
+              '<button class="btn btn-sm btn-secondary" id="repPdf" type="button">' + escapeHtml(t('rp.pdf')) + '</button>' +
+              '<button class="btn btn-sm btn-primary" id="repSend" type="button">' + escapeHtml(t('rp.send')) + '</button>' +
             '</div>' +
           '</div>' +
           '<div id="repBody"></div>' +
@@ -8284,7 +8311,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
 
       const byTech = {};
       data.recv.forEach(tk => {
-        const name = reportTechName(tk) || 'غير مُسند';
+        const name = reportTechName(tk) || t('it.unassigned');
         const r = byTech[name] || (byTech[name] = { name: name, open: 0, closed: 0, sum: 0, n: 0 });
         r.open++;
         const c = reportClosedAt(tk);
@@ -8305,26 +8332,26 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
 
       body.innerHTML =
         '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px">' +
-          '<div class="card"><div class="card-body"><div style="opacity:.7;font-size:.85rem">تذاكر واردة</div><div style="font-size:1.7rem;font-weight:800">' + data.recv.length + '</div></div></div>' +
-          '<div class="card"><div class="card-body"><div style="opacity:.7;font-size:.85rem">تذاكر مغلقة</div><div style="font-size:1.7rem;font-weight:800">' + data.done.length + '</div></div></div>' +
-          '<div class="card"><div class="card-body"><div style="opacity:.7;font-size:.85rem">متوسط زمن الإغلاق</div><div style="font-size:1.7rem;font-weight:800">' + reportDuration(a.ms) + '</div></div></div>' +
-          '<div class="card"><div class="card-body"><div style="opacity:.7;font-size:.85rem">أكثر الأعطال تكرارًا</div><div style="font-size:1.7rem;font-weight:800">' + escapeHtml(types.length ? types[0].k + ' (' + types[0].n + ')' : '—') + '</div></div></div>' +
+          '<div class="card"><div class="card-body"><div style="opacity:.7;font-size:.85rem">' + escapeHtml(t('rp.incoming')) + '</div><div style="font-size:1.7rem;font-weight:800">' + data.recv.length + '</div></div></div>' +
+          '<div class="card"><div class="card-body"><div style="opacity:.7;font-size:.85rem">' + escapeHtml(t('rp.closed')) + '</div><div style="font-size:1.7rem;font-weight:800">' + data.done.length + '</div></div></div>' +
+          '<div class="card"><div class="card-body"><div style="opacity:.7;font-size:.85rem">' + escapeHtml(t('rp.avgClose')) + '</div><div style="font-size:1.7rem;font-weight:800">' + reportDuration(a.ms) + '</div></div></div>' +
+          '<div class="card"><div class="card-body"><div style="opacity:.7;font-size:.85rem">' + escapeHtml(t('rp.topFaults')) + '</div><div style="font-size:1.7rem;font-weight:800">' + escapeHtml(types.length ? types[0].k + ' (' + types[0].n + ')' : '—') + '</div></div></div>' +
         '</div>' +
         '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px">' +
-          '<div class="card"><div class="card-header">🔧 توزيع الأعطال</div><div class="card-body">' +
+          '<div class="card"><div class="card-header">' + escapeHtml(t('rp.faultDist')) + '</div><div class="card-body">' +
             (types.length
-              ? '<table class="data" style="width:100%"><thead><tr><th>نوع العطل</th><th>عدد التذاكر</th></tr></thead><tbody>' +
+              ? '<table class="data" style="width:100%"><thead><tr><th>' + escapeHtml(t('rp.faultType')) + '</th><th>' + escapeHtml(t('rp.ticketCount')) + '</th></tr></thead><tbody>' +
                 types.map(x => '<tr><td>' + escapeHtml(x.k) + '</td><td>' + x.n + '</td></tr>').join('') + '</tbody></table>'
-              : '<p style="opacity:.7">لا توجد تذاكر في هذه الفترة.</p>') +
+              : '<p style="opacity:.7">' + escapeHtml(t('rp.empty')) + '</p>') +
           '</div></div>' +
-          '<div class="card"><div class="card-header">👷 حمل الفنيين</div><div class="card-body">' +
+          '<div class="card"><div class="card-header">' + escapeHtml(t('rp.techLoad')) + '</div><div class="card-body">' +
             (techs.length
-              ? '<table class="data" style="width:100%"><thead><tr><th>الفني</th><th>تذاكر</th><th>مغلقة</th><th>متوسط الإغلاق</th></tr></thead><tbody>' +
+              ? '<table class="data" style="width:100%"><thead><tr><th>' + escapeHtml(t('rp.tech')) + '</th><th>' + escapeHtml(t('rp.tickets')) + '</th><th>' + escapeHtml(t('rp.closedCol')) + '</th><th>' + escapeHtml(t('rp.avgCol')) + '</th></tr></thead><tbody>' +
                 techs.map(x => '<tr><td>' + escapeHtml(x.name) + '</td><td>' + x.open + '</td><td>' + x.closed + '</td><td>' + reportDuration(x.n ? x.sum / x.n : 0) + '</td></tr>').join('') + '</tbody></table>'
-              : '<p style="opacity:.7">لا توجد تذاكر في هذه الفترة.</p>') +
+              : '<p style="opacity:.7">' + escapeHtml(t('rp.empty')) + '</p>') +
           '</div></div>' +
         '</div>' +
-        '<p style="font-size:.82rem;opacity:.7;margin-top:14px">' + escapeHtml('الفترة: ' + p.label + '. التذاكر الواردة تُحسب بتاريخ فتحها، والمغلقة بتاريخ إغلاقها.') + '</p>';
+        '<p style="font-size:.82rem;opacity:.7;margin-top:14px">' + escapeHtml(t('rp.period') + ' ' + p.label + '. ' + t('rp.periodNote')) + '</p>';
 
       const xls = qs('#repXls');
       if (xls) xls.onclick = function () {
