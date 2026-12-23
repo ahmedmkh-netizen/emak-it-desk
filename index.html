@@ -10,7 +10,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v11.6';
+  var BUILD = 'v11.7';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   function check () {
@@ -1773,7 +1773,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       'status.pending':'بانتظار الاعتماد','status.approved':'معتمد','status.rejected':'مرفوض','status.working':'قيد التنفيذ','status.done':'مكتمل',
       'status.new':'جديد','status.inprogress':'قيد التنفيذ','status.completed':'مكتمل','status.clarify':'تحت التوضيح',
       'priority.low':'منخفض','priority.medium':'متوسط','priority.high':'عاجل',
-      'req.type.toner':'أحبار','req.type.computer':'كمبيوتر','req.type.laptop':'لابتوب','req.type.printer':'طابعة','req.type.network':'شبكة / إنترنت','req.type.email':'بريد إلكتروني','req.type.software':'برنامج','req.type.other':'أخرى','req.type.parts':'قطع غيار','req.type.maintenance':'بلاغ صيانة',
+      'req.type.toner':'أحبار','req.type.computer':'حاسب مكتبي','req.type.laptop':'حاسب محمول','req.type.printer':'طابعة','req.type.network':'شبكة / إنترنت','req.type.email':'بريد إلكتروني','req.type.software':'برنامج','req.type.other':'أخرى','req.type.parts':'قطع غيار','req.type.maintenance':'بلاغ صيانة',
 
       /* ---- requests ---- */
       'req.create':'طلب طباعة جديد','req.details':'تفاصيل طلب الطباعة','req.timeline':'سجل الأحداث',
@@ -1829,7 +1829,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       'accounts.username':'اسم المستخدم','accounts.role':'الدور','accounts.pdRole':'دور IT Desk',
       'accounts.scope':'النطاق','accounts.location':'الموقع','accounts.active':'نشط','accounts.disabled':'معطل',
       'accounts.protected':'حساب محمي','accounts.status':'الحالة',
-      'accounts.resetPw':'إعادة تعيين كلمة المرور','accounts.resetPwBody':'سيتم إنشاء كلمة مرور مؤقتة لـ {name}، ويُطلب تغييرها عند أول تسجيل دخول، وستُغلق جميع الجلسات المفتوحة.','accounts.resetPwShown':'الباسورد المؤقت — ابعته للموظف:','accounts.resetPwOnce':'كلمة المرور هذه لن تُعرض مرة أخرى. في حال فقدانها، يُرجى إعادة التعيين.',
+      'accounts.resetPw':'إعادة تعيين كلمة المرور','accounts.resetPwBody':'سيتم إنشاء كلمة مرور مؤقتة لـ {name}، ويُطلب تغييرها عند أول تسجيل دخول، وستُغلق جميع الجلسات المفتوحة.','accounts.resetPwShown':'كلمة المرور المؤقتة — أرسلها للموظف:','accounts.resetPwOnce':'كلمة المرور هذه لن تُعرض مرة أخرى. في حال فقدانها، يُرجى إعادة التعيين.',
       'settings.title':'الإعدادات','settings.lang':'اللغة','settings.theme':'المظهر',
       'settings.instructions':'إعادة عرض تعليمات الدعم','settings.contrast':'تباين عالي',
       'settings.assignment':'الإسناد الافتراضي للفني','settings.assignmentHint':'إسناد يدوي فقط: يُحدَّد الفني المسؤول لكل قسم، وتُسند إليه تذاكر هذا القسم تلقائياً عند إنشائها، ويمكن تغييرها من نافذة التذكرة.','settings.assignmentNone':'لا يوجد إسناد افتراضي',
@@ -4806,8 +4806,8 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
         '.contact-req{color:#C00000}' +
         '.contact-note{background:#FFF7E6;border:1px solid #F5D48A;border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.6;margin-bottom:14px}' +
       '</style>' +
-      (isEdit ? '<div class="contact-note">أي تعديل على البريد أو الموبايل لا يُحفظ فورًا: بيتبعت طلب اعتماد للإدارة والفني.</div>' : '') +
-      '<p class="contact-lead">من فضلك أكّد بيانات التواصل — البريد بيتبعت عليه تحديثات التذكرة، والموبايل للتواصل السريع.</p>' +
+      (isEdit ? '<div class="contact-note">أي تعديل على البريد أو الهاتف المحمول لا يُحفظ فورًا: يُرسَل طلب اعتماد للإدارة والفني.</div>' : '') +
+      '<p class="contact-lead">من فضلك أكّد بيانات التواصل — البريد بيتبعت عليه تحديثات التذكرة، والهاتف المحمول للتواصل السريع.</p>' +
       '<div class="contact-field">' +
         '<label for="contactEmail">البريد الإلكتروني <span style="font-weight:400;color:#7B8794">(اختياري)</span></label>' +
         '<input id="contactEmail" type="email" inputmode="email" autocomplete="email" dir="ltr" placeholder="name@kharafi-egypt.com" value="' + escapeHtml(email || '') + '">' +
@@ -4815,7 +4815,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
         '<div class="contact-err" id="contactEmailErr" role="alert"></div>' +
       '</div>' +
       '<div class="contact-field">' +
-        '<label for="contactMobile">رقم الموبايل <span class="contact-req">*</span></label>' +
+        '<label for="contactMobile">رقم الهاتف المحمول <span class="contact-req">*</span></label>' +
         '<input id="contactMobile" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" maxlength="11" placeholder="01xxxxxxxxx" value="' + escapeHtml(mobile || '') + '">' +
         '<div class="contact-hint">11 رقم، يبدأ بـ 01 — مثال: 01012345678</div>' +
         '<div class="contact-err" id="contactMobileErr" role="alert"></div>' +
@@ -4864,7 +4864,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
     if (emailErr) emailErr.textContent = '';
     if (mobileErr) mobileErr.textContent = '';
     if (ev && !contactEmailOk(ev)) { if (emailErr) emailErr.textContent = 'صيغة البريد غير صحيحة'; bad = true; }
-    if (!mv) { if (mobileErr) mobileErr.textContent = 'رقم الموبايل مطلوب'; bad = true; }
+    if (!mv) { if (mobileErr) mobileErr.textContent = 'رقم الهاتف المحمول مطلوب'; bad = true; }
     else if (!contactMobileOk(mv)) { if (mobileErr) mobileErr.textContent = 'لازم 11 رقم ويبدأ بـ 01'; bad = true; }
     if (bad) return;
 
@@ -5421,6 +5421,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
         '</div>' +
       '</div>' +
       '<div class="modal-footer tk-modal-footer">' +
+          '<button class="btn btn-secondary" id="tkPrintBtn"><span class="tk-ic" aria-hidden="true">🖨️</span><span class="tk-lb">طباعة / PDF</span></button>' +
         '<div class="tk-actions" role="group" aria-label="إجراءات التذكرة">' +
           '<input type="file" id="tkFormPhoto" accept="image/*,application/pdf" style="display:none">' +
           /* v9.95c — a reader who cannot work a ticket is not offered the upload. The
@@ -7381,7 +7382,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
         '<div class="card-body">' +
           '<div class="u-row" style="gap:10px;align-items:center;margin-bottom:10px;flex-wrap:wrap">' +
             '<input id="accSearch" class="form-control" type="search" style="max-width:380px" ' +
-              'placeholder="ابحث بالاسم أو الرقم الوظيفي أو الموبايل" aria-label="بحث في الحسابات">' +
+              'placeholder="ابحث بالاسم أو الرقم الوظيفي أو الهاتف المحمول" aria-label="بحث في الحسابات">' +
             '<span id="accSearchCount" style="font-size:.9rem;opacity:.8"></span>' +
           '</div>' +
           '<div id="accountsTable"></div></div>' +
@@ -7390,7 +7391,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
     const columns = [
       { key:'name', label:t('accounts.name'), text: a => a.name, render: a => escapeHtml(a.name) },
       { key:'username', label:t('accounts.username'), className:'mono ltr', text: a => a.username },
-      { key:'mobile', label:'الموبايل', className:'mono ltr', text: a => a.mobile || '—',
+      { key:'mobile', label:'الهاتف المحمول', className:'mono ltr', text: a => a.mobile || '—',
         render: a => a.mobile ? '<span class="mono ltr">' + escapeHtml(a.mobile) + '</span>' : '—' },
       { key:'pdRole', label:t('accounts.role'), text: a => t('role.' + a.pdRole), render: a => escapeHtml(t('role.' + a.pdRole)) },
       { key:'scope', label:t('accounts.scope'), text: a => t('scope.' + a.scope), render: a => escapeHtml(t('scope.' + a.scope)) },
@@ -7721,6 +7722,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
     /* v11.0 — printer replacement thresholds, owned by management */
     const thrByModel = settings.printerThresholds || {};
     const thrDefault = settings.printerThresholdDefault || '';
+    const displayPin = settings.displayPin || '';
     let thrModels = [];
     try {
       const thrPrinters = await EMAK.API.printers.list();
@@ -7773,6 +7775,14 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
           '<div id="thrList" style="margin:12px 0"></div>' +
           '<button class="btn btn-primary" id="thrSave">💾 ' + escapeHtml(t('common.save')) + '</button>' +
           '</div>' +
+          '<div class="form-block"><h3>' + escapeHtml(lang === 'ar' ? 'رمز شاشة العرض' : 'Display screen PIN') + '</h3>' +
+          '<p style="margin:0 0 12px;font-size:.85rem;opacity:.75">' + escapeHtml(lang === 'ar'
+            ? 'رمز من 4 إلى 6 أرقام يُطلب مرة واحدة في كل جلسة على جهاز العرض. اتركه فارغًا لإلغاء الرمز.'
+            : 'A 4–6 digit PIN, asked once per session on the display device. Leave it empty to remove it.') + '</p>' +
+          '<div class="form-group" style="max-width:220px"><label for="dspPinSet">' + escapeHtml(lang === 'ar' ? 'الرمز' : 'PIN') + '</label>' +
+            '<input class="form-control" id="dspPinSet" inputmode="numeric" autocomplete="off" maxlength="6" value="' + escapeHtml(String(displayPin || '')) + '" placeholder="' + escapeHtml(lang === 'ar' ? 'غير محدد' : 'Not set') + '"></div>' +
+          '<button class="btn btn-primary" id="dspPinSave">💾 ' + escapeHtml(t('common.save')) + '</button>' +
+          '</div>' +
           '<div class="form-block"><h3>' + escapeHtml(lang === 'ar' ? 'أدوات' : 'Tools') + '</h3>' +
           '<div class="u-row-wrap">' +
             '<button class="btn btn-primary" data-action="exportUnifiedExcel">📊 ' + escapeHtml(t('common.export')) + '</button>' +
@@ -7807,6 +7817,21 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
               '<input class="form-control" data-thr-model="' + escapeHtml(m) + '" inputmode="numeric" autocomplete="off" value="' + escapeHtml(String(v)) + '" placeholder="' + escapeHtml(lang === 'ar' ? 'غير محدد' : 'Not set') + '"></td></tr>';
           }).join('') + '</tbody></table></div>'
         : '<div style="font-size:.85rem;opacity:.6">' + escapeHtml(t('common.noData')) + '</div>';
+    }
+    const dspBtn = qs('#dspPinSave');
+    if (dspBtn) {
+      dspBtn.addEventListener('click', async function () {
+        const current = await EMAK.API.settings.get();
+        const el = qs('#dspPinSet');
+        const raw = String((el && el.value) || '').replace(/\D/g, '').slice(0, 6);
+        if (raw && (raw.length < 4)) {
+          EMAK.Toast.warning('الرمز من 4 إلى 6 أرقام.');
+          return;
+        }
+        await EMAK.API.settings.save(Object.assign({}, current, { displayPin: raw }));
+        try { sessionStorage.removeItem('emakDisplayUnlocked'); } catch (e) {}
+        EMAK.Toast.success(t('msg.saved'));
+      });
     }
     const thrBtn = qs('#thrSave');
     if (thrBtn) {
@@ -7906,13 +7931,13 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
             '<div><strong>' + escapeHtml(t('accounts.location')) + ':</strong> ' + escapeHtml(account.locationId || '—') + '</div>' +
             (account.vendorCompany ? '<div><strong>' + escapeHtml('الشركة') + ':</strong> ' + escapeHtml(account.vendorCompany) + '</div>' : '') +
             (account.email ? '<div><strong>' + escapeHtml('البريد') + ':</strong> <span class="ltr">' + escapeHtml(account.email) + '</span></div>' : '') +
-            (account.mobile ? '<div><strong>' + escapeHtml('الموبايل') + ':</strong> <span class="mono ltr">' + escapeHtml(account.mobile) + '</span></div>' : '') +
+            (account.mobile ? '<div><strong>' + escapeHtml('الهاتف المحمول') + ':</strong> <span class="mono ltr">' + escapeHtml(account.mobile) + '</span></div>' : '') +
           '</div>' +
           '</div>' +
           '<div class="form-block"><h3>' + escapeHtml(lang === 'ar' ? 'الأمان والتواصل' : 'Security & contact') + '</h3>' +
           (isVendor
             ? '<p style="margin:0 0 6px;color:var(--pd-muted)">كلمة المرور تُدار من فريق IT.</p>'
-            : '<div style="margin:0 0 14px"><button type="button" class="btn btn-secondary" data-action="openContact">📇 بيانات التواصل (البريد والموبايل)</button></div>') +
+            : '<div style="margin:0 0 14px"><button type="button" class="btn btn-secondary" data-action="openContact">📇 بيانات التواصل (البريد والهاتف المحمول)</button></div>') +
           /* v9.67 - a vendor read the same password line twice in one screen */
           (isVendor ? '' :
           '<div style="background:var(--pd-bg);border-radius:10px;padding:12px 14px;font-size:.9rem;line-height:1.8">' +
@@ -9934,7 +9959,7 @@ table tbody tr:last-child td{border-bottom:none!important}
     var k = String(v || '').trim().toLowerCase();
     var M = {
       toner: 'حبر / تونر', drum: 'درم', fuser: 'سخان', maint: 'صيانة', maintenance: 'صيانة',
-      labels: 'استيكرات', parts: 'قطع غيار', computer: 'كمبيوتر', laptop: 'لابتوب',
+      labels: 'استيكرات', parts: 'قطع غيار', computer: 'حاسب مكتبي', laptop: 'حاسب محمول',
       printer: 'طابعة', network: 'شبكة', software: 'برمجيات', other: 'أخرى'
     };
     return M[k] || (v ? String(v) : '');
@@ -10341,9 +10366,9 @@ table tbody tr:last-child td{border-bottom:none!important}
   if (!window.EMAK || !EMAK.views) return;
 
   var TYPES = [
-    { v: 'computer', ar: 'كمبيوتر', en: 'Computer',
+    { v: 'computer', ar: 'حاسب مكتبي', en: 'Computer',
       dev: ['Desktop', 'Monitor', 'Accessories', 'Other'] },
-    { v: 'laptop', ar: 'لابتوب', en: 'Laptop', dev: ['Laptop'] },
+    { v: 'laptop', ar: 'حاسب محمول', en: 'Laptop', dev: ['Laptop'] },
     { v: 'printer', ar: 'طابعة', en: 'Printer', dev: ['Printer', 'Copier', 'Plotter'] },
     { v: 'network', ar: 'شبكة / إنترنت', en: 'Network / Internet',
       dev: ['Router', 'Switch', 'Access Point', 'Repeater', 'Firewall', 'NAS', 'Server'] },
@@ -13751,9 +13776,65 @@ table tbody tr:last-child td{border-bottom:none!important}
     }
   };
 
+  /* v11.7 — شاشة العرض is a wall screen: when management sets a PIN it is asked for
+     once per browser session, and the board stays hidden until it is entered. */
+  var DISPLAY_PIN_KEY = 'emakDisplayUnlocked';
+
+  /* v11.7 — print / PDF for a single ticket, with no external library: the browser's
+     own print dialog does the PDF, and a print stylesheet strips the portal chrome. */
+  (function () {
+    if (document.getElementById('emak-print-css')) return;
+    var st = document.createElement('style');
+    st.id = 'emak-print-css';
+    st.textContent = '@media print{' +
+      'body *{visibility:hidden!important}' +
+      '#modalBackdrop,#modalBackdrop *,.tk-modal,.tk-modal *{visibility:visible!important}' +
+      '#modalBackdrop{position:absolute!important;inset:0!important;background:#fff!important;display:block!important}' +
+      '.tk-modal{box-shadow:none!important;border:0!important;max-height:none!important;overflow:visible!important}' +
+      '.tk-modal-footer,.icon-btn,.btn{display:none!important}' +
+      '.tk-lb{display:inline!important}' +
+      '}';
+    document.head.appendChild(st);
+    document.addEventListener('click', function (ev) {
+      var t = ev.target && ev.target.closest ? ev.target.closest('#tkPrintBtn') : null;
+      if (t) { ev.preventDefault(); window.print(); }
+    }, true);
+  })();
+
   var display = {
     can: function () { return !!(P.canWorkOnTicket && P.canWorkOnTicket()) || !!(P.isHQ && P.isHQ()); },
     render: async function (root) {
+      var settings0 = {};
+      try { settings0 = (await EMAK.API.settings.get()) || {}; } catch (e) { settings0 = {}; }
+      var pin = String(settings0.displayPin || '').trim();
+      var unlocked = false;
+      try { unlocked = sessionStorage.getItem(DISPLAY_PIN_KEY) === '1'; } catch (e) { unlocked = false; }
+      if (pin && !unlocked) {
+        root.innerHTML = shell('شاشة العرض', '', '<div style="max-width:340px;margin:24px auto;text-align:center">' +
+          '<div style="font-size:34px;margin-bottom:8px">🔒</div>' +
+          '<h3 style="margin:0 0 6px">رمز شاشة العرض</h3>' +
+          '<p style="margin:0 0 14px;color:var(--pd-muted);font-size:13px">أدخل الرمز لعرض اللوحة. يُطلب مرة واحدة في كل جلسة على هذا الجهاز.</p>' +
+          '<input class="form-control" id="dspPin" inputmode="numeric" autocomplete="off" placeholder="••••" style="text-align:center;letter-spacing:6px">' +
+          '<div class="field-error" id="dspErr" role="alert"></div>' +
+          '<button class="btn btn-primary" id="dspGo" style="margin-top:12px;width:100%">دخول</button>' +
+        '</div>');
+        var go = root.querySelector('#dspGo');
+        var inp = root.querySelector('#dspPin');
+        function submitPin () {
+          var v = String((inp && inp.value) || '').replace(/\s/g, '');
+          if (v !== pin) {
+            var err = root.querySelector('#dspErr');
+            if (err) { err.textContent = 'الرمز غير صحيح'; err.classList.add('show'); }
+            if (inp) { inp.classList.add('error'); inp.focus(); }
+            return;
+          }
+          try { sessionStorage.setItem(DISPLAY_PIN_KEY, '1'); } catch (e) {}
+          display.render(root);
+        }
+        if (go) go.addEventListener('click', submitPin);
+        if (inp) inp.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') submitPin(); });
+        return;
+      }
       var tickets = [];
       try { tickets = await EMAK.API.tickets.list(); } catch (e) { tickets = []; }
       var printers = [];
