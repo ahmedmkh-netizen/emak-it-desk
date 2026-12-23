@@ -10,7 +10,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v11.26';
+  var BUILD = 'v11.27';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   function check () {
@@ -1804,6 +1804,11 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       'bd.screen':'عرض بورد','bd.grid':'شبكة','bd.list':'قائمة',
       /* v11.20 — ticket status words are data values; these are their display labels */
       'bd.st.new':'جديد','bd.st.appr':'معتمد','bd.st.work':'قيد التنفيذ','bd.st.done':'مكتمل','bd.st.rej':'مرفوض',
+      /* v11.27 — the audit action words and the report's device-type words are stored
+         data; these are their display labels, so a stored value never leaks. */
+      'au.act.login':'تسجيل دخول','au.act.logout':'تسجيل خروج','au.act.view':'عرض تذكرة',
+      'au.act.create':'إنشاء تذكرة','au.act.update':'تحديث تذكرة',
+      'au.act.vendorStart':'المورد بدأ التنفيذ','au.act.vendorDone':'المورد أنهى الطلب',
       /* v11.26 — سجل التدقيق and التقارير, and the profile's mobile label */
       'au.filter':'نوع الأحداث','au.work':'أحداث العمل (بدون الدخول)','au.vendor':'إجراءات المورد فقط',
       'au.login':'الدخول والخروج فقط','au.all':'كل الأحداث','au.time':'التاريخ والوقت','au.action':'الحدث',
@@ -2087,6 +2092,9 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       'st.available':'In stock',
       'bd.screen':'Board view','bd.grid':'Grid','bd.list':'List',
       'bd.st.new':'New','bd.st.appr':'Approved','bd.st.work':'In progress','bd.st.done':'Done','bd.st.rej':'Rejected',
+      'au.act.login':'Signed in','au.act.logout':'Signed out','au.act.view':'Viewed a ticket',
+      'au.act.create':'Created a ticket','au.act.update':'Updated a ticket',
+      'au.act.vendorStart':'Vendor started the work','au.act.vendorDone':'Vendor finished the request',
       'au.filter':'Event type','au.work':'Work events (without sign-in)','au.vendor':'Vendor actions only',
       'au.login':'Sign-in and sign-out only','au.all':'All events','au.time':'Date and time','au.action':'Event',
       'au.ref':'Reference','au.user':'By','au.details':'Details',
@@ -4892,6 +4900,17 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
   var AUDIT_AR = window.AUDIT_AR = { 'LOGIN': 'تسجيل دخول', 'LOGOUT': 'تسجيل خروج', 'TICKET_VIEW': 'عرض تذكرة',
     'TICKET_CREATE': 'إنشاء تذكرة', 'TICKET_UPDATE': 'تحديث تذكرة',
     'vendor-start': 'المورد بدأ التنفيذ', 'vendor-done': 'المورد أنهى الطلب' };
+  /* v11.27 - the stored action is data; the word shown is a display label, so it
+     follows the screen's language. Unknown actions fall back to the stored word. */
+  var AUDIT_KEY = { 'LOGIN': 'au.act.login', 'LOGOUT': 'au.act.logout', 'TICKET_VIEW': 'au.act.view',
+    'TICKET_CREATE': 'au.act.create', 'TICKET_UPDATE': 'au.act.update',
+    'vendor-start': 'au.act.vendorStart', 'vendor-done': 'au.act.vendorDone' };
+  function auditLabel (a) {
+    var k = AUDIT_KEY[String(a || '')];
+    if (k) { try { var lab = t(k); if (lab && lab !== k) return lab; } catch (err) {} }
+    return AUDIT_AR[a] || a;
+  }
+  window.emakAuditLabel = auditLabel;
   var REQ_ST_AR = { pending: 'جديد', approved: 'معتمد', working: 'قيد التنفيذ', done: 'مكتمل', rejected: 'مرفوض' };
   function buildActivity (audit, requests) {
     var out = [];
@@ -4899,7 +4918,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       var a = String(e.action || '');
       var up = a.toUpperCase();
       if (up === 'LOGIN' || up === 'LOGOUT') return;
-      out.push({ time: e.time, user: e.user, action: AUDIT_AR[a] || a });
+      out.push({ time: e.time, user: e.user, action: auditLabel(a) });
     });
     (requests || []).forEach(function (r) {
       if (r.createdAt) {
@@ -7936,7 +7955,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       { key:'time', label:t('au.time'), text: e => e.time, render: e => escapeHtml(fmtDate(e.time)) },
       { key:'action', label:t('au.action'), text: e => e.action,
         render: e => '<span class="badge badge-' + (String(e.action || '').indexOf('vendor') === 0 ? 'approved' : (isLogin(e) ? 'new' : 'working')) + '">' +
-          escapeHtml(((typeof AUDIT_AR !== 'undefined' && AUDIT_AR) || (window.AUDIT_AR || {}))[e.action] || e.action || '—') + '</span>' },
+          escapeHtml(window.emakAuditLabel ? window.emakAuditLabel(e.action) : (((typeof AUDIT_AR !== 'undefined' && AUDIT_AR) || (window.AUDIT_AR || {}))[e.action] || e.action || '—')) + '</span>' },
       { key:'ref', label:t('au.ref'), className:'mono ltr', text: e => e.ticketId || e.requestId || '',
         render: e => escapeHtml(e.ticketId || e.requestId || '—') },
       { key:'user', label:t('au.user'), text: e => e.user, render: e => escapeHtml(e.user || '—') },
@@ -8226,8 +8245,14 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
      value reads «أخرى» rather than falling through to the raw word. */
   function reportTypeAr (v) {
     const k = String(v || '').toLowerCase().trim();
+    /* v11.27 - the device type is data; its label follows the screen's language */
+    const SK = { toner: 'svc.toner', drum: 'svc.drum', fuser: 'svc.fuser', maint: 'svc.maint', maintenance: 'svc.maint',
+      parts: 'svc.parts', printer: 'svc.printer', computer: 'svc.computer', laptop: 'svc.laptop', desktop: 'svc.computer',
+      monitor: 'svc.computer', network: 'svc.network', software: 'svc.software', account: 'svc.software', email: 'svc.software',
+      phone: 'svc.other', scanner: 'svc.printer', it: 'svc.software', other: 'svc.other' };
+    if (SK[k]) { try { const lab = t(SK[k]); if (lab && lab !== SK[k]) return lab; } catch (err) {} }
     if (REPORT_TYPE_AR[k]) return REPORT_TYPE_AR[k];
-    return 'أخرى';
+    return t('svc.other') || 'أخرى';
   }
   function reportDuration (ms) {
     if (!ms || ms < 0) return '—';
