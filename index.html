@@ -10,7 +10,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v11.30';
+  var BUILD = 'v11.31';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   function check () {
@@ -1804,6 +1804,8 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       'bd.screen':'عرض بورد','bd.grid':'شبكة','bd.list':'قائمة',
       /* v11.20 — ticket status words are data values; these are their display labels */
       'bd.st.new':'جديد','bd.st.appr':'معتمد','bd.st.work':'قيد التنفيذ','bd.st.done':'مكتمل','bd.st.rej':'مرفوض',
+      /* v11.31 — the install chip was a literal built with escapes, so it stayed Arabic */
+      'pwa.install':'📲 تثبيت التطبيق',
       /* v11.29 — the home dashboard's two panels, its status rows, the quick-search
          placeholder and the clock, so an English home reads fully English. */
       'home.panelLatest':'أحدث الطلبات','home.panelStatus':'حالة الطلبات','home.viewAll':'عرض الكل',
@@ -2099,6 +2101,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       'st.available':'In stock',
       'bd.screen':'Board view','bd.grid':'Grid','bd.list':'List',
       'bd.st.new':'New','bd.st.appr':'Approved','bd.st.work':'In progress','bd.st.done':'Done','bd.st.rej':'Rejected',
+      'pwa.install':'📲 Install the app',
       'home.panelLatest':'Latest requests','home.panelStatus':'Request status','home.viewAll':'View all',
       'home.noRequests':'No requests yet.','home.stPending':'Pending approval','home.stWorking':'In progress',
       'home.stDone':'Completed','home.stLate':'Overdue','search.ph':'Quick search...',
@@ -11874,7 +11877,8 @@ table tbody tr:last-child td{border-bottom:none!important}
     b.hidden = true;
     b.type = 'button';
     b.style.cssText = 'position:fixed;inset-inline-start:16px;bottom:16px;z-index:900;background:var(--pd-card);color:var(--pd-accent);border:1px solid var(--pd-border);border-radius:999px;padding:9px 14px;font-weight:600;font-size:13px;box-shadow:0 6px 16px rgba(17,47,114,.12);cursor:pointer';
-    b.textContent = '\u{1F4F2} \u062A\u062B\u0628\u064A\u062A \u0627\u0644\u062A\u0637\u0628\u064A\u0642';
+    b.setAttribute('data-i18n', 'pwa.install');
+    try { b.textContent = (window.EMAK && EMAK.i18n) ? EMAK.i18n.t('pwa.install') : '\u{1F4F2} \u062A\u062B\u0628\u064A\u062A \u0627\u0644\u062A\u0637\u0628\u064A\u0642'; } catch (err) { b.textContent = '\u{1F4F2} \u062A\u062B\u0628\u064A\u062A \u0627\u0644\u062A\u0637\u0628\u064A\u0642'; }
     document.body.appendChild(b);
   });
 })();
