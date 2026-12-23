@@ -10,7 +10,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v11.7';
+  var BUILD = 'v11.8';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   function check () {
@@ -169,6 +169,14 @@
 .pd-kpi-ic{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;font-size:19px;flex:0 0 auto}
 .pd-kpi-n{font-size:22px;font-weight:700;line-height:1.2}
 .pd-kpi-l{font-size:13px;color:var(--pd-muted)}
+.pd-btoolbar{display:flex;gap:8px;justify-content:flex-start;margin:0 0 12px}
+.pd-btoolbar .btn-sm{padding:6px 14px;font-size:13px}
+.pd-board.pd-aslist{display:flex;flex-direction:column;gap:14px}
+.pd-board.pd-aslist .pd-bcol{display:block;min-height:0}
+.pd-board.pd-aslist .pd-bcard{display:grid;grid-template-columns:86px 1fr 170px;align-items:center;gap:12px;margin:6px 0}
+.pd-board.pd-aslist .pd-bcard-h{margin:0}
+.pd-board.pd-aslist .pd-bcard-t{margin:0}
+.pd-board.pd-aslist .pd-bcard-f{margin:0;text-align:end}
 .pd-board{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;align-items:start;overflow-x:auto}
 @media(max-width:1100px){.pd-board{grid-template-columns:repeat(5,minmax(220px,1fr))}}
 .pd-bcol{background:#F7F9FC;border:1px solid var(--pd-border);border-radius:14px;padding:10px;min-height:120px}
@@ -8315,7 +8323,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
     EMAK.Toast.success(t('msg.loginOk') + ' ' + displayName);
     logAudit('LOGIN', null, 'User logged in');
     setTimeout(function () { showSupportInstructions(false); }, 600);
-    setTimeout(function () { showContactCapture(false); }, 1600);
+    setTimeout(function () { if (EMAK.showContactCapture) EMAK.showContactCapture(false); }, 1600);
   }
 
   /* v9.56 - vendor branding. The vendor's screens carry EMAK's mark small on top
@@ -13190,7 +13198,13 @@ table tbody tr:last-child td{border-bottom:none!important}
       var kpis = cols.map(function (c, i) {
         return kpi(counts[c], c, ['📥', '👍', '⚙️', '✅', '⛔'][i], ['a', 'd', 'e', 'b', 'c'][i]);
       }).join('');
-      var body = '<div class="pd-board">' + cols.map(function (c) {
+      var mode = 'grid';
+      try { mode = localStorage.getItem('emakBoardMode') === 'list' ? 'list' : 'grid'; } catch (e) {}
+      var body = '<div class="pd-btoolbar">' +
+          '<button class="btn btn-sm' + (mode === 'grid' ? ' btn-primary' : ' btn-secondary') + '" data-bmode="grid">▦ ' + esc('شبكة') + '</button>' +
+          '<button class="btn btn-sm' + (mode === 'list' ? ' btn-primary' : ' btn-secondary') + '" data-bmode="list">☰ ' + esc('قائمة') + '</button>' +
+        '</div>' +
+        '<div class="pd-board' + (mode === 'list' ? ' pd-aslist' : '') + '">' + cols.map(function (c) {
         var cards = rows.filter(function (r) { return String(r.status) === c; }).map(function (r) {
           return '<article class="pd-bcard"' + (writable ? ' draggable="true" data-ticket="' + esc(String(r.id)) + '"' : '') + '>' +
             '<div class="pd-bcard-h"><span>#' + esc(String(r.id)) + '</span>' +
@@ -13203,6 +13217,20 @@ table tbody tr:last-child td{border-bottom:none!important}
       }).join('') + '</div>' +
         (writable ? '<p style="margin:10px 0 0;color:var(--pd-muted);font-size:13px">اسحب التذكرة إلى عمود آخر لتغيير حالتها؛ يُكتب التغيير نفسه الذي تكتبه نافذة التذكرة.</p>' : '');
       root.innerHTML = shell('عرض بورد', kpis, body);
+
+      var boardEl = root.querySelector('.pd-board');
+      root.querySelectorAll('[data-bmode]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          var m = b.getAttribute('data-bmode');
+          try { localStorage.setItem('emakBoardMode', m); } catch (e) {}
+          if (boardEl) boardEl.classList.toggle('pd-aslist', m === 'list');
+          root.querySelectorAll('[data-bmode]').forEach(function (x) {
+            var on = x.getAttribute('data-bmode') === m;
+            x.classList.toggle('btn-primary', on);
+            x.classList.toggle('btn-secondary', !on);
+          });
+        });
+      });
 
       if (!writable) return;
       var dragged = null;
