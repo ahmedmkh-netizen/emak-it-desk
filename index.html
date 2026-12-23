@@ -10,7 +10,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v11.33';
+  var BUILD = 'v11.34';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   function check () {
@@ -11459,7 +11459,7 @@ table tbody tr:last-child td{border-bottom:none!important}
       var dateLine = nowD.toLocaleDateString(langNow === 'en' ? 'en-GB' : 'ar-EG',
         { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
       var svc = [
-        { ic: '🖨️', t: tr('qs.toner'), s: tr('qs.tonerSub'), tone: 'a' },
+        { k: 'toner', ic: '🖨️', t: tr('qs.toner'), s: tr('qs.tonerSub'), tone: 'a' },
         { ic: '🧰', t: tr('qs.drum'), s: tr('qs.drumSub'), tone: 'b' },
         { ic: '🔥', t: tr('qs.fuser'), s: tr('qs.fuserSub'), tone: 'c' },
         { ic: '🛠️', t: tr('qs.maint'), s: tr('qs.maintSub'), tone: 'd' },
@@ -11500,7 +11500,10 @@ table tbody tr:last-child td{border-bottom:none!important}
           '<div class="pd-quick-head"><h3>' + escapeHtml(tr('hero.quick')) + '</h3></div>' +
           '<div class="pd-quick-grid">' +
             svc.map(function (x) {
-              return '<button class="pd-qcard" data-action="navigate" data-route="it-new">' +
+              /* v11.34 - every card opened the same blank form; each one now says
+                 which service it is for and the form opens on that service. */
+              return '<button class="pd-qcard" data-action="navigate" data-route="' + (x.k === 'support' ? 'it-new' : 'supplies-new') + '"' +
+                  (x.k === 'support' ? '' : ' data-params="' + escapeHtml(JSON.stringify({ type: x.k })) + '"') + '>' +
                 '<span class="pd-qplus" aria-hidden="true">＋</span>' +
                 '<span class="pd-qic pd-qic-' + x.tone + '" aria-hidden="true">' + x.ic + '</span>' +
                 '<strong>' + escapeHtml(x.t) + '</strong>' +
@@ -12247,7 +12250,8 @@ table tbody tr:last-child td{border-bottom:none!important}
       '</div>';
   }
 
-  async function renderNew (root) {
+  async function renderNew (root, params) {
+    var wanted = String((params && params.type) || '').trim();
     var printers = await loadPrinters();
     var reads = await loadReads();
     var me = (EMAK.state && EMAK.state.user) || {};
@@ -12288,7 +12292,7 @@ table tbody tr:last-child td{border-bottom:none!important}
 
     root.innerHTML =
       '<div class="card">' +
-        '<div class="card-header">🖨️ ' + esc(tx('mac.new')) + '</div>' +
+        '<div class="card-header">🖨️ ' + esc(tx('mac.new')) + (wanted ? ' — ' + esc(KIND_AR[wanted] || wanted) : '') + '</div>' +
         '<div class="card-body">' +
           '<div style="display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap;margin-bottom:16px">' +
             '<div style="flex:0 0 auto">' + illustration() + '</div>' +
@@ -12343,6 +12347,13 @@ table tbody tr:last-child td{border-bottom:none!important}
       '</div>';
 
     var printerEl = qs('#spPrinter'), kindEl = qs('#spKind'), readEl = qs('#spReading'),
+        readColorEl = qs('#spReadingColor'), colorWrap = qs('#spColorWrap'),
+    /* v11.34 - the service the card promised: chosen in the form, and for toner the
+       machine field is where he starts. Nothing else about the form changes. */
+    if (wanted && kindEl) {
+      try { kindEl.value = wanted; kindEl.dispatchEvent(new Event('change', { bubbles: true })); } catch (e) {}
+      try { if (wanted === 'toner' && printerEl) setTimeout(function () { printerEl.focus(); }, 150); } catch (e) {}
+    }
         readColorEl = qs('#spReadingColor'), colorWrap = qs('#spColorWrap'),
         locEl = qs('#spLoc'), notesEl = qs('#spNotes'), errEl = qs('#spErr'),
         readErr = qs('#spReadErr'), lastEl = qs('#spLastRead'), projectEl = qs('#spProject');
