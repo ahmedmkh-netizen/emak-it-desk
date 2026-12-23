@@ -10,7 +10,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v11.1';
+  var BUILD = 'v11.2';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   function check () {
@@ -13515,7 +13515,6 @@ table tbody tr:last-child td{border-bottom:none!important}
       var head = '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 12px">' +
           '<label for="plPeriod" style="font-size:.85rem;color:var(--pd-muted)">الفترة (22 → 21)</label>' +
           '<select class="form-select" id="plPeriod" style="max-width:260px">' + options + '</select>' +
-          '<span style="font-size:.85rem">' + esc(periodLabel(selected)) + '</span>' +
         '</div>';
 
       var body = rows.length
@@ -13579,7 +13578,9 @@ table tbody tr:last-child td{border-bottom:none!important}
       var threshold = rows.filter(function (r) { return r.state.key === 'over' || r.state.key === 'near'; });
       var today = new Date();
       var daysLeft = Math.ceil((periodEnd(open).getTime() - today.getTime()) / 86400000);
-      var reminder = today.getDate() >= 18 && missing.length > 0;
+      var dayOfMonth = today.getDate();
+      /* the reminder belongs to the closing days of the period only: 18 to 21 */
+      var reminder = dayOfMonth >= 18 && dayOfMonth <= 21 && missing.length > 0;
 
       var kpis = kpi(missing.length, 'ناقص قراءة', '⚠️', 'c') +
                  kpi(threshold.filter(function (r) { return r.state.key === 'over'; }).length, 'تجاوز الحد', '🚨', 'e') +
