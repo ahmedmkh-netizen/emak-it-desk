@@ -10,7 +10,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v11.32';
+  var BUILD = 'v11.33';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   function check () {
@@ -4659,10 +4659,10 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
        nothing else. «أجهزتي» and «طلب جديد» are employee destinations. */
     vendor:   [['mine'], ['profile']],
     tech:     [['home', 'it-tickets', 'board', 'my-tasks'],
-               ['machines', 'locations', 'approvals', 'team-sla', 'stock', 'printer-life', 'alerts', 'projects', 'asset-audit', 'display'],
+               ['machines', 'locations', 'approvals', 'team-sla', 'stock', 'printer-life', 'alerts', 'asset-audit', 'display'],
                ['profile']],
     manager:  [['home', 'it-tickets', 'board', 'my-tasks'],
-               ['machines', 'locations', 'approvals', 'team-sla', 'stock', 'printer-life', 'alerts', 'projects', 'asset-audit', 'display'],
+               ['machines', 'locations', 'approvals', 'team-sla', 'stock', 'printer-life', 'alerts', 'asset-audit', 'display'],
                ['reports', 'vendors', 'accounts', 'settings', 'audit'],
                ['profile']],
     /* v9.95 — «مستشار»: the dashboard, every ticket and the approvals queue as read
@@ -7479,6 +7479,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
     const visible = locations.filter(l => Permissions.canSeeLocation(l.id));
 
     root.innerHTML =
+      (window.emakDimTabs ? window.emakDimTabs('locations') : '') +
       '<div class="card"><div class="card-header">📍 ' + escapeHtml(t('nav.locations')) + '</div>' +
         '<div class="card-body"><div id="locationsTable"></div></div></div>';
 
@@ -14321,7 +14322,7 @@ table tbody tr:last-child td{border-bottom:none!important}
           '<p style="margin:10px 0 0;color:var(--pd-muted);font-size:13px">' + esc(tr('pj.note')) + '</p>'
         : emptyBox('🏗️', tr('pj.empty'), tr('pj.emptySub'));
 
-      root.innerHTML = shell(tr('pj.title'), kpis, body, tr('pj.sub'));
+      root.innerHTML = (window.emakDimTabs ? window.emakDimTabs('projects') : '') + shell(tr('pj.title'), kpis, body, tr('pj.sub'));
     }
   };
 
@@ -14538,6 +14539,20 @@ table tbody tr:last-child td{border-bottom:none!important}
 
   /* one confirmation for the destructive actions: SweetAlert2 when it loads,
      the browser's own dialog when it does not, so the action never dead-ends. */
+  /* v11.33 - the register carries one dimension: a machine belongs to a project,
+     and the Locations list holds those same projects. المواقع and المشاريع were
+     therefore two doors onto one list. One menu entry now, with this switch on
+     both screens, and plain #links so the router does the work. */
+  window.emakDimTabs = function (active) {
+    var en = (document.documentElement.lang || 'ar') === 'en';
+    var a = en ? 'By site' : 'بالموقع';
+    var b = en ? 'By project' : 'بالمشروع';
+    return '<div class="tabbar" role="tablist" style="margin:0 0 12px">' +
+      '<a class="chip' + (active === 'locations' ? ' active' : '') + '" role="tab" href="#locations">📍 ' + a + '</a>' +
+      '<a class="chip' + (active === 'projects' ? ' active' : '') + '" role="tab" href="#projects">🏗️ ' + b + '</a>' +
+      '</div>';
+  };
+
   window.emakConfirm = function (opts) {
     var o = opts || {};
     var text = o.text || '';
