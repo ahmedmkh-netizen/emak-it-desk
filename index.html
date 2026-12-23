@@ -10,7 +10,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v11.3';
+  var BUILD = 'v11.4';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   function check () {
@@ -10035,6 +10035,17 @@ table tbody tr:last-child td{border-bottom:none!important}
   }
   window.emakMyAccount = myAccount;
 
+  /* v11.4 — a record that is not a printer is not listed as one anywhere.
+     The record itself stays in the store (a ticket may reference it), but every
+     printer list, count, KPI, filter and export skips it, so the printers count
+     is 158 and not 159. «ليست طابعة» is a decision, not a gap. */
+  var NOT_A_PRINTER_CODES = ['1155800002']; /* CAMERA CANON — decided 23 Dec 2026 */
+  function isNotAPrinter (p) {
+    if (String((p && p.readingCycle) || '').toLowerCase() === 'not_a_printer') return true;
+    return NOT_A_PRINTER_CODES.indexOf(String((p && p.code) || '')) >= 0;
+  }
+  window.emakIsNotAPrinter = isNotAPrinter;
+
   EMAK.API.printers.list = async function () {
     var rows;
     try { rows = await data('printers'); } catch (e) { fail(e); return []; }
@@ -10045,9 +10056,10 @@ table tbody tr:last-child td{border-bottom:none!important}
         title: p.Title || p.field_1 || '', brand: '', model: p.field_2 || '',
         type: p.field_3 || '', location: locName, locationId: locName,
         holder: p.field_6 || p.field_5 || '', holderType: p.field_5 || '',
-        holderCode: p.field_7 || '', meter: null, lastRead: p.field_8 || p.Modified || null
+        holderCode: p.field_7 || '', meter: null, lastRead: p.field_8 || p.Modified || null,
+        readingCycle: String(p.ReadingCycle || '')
       };
-    });
+    }).filter(function (p) { return !isNotAPrinter(p); });
   };
 
   EMAK.API.printers.locations = async function () {
