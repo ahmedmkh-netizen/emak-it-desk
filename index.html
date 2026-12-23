@@ -10,7 +10,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v9.102';
+  var BUILD = 'v9.103';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   function check () {
@@ -7210,7 +7210,20 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       table.mount(qs('#accountsTable'));
       return table;
     }
-    mountAccountsTable(accounts);
+    var accTable = mountAccountsTable(accounts);
+    /* v9.103 — a created account is written on the server at once, but the list
+       endpoint answers from a short-lived cache, so the new row did not appear
+       until a minute later and the screen looked as if nothing had happened.
+       The row is now added to the table the moment the server confirms it. */
+    window.__emakAccounts = {
+      rows: accounts,
+      add: function (row) {
+        try {
+          accounts.unshift(row);
+          mountAccountsTable(accounts);
+        } catch (e) {}
+      }
+    };
     var accSearch = qs('#accSearch');
     if (accSearch) {
       var accTimer = null;
@@ -7334,6 +7347,18 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       EMAK.Modal.close();
       EMAK.Toast.success(t('msg.saved'));
       await EMAK.Router.handle();
+      if (!isEdit && window.__emakAccounts && window.__emakAccounts.add) {
+        window.__emakAccounts.add({
+          name: name,
+          username: username,
+          employeeId: payload.employeeId || username,
+          role: payload.role,
+          pdRole: payload.role,
+          scope: payload.scope,
+          locationId: payload.locationId,
+          active: true
+        });
+      }
     } catch (error) {
       if (error && error.code === 'conflict') EMAK.Toast.error(t('msg.usernameTaken'));
       else EMAK.Toast.error(t('msg.saveFailed'));
