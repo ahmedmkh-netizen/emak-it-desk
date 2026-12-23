@@ -10,7 +10,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v10.3';
+  var BUILD = 'v10.4';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   function check () {
@@ -161,6 +161,27 @@
 .nav-section{font-size:11px;letter-spacing:.4px;font-weight:600;color:#627C99;padding:0 14px;margin:12px 0 8px}
 .nav-item{min-height:39px;border-radius:7px}
 .nav-item.active{background:var(--pd-tint-2);color:var(--pd-accent);font-weight:600}
+
+/* ---------- v10.4 phase-1 screens ---------- */
+.pd-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin:0 0 18px}
+.pd-kpi{display:flex;align-items:center;gap:12px;background:var(--pd-card);border:1px solid var(--pd-border);
+  border-radius:14px;padding:14px 16px;box-shadow:var(--pd-shadow)}
+.pd-kpi-ic{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;font-size:19px;flex:0 0 auto}
+.pd-kpi-n{font-size:22px;font-weight:700;line-height:1.2}
+.pd-kpi-l{font-size:13px;color:var(--pd-muted)}
+.pd-board{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;align-items:start;overflow-x:auto}
+@media(max-width:1100px){.pd-board{grid-template-columns:repeat(5,minmax(220px,1fr))}}
+.pd-bcol{background:#F7F9FC;border:1px solid var(--pd-border);border-radius:14px;padding:10px;min-height:120px}
+.pd-bcol.pd-over{background:var(--pd-tint-2);border-color:var(--pd-accent)}
+.pd-bcol header{display:flex;align-items:center;justify-content:space-between;font-weight:700;font-size:14px;margin-bottom:8px}
+.pd-bcol header span{background:#EEF1F6;color:var(--pd-muted);border-radius:999px;padding:1px 8px;font-size:12px}
+.pd-bcard{background:var(--pd-card);border:1px solid var(--pd-border);border-radius:11px;padding:10px;margin-bottom:8px;cursor:grab}
+.pd-bcard:hover{border-color:var(--pd-accent);box-shadow:0 4px 12px rgba(17,47,114,.08)}
+.pd-bcard.pd-drag{opacity:.5}
+.pd-bcard-h{display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--pd-muted);margin-bottom:6px}
+.pd-bcard-t{font-size:13px;line-height:1.5;margin-bottom:6px}
+.pd-bcard-f{font-size:12px;color:var(--pd-muted)}
+.pd-bempty{font-size:12px;color:var(--pd-muted);text-align:center;padding:10px 0}
 
 /* ---------- v10.2 home composition ---------- */
 .pd-hero{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:18px;align-items:center}
@@ -1720,7 +1741,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       /* ---- shell / navigation ---- */
       'app.brand.sub':'نظم المعلومات',
       'nav.section.main':'الرئيسية','nav.section.it':'تذاكر الدعم الفني','nav.section.pd':'خدمات الدعم','nav.section.admin':'الإدارة',
-      'nav.home':'لوحة المتابعة','nav.itTickets':'تذاكر IT','nav.itNew':'تذكرة جديدة','nav.chat':'المحادثات','nav.iso':'نموذج ISO','nav.myDevices':'أجهزتي',
+      'nav.home':'لوحة المتابعة','nav.itTickets':'تذاكر IT','nav.itNew':'تذكرة جديدة','nav.chat':'المحادثات','nav.myTasks':'مهامي','nav.board':'عرض بورد','nav.teamSla':'الفريق والمهل','nav.iso':'نموذج ISO','nav.myDevices':'أجهزتي',
       'nav.mine':'طلباتي','nav.newReq':'طلب جديد','nav.machines':'الماكينات','nav.profileTab':'بياناتي',
       'nav.teamDash':'لوحة الفريق','nav.locShort':'المواقع',
       'nav.tabMachines':'الماكينات','nav.tabSupport':'الدعم الفني','nav.tabRequests':'الطلبات','nav.tabPrinters':'الطابعات',
@@ -1892,7 +1913,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       /* ---- shell / navigation ---- */
       'app.brand.sub':'IT Department',
       'nav.section.main':'Main','nav.section.it':'IT Support Tickets','nav.section.pd':'Support Services','nav.section.admin':'Administration',
-      'nav.home':'Overview','nav.itTickets':'IT Tickets','nav.itNew':'New Ticket','nav.chat':'Chats','nav.iso':'ISO Form','nav.myDevices':'My Devices',
+      'nav.home':'Overview','nav.itTickets':'IT Tickets','nav.itNew':'New Ticket','nav.chat':'Chats','nav.myTasks':'My Tasks','nav.board':'Board View','nav.teamSla':'Team & SLA','nav.iso':'ISO Form','nav.myDevices':'My Devices',
       'nav.mine':'My Requests','nav.newReq':'New Request','nav.machines':'Machines','nav.profileTab':'My Profile',
       'nav.teamDash':'Team Dashboard','nav.locShort':'Sites',
       'nav.tabMachines':'Machines','nav.tabSupport':'IT Support','nav.tabRequests':'Requests','nav.tabPrinters':'Printers',
@@ -4187,6 +4208,10 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
     'accounts':   { title:'nav.accounts',   section:'nav.section.admin', view:'accounts',   perm:() => Permissions.canUseAdmin() },
     'audit':      { title:'nav.audit',      section:'nav.section.admin', view:'audit',      perm:() => Permissions.canUseAdmin() },
     /* v9.96 — «التقارير»: management only; the consult reads everything, so he reads the numbers too. */
+    /* v10.4 phase 1 */
+    'my-tasks':   { title:'nav.myTasks',    section:'nav.section.main',  view:'myTasks',    perm:() => EMAK.views && EMAK.views.myTasks ? EMAK.views.myTasks.can() : false },
+    'board':      { title:'nav.board',      section:'nav.section.it',    view:'board',      perm:() => EMAK.views && EMAK.views.board ? EMAK.views.board.can() : false },
+    'team-sla':   { title:'nav.teamSla',    section:'nav.section.pd',    view:'teamSla',    perm:() => EMAK.views && EMAK.views.teamSla ? EMAK.views.teamSla.can() : false },
     'reports':    { title:'nav.reports',    section:'nav.section.admin', view:'reports',    perm:() => Permissions.canUseAdmin() || Permissions.roleKind() === 'consult' },
     'settings':   { title:'nav.settings',   section:'nav.section.admin', view:'settings',   perm:() => Permissions.canUseAdmin() },
     'profile':    { title:'profile.title',  section:null,                view:'profile',    perm:() => true },
@@ -4446,7 +4471,8 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
     'it-tickets': 'it', 'it-new': 'it', 'it-chat': 'it',
     'it-iso': 'it', 'it-sla': 'it', 'it-solutions': 'it', 'it-weekly': 'it',
     'machines': 'pd', 'locations': 'pd', 'approvals': 'pd', 'requests': 'pd', 'printers': 'pd',
-    'reports': 'admin', 'accounts': 'admin', 'settings': 'admin', 'audit': 'admin', 'profile-changes': 'admin'
+    'reports': 'admin', 'accounts': 'admin', 'settings': 'admin', 'audit': 'admin', 'profile-changes': 'admin',
+    'my-tasks': 'main', 'board': 'it', 'team-sla': 'pd'
   };
   const SECTION_LABEL = { main: 'nav.section.main', it: 'nav.section.it', pd: 'nav.section.pd', admin: 'nav.section.admin', account: 'nav.section.account' };
 
@@ -12971,6 +12997,176 @@ table tbody tr:last-child td{border-bottom:none!important}
   window.addEventListener('hashchange', applyMachineParam);
   window.addEventListener('load', applyMachineParam);
 })();
+</script>
+<script>
+/* ============================================================================
+   v10.4 — phase 1 screens: مهامي، عرض بورد، الفريق والمهل
+   Each screen: a row of KPI cards in the home style, then its table or board.
+   Permissions are enforced here (route perm + read guard) and again by the
+   Worker, which refuses any list a role is not named on.
+   ========================================================================== */
+(function (EMAK) {
+  'use strict';
+  if (!EMAK || !EMAK.views) return;
+  var esc = EMAK.dom.escapeHtml;
+  var P = EMAK.Permissions;
+
+  function token () { try { return sessionStorage.getItem('emakToken') || localStorage.getItem('emakToken') || ''; } catch (e) { return ''; } }
+  function base () { return String(window.EMAK_API || '').replace(/\/+$/, ''); }
+  function post (path, body) {
+    return fetch(base() + path, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token() }, body: JSON.stringify(body || {}) })
+      .then(function (r) { return r.json().catch(function () { return null; }).then(function (j) { return { ok: r.ok && j && j.ok, status: r.status, body: j || {}, rows: (j && j.rows) || [] }; }); })
+      .catch(function () { return { ok: false, status: 0, body: {}, rows: [] }; });
+  }
+  function list (name) { return post('/data', { list: name }); }
+
+  function kpi (n, label, icon, tone) {
+    return '<div class="pd-kpi"><span class="pd-kpi-ic pd-qic-' + tone + '" aria-hidden="true">' + icon + '</span>' +
+      '<div><div class="pd-kpi-n">' + esc(String(n)) + '</div><div class="pd-kpi-l">' + esc(label) + '</div></div></div>';
+  }
+  function emptyBox (icon, title, sub, action) {
+    return '<div class="empty-state"><div class="icon" aria-hidden="true">' + icon + '</div><h4>' + esc(title) + '</h4>' +
+      (sub ? '<p>' + esc(sub) + '</p>' : '') + (action || '') + '</div>';
+  }
+  function shell (title, kpis, body, sub) {
+    return '<div class="card"><div class="card-header">' + esc(title) + '</div><div class="card-body">' +
+      (sub ? '<p style="margin:0 0 14px;color:var(--pd-muted)">' + esc(sub) + '</p>' : '') +
+      '<div class="pd-kpis">' + kpis + '</div>' + body + '</div></div>';
+  }
+  function fmtDay (v) {
+    if (!v) return '—';
+    var d = new Date(v);
+    if (isNaN(d.getTime())) return String(v);
+    return d.toLocaleDateString('ar-EG', { day: 'numeric', month: 'short', year: 'numeric' });
+  }
+
+  var myTasks = {
+    can: function () { return !(P.isVendor && P.isVendor()); },
+    render: async function (root) {
+      var me = String((EMAK.state.user || {}).username || '');
+      var res = await list('tasks');
+      var rows = (res.rows || []).map(function (r) {
+        return {
+          id: String(r.__id || r.ID || ''), title: r.Title || '', assignee: String(r.Assignee || ''),
+          priority: r.Priority || 'عادي', state: r.State || 'مفتوحة',
+          due: r.Due || '', tags: r.Tags || '', notes: r.Notes || ''
+        };
+      });
+      var seeAll = (P.canWorkOnTicket && P.canWorkOnTicket()) || (P.isHQ && P.isHQ());
+      if (!seeAll) rows = rows.filter(function (r) { return !r.assignee || r.assignee === me; });
+      var open = rows.filter(function (r) { return r.state !== 'مكتملة'; }).length;
+      var late = rows.filter(function (r) { return r.state !== 'مكتملة' && r.due && new Date(r.due) < new Date(); }).length;
+      var done = rows.filter(function (r) { return r.state === 'مكتملة'; }).length;
+      var kpis = kpi(open, 'مهام مفتوحة', '🗂️', 'a') + kpi(late, 'متأخرة', '⏰', 'c') +
+                 kpi(done, 'مكتملة', '✅', 'b') + kpi(rows.length, 'الإجمالي', '📋', 'e');
+      var body;
+      if (!res.ok) {
+        body = emptyBox('🗂️', 'مخزن المهام غير مفعّل بعد',
+          'الشاشة وصلاحياتها جاهزة، ويُفعّل المخزن مع تحديث قاعدة البيانات القادم. لا تُعرض أرقام غير حقيقية.', '');
+      } else if (!rows.length) {
+        body = emptyBox('🗂️', 'لا توجد مهام بعد', 'أنشئ مهمة لتبدأ متابعتها هنا.', '');
+      } else {
+        body = '<div style="overflow:auto"><table class="table"><thead><tr><th>المهمة</th><th>المسؤول</th><th>الأولوية</th><th>الحالة</th><th>الاستحقاق</th><th>الوسوم</th></tr></thead><tbody>' +
+          rows.map(function (r) {
+            return '<tr><td>' + esc(r.title || '—') + '</td><td>' + esc(r.assignee || '—') + '</td>' +
+              '<td><span class="pd-pri pd-pri-' + (r.priority === 'عاجل' ? 'urgent' : r.priority === 'مهم' ? 'high' : 'medium') + '">' + esc(r.priority) + '</span></td>' +
+              '<td><span class="pd-pri pd-pri-' + (r.state === 'مكتملة' ? 'low' : 'medium') + '">' + esc(r.state) + '</span></td>' +
+              '<td>' + esc(fmtDay(r.due)) + '</td><td>' + esc(r.tags || '—') + '</td></tr>';
+          }).join('') + '</tbody></table></div>';
+      }
+      root.innerHTML = shell('مهامي', kpis, body);
+    }
+  };
+
+  var board = {
+    can: function () { return !!(P.canViewAllIt && P.canViewAllIt()) || !!(P.isHQ && P.isHQ()); },
+    render: async function (root) {
+      var rows = await EMAK.API.tickets.list();
+      var cols = ['جديد', 'معتمد', 'قيد التنفيذ', 'مكتمل', 'مرفوض'];
+      var writable = !!(P.canWorkOnTicket && P.canWorkOnTicket());
+      var counts = {};
+      cols.forEach(function (c) { counts[c] = rows.filter(function (r) { return String(r.status) === c; }).length; });
+      var kpis = cols.map(function (c, i) {
+        return kpi(counts[c], c, ['📥', '👍', '⚙️', '✅', '⛔'][i], ['a', 'd', 'e', 'b', 'c'][i]);
+      }).join('');
+      var body = '<div class="pd-board">' + cols.map(function (c) {
+        var cards = rows.filter(function (r) { return String(r.status) === c; }).map(function (r) {
+          return '<article class="pd-bcard"' + (writable ? ' draggable="true" data-ticket="' + esc(String(r.id)) + '"' : '') + '>' +
+            '<div class="pd-bcard-h"><span>#' + esc(String(r.id)) + '</span>' +
+            '<span class="pd-pri pd-pri-' + (r.priority === 'high' ? 'urgent' : r.priority === 'low' ? 'low' : 'medium') + '">' +
+            esc(EMAK.i18n.t('priority.' + EMAK.rules.priorityKey(r.priority))) + '</span></div>' +
+            '<div class="pd-bcard-t">' + esc(String(r.description || r.title || '').slice(0, 90)) + '</div>' +
+            '<div class="pd-bcard-f">' + esc(r.employeeName || '') + '</div></article>';
+        }).join('') || '<div class="pd-bempty">لا توجد تذاكر</div>';
+        return '<section class="pd-bcol" data-state="' + esc(c) + '"><header>' + esc(c) + '<span>' + counts[c] + '</span></header>' + cards + '</section>';
+      }).join('') + '</div>' +
+        (writable ? '<p style="margin:10px 0 0;color:var(--pd-muted);font-size:13px">اسحب التذكرة إلى عمود آخر لتغيير حالتها؛ يُكتب التغيير نفسه الذي تكتبه نافذة التذكرة.</p>' : '');
+      root.innerHTML = shell('عرض بورد', kpis, body);
+
+      if (!writable) return;
+      var dragged = null;
+      root.querySelectorAll('.pd-bcard[draggable]').forEach(function (c) {
+        c.addEventListener('dragstart', function () { dragged = c; c.classList.add('pd-drag'); });
+        c.addEventListener('dragend', function () { c.classList.remove('pd-drag'); });
+      });
+      root.querySelectorAll('.pd-bcol').forEach(function (col) {
+        col.addEventListener('dragover', function (e) { e.preventDefault(); col.classList.add('pd-over'); });
+        col.addEventListener('dragleave', function () { col.classList.remove('pd-over'); });
+        col.addEventListener('drop', async function (e) {
+          e.preventDefault(); col.classList.remove('pd-over');
+          if (!dragged) return;
+          var id = dragged.getAttribute('data-ticket'), to = col.getAttribute('data-state');
+          var r = await post('/api', { list: 'requests', action: 'update', id: id, fields: { Status: to } });
+          if (r.ok) { EMAK.Toast.success('تم تحديث حالة التذكرة'); board.render(root); }
+          else EMAK.Toast.error('تعذر تحديث الحالة. يُرجى المحاولة مرة أخرى.');
+        });
+      });
+    }
+  };
+
+  var teamSla = {
+    can: function () { return !!(P.canViewAllIt && P.canViewAllIt()) || !!(P.isHQ && P.isHQ()); },
+    render: async function (root) {
+      var rows = await EMAK.API.tickets.list();
+      var accs = await EMAK.API.accounts.list();
+      var techs = accs.filter(function (a) { return a.role === 'technician' || a.pdRole === 'it'; });
+      var SLA = 3;
+      function stat (u) {
+        var mine = rows.filter(function (r) { return String(r.assignedTo || '') === String(u); });
+        var open = mine.filter(function (r) { return ['مكتمل', 'مرفوض'].indexOf(String(r.status)) < 0; }).length;
+        var overdue = mine.filter(function (r) {
+          if (['مكتمل', 'مرفوض'].indexOf(String(r.status)) >= 0) return false;
+          var d = new Date(r.createdAt || 0); return d && (Date.now() - d.getTime()) > SLA * 864e5;
+        }).length;
+        var closed = mine.filter(function (r) { return String(r.status) === 'مكتمل'; });
+        var avg = closed.length ? Math.round(closed.reduce(function (s, r) {
+          var a = new Date(r.createdAt || 0), b = new Date(r.closedAt || r.updatedAt || Date.now());
+          return s + Math.max(0, (b - a) / 864e5);
+        }, 0) / closed.length) : null;
+        return { open: open, overdue: overdue, avg: avg, total: mine.length };
+      }
+      var all = techs.map(function (a) { return { name: a.name || a.username, user: a.username, s: stat(a.username) }; });
+      var unassigned = rows.filter(function (r) { return !r.assignedTo && ['مكتمل', 'مرفوض'].indexOf(String(r.status)) < 0; }).length;
+      var overdueAll = all.reduce(function (n, t) { return n + t.s.overdue; }, 0);
+      var kpis = kpi(all.length, 'عدد الفنيين', '👥', 'a') + kpi(unassigned, 'تذاكر بلا فني', '📥', 'd') +
+                 kpi(overdueAll, 'متأخرة عن المهل', '⏰', 'c') + kpi(SLA + ' أيام', 'هدف الإغلاق', '🎯', 'e');
+      var body = all.length
+        ? '<div style="overflow:auto"><table class="table"><thead><tr><th>الفني</th><th>مفتوحة</th><th>متأخرة</th><th>متوسط الإغلاق</th><th>الإجمالي</th><th>المهل</th></tr></thead><tbody>' +
+          all.map(function (t) {
+            var ok = t.s.overdue === 0;
+            return '<tr><td>' + esc(t.name) + '</td><td>' + t.s.open + '</td><td>' + t.s.overdue + '</td>' +
+              '<td>' + (t.s.avg === null ? '—' : t.s.avg + ' يوم') + '</td><td>' + t.s.total + '</td>' +
+              '<td><span class="pd-pri pd-pri-' + (ok ? 'low' : 'urgent') + '">' + (ok ? 'داخل المهل' : 'تجاوز') + '</span></td></tr>';
+          }).join('') + '</tbody></table></div>'
+        : emptyBox('👥', 'لا يوجد فنيون بعد', 'أضف حساب فني من إدارة الحسابات ليظهر هنا.', '');
+      root.innerHTML = shell('الفريق والمهل', kpis, body, 'هدف الإغلاق ' + SLA + ' أيام من تاريخ التذكرة.');
+    }
+  };
+
+  EMAK.views.myTasks = myTasks;
+  EMAK.views.board = board;
+  EMAK.views.teamSla = teamSla;
+})(window.EMAK = window.EMAK || {});
 </script>
 </body>
 </html>
