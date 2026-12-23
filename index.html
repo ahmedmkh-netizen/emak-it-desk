@@ -10,7 +10,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v11.0';
+  var BUILD = 'v11.1';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   function check () {
@@ -4396,9 +4396,9 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
     /* v9.54 - the service vendor is not an employee: his list and his own details,
        nothing else. «أجهزتي» and «طلب جديد» are employee destinations. */
     vendor:   [['mine'], ['profile']],
-    tech:     [['home'], ['it-tickets', 'board', 'machines'], ['locations', 'approvals', 'team-sla', 'my-tasks'], ['stock', 'printer-life'], ['profile']],
+    tech:     [['home'], ['it-tickets', 'board', 'machines'], ['locations', 'approvals', 'team-sla', 'my-tasks'], ['stock', 'printer-life', 'alerts'], ['profile']],
     manager:  [['home'], ['it-tickets', 'board', 'machines'], ['locations', 'approvals', 'team-sla', 'my-tasks'],
-               ['stock', 'printer-life'], ['reports', 'vendors', 'accounts', 'settings', 'audit'], ['profile']],
+               ['stock', 'printer-life', 'alerts'], ['reports', 'vendors', 'accounts', 'settings', 'audit'], ['profile']],
     /* v9.95 — «مستشار»: the dashboard, every ticket and the approvals queue as read
        screens, plus his own details. He had been falling through to the employee
        menu, so the account that was handed over saw none of it. */
@@ -13279,10 +13279,67 @@ table tbody tr:last-child td{border-bottom:none!important}
     }
   };
 
-  /* v11.0 — reading, history and threshold state for a printer. One place, used
-     by both «استبدال الطابعات» and «التنبيهات», so the two screens can never
-     disagree. Nothing is invented: a printer with no reading stays «بلا قراءة»,
-     and a reading with no threshold set by management stays «غير محدد». */
+  /* v11.1 — reading, history, contract period and threshold state for a printer.
+     One place, used by «استبدال الطابعات» and «التنبيهات», so the two screens
+     can never disagree.
+     The contract period runs from the 22nd of a month to the 21st of the next
+     («الفترة من 22 حتى 21 التالي طبقا للعقد»). Nothing is inferred: a printer
+     with no reading in the period is «ناقص قراءة», not zero, and no usage is
+     interpolated from a single reading. */
+  var AR_MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
+
+  function periodStart (d) {
+    var y = d.getFullYear(), m = d.getMonth();
+    return d.getDate() >= 22 ? new Date(y, m, 22) : new Date(y, m - 1, 22);
+  }
+
+  function periodEnd (start) {
+    return new Date(start.getFullYear(), start.getMonth() + 1, 21, 23, 59, 59);
+  }
+
+  function periodLabel (start) {
+    var end = periodEnd(start);
+    return start.getDate() + ' ' + AR_MONTHS[start.getMonth()] + ' – ' + end.getDate() + ' ' + AR_MONTHS[end.getMonth()];
+  }
+
+  function periodOf (iso) {
+    if (!iso) return null;
+    var s = String(iso);
+    var d = new Date(s.length <= 10 ? s + 'T12:00:00' : s);
+    return isNaN(d.getTime()) ? null : periodStart(d);
+  }
+
+  function periodList (meterMap) {
+    var cur = periodStart(new Date());
+    var earliest = cur;
+    Object.keys(meterMap || {}).forEach(function (k) {
+      (meterMap[k] || []).forEach(function (r) {
+        var p = periodOf(r.at || r.At);
+        if (p && p.getTime() < earliest.getTime()) earliest = p;
+      });
+    });
+    var out = [], p = cur, guard = 0;
+    while (p.getTime() >= earliest.getTime() && guard < 36) {
+      out.push(new Date(p));
+      p = new Date(p.getFullYear(), p.getMonth() - 1, 22);
+      guard++;
+    }
+    return out;
+  }
+
+  function readsInPeriod (arr, start) {
+    var end = periodEnd(start);
+    return (arr || []).filter(function (r) {
+      var p = periodOf(r.at || r.At);
+      return p && p.getTime() === start.getTime() && new Date(r.at || r.At).getTime() <= end.getTime();
+    }).sort(function (a, b) { return new Date(a.at || a.At) - new Date(b.at || b.At); });
+  }
+
+  function readValue (r) {
+    var v = Number(r && (r.value !== undefined ? r.value : r.Value));
+    return isNaN(v) ? null : v;
+  }
+
   function printerThresholdFor (settings, model) {
     var byModel = (settings && settings.printerThresholds) || {};
     var key = String(model || '').trim();
@@ -13297,9 +13354,8 @@ table tbody tr:last-child td{border-bottom:none!important}
     var arr = (meterMap && (meterMap[String(p.id)] || meterMap[String(p.code)])) || [];
     if (!arr.length) return null;
     var last = arr[arr.length - 1];
-    var v = Number(last.value !== undefined ? last.value : last.Value);
     return {
-      value: isNaN(v) ? 0 : v,
+      value: readValue(last),
       at: last.at || last.At || '',
       by: last.by || last.By || '',
       count: arr.length,
@@ -13316,18 +13372,29 @@ table tbody tr:last-child td{border-bottom:none!important}
     return { key: 'ok', label: 'طبيعي', cls: 'low', margin: margin };
   }
 
-  function printerRows (printers, meterMap, settings) {
+  function printerRows (printers, meterMap, settings, period) {
+    var start = period || periodStart(new Date());
     return (printers || []).map(function (p) {
       var model = p.model || p.brand || '';
+      var arr = (meterMap && (meterMap[String(p.id)] || meterMap[String(p.code)])) || [];
+      var inPeriod = readsInPeriod(arr, start);
+      var first = inPeriod.length ? readValue(inPeriod[0]) : null;
+      var last = inPeriod.length ? readValue(inPeriod[inPeriod.length - 1]) : null;
+      var usage = (inPeriod.length >= 2 && first !== null && last !== null) ? (last - first) : null;
+      var latest = printerLatestRead(meterMap, p);
       var threshold = printerThresholdFor(settings, model);
-      var read = printerLatestRead(meterMap, p);
       return {
         p: p,
         code: String(p.code || p.title || p.id || ''),
         model: model,
         threshold: threshold,
-        read: read,
-        state: printerState(read, threshold)
+        latest: latest,
+        periodCount: inPeriod.length,
+        usage: usage,
+        periodKey: inPeriod.length === 0 ? 'missing' : (inPeriod.length === 1 ? 'single' : 'ok'),
+        periodLabel: inPeriod.length === 0 ? 'ناقص قراءة' : (inPeriod.length === 1 ? 'قراءة واحدة' : 'مسجّلة'),
+        periodCls: inPeriod.length === 0 ? 'urgent' : (inPeriod.length === 1 ? 'medium' : 'low'),
+        state: printerState(latest, threshold)
       };
     });
   }
@@ -13351,7 +13418,7 @@ table tbody tr:last-child td{border-bottom:none!important}
         '<div class="form-group"><label for="plDate">تاريخ القراءة</label>' +
           '<input class="form-control" id="plDate" type="date" value="' + today + '"></div>' +
         '<div class="field-error" id="plErr" role="alert"></div>' +
-        '<p style="margin:6px 0 0;font-size:.78rem;color:var(--pd-muted)">تُسجَّل القراءة باسم من أدخلها، وتبقى في سجل الجهاز.</p>' +
+        '<p style="margin:6px 0 0;font-size:.78rem;color:var(--pd-muted)">تُسجَّل القراءة باسم من أدخلها وتاريخ إدخالها، وتبقى في سجل الجهاز. التصحيح قيد جديد ولا يستبدل قراءة سابقة.</p>' +
       '</div>' +
       '<div class="modal-footer">' +
         '<button class="btn btn-secondary" data-action="closeModal">إلغاء</button>' +
@@ -13380,24 +13447,26 @@ table tbody tr:last-child td{border-bottom:none!important}
         await printerLife.render(root);
       } catch (e) {
         btn.disabled = false;
-        if (e && e.code === 'conflict') fail('القراءة مقفلة بعد الاعتماد ولا تُعدَّل.');
+        if (e && e.code === 'conflict') fail('القراءة مقفلة ولا تُستبدل؛ التصحيح قيد جديد.');
         else fail('تعذّر حفظ القراءة، حاول مرة أخرى.');
       }
     });
   }
 
   function openHistoryModal (row) {
-    if (!row || !row.read) return;
-    var all = row.read.all.slice().reverse();
+    if (!row || !row.latest) return;
+    var all = row.latest.all.slice().reverse();
     EMAK.Modal.open(
       '<div class="modal-header accent-info"><span class="modal-title">سجل قراءات العداد</span>' +
         '<button class="icon-btn" data-action="closeModal" aria-label="إغلاق">✕</button></div>' +
       '<div class="modal-body">' +
         '<p style="margin:0 0 12px;font-size:.9rem">' + esc(row.code) + ' — ' + esc(row.model || '—') + '</p>' +
-        '<div style="overflow:auto"><table class="table"><thead><tr><th>القراءة</th><th>التاريخ</th><th>سجّلها</th></tr></thead><tbody>' +
+        '<div style="overflow:auto"><table class="table"><thead><tr><th>القراءة</th><th>التاريخ</th><th>الفترة</th><th>سجّلها</th></tr></thead><tbody>' +
         all.map(function (r) {
-          var v = Number(r.value !== undefined ? r.value : r.Value);
-          return '<tr><td>' + (isNaN(v) ? '—' : v) + '</td><td>' + esc(fmtReadAt(r.at || r.At)) + '</td><td>' + esc(r.by || r.By || '—') + '</td></tr>';
+          var v = readValue(r);
+          var pr = periodOf(r.at || r.At);
+          return '<tr><td>' + (v === null ? '—' : v) + '</td><td>' + esc(fmtReadAt(r.at || r.At)) + '</td>' +
+            '<td>' + esc(pr ? periodLabel(pr) : '—') + '</td><td>' + esc(r.by || r.By || '—') + '</td></tr>';
         }).join('') +
         '</tbody></table></div>' +
       '</div>' +
@@ -13405,6 +13474,8 @@ table tbody tr:last-child td{border-bottom:none!important}
       { focus: '.modal-footer .btn' }
     );
   }
+
+  var plPeriod = null;
 
   var printerLife = {
     can: function () { return !!(P.canWorkOnTicket && P.canWorkOnTicket()) || !!(P.isHQ && P.isHQ()); },
@@ -13415,40 +13486,71 @@ table tbody tr:last-child td{border-bottom:none!important}
       var settings = {};
       try { settings = (await EMAK.API.settings.get()) || {}; } catch (e) { settings = {}; }
 
-      var rows = printerRows(printers, meterMap, settings);
-      var counts = { none: 0, unset: 0, ok: 0, near: 0, over: 0 };
-      rows.forEach(function (r) { counts[r.state.key] = (counts[r.state.key] || 0) + 1; });
+      var periods = periodList(meterMap);
+      var current = periods[0] || periodStart(new Date());
+      var selected = current;
+      if (plPeriod) {
+        for (var i = 0; i < periods.length; i++) {
+          if (periods[i].getTime() === plPeriod.getTime()) { selected = periods[i]; break; }
+        }
+      }
+      plPeriod = selected;
+
+      var rows = printerRows(printers, meterMap, settings, selected);
+      var missing = rows.filter(function (r) { return r.periodKey === 'missing'; }).length;
+      var totalUsage = rows.reduce(function (n, r) { return n + (r.usage === null ? 0 : r.usage); }, 0);
+      var counted = rows.filter(function (r) { return r.usage !== null; }).length;
+      var over = rows.filter(function (r) { return r.state.key === 'over'; }).length;
       var canWrite = !!(P.canEnterMeter && P.canEnterMeter());
 
+      var options = periods.map(function (p) {
+        return '<option value="' + p.toISOString() + '"' + (p.getTime() === selected.getTime() ? ' selected' : '') + '>' + esc(periodLabel(p)) + '</option>';
+      }).join('');
+
       var kpis = kpi(rows.length, 'عدد الطابعات', '🖨️', 'a') +
-                 kpi(counts.none, 'بلا قراءة', '⚠️', 'c') +
-                 kpi(counts.near, 'قرب الاستبدال', '⏳', 'd') +
-                 kpi(counts.over, 'تجاوز الحد', '🚨', 'e');
+                 kpi(missing, 'ناقص قراءة', '⚠️', 'c') +
+                 kpi(counted ? totalUsage : '—', 'استهلاك الفترة', '📈', 'b') +
+                 kpi(over, 'تجاوز الحد', '🚨', 'e');
+
+      var head = '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 12px">' +
+          '<label for="plPeriod" style="font-size:.85rem;color:var(--pd-muted)">الفترة (22 → 21)</label>' +
+          '<select class="form-select" id="plPeriod" style="max-width:260px">' + options + '</select>' +
+          '<span style="font-size:.85rem">' + esc(periodLabel(selected)) + '</span>' +
+        '</div>';
 
       var body = rows.length
-        ? '<div style="overflow:auto"><table class="table"><thead><tr>' +
-            '<th>الماكينة</th><th>الطراز</th><th>آخر قراءة</th><th>تاريخ القراءة</th>' +
-            '<th>حد الاستبدال</th><th>المتبقي</th><th>الحالة</th>' + (canWrite ? '<th>إجراء</th>' : '') +
+        ? head + '<div style="overflow:auto"><table class="table"><thead><tr>' +
+            '<th>الماكينة</th><th>الطراز</th><th>قراءات الفترة</th><th>الاستهلاك</th>' +
+            '<th>آخر قراءة</th><th>حد الاستبدال</th><th>المتبقي</th><th>حالة الحد</th>' + (canWrite ? '<th>إجراء</th>' : '') +
           '</tr></thead><tbody>' +
           rows.slice(0, 300).map(function (r) {
             var acts = canWrite
               ? '<td style="white-space:nowrap"><button class="btn btn-sm btn-secondary" data-pl-read="' + esc(String(r.p.id)) + '">تسجيل قراءة</button>' +
-                (r.read && r.read.count > 1 ? ' <button class="btn btn-sm btn-secondary" data-pl-hist="' + esc(String(r.p.id)) + '">السجل</button>' : '') + '</td>'
+                (r.latest && r.latest.count > 1 ? ' <button class="btn btn-sm btn-secondary" data-pl-hist="' + esc(String(r.p.id)) + '">السجل</button>' : '') + '</td>'
               : '';
             return '<tr><td>' + esc(r.code) + '</td><td>' + esc(r.model || '—') + '</td>' +
-              '<td>' + (r.read ? r.read.value : '—') + '</td>' +
-              '<td>' + esc(r.read ? fmtReadAt(r.read.at) : '—') + '</td>' +
+              '<td><span class="pd-pri pd-pri-' + r.periodCls + '">' + r.periodCount + ' · ' + r.periodLabel + '</span></td>' +
+              '<td>' + (r.usage === null ? '—' : r.usage) + '</td>' +
+              '<td>' + (r.latest && r.latest.value !== null ? r.latest.value : '—') + '</td>' +
               '<td>' + (r.threshold ? r.threshold : 'غير محدد') + '</td>' +
               '<td>' + (r.state.margin === null ? '—' : r.state.margin) + '</td>' +
               '<td><span class="pd-pri pd-pri-' + r.state.cls + '">' + r.state.label + '</span></td>' + acts + '</tr>';
           }).join('') + '</tbody></table></div>' +
           '<p style="margin:10px 0 0;color:var(--pd-muted);font-size:13px">' +
-            'القراءات تُسجَّل تدريجيًا عند وصولها، ولكل جهاز سجل كامل بمن سجّلها وتاريخها. ' +
-            'وحد الاستبدال تحدده الإدارة لكل طراز من الإعدادات؛ وما لم يُحدَّد يظهر «غير محدد»، ولا يُحتسب الجهاز طبيعيًا ولا متجاوزًا قبل ذلك.' +
+            'الفترة من 22 من الشهر حتى 21 من الشهر التالي طبقًا للعقد، والاستهلاك هو الفرق بين أول قراءة وآخر قراءة داخل الفترة. ' +
+            'الجهاز الذي لا قراءة له في الفترة يظهر «ناقص قراءة» ولا يُحتسب صفرًا، والقراءة الواحدة لا يُستنتج منها استهلاك. ' +
+            'وحد الاستبدال تحدده الإدارة لكل طراز من الإعدادات.' +
           '</p>'
         : emptyBox('🖨️', 'لا توجد طابعات مسجّلة', 'تُضاف الطابعات من سجل الأجهزة.');
 
       root.innerHTML = shell('استبدال الطابعات', kpis, body);
+
+      var sel = root.querySelector('#plPeriod');
+      if (sel) sel.addEventListener('change', async function () {
+        var v = sel.value;
+        plPeriod = v ? new Date(v) : null;
+        await printerLife.render(root);
+      });
       if (!canWrite) return;
 
       var byId = {};
@@ -13471,28 +13573,44 @@ table tbody tr:last-child td{border-bottom:none!important}
       var settings = {};
       try { settings = (await EMAK.API.settings.get()) || {}; } catch (e) { settings = {}; }
 
-      var all = printerRows(printers, meterMap, settings);
-      var rows = all.filter(function (r) { return r.state.key === 'over' || r.state.key === 'near'; });
-      var over = rows.filter(function (r) { return r.state.key === 'over'; }).length;
+      var open = periodStart(new Date());
+      var rows = printerRows(printers, meterMap, settings, open);
+      var missing = rows.filter(function (r) { return r.periodKey === 'missing'; });
+      var threshold = rows.filter(function (r) { return r.state.key === 'over' || r.state.key === 'near'; });
+      var today = new Date();
+      var daysLeft = Math.ceil((periodEnd(open).getTime() - today.getTime()) / 86400000);
+      var reminder = today.getDate() >= 18 && missing.length > 0;
 
-      var kpis = kpi(rows.length, 'تنبيهات الطابعات', '🔔', 'a') +
-                 kpi(over, 'تجاوز الحد', '🚨', 'e') +
-                 kpi(rows.length - over, 'قرب الاستبدال', '⏳', 'd');
+      var kpis = kpi(missing.length, 'ناقص قراءة', '⚠️', 'c') +
+                 kpi(threshold.filter(function (r) { return r.state.key === 'over'; }).length, 'تجاوز الحد', '🚨', 'e') +
+                 kpi(threshold.filter(function (r) { return r.state.key === 'near'; }).length, 'قرب الاستبدال', '⏳', 'd');
 
-      var body = rows.length
-        ? '<div style="overflow:auto"><table class="table"><thead><tr>' +
-            '<th>الماكينة</th><th>الطراز</th><th>آخر قراءة</th><th>تاريخ القراءة</th><th>حد الاستبدال</th><th>المتبقي</th><th>الحالة</th>' +
-          '</tr></thead><tbody>' +
-          rows.map(function (r) {
+      function table (list, cols) {
+        return '<div style="overflow:auto"><table class="table"><thead><tr>' + cols + '</tr></thead><tbody>' +
+          list.map(function (r) {
             return '<tr><td>' + esc(r.code) + '</td><td>' + esc(r.model || '—') + '</td>' +
-              '<td>' + r.read.value + '</td><td>' + esc(fmtReadAt(r.read.at)) + '</td>' +
-              '<td>' + r.threshold + '</td><td>' + r.state.margin + '</td>' +
-              '<td><span class="pd-pri pd-pri-' + r.state.cls + '">' + r.state.label + '</span></td></tr>';
-          }).join('') + '</tbody></table></div>' +
-          '<p style="margin:10px 0 0;color:var(--pd-muted);font-size:13px">التنبيهات مبنية على القراءات المسجّلة فعلًا وحدود الاستبدال المعتمدة من الإدارة؛ لا تُطلق تنبيهًا على جهاز بلا قراءة أو بلا حد.</p>'
-        : emptyBox('🔔', 'لا توجد تنبيهات', 'تظهر هنا الطابعات التي تقترب من حد الاستبدال أو تتجاوزه، بمجرد تسجيل قراءاتها وتحديد الحد.');
+              '<td>' + (r.latest && r.latest.value !== null ? r.latest.value : '—') + '</td>' +
+              '<td>' + (r.threshold ? r.threshold : 'غير محدد') + '</td>' +
+              '<td>' + (r.state.margin === null ? '—' : r.state.margin) + '</td>' +
+              '<td><span class="pd-pri pd-pri-' + (r.periodKey === 'missing' ? 'urgent' : r.state.cls) + '">' +
+                (r.periodKey === 'missing' ? 'ناقص قراءة' : r.state.label) + '</span></td></tr>';
+          }).join('') + '</tbody></table></div>';
+      }
+      var cols = '<th>الماكينة</th><th>الطراز</th><th>آخر قراءة</th><th>حد الاستبدال</th><th>المتبقي</th><th>الحالة</th>';
 
-      root.innerHTML = shell('التنبيهات', kpis, body, 'ما يحتاج انتباهًا الآن، من القراءات المسجّلة.');
+      var parts = '';
+      if (reminder) {
+        parts += '<div style="border:1px solid #F0C36D;background:#FFF8E6;border-radius:10px;padding:12px 14px;margin:0 0 14px;font-size:.9rem">' +
+          '⏰ باقي ' + Math.max(daysLeft, 0) + ' يوم على إغلاق الفترة (' + esc(periodLabel(open)) + '). ' +
+          'سجّل قراءات الطابعات الناقصة قبل 21.' +
+        '</div>';
+      }
+      parts += '<h3 style="margin:0 0 8px;font-size:1rem">قراءات ناقصة للفترة الحالية (' + esc(periodLabel(open)) + ')</h3>' +
+        (missing.length ? table(missing, cols) : emptyBox('✅', 'كل الطابعات لها قراءة في الفترة', 'لا شيء ناقص الآن.'));
+      parts += '<h3 style="margin:18px 0 8px;font-size:1rem">حدود الاستبدال</h3>' +
+        (threshold.length ? table(threshold, cols) : emptyBox('✅', 'لا جهاز قرب حد الاستبدال أو متجاوزه', 'تُحتسب الحالات من القراءات المسجّلة والحدود المعتمدة فقط.'));
+
+      root.innerHTML = shell('التنبيهات', kpis, parts, 'ما يحتاج انتباهًا الآن، من القراءات المسجّلة.');
     }
   };
 
