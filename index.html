@@ -10,7 +10,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v11.4';
+  var BUILD = 'v11.5';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   function check () {
@@ -10057,7 +10057,7 @@ table tbody tr:last-child td{border-bottom:none!important}
         type: p.field_3 || '', location: locName, locationId: locName,
         holder: p.field_6 || p.field_5 || '', holderType: p.field_5 || '',
         holderCode: p.field_7 || '', meter: null, lastRead: p.field_8 || p.Modified || null,
-        readingCycle: String(p.ReadingCycle || '')
+        readingCycle: String(p.ReadingCycle || ''), vendorAccount: String(p.VendorAccount || '')
       };
     }).filter(function (p) { return !isNotAPrinter(p); });
   };
@@ -13390,9 +13390,16 @@ table tbody tr:last-child td{border-bottom:none!important}
       var model = p.model || p.brand || '';
       var arr = (meterMap && (meterMap[String(p.id)] || meterMap[String(p.code)])) || [];
       var inPeriod = readsInPeriod(arr, start);
-      var first = inPeriod.length ? readValue(inPeriod[0]) : null;
-      var last = inPeriod.length ? readValue(inPeriod[inPeriod.length - 1]) : null;
-      var usage = (inPeriod.length >= 2 && first !== null && last !== null) ? (last - first) : null;
+      /* v11.5 — the period's usage is its closing reading minus the previous
+         period's closing reading: the previous close is this period's opening.
+         No previous close means no usage: blank, never zero, never interpolated.
+         The first reading a machine ever gets is a baseline and produces no usage. */
+      var prevStart = new Date(start.getFullYear(), start.getMonth() - 1, 22);
+      var prevReads = readsInPeriod(arr, prevStart);
+      var closing = inPeriod.length ? readValue(inPeriod[inPeriod.length - 1]) : null;
+      var prevClosing = prevReads.length ? readValue(prevReads[prevReads.length - 1]) : null;
+      var usage = (closing !== null && prevClosing !== null) ? (closing - prevClosing) : null;
+      var usageNote = usage === null && closing !== null ? 'لا توجد قراءة سابقة للمقارنة' : '';
       var latest = printerLatestRead(meterMap, p);
       var threshold = printerThresholdFor(settings, model);
       return {
@@ -13403,6 +13410,8 @@ table tbody tr:last-child td{border-bottom:none!important}
         latest: latest,
         periodCount: inPeriod.length,
         usage: usage,
+        usageNote: usageNote,
+        closing: closing,
         periodKey: inPeriod.length === 0 ? 'missing' : (inPeriod.length === 1 ? 'single' : 'ok'),
         periodLabel: inPeriod.length === 0 ? 'مطلوب قراءة' : (inPeriod.length === 1 ? 'قراءة مفردة' : 'مسجّلة'),
         periodCls: inPeriod.length === 0 ? 'urgent' : (inPeriod.length === 1 ? 'medium' : 'low'),
@@ -13542,14 +13551,17 @@ table tbody tr:last-child td{border-bottom:none!important}
             return '<tr><td>' + esc(r.code) + '</td><td>' + esc(r.model || '—') + '</td>' +
               '<td class="mono ltr">' + r.periodCount + '</td>' +
               '<td><span class="pd-pri pd-pri-' + r.periodCls + '">' + r.periodLabel + '</span></td>' +
-              '<td>' + (r.usage === null ? '—' : r.usage) + '</td>' +
+              '<td>' + (r.usage === null
+                ? (r.usageNote ? '<span style="color:var(--pd-muted);font-size:12px">' + esc(r.usageNote) + '</span>' : '—')
+                : r.usage) + '</td>' +
               '<td>' + (r.latest && r.latest.value !== null ? r.latest.value : '—') + '</td>' +
               '<td>' + (r.threshold ? r.threshold : 'غير محدد') + '</td>' +
               '<td>' + (r.state.margin === null ? '—' : r.state.margin) + '</td>' +
               '<td><span class="pd-pri pd-pri-' + r.state.cls + '">' + r.state.label + '</span></td>' + acts + '</tr>';
           }).join('') + '</tbody></table></div>' +
           '<p style="margin:10px 0 0;color:var(--pd-muted);font-size:13px">' +
-            'الفترة من 22 من الشهر حتى 21 من الشهر التالي طبقًا للعقد، والاستهلاك هو الفرق بين أول قراءة وآخر قراءة داخل الفترة. ' +
+            'الفترة من 22 من الشهر حتى 21 من الشهر التالي طبقًا للعقد. الاستهلاك هو قراءة إغلاق الفترة ناقص قراءة إغلاق الفترة السابقة (إغلاق الفترة السابقة هو افتتاح هذه الفترة)، ' +
+            'وإن لم توجد قراءة سابقة تظهر «لا توجد قراءة سابقة للمقارنة» ولا يُحتسب صفرًا، وأول قراءة للجهاز تُعد خط أساس ولا تُنتج استهلاكًا. ' +
             'الجهاز الذي لا قراءة له في الفترة يظهر «مطلوب قراءة» ولا يُحتسب صفرًا، والقراءة المفردة لا يُستنتج منها استهلاك. ' +
             'وحد الاستبدال تحدده الإدارة لكل طراز من الإعدادات.' +
           '</p>'
@@ -13633,26 +13645,37 @@ table tbody tr:last-child td{border-bottom:none!important}
     render: async function (root) {
       var accs = await EMAK.API.accounts.list();
       var reqs = await EMAK.API.requests.list();
+      var printers = [];
+      try { printers = await EMAK.API.printers.list(); } catch (e) { printers = []; }
       var vend = accs.filter(function (a) { return a.role === 'vendor'; });
       var rows = vend.map(function (a) {
         var mine = reqs.filter(function (r) { return String(r.vendorUser || r.vendor || '') === String(a.username); });
         var approved = mine.filter(function (r) { return ['معتمد', 'approved', 'قيد التنفيذ', 'working'].indexOf(String(r.status)) !== -1; }).length;
         var done = mine.filter(function (r) { return ['مكتمل', 'done'].indexOf(String(r.status)) !== -1; }).length;
-        return { name: a.name || a.username, user: a.username, active: a.active !== false, approved: approved, done: done, total: mine.length };
+        /* v11.5 — machines assigned to this vendor. The link is VendorAccount on the
+           machine record; it is empty on every machine today, so the screen says so
+           instead of showing a zero as if it were an answer. */
+        var machines = printers.filter(function (p) { return String(p.vendorAccount || '') === String(a.username); });
+        return { name: a.name || a.username, user: a.username, active: a.active !== false, approved: approved, done: done, total: mine.length, machines: machines.length };
       });
       var kpis = kpi(rows.length, 'عدد الموردين', '🏢', 'a') +
                  kpi(rows.reduce(function (n, r) { return n + r.approved; }, 0), 'طلبات معتمدة له', '👍', 'd') +
                  kpi(rows.reduce(function (n, r) { return n + r.done; }, 0), 'طلبات مكتملة', '✅', 'b') +
                  kpi(rows.filter(function (r) { return r.active; }).length, 'حسابات نشطة', '🔑', 'e');
       var body = rows.length
-        ? '<div style="overflow:auto"><table class="table"><thead><tr><th>المورد</th><th>الحساب</th><th>طلبات معتمدة</th><th>مكتملة</th><th>الإجمالي</th><th>الحالة</th></tr></thead><tbody>' +
+        ? '<div style="overflow:auto"><table class="table"><thead><tr><th>المورد</th><th>الحساب</th><th>الطابعات المسندة</th><th>طلبات معتمدة</th><th>مكتملة</th><th>الإجمالي</th><th>الحالة</th></tr></thead><tbody>' +
           rows.map(function (r) {
-            return '<tr><td>' + esc(r.name) + '</td><td class="mono ltr">' + esc(r.user) + '</td><td>' + r.approved + '</td>' +
+            return '<tr><td>' + esc(r.name) + '</td><td class="mono ltr">' + esc(r.user) + '</td>' +
+              '<td>' + (r.machines ? r.machines : '<span style="color:var(--pd-muted);font-size:12px">لا توجد طابعات مسندة للمورد</span>') + '</td>' +
+              '<td>' + r.approved + '</td>' +
               '<td>' + r.done + '</td><td>' + r.total + '</td>' +
               '<td><span class="pd-pri pd-pri-' + (r.active ? 'low' : 'medium') + '">' + (r.active ? 'نشط' : 'موقوف') + '</span></td></tr>';
           }).join('') + '</tbody></table></div>'
         : emptyBox('🏢', 'لا يوجد موردون بعد', 'أضف حساب مورد من إدارة الحسابات ليظهر هنا.');
-      root.innerHTML = shell('الموردون', kpis, body, 'ما يراه المورد هو الطلبات المعتمدة له فقط، بحالتين: قيد التنفيذ وتمت.');
+      var anyMachines = rows.some(function (r) { return r.machines > 0; });
+      root.innerHTML = shell('الموردون', kpis, body,
+        'ما يراه المورد هو الطلبات المعتمدة له فقط، بحالتين: قيد التنفيذ وتمت. ' +
+        (anyMachines ? '' : 'ولا توجد طابعات مسندة للمورد بعد، فحتى تُسند إليه ماكينة لا يستطيع تسجيل قراءة ولا تظهر له أجهزة.'));
     }
   };
 
