@@ -10,7 +10,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v11.2';
+  var BUILD = 'v11.3';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   function check () {
@@ -13284,7 +13284,7 @@ table tbody tr:last-child td{border-bottom:none!important}
      can never disagree.
      The contract period runs from the 22nd of a month to the 21st of the next
      («الفترة من 22 حتى 21 التالي طبقا للعقد»). Nothing is inferred: a printer
-     with no reading in the period is «ناقص قراءة», not zero, and no usage is
+     with no reading in the period is «مطلوب قراءة», not zero, and no usage is
      interpolated from a single reading. */
   var AR_MONTHS = ['يناير', 'فبراير', 'مارس', 'أبريل', 'مايو', 'يونيو', 'يوليو', 'أغسطس', 'سبتمبر', 'أكتوبر', 'نوفمبر', 'ديسمبر'];
 
@@ -13392,7 +13392,7 @@ table tbody tr:last-child td{border-bottom:none!important}
         periodCount: inPeriod.length,
         usage: usage,
         periodKey: inPeriod.length === 0 ? 'missing' : (inPeriod.length === 1 ? 'single' : 'ok'),
-        periodLabel: inPeriod.length === 0 ? 'ناقص قراءة' : (inPeriod.length === 1 ? 'قراءة واحدة' : 'مسجّلة'),
+        periodLabel: inPeriod.length === 0 ? 'مطلوب قراءة' : (inPeriod.length === 1 ? 'قراءة مفردة' : 'مسجّلة'),
         periodCls: inPeriod.length === 0 ? 'urgent' : (inPeriod.length === 1 ? 'medium' : 'low'),
         state: printerState(latest, threshold)
       };
@@ -13508,7 +13508,7 @@ table tbody tr:last-child td{border-bottom:none!important}
       }).join('');
 
       var kpis = kpi(rows.length, 'عدد الطابعات', '🖨️', 'a') +
-                 kpi(missing, 'ناقص قراءة', '⚠️', 'c') +
+                 kpi(missing, 'مطلوب قراءة', '⚠️', 'c') +
                  kpi(counted ? totalUsage : '—', 'استهلاك الفترة', '📈', 'b') +
                  kpi(over, 'تجاوز الحد', '🚨', 'e');
 
@@ -13519,7 +13519,7 @@ table tbody tr:last-child td{border-bottom:none!important}
 
       var body = rows.length
         ? head + '<div style="overflow:auto"><table class="table"><thead><tr>' +
-            '<th>الماكينة</th><th>الطراز</th><th>قراءات الفترة</th><th>الاستهلاك</th>' +
+            '<th>الماكينة</th><th>الطراز</th><th>عدد القراءات</th><th>حالة القراءة</th><th>الاستهلاك</th>' +
             '<th>آخر قراءة</th><th>حد الاستبدال</th><th>المتبقي</th><th>حالة الحد</th>' + (canWrite ? '<th>إجراء</th>' : '') +
           '</tr></thead><tbody>' +
           rows.slice(0, 300).map(function (r) {
@@ -13528,7 +13528,8 @@ table tbody tr:last-child td{border-bottom:none!important}
                 (r.latest && r.latest.count > 1 ? ' <button class="btn btn-sm btn-secondary" data-pl-hist="' + esc(String(r.p.id)) + '">السجل</button>' : '') + '</td>'
               : '';
             return '<tr><td>' + esc(r.code) + '</td><td>' + esc(r.model || '—') + '</td>' +
-              '<td><span class="pd-pri pd-pri-' + r.periodCls + '">' + r.periodCount + ' · ' + r.periodLabel + '</span></td>' +
+              '<td class="mono ltr">' + r.periodCount + '</td>' +
+              '<td><span class="pd-pri pd-pri-' + r.periodCls + '">' + r.periodLabel + '</span></td>' +
               '<td>' + (r.usage === null ? '—' : r.usage) + '</td>' +
               '<td>' + (r.latest && r.latest.value !== null ? r.latest.value : '—') + '</td>' +
               '<td>' + (r.threshold ? r.threshold : 'غير محدد') + '</td>' +
@@ -13537,7 +13538,7 @@ table tbody tr:last-child td{border-bottom:none!important}
           }).join('') + '</tbody></table></div>' +
           '<p style="margin:10px 0 0;color:var(--pd-muted);font-size:13px">' +
             'الفترة من 22 من الشهر حتى 21 من الشهر التالي طبقًا للعقد، والاستهلاك هو الفرق بين أول قراءة وآخر قراءة داخل الفترة. ' +
-            'الجهاز الذي لا قراءة له في الفترة يظهر «ناقص قراءة» ولا يُحتسب صفرًا، والقراءة الواحدة لا يُستنتج منها استهلاك. ' +
+            'الجهاز الذي لا قراءة له في الفترة يظهر «مطلوب قراءة» ولا يُحتسب صفرًا، والقراءة المفردة لا يُستنتج منها استهلاك. ' +
             'وحد الاستبدال تحدده الإدارة لكل طراز من الإعدادات.' +
           '</p>'
         : emptyBox('🖨️', 'لا توجد طابعات مسجّلة', 'تُضاف الطابعات من سجل الأجهزة.');
@@ -13582,7 +13583,7 @@ table tbody tr:last-child td{border-bottom:none!important}
       /* the reminder belongs to the closing days of the period only: 18 to 21 */
       var reminder = dayOfMonth >= 18 && dayOfMonth <= 21 && missing.length > 0;
 
-      var kpis = kpi(missing.length, 'ناقص قراءة', '⚠️', 'c') +
+      var kpis = kpi(missing.length, 'مطلوب قراءة', '⚠️', 'c') +
                  kpi(threshold.filter(function (r) { return r.state.key === 'over'; }).length, 'تجاوز الحد', '🚨', 'e') +
                  kpi(threshold.filter(function (r) { return r.state.key === 'near'; }).length, 'قرب الاستبدال', '⏳', 'd');
 
@@ -13594,7 +13595,7 @@ table tbody tr:last-child td{border-bottom:none!important}
               '<td>' + (r.threshold ? r.threshold : 'غير محدد') + '</td>' +
               '<td>' + (r.state.margin === null ? '—' : r.state.margin) + '</td>' +
               '<td><span class="pd-pri pd-pri-' + (r.periodKey === 'missing' ? 'urgent' : r.state.cls) + '">' +
-                (r.periodKey === 'missing' ? 'ناقص قراءة' : r.state.label) + '</span></td></tr>';
+                (r.periodKey === 'missing' ? 'مطلوب قراءة' : r.state.label) + '</span></td></tr>';
           }).join('') + '</tbody></table></div>';
       }
       var cols = '<th>الماكينة</th><th>الطراز</th><th>آخر قراءة</th><th>حد الاستبدال</th><th>المتبقي</th><th>الحالة</th>';
@@ -13603,10 +13604,10 @@ table tbody tr:last-child td{border-bottom:none!important}
       if (reminder) {
         parts += '<div style="border:1px solid #F0C36D;background:#FFF8E6;border-radius:10px;padding:12px 14px;margin:0 0 14px;font-size:.9rem">' +
           '⏰ باقي ' + Math.max(daysLeft, 0) + ' يوم على إغلاق الفترة (' + esc(periodLabel(open)) + '). ' +
-          'سجّل قراءات الطابعات الناقصة قبل 21.' +
+          'سجّل قراءات الطابعات المطلوبة قبل 21.' +
         '</div>';
       }
-      parts += '<h3 style="margin:0 0 8px;font-size:1rem">قراءات ناقصة للفترة الحالية (' + esc(periodLabel(open)) + ')</h3>' +
+      parts += '<h3 style="margin:0 0 8px;font-size:1rem">قراءات مطلوبة للفترة الحالية (' + esc(periodLabel(open)) + ')</h3>' +
         (missing.length ? table(missing, cols) : emptyBox('✅', 'كل الطابعات لها قراءة في الفترة', 'لا شيء ناقص الآن.'));
       parts += '<h3 style="margin:18px 0 8px;font-size:1rem">حدود الاستبدال</h3>' +
         (threshold.length ? table(threshold, cols) : emptyBox('✅', 'لا جهاز قرب حد الاستبدال أو متجاوزه', 'تُحتسب الحالات من القراءات المسجّلة والحدود المعتمدة فقط.'));
