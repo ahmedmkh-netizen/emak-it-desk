@@ -10,7 +10,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v11.20';
+  var BUILD = 'v11.21';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   function check () {
@@ -1803,6 +1803,19 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       'st.available':'متوفر',
       'bd.screen':'عرض بورد','bd.grid':'شبكة','bd.list':'قائمة',
       'bd.st.new':'جديد','bd.st.appr':'معتمد','bd.st.work':'قيد التنفيذ','bd.st.done':'مكتمل','bd.st.rej':'مرفوض',
+      /* v11.21 — تذاكر IT: status and service-type labels, the chips, the SLA line
+         and the rating block read from the dictionary. Stored values never change. */
+      'it.hidden':'المخفية','it.colNo':'الرقم','it.restore':'استعادة التذكرة',
+      'it.vendorStart':'بدء التنفيذ','it.vendorDone':'تمت','it.viewTicket':'عرض التذكرة',
+      'it.slaLate':'متأخرة عن SLA','it.remaining':'متبقي','it.lessThanHour':'أقل من ساعة',
+      'unit.hour':'س','it.serial':'السيريال','it.missing':'بيانات ناقصة',
+      'it.readTotal':'إجمالي القراءة','it.bwColor':'(أبيض وأسود + ألوان)',
+      'it.editDesc':'✏️ تعديل وصف المشكلة','it.editHint':'تقدر تعدّل الوصف لحد ما التذكرة تبدأ التنفيذ.',
+      'it.rating':'تقييم الخدمة','it.of5':'من 5','it.rated':'سجّلت',
+      'it.ratePrompt':'قيّم الخدمة من 1 إلى 5','it.stepCreated':'أُنشئت التذكرة',
+      'svc.toner':'حبر / تونر','svc.drum':'درم','svc.fuser':'سخان','svc.maint':'صيانة',
+      'svc.labels':'استيكرات','svc.parts':'قطع غيار','svc.computer':'حاسب مكتبي','svc.laptop':'حاسب محمول',
+      'svc.printer':'طابعة','svc.network':'شبكة','svc.software':'برمجيات','svc.other':'أخرى',
       'bd.dragHint':'اسحب التذكرة إلى عمود آخر لتغيير حالتها؛ يُكتب التغيير نفسه الذي تكتبه نافذة التذكرة.',
       'bd.emptyCol':'لا توجد تذاكر','bd.moved':'تم تحديث حالة التذكرة','bd.moveFail':'تعذر تحديث الحالة. يُرجى المحاولة مرة أخرى.',
       'home.newReq':'تذكرة جديدة','home.printersBtn':'سجل الأجهزة',
@@ -2010,6 +2023,17 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       'st.available':'In stock',
       'bd.screen':'Board view','bd.grid':'Grid','bd.list':'List',
       'bd.st.new':'New','bd.st.appr':'Approved','bd.st.work':'In progress','bd.st.done':'Done','bd.st.rej':'Rejected',
+      'it.hidden':'Hidden','it.colNo':'No.','it.restore':'Restore ticket',
+      'it.vendorStart':'Start work','it.vendorDone':'Done','it.viewTicket':'View ticket',
+      'it.slaLate':'Past SLA','it.remaining':'remaining','it.lessThanHour':'less than an hour',
+      'unit.hour':'h','it.serial':'Serial','it.missing':'Missing data',
+      'it.readTotal':'Total reading','it.bwColor':'(mono + colour)',
+      'it.editDesc':'✏️ Edit the problem description','it.editHint':'You can edit the description until work on the ticket starts.',
+      'it.rating':'Service rating','it.of5':'of 5','it.rated':'You rated',
+      'it.ratePrompt':'Rate the service from 1 to 5','it.stepCreated':'Ticket created',
+      'svc.toner':'Toner & ink','svc.drum':'Drum unit','svc.fuser':'Fuser','svc.maint':'Maintenance',
+      'svc.labels':'Labels','svc.parts':'Spare parts','svc.computer':'Desktop','svc.laptop':'Laptop',
+      'svc.printer':'Printer','svc.network':'Network','svc.software':'Software','svc.other':'Other',
       'bd.dragHint':'Drag a ticket to another column to change its status; it writes the same change the ticket window writes.',
       'bd.emptyCol':'No tickets','bd.moved':'Ticket status updated','bd.moveFail':'Could not update the status. Please try again.',
       'home.newReq':'New Request','home.printersBtn':'Asset Register',
@@ -5138,12 +5162,12 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
             '</div>' +
             '<button class="chip active" data-status="all" data-action="setItFilter">' + escapeHtml(t('common.all')) + '</button>' +
             '<button class="chip" data-status="جديد" data-action="setItFilter">' + escapeHtml(t('status.new')) + '</button>' +
-            '<button class="chip" data-status="معتمد" data-action="setItFilter">معتمد</button>' +
+            '<button class="chip" data-status="معتمد" data-action="setItFilter">' + escapeHtml(t('status.approved')) + '</button>' +
             '<button class="chip" data-status="قيد التنفيذ" data-action="setItFilter">' + escapeHtml(t('status.inprogress')) + '</button>' +
             '<button class="chip" data-status="مكتمل" data-action="setItFilter">' + escapeHtml(t('status.completed')) + '</button>' +
             '<button class="chip" data-status="مرفوض" data-action="setItFilter">' + escapeHtml(t('status.rejected')) + '</button>' +
             (Permissions.canHideTicket()
-              ? '<button class="chip' + (showHidden ? ' active' : '') + '" data-action="toggleHiddenTickets">🗄 المخفية (' + hiddenRows.length + ')</button>'
+              ? '<button class="chip' + (showHidden ? ' active' : '') + '" data-action="toggleHiddenTickets">🗄 ' + escapeHtml(t('it.hidden')) + ' (' + hiddenRows.length + ')</button>'
               : '') +
             '<select class="form-select form-select-sm tk-filter" id="itTypeFilter" aria-label="' + escapeHtml(t('it.serviceType')) + '" data-action="filterTickets" data-on="change"><option value="">' + escapeHtml(t('it.serviceType')) + '</option></select>' +
             /* v9.67 - an employee filters by a technician he cannot pick and cannot see */
@@ -5166,7 +5190,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       '</div>';
 
     const columns = [
-      { key:'id', label:'الرقم', className:'mono ltr nowrap', width:'9%', text: r => r.id },
+      { key:'id', label:t('it.colNo'), className:'mono ltr nowrap', width:'9%', text: r => r.id },
       { key:'employeeName', label:t('it.employeeName'), width:'14%', text: r => r.employeeName || '' },
       { key:'serviceType', label:t('it.serviceType'), width:'11%', text: r => window.emakServiceTypeAr(r.serviceType),
         render: r => escapeHtml(window.emakServiceTypeAr(r.serviceType)) },
@@ -5189,7 +5213,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
         render: r => '<button class="btn-icon" data-action="openItTicketDetails" data-id="' + escapeHtml(r.id) + '" aria-label="' +
           escapeHtml(t('a11y.open')) + '">👁</button>' +
           (showHidden && Permissions.canHideTicket()
-            ? '<button class="btn-icon" data-action="restoreItTicket" data-id="' + escapeHtml(r.id) + '" title="استعادة التذكرة">♻️</button>'
+            ? '<button class="btn-icon" data-action="restoreItTicket" data-id="' + escapeHtml(r.id) + '" title="' + escapeHtml(t('it.restore')) + '">♻️</button>'
             : '') }
     ];
 
@@ -5251,7 +5275,14 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
     const query = (qs('#itSearch') && qs('#itSearch').value) || '';
     const status = EMAK.views.itTickets.status || 'all';
     let rows = EMAK.views.itTickets.all || [];
-    if (status !== 'all') rows = rows.filter(r => window.emakReqStateAr(r) === status);
+    /* v11.21 — compare the stored state, never its label, or the filter breaks the
+       moment the screen is in English */
+    if (status !== 'all') {
+      var FM = { 'جديد': ['pending'], 'معتمد': ['approved'], 'قيد التنفيذ': ['working', 'inprogress'],
+        'مكتمل': ['done', 'completed'], 'مرفوض': ['rejected'] };
+      var want = FM[status] || [];
+      rows = rows.filter(function (r) { return want.indexOf(window.emakReqStateKey ? window.emakReqStateKey(r) : '') > -1; });
+    }
     const typeSel = qs('#itTypeFilter'); const techSel = qs('#itTechFilter'); const dateSel = qs('#itDateFilter');
     if (typeSel && typeSel.value) rows = rows.filter(r => r.serviceType === typeSel.value);
     /* v9.92 — the technician filter compared the ticket's technicianName to the
@@ -5309,8 +5340,8 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
 
   function vendorActionAr (action) {
     var a = String(action || '');
-    if (a === 'vendor-start') return 'بدء التنفيذ';
-    if (a === 'vendor-done') return 'تمت';
+    if (a === 'vendor-start') return t('it.vendorStart');
+    if (a === 'vendor-done') return t('it.vendorDone');
     return a.replace('vendor-', '');
   }
 
@@ -5331,7 +5362,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
           EmployeeId: String(_u.employeeId || _u.username || ''),
           Action: 'TICKET_VIEW',
           RefId: String(ticket.id),
-          Details: 'عرض التذكرة',
+          Details: t('it.viewTicket'),
           Source: 'portal'
         }).catch(function () {});
       }
@@ -5374,10 +5405,10 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       '</div>' +
       '<div class="modal-body">' +
         '<div class="tk-detail-head">' +
-          '<span class="badge badge-' + escapeHtml(EMAK.rules.ticketStatusKey(ticket.status)) + '">' + escapeHtml(ticket.status || '') + '</span>' +
+          '<span class="badge badge-' + escapeHtml(EMAK.rules.ticketStatusKey(ticket.status)) + '">' + escapeHtml(window.emakReqStateAr(ticket) || ticket.status || '') + '</span>' +
           (function(){ var s = EMAK.slaFor(ticket);
-            if (s.overdue) return '<span class="badge" style="background:#C00000;color:#fff">⚠️ متأخرة عن SLA (' + s.hours + ' س)</span>';
-            if (!s.closed) return '<span class="tk-meta">SLA: ' + s.hours + ' س — متبقي ' + (s.hoursLeft > 0 ? s.hoursLeft + ' س' : 'أقل من ساعة') + '</span>';
+            if (s.overdue) return '<span class="badge" style="background:#C00000;color:#fff">⚠️ ' + escapeHtml(t('it.slaLate')) + ' (' + s.hours + ' ' + escapeHtml(t('unit.hour')) + ')</span>';
+            if (!s.closed) return '<span class="tk-meta">SLA: ' + s.hours + ' ' + escapeHtml(t('unit.hour')) + ' — ' + escapeHtml(t('it.remaining')) + ' ' + (s.hoursLeft > 0 ? s.hoursLeft + ' ' + escapeHtml(t('unit.hour')) : escapeHtml(t('it.lessThanHour'))) + '</span>';
             return ''; })() +
           '<span class="tk-meta">' + escapeHtml(window.emakServiceTypeAr(ticket.serviceType)) + '</span>' +
           '<span class="tk-meta">' + escapeHtml(fmtDate(ticket.createdAt)) + '</span>' +
@@ -5397,9 +5428,9 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
           field(t('it.priority'), t('priority.' + EMAK.rules.priorityKey(ticket.priority))) +
           field(t('printer.at'), fmtDate(ticket.createdAt)) +
           field(t('it.status'), ticket.status) +
-          field('السيريال', ticket.serialNumber) +
+          field(t('it.serial'), ticket.serialNumber) +
         '</div>' +
-        (missing.length > 3 ? '<div class="tk-missing">' + escapeHtml('بيانات ناقصة: ' + missing.join(' · ')) + '</div>' : '') +
+        (missing.length > 3 ? '<div class="tk-missing">' + escapeHtml(t('it.missing') + ': ' + missing.join(' · ')) + '</div>' : '') +
         '<div class="u-mb-16"><strong>' + escapeHtml(t('it.description')) + ':</strong>' +
           '<div style="background:var(--pd-bg);padding:12px;border-radius:8px;margin-top:6px;white-space:pre-wrap;line-height:1.9">' +
           escapeHtml(ticket.description || '').split(' — ').join('<br>') + '</div></div>' +
@@ -5412,8 +5443,8 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
           if (!m1 && !m2) return '';
           var total = (m1 ? Number(m1[1]) : 0) + (m2 ? Number(m2[1]) : 0);
           return '<div class="u-mb-16" style="background:var(--pd-bg);border-radius:8px;padding:10px 12px;font-size:.9rem">' +
-            '<strong>إجمالي القراءة:</strong> <span class="mono ltr">' + total + '</span>' +
-            (m2 ? ' <span style="opacity:.7">(أبيض وأسود + ألوان)</span>' : '') + '</div>';
+            '<strong>' + escapeHtml(t('it.readTotal')) + ':</strong> <span class="mono ltr">' + total + '</span>' +
+            (m2 ? ' <span style="opacity:.7">' + escapeHtml(t('it.bwColor')) + '</span>' : '') + '</div>';
         })() +
         (function () {
           /* v9.57 - the requester may fix his own ticket's text while it is still new.
@@ -5424,8 +5455,8 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
             (String(ticket.createdBy) === String(me.username || '') || String(ticket.createdBy) === String(me.employeeId || ''));
           if (!mineT || String(ticket.serverStatus || '') !== 'pending') return '';
           return '<div class="u-mb-16">' +
-            '<button class="btn btn-secondary btn-block" data-action="editMyRequest" data-id="' + escapeHtml(ticket.id) + '">✏️ تعديل وصف المشكلة</button>' +
-            '<div style="font-size:.8rem;color:var(--pd-muted);margin-top:6px">تقدر تعدّل الوصف لحد ما التذكرة تبدأ التنفيذ.</div></div>';
+            '<button class="btn btn-secondary btn-block" data-action="editMyRequest" data-id="' + escapeHtml(ticket.id) + '">' + escapeHtml(t('it.editDesc')) + '</button>' +
+            '<div style="font-size:.8rem;color:var(--pd-muted);margin-top:6px">' + escapeHtml(t('it.editHint')) + '</div></div>';
         })() +
         (function(){
           /* read-back: the rating is visible to everyone who can open the ticket,
@@ -5437,8 +5468,8 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
           var closedR = /مكتمل|done|completed/i.test(String(ticket.status || ''));
           if (mineR && closedR) return '';   /* the interactive block below shows it */
           var full = Math.max(0, Math.min(5, cur));
-          return '<div class="u-mb-16"><strong>تقييم الخدمة:</strong> ' +
-            '★'.repeat(full) + '☆'.repeat(5 - full) + ' (' + full + ' من 5)' +
+          return '<div class="u-mb-16"><strong>' + escapeHtml(t('it.rating')) + ':</strong> ' +
+            '★'.repeat(full) + '☆'.repeat(5 - full) + ' (' + full + ' ' + escapeHtml(t('it.of5')) + ')' +
             (ticket.ratedAt ? ' <small>— ' + escapeHtml(fmtDate(ticket.ratedAt)) + '</small>' : '') + '</div>';
         })() +
         (function(){
@@ -5450,10 +5481,10 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
           var stars = [1,2,3,4,5].map(function (n) {
             return '<button type="button" class="tk-rate" data-action="rateTicket" data-ticket="' + escapeHtml(ticket.id) + '" data-score="' + n + '" ' +
               'style="background:none;border:0;font-size:1.6rem;cursor:pointer;padding:0 2px;color:' + (n <= cur ? '#E6A700' : '#C9CFD6') + '" ' +
-              'aria-label="' + n + ' من 5">' + (n <= cur ? '★' : '☆') + '</button>';
+              'aria-label="' + n + ' ' + escapeHtml(t('it.of5')) + '">' + (n <= cur ? '★' : '☆') + '</button>';
           }).join('');
           return '<div class="u-mb-16" style="border:1px solid var(--pd-border);border-radius:10px;padding:12px">' +
-            '<strong>تقييم الخدمة:</strong> ' + (cur ? 'سجّلت ' + cur + ' من 5' : 'قيّم الخدمة من 1 إلى 5') +
+            '<strong>' + escapeHtml(t('it.rating')) + ':</strong> ' + (cur ? escapeHtml(t('it.rated')) + ' ' + cur + ' ' + escapeHtml(t('it.of5')) : escapeHtml(t('it.ratePrompt'))) +
             '<div style="margin-top:6px">' + stars + '</div>' +
             '<div class="field-error" id="tkRateErr" role="alert"></div></div>';
         })() +
@@ -5475,7 +5506,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
           /* Only the steps the stored data can prove, with the times it actually has.
              An assigned or closed ticket whose own time was never recorded says so. */
           var steps = [];
-          steps.push({ label: 'أُنشئت التذكرة', at: ticket.createdAt, done: true });
+          steps.push({ label: t('it.stepCreated'), at: ticket.createdAt, done: true });
           if (ticket.assignedName || ticket.assignedTo) {
             steps.push({ label: 'أُسندت إلى ' + (ticket.assignedName || ticket.assignedTo), at: null, done: true });
           }
@@ -10049,10 +10080,22 @@ table tbody tr:last-child td{border-bottom:none!important}
      per real state, and the colour rule reads the same value. */
   var REQ_STATE_AR = { pending: 'جديد', approved: 'معتمد', working: 'قيد التنفيذ', inprogress: 'قيد التنفيذ',
     done: 'مكتمل', completed: 'مكتمل', rejected: 'مرفوض' };
+  var REQ_STATE_KEY = { pending: 'status.new', approved: 'status.approved', working: 'status.inprogress',
+    inprogress: 'status.inprogress', done: 'status.completed', completed: 'status.completed', rejected: 'status.rejected' };
+  /* v11.21 — the chip prints the dictionary label for its state, so the same row
+     reads Arabic on an Arabic screen and English on an English one. The stored
+     value is untouched: emakReqStateKey is what filters compare against. */
   window.emakReqStateAr = function (r) {
     if (!r) return '';
     var st = String(r.serverStatus || r.status || '').toLowerCase();
+    var k = REQ_STATE_KEY[st];
+    if (k && window.EMAK && EMAK.i18n && EMAK.i18n.t) {
+      try { var lab = EMAK.i18n.t(k); if (lab && lab !== k) return lab; } catch (e) {}
+    }
     return REQ_STATE_AR[st] || (r.status || '');
+  };
+  window.emakReqStateKey = function (r) {
+    return String((r && (r.serverStatus || r.status)) || '').toLowerCase();
   };
   /* v9.74 - the service type is data ("toner", "computer", "parts"); the screen is
      Arabic, so one function turns every known type into its Arabic name and leaves
@@ -10064,6 +10107,13 @@ table tbody tr:last-child td{border-bottom:none!important}
       labels: 'استيكرات', parts: 'قطع غيار', computer: 'حاسب مكتبي', laptop: 'حاسب محمول',
       printer: 'طابعة', network: 'شبكة', software: 'برمجيات', other: 'أخرى'
     };
+    /* v11.21 — the twelve types come from the dictionary, same as the state chips */
+    var SK = { toner: 'svc.toner', drum: 'svc.drum', fuser: 'svc.fuser', maint: 'svc.maint', maintenance: 'svc.maint',
+      labels: 'svc.labels', parts: 'svc.parts', computer: 'svc.computer', laptop: 'svc.laptop',
+      printer: 'svc.printer', network: 'svc.network', software: 'svc.software', other: 'svc.other' };
+    if (SK[k] && window.EMAK && EMAK.i18n && EMAK.i18n.t) {
+      try { var lab = EMAK.i18n.t(SK[k]); if (lab && lab !== SK[k]) return lab; } catch (e) {}
+    }
     return M[k] || (v ? String(v) : '');
   };
   /* one place decides the chip colour for any state string, so every table
