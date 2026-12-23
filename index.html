@@ -10,7 +10,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v10.1';
+  var BUILD = 'v10.2';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   function check () {
@@ -159,6 +159,42 @@
 .nav-section{font-size:11px;letter-spacing:.4px;font-weight:600;color:#627C99;padding:0 14px;margin:12px 0 8px}
 .nav-item{min-height:39px;border-radius:7px}
 .nav-item.active{background:var(--pd-tint-2);color:var(--pd-accent);font-weight:600}
+
+/* ---------- v10.2 home composition ---------- */
+.pd-hero{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:18px;align-items:center}
+.pd-hero-copy{min-width:0}
+.pd-hero-date{font-size:13px;color:rgba(255,255,255,.85);margin-bottom:10px;display:flex;gap:6px;align-items:center}
+.pd-hero h2{font-size:30px;margin:0 0 8px;line-height:1.3}
+.pd-hero-art svg{width:100%;height:auto;max-width:290px;display:block;margin-inline-start:auto}
+@media(max-width:900px){.pd-hero{grid-template-columns:1fr}.pd-hero-art{display:none}}
+.pd-quick{margin:0 0 18px}
+.pd-quick-head h3{margin:0 0 12px;font-size:18px}
+.pd-quick-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:14px}
+.pd-qcard{position:relative;text-align:start;background:var(--pd-card);border:1px solid var(--pd-border);border-radius:14px;
+  padding:16px;display:flex;flex-direction:column;gap:8px;cursor:pointer;
+  transition:transform .2s var(--pd-ease),box-shadow .2s var(--pd-ease)}
+.pd-qcard:hover{transform:translateY(-3px);box-shadow:0 7px 16px rgba(17,47,114,.08);border-color:var(--pd-tint)}
+.pd-qplus{position:absolute;inset-inline-end:12px;top:12px;color:var(--pd-muted);font-size:18px;line-height:1}
+.pd-qic{width:40px;height:40px;border-radius:11px;display:grid;place-items:center;font-size:19px}
+.pd-qic-a{background:#EAF1FF}.pd-qic-b{background:#EDF7F0}.pd-qic-c{background:#FFF1E8}
+.pd-qic-d{background:#F3EEFF}.pd-qic-e{background:#E8F6F7}
+.pd-qcard strong{font-size:15px}
+.pd-qsub{font-size:13px;color:var(--pd-muted);line-height:1.5}
+.pd-panels{display:grid;grid-template-columns:1.35fr 1fr;gap:16px;margin:0 0 18px}
+@media(max-width:900px){.pd-panels{grid-template-columns:1fr}}
+.pd-panel{background:var(--pd-card);border:1px solid var(--pd-border);border-radius:14px;box-shadow:var(--pd-shadow);overflow:hidden}
+.pd-panel-h{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--pd-border);font-weight:700}
+.pd-panel-h a{color:var(--pd-accent);font-size:13px;font-weight:600;cursor:pointer;text-decoration:none}
+.pd-plist{padding:6px 8px}
+.pd-prow{display:flex;align-items:center;gap:10px;padding:10px 8px;border-radius:10px}
+.pd-prow:hover{background:#F1F5FF}
+.pd-prow .id{font-size:12px;color:var(--pd-muted);min-width:36px}
+.pd-prow .t{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}
+.pd-stats{padding:8px 16px 14px}
+.pd-srow{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--pd-border);font-size:14px}
+.pd-srow:last-child{border-bottom:0}
+.pd-srow .dot{width:10px;height:10px;border-radius:50%}
+.pd-srow .n{margin-inline-start:auto;font-weight:700}
 
 /* ---------- v10.1 priority chips, nav counts, ticket print ---------- */
 .pd-pri{display:inline-flex;align-items:center;height:26px;padding:0 10px;border-radius:999px;font-size:13px;font-weight:600;white-space:nowrap}
@@ -10952,25 +10988,63 @@ table tbody tr:last-child td{border-bottom:none!important}
        the KPI row can never be duplicated */
     [].slice.call(document.querySelectorAll('.v7-kpis,.v7-charts,.pd-hero')).forEach(function (n) { n.remove(); });
     await original.call(this, root);
-    /* v10.0 — one wide hero card above the dashboard: the service promise, the
-       five services, and the two actions people actually take from here. */
+    /* v10.2 — the approved home composition: date line, title, the two actions,
+       an inline illustration, the five quick services. */
     if (!root.querySelector('.pd-hero')) {
+      var nowD = new Date();
+      var dateLine = nowD.toLocaleDateString('ar-EG', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+      var svc = [
+        { ic: '🖨️', t: 'حبر وتونر', s: 'اطلب حبرًا أو تونرًا لطابعتك', tone: 'a' },
+        { ic: '🧰', t: 'درم', s: 'استبدال وحدة الدرم', tone: 'b' },
+        { ic: '🔥', t: 'سخان', s: 'استبدال السخان (الفيوزر)', tone: 'c' },
+        { ic: '🛠️', t: 'صيانة', s: 'صيانة دورية أو إصلاح عطل', tone: 'd' },
+        { ic: '💻', t: 'دعم فني', s: 'مشكلة في الأنظمة أو الأجهزة', tone: 'e' }
+      ];
       root.insertAdjacentHTML('afterbegin',
         '<section class="pd-hero" aria-label="مركز الدعم الفني">' +
-          '<h2>الدعم الفني والأجهزة في مكان واحد</h2>' +
-          '<p>اطلب حبرًا أو صيانة لطابعتك، أو افتح تذكرة دعم فني، وتابع حالتها حتى الإغلاق — بخطوات واضحة ومتابعة مسجّلة.</p>' +
-          '<div class="pd-hero-chips">' +
-            '<span class="pd-chip">🖨️ حبر وتونر</span>' +
-            '<span class="pd-chip">🧰 درم</span>' +
-            '<span class="pd-chip">🔥 سخان</span>' +
-            '<span class="pd-chip">🛠️ صيانة</span>' +
-            '<span class="pd-chip">💻 دعم فني</span>' +
+          '<div class="pd-hero-copy">' +
+            '<div class="pd-hero-date"><span aria-hidden="true">📅</span> ' + escapeHtml(dateLine) + '</div>' +
+            '<h2>الدعم الفني والأجهزة</h2>' +
+            '<p>اطلب حبرًا أو صيانة لطابعتك، أو افتح تذكرة دعم فني، وتابع حالتها حتى الإغلاق — بخطوات واضحة ومتابعة مسجّلة.</p>' +
+            '<div class="pd-hero-cta">' +
+              '<button class="btn btn-hero" data-action="navigate" data-route="it-new">＋ تذكرة جديدة</button>' +
+              '<button class="btn btn-ghost" data-action="navigate" data-route="it-tickets">شاشة العرض</button>' +
+            '</div>' +
           '</div>' +
-          '<div class="pd-hero-cta">' +
-            '<button class="btn btn-hero" data-action="navigate" data-route="it-new">＋ تذكرة جديدة</button>' +
-            '<button class="btn btn-ghost" data-action="navigate" data-route="it-tickets">تذاكري</button>' +
+          '<div class="pd-hero-art" aria-hidden="true">' +
+            '<svg viewBox="0 0 260 190" role="presentation">' +
+              '<defs><linearGradient id="pdg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#8FC0FF" stop-opacity=".95"/><stop offset="1" stop-color="#2E7BFF" stop-opacity=".85"/></linearGradient></defs>' +
+              '<circle cx="196" cy="44" r="30" fill="#ffffff" fill-opacity=".10"/>' +
+              '<circle cx="52" cy="150" r="22" fill="#ffffff" fill-opacity=".08"/>' +
+              '<rect x="60" y="58" width="118" height="78" rx="10" fill="#ffffff" fill-opacity=".14" stroke="#ffffff" stroke-opacity=".55"/>' +
+              '<rect x="72" y="70" width="94" height="46" rx="6" fill="url(#pdg1)" fill-opacity=".55"/>' +
+              '<path d="M96 100 l12 12 24 -26" fill="none" stroke="#ffffff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>' +
+              '<rect x="102" y="140" width="34" height="8" rx="4" fill="#ffffff" fill-opacity=".45"/>' +
+              '<path d="M40 66 a20 20 0 0 1 40 0" fill="none" stroke="#ffffff" stroke-opacity=".75" stroke-width="5" stroke-linecap="round"/>' +
+              '<rect x="34" y="64" width="12" height="18" rx="6" fill="#ffffff" fill-opacity=".8"/>' +
+              '<rect x="74" y="64" width="12" height="18" rx="6" fill="#ffffff" fill-opacity=".8"/>' +
+              '<rect x="196" y="96" width="42" height="52" rx="8" fill="#ffffff" fill-opacity=".14" stroke="#ffffff" stroke-opacity=".5"/>' +
+              '<circle cx="217" cy="112" r="4" fill="#8FE3B0"/><circle cx="217" cy="126" r="4" fill="#8FE3B0"/><circle cx="217" cy="140" r="4" fill="#8FE3B0"/>' +
+              '<path d="M188 74 l14 10 -14 10z" fill="#ffffff" fill-opacity=".65"/>' +
+              '<circle cx="236" cy="60" r="7" fill="#ffffff" fill-opacity=".35"/>' +
+              '<circle cx="30" cy="112" r="5" fill="#ffffff" fill-opacity=".30"/>' +
+            '</svg>' +
           '</div>' +
-        '</section>');
+        '</section>' +
+        '<section class="pd-quick" aria-label="الخدمات السريعة">' +
+          '<div class="pd-quick-head"><h3>الخدمات السريعة</h3></div>' +
+          '<div class="pd-quick-grid">' +
+            svc.map(function (x) {
+              return '<button class="pd-qcard" data-action="navigate" data-route="it-new">' +
+                '<span class="pd-qplus" aria-hidden="true">＋</span>' +
+                '<span class="pd-qic pd-qic-' + x.tone + '" aria-hidden="true">' + x.ic + '</span>' +
+                '<strong>' + escapeHtml(x.t) + '</strong>' +
+                '<span class="pd-qsub">' + escapeHtml(x.s) + '</span>' +
+              '</button>';
+            }).join('') +
+          '</div>' +
+        '</section>'
+      );
     }
 
     var requests = [], tickets = [], accounts = [], printers = [], assets = [];
@@ -11047,9 +11121,34 @@ table tbody tr:last-child td{border-bottom:none!important}
       '<div class="v7-card"><h3>التوزيع بالحالة</h3><div class="box"><canvas id="v7Status"></canvas></div></div>' +
       '</div>';
 
+    /* v10.2 — أحدث الطلبات beside حالة الطلبات */
+    var latestRows = rows.slice(0, 5).map(function (r) {
+      var label = r.description || r.title || window.emakServiceTypeAr(r.serviceType) || '';
+      return '<div class="pd-prow"><span class="id">#' + escapeHtml(String(r.id || '')) + '</span>' +
+        '<span class="t">' + escapeHtml(String(label).slice(0, 70)) + '</span>' +
+        '<span class="pd-pri pd-pri-' + (String(r.status || '') === 'جديد' ? 'medium' : 'low') + '">' +
+          escapeHtml(window.emakReqStateAr ? window.emakReqStateAr(r) : String(r.status || '')) + '</span></div>';
+    }).join('') || '<div class="pd-prow"><span class="t" style="opacity:.7">لا توجد طلبات بعد.</span></div>';
+    var statRows = [
+      { c: '#F5A524', t: 'بانتظار الاعتماد', n: pending },
+      { c: '#215DEA', t: 'قيد التنفيذ', n: working },
+      { c: '#2E9E5B', t: 'مكتملة', n: done },
+      { c: '#E5484D', t: 'متأخرة', n: late }
+    ].map(function (x) {
+      return '<div class="pd-srow"><span class="dot" style="background:' + x.c + '"></span><span>' + x.t + '</span>' +
+        '<span class="n">' + x.n + '</span></div>';
+    }).join('');
+    var panels = '<div class="pd-panels">' +
+      '<div class="pd-panel"><div class="pd-panel-h"><span>أحدث الطلبات</span>' +
+        '<a data-action="navigate" data-route="it-tickets">عرض الكل</a></div>' +
+        '<div class="pd-plist">' + latestRows + '</div></div>' +
+      '<div class="pd-panel"><div class="pd-panel-h"><span>حالة الطلبات</span></div>' +
+        '<div class="pd-stats">' + statRows + '</div></div>' +
+      '</div>';
+
     var anchor = root.querySelector('.stat-grid');
-    if (anchor) anchor.insertAdjacentHTML('afterend', kpis + alerts + charts);
-    else root.insertAdjacentHTML('beforeend', kpis + alerts + charts);
+    if (anchor) anchor.insertAdjacentHTML('afterend', panels + kpis + alerts + charts);
+    else root.insertAdjacentHTML('beforeend', panels + kpis + alerts + charts);
 
     /* the router can render home twice at once: collapse to the newest block */
     [].slice.call(document.querySelectorAll('.v7-kpis')).slice(0, -1).forEach(function (n) { n.remove(); });
