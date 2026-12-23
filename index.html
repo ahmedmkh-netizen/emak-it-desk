@@ -10,7 +10,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v11.22';
+  var BUILD = 'v11.23';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   function check () {
@@ -1803,6 +1803,26 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       'st.available':'متوفر',
       'bd.screen':'عرض بورد','bd.grid':'شبكة','bd.list':'قائمة',
       'bd.st.new':'جديد','bd.st.appr':'معتمد','bd.st.work':'قيد التنفيذ','bd.st.done':'مكتمل','bd.st.rej':'مرفوض',
+      /* v11.23 — الموردون، التنبيهات، شاشة العرض، and the printer threshold states */
+      'vn.count':'عدد الموردين','vn.approved':'طلبات معتمدة له','vn.done':'طلبات مكتملة','vn.active':'حسابات نشطة',
+      'vn.vendor':'المورد','vn.account':'الحساب','vn.printers':'الطابعات المسندة','vn.approvedCol':'طلبات معتمدة',
+      'vn.doneCol':'مكتملة','vn.total':'الإجمالي','vn.state':'الحالة','vn.on':'نشط','vn.off':'موقوف',
+      'vn.noPrinters':'لا توجد طابعات مسندة للمورد','vn.empty':'لا يوجد موردون بعد',
+      'vn.emptySub':'أضف حساب مورد من إدارة الحسابات ليظهر هنا.',
+      'vn.title':'الموردون','vn.sub':'ما يراه المورد هو الطلبات المعتمدة له فقط، بحالتين: قيد التنفيذ وتمت.',
+      'vn.subNoPrinters':'ولا توجد طابعات مسندة للمورد بعد، فحتى تُسند إليه ماكينة لا يستطيع تسجيل قراءة ولا تظهر له أجهزة.',
+      'al.title':'التنبيهات','al.sub':'ما يحتاج انتباهًا الآن، من القراءات المسجّلة.',
+      'al.needRead':'مطلوب قراءة','al.over':'تجاوز الحد','al.near':'قرب الاستبدال',
+      'al.machine':'الماكينة','al.model':'الطراز','al.lastRead':'آخر قراءة','al.threshold':'حد الاستبدال',
+      'al.margin':'المتبقي','al.state':'الحالة','al.noThreshold':'غير محدد',
+      'al.daysLeft':'⏰ باقي','al.daysLeftEnd':'يوم على إغلاق الفترة','al.readBefore':'سجّل قراءات الطابعات المطلوبة قبل 21.',
+      'al.periodReads':'قراءات مطلوبة للفترة الحالية','al.limits':'حدود الاستبدال',
+      'al.allRead':'كل الطابعات لها قراءة في الفترة','al.allReadSub':'لا شيء ناقص الآن.',
+      'al.noneNear':'لا جهاز قرب حد الاستبدال أو متجاوزه',
+      'al.noneNearSub':'تُحتسب الحالات من القراءات المسجّلة والحدود المعتمدة فقط.',
+      'dp.title':'شاشة العرض','dp.sub':'شاشة عرض للمتابعة اليومية.','dp.openTickets':'تذاكر مفتوحة',
+      'dp.needRead':'طابعات مطلوب قراءتها','dp.inService':'طابعات في الخدمة','dp.allTickets':'إجمالي التذاكر',
+      'dp.badPin':'الرمز غير صحيح',
       /* v11.22 — الماكينات: the request log, its columns, the new-request card and
          the maintenance log read from the dictionary. */
       'mac.title':'سجل طلبات الماكينات','mac.new':'طلب ماكينات جديد','mac.files':'ملفات التذكرة',
@@ -2031,6 +2051,25 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       'st.available':'In stock',
       'bd.screen':'Board view','bd.grid':'Grid','bd.list':'List',
       'bd.st.new':'New','bd.st.appr':'Approved','bd.st.work':'In progress','bd.st.done':'Done','bd.st.rej':'Rejected',
+      'vn.count':'Vendors','vn.approved':'Requests approved','vn.done':'Requests completed','vn.active':'Active accounts',
+      'vn.vendor':'Vendor','vn.account':'Account','vn.printers':'Assigned printers','vn.approvedCol':'Approved requests',
+      'vn.doneCol':'Completed','vn.total':'Total','vn.state':'Status','vn.on':'Active','vn.off':'Suspended',
+      'vn.noPrinters':'No printers assigned to this vendor','vn.empty':'No vendors yet',
+      'vn.emptySub':'Add a vendor account from User Accounts and it appears here.',
+      'vn.title':'Vendors','vn.sub':'A vendor sees only the requests approved for it, in two states: in progress and done.',
+      'vn.subNoPrinters':'No printer is assigned to the vendor yet; until one is, it can record no reading and sees no devices.',
+      'al.title':'Alerts','al.sub':'What needs attention now, from the recorded readings.',
+      'al.needRead':'Reading required','al.over':'Past the limit','al.near':'Near replacement',
+      'al.machine':'Machine','al.model':'Model','al.lastRead':'Last reading','al.threshold':'Replacement limit',
+      'al.margin':'Remaining','al.state':'Status','al.noThreshold':'Not set',
+      'al.daysLeft':'⏰','al.daysLeftEnd':'days left before the period closes','al.readBefore':'Record the printers’ readings before the 21st.',
+      'al.periodReads':'Readings required for the current period','al.limits':'Replacement limits',
+      'al.allRead':'Every printer has a reading this period','al.allReadSub':'Nothing is missing now.',
+      'al.noneNear':'No machine is near or past its replacement limit',
+      'al.noneNearSub':'States are counted from recorded readings and approved limits only.',
+      'dp.title':'Display board','dp.sub':'A display board for daily follow-up.','dp.openTickets':'Open tickets',
+      'dp.needRead':'Printers needing a reading','dp.inService':'Printers in service','dp.allTickets':'Total tickets',
+      'dp.badPin':'The code is not correct',
       'mac.title':'Machine requests log','mac.new':'New machine request','mac.files':'Ticket files',
       'mac.employee':'Employee','mac.kind':'Request type','mac.printer':'Printer','mac.loc':'Site',
       'mac.state':'Status','mac.date':'Date','mac.updated':'Last update',
@@ -12798,7 +12837,7 @@ table tbody tr:last-child td{border-bottom:none!important}
       { label: 'nav.tabRequests', view: 'supplies' },
       { label: 'nav.tabPrinters', view: 'printers' },
       { label: 'nav.tabReadings', render: renderReadings },
-      { label: 'سجل الصيانة', render: renderMaintLog }
+      { label: t('mac.maintLog'), render: renderMaintLog }
     ], params && params.tab);
   } };
 })(window.EMAK = window.EMAK || {});
@@ -13839,9 +13878,9 @@ table tbody tr:last-child td{border-bottom:none!important}
     if (!read) return { key: 'none', label: 'بلا قراءة', cls: 'medium', margin: null };
     if (!threshold) return { key: 'unset', label: 'غير محدد', cls: 'low', margin: null };
     var margin = threshold - read.value;
-    if (margin < 0) return { key: 'over', label: 'تجاوز الحد', cls: 'urgent', margin: margin };
-    if (margin <= Math.round(threshold * 0.1)) return { key: 'near', label: 'قرب الاستبدال', cls: 'medium', margin: margin };
-    return { key: 'ok', label: 'طبيعي', cls: 'low', margin: margin };
+    if (margin < 0) return { key: 'over', label: tr('al.over'), cls: 'urgent', margin: margin };
+    if (margin <= Math.round(threshold * 0.1)) return { key: 'near', label: tr('al.near'), cls: 'medium', margin: margin };
+    return { key: 'ok', label: tr('al.natural'), cls: 'low', margin: margin };
   }
 
   function printerRows (printers, meterMap, settings, period) {
@@ -14015,7 +14054,7 @@ table tbody tr:last-child td{border-bottom:none!important}
                 ? (r.usageNote ? '<span style="color:var(--pd-muted);font-size:12px">' + esc(r.usageNote) + '</span>' : '—')
                 : r.usage) + '</td>' +
               '<td>' + (r.latest && r.latest.value !== null ? r.latest.value : '—') + '</td>' +
-              '<td>' + (r.threshold ? r.threshold : 'غير محدد') + '</td>' +
+              '<td>' + (r.threshold ? r.threshold : esc(tr('al.noThreshold'))) + '</td>' +
               '<td>' + (r.state.margin === null ? '—' : r.state.margin) + '</td>' +
               '<td><span class="pd-pri pd-pri-' + r.state.cls + '">' + r.state.label + '</span></td>' + acts + '</tr>';
           }).join('') + '</tbody></table></div>' +
@@ -14067,36 +14106,36 @@ table tbody tr:last-child td{border-bottom:none!important}
       /* the reminder belongs to the closing days of the period only: 18 to 21 */
       var reminder = dayOfMonth >= 18 && dayOfMonth <= 21 && missing.length > 0;
 
-      var kpis = kpi(missing.length, 'مطلوب قراءة', '⚠️', 'c') +
-                 kpi(threshold.filter(function (r) { return r.state.key === 'over'; }).length, 'تجاوز الحد', '🚨', 'e') +
-                 kpi(threshold.filter(function (r) { return r.state.key === 'near'; }).length, 'قرب الاستبدال', '⏳', 'd');
+      var kpis = kpi(missing.length, tr('al.needRead'), '⚠️', 'c') +
+                 kpi(threshold.filter(function (r) { return r.state.key === 'over'; }).length, tr('al.over'), '🚨', 'e') +
+                 kpi(threshold.filter(function (r) { return r.state.key === 'near'; }).length, tr('al.near'), '⏳', 'd');
 
       function table (list, cols) {
         return '<div style="overflow:auto"><table class="table"><thead><tr>' + cols + '</tr></thead><tbody>' +
           list.map(function (r) {
             return '<tr><td>' + esc(r.code) + '</td><td>' + esc(r.model || '—') + '</td>' +
               '<td>' + (r.latest && r.latest.value !== null ? r.latest.value : '—') + '</td>' +
-              '<td>' + (r.threshold ? r.threshold : 'غير محدد') + '</td>' +
+              '<td>' + (r.threshold ? r.threshold : esc(tr('al.noThreshold'))) + '</td>' +
               '<td>' + (r.state.margin === null ? '—' : r.state.margin) + '</td>' +
               '<td><span class="pd-pri pd-pri-' + (r.periodKey === 'missing' ? 'urgent' : r.state.cls) + '">' +
-                (r.periodKey === 'missing' ? 'مطلوب قراءة' : r.state.label) + '</span></td></tr>';
+                (r.periodKey === 'missing' ? tr('al.needRead') : r.state.label) + '</span></td></tr>';
           }).join('') + '</tbody></table></div>';
       }
-      var cols = '<th>الماكينة</th><th>الطراز</th><th>آخر قراءة</th><th>حد الاستبدال</th><th>المتبقي</th><th>الحالة</th>';
+      var cols = '<th>' + esc(tr('al.machine')) + '</th><th>' + esc(tr('al.model')) + '</th><th>' + esc(tr('al.lastRead')) + '</th><th>' + esc(tr('al.threshold')) + '</th><th>' + esc(tr('al.margin')) + '</th><th>' + esc(tr('al.state')) + '</th>';
 
       var parts = '';
       if (reminder) {
         parts += '<div style="border:1px solid #F0C36D;background:#FFF8E6;border-radius:10px;padding:12px 14px;margin:0 0 14px;font-size:.9rem">' +
-          '⏰ باقي ' + Math.max(daysLeft, 0) + ' يوم على إغلاق الفترة (' + esc(periodLabel(open)) + '). ' +
-          'سجّل قراءات الطابعات المطلوبة قبل 21.' +
+          esc(tr('al.daysLeft')) + ' ' + Math.max(daysLeft, 0) + ' ' + esc(tr('al.daysLeftEnd')) + ' (' + esc(periodLabel(open)) + '). ' +
+          esc(tr('al.readBefore')) +
         '</div>';
       }
-      parts += '<h3 style="margin:0 0 8px;font-size:1rem">قراءات مطلوبة للفترة الحالية (' + esc(periodLabel(open)) + ')</h3>' +
-        (missing.length ? table(missing, cols) : emptyBox('✅', 'كل الطابعات لها قراءة في الفترة', 'لا شيء ناقص الآن.'));
-      parts += '<h3 style="margin:18px 0 8px;font-size:1rem">حدود الاستبدال</h3>' +
-        (threshold.length ? table(threshold, cols) : emptyBox('✅', 'لا جهاز قرب حد الاستبدال أو متجاوزه', 'تُحتسب الحالات من القراءات المسجّلة والحدود المعتمدة فقط.'));
+      parts += '<h3 style="margin:0 0 8px;font-size:1rem">' + esc(tr('al.periodReads')) + ' (' + esc(periodLabel(open)) + ')</h3>' +
+        (missing.length ? table(missing, cols) : emptyBox('✅', tr('al.allRead'), tr('al.allReadSub')));
+      parts += '<h3 style="margin:18px 0 8px;font-size:1rem">' + esc(tr('al.limits')) + '</h3>' +
+        (threshold.length ? table(threshold, cols) : emptyBox('✅', tr('al.noneNear'), tr('al.noneNearSub')));
 
-      root.innerHTML = shell('التنبيهات', kpis, parts, 'ما يحتاج انتباهًا الآن، من القراءات المسجّلة.');
+      root.innerHTML = shell(tr('al.title'), kpis, parts, tr('al.sub'));
     }
   };
 
@@ -14255,7 +14294,7 @@ table tbody tr:last-child td{border-bottom:none!important}
           var v = String((inp && inp.value) || '').replace(/\s/g, '');
           if (v !== pin) {
             var err = root.querySelector('#dspErr');
-            if (err) { err.textContent = 'الرمز غير صحيح'; err.classList.add('show'); }
+            if (err) { err.textContent = tr('dp.badPin'); err.classList.add('show'); }
             if (inp) { inp.classList.add('error'); inp.focus(); }
             return;
           }
@@ -14285,13 +14324,13 @@ table tbody tr:last-child td{border-bottom:none!important}
           '<div class="pd-kpi-n" style="font-size:44px">' + esc(String(n)) + '</div>' +
           '<div class="pd-kpi-l" style="font-size:15px">' + esc(label) + '</div></div>';
       }
-      var kpis = big(open.length, 'تذاكر مفتوحة', 'a') + big(needReading, 'طابعات مطلوب قراءتها', 'c') +
-                 big(rows.length, 'طابعات في الخدمة', 'b') + big(tickets.length, 'إجمالي التذاكر', 'e');
+      var kpis = big(open.length, tr('dp.openTickets'), 'a') + big(needReading, tr('dp.needRead'), 'c') +
+                 big(rows.length, tr('dp.inService'), 'b') + big(tickets.length, tr('dp.allTickets'), 'e');
 
       var body = '<div class="pd-kpis" style="grid-template-columns:repeat(auto-fit,minmax(220px,1fr))">' + kpis + '</div>' +
-        '<p style="margin:6px 0 0;color:var(--pd-muted);font-size:14px">' + esc(periodLabel(period)) + ' — شاشة عرض للمتابعة اليومية.</p>';
+        '<p style="margin:6px 0 0;color:var(--pd-muted);font-size:14px">' + esc(periodLabel(period)) + ' — ' + esc(tr('dp.sub')) + '</p>';
 
-      root.innerHTML = shell('شاشة العرض', '', body);
+      root.innerHTML = shell(tr('dp.title'), '', body);
     }
   };
   var vendors = {
@@ -14312,24 +14351,23 @@ table tbody tr:last-child td{border-bottom:none!important}
         var machines = printers.filter(function (p) { return String(p.vendorAccount || '') === String(a.username); });
         return { name: a.name || a.username, user: a.username, active: a.active !== false, approved: approved, done: done, total: mine.length, machines: machines.length };
       });
-      var kpis = kpi(rows.length, 'عدد الموردين', '🏢', 'a') +
-                 kpi(rows.reduce(function (n, r) { return n + r.approved; }, 0), 'طلبات معتمدة له', '👍', 'd') +
-                 kpi(rows.reduce(function (n, r) { return n + r.done; }, 0), 'طلبات مكتملة', '✅', 'b') +
-                 kpi(rows.filter(function (r) { return r.active; }).length, 'حسابات نشطة', '🔑', 'e');
+      var kpis = kpi(rows.length, tr('vn.count'), '🏢', 'a') +
+                 kpi(rows.reduce(function (n, r) { return n + r.approved; }, 0), tr('vn.approved'), '👍', 'd') +
+                 kpi(rows.reduce(function (n, r) { return n + r.done; }, 0), tr('vn.done'), '✅', 'b') +
+                 kpi(rows.filter(function (r) { return r.active; }).length, tr('vn.active'), '🔑', 'e');
       var body = rows.length
-        ? '<div style="overflow:auto"><table class="table"><thead><tr><th>المورد</th><th>الحساب</th><th>الطابعات المسندة</th><th>طلبات معتمدة</th><th>مكتملة</th><th>الإجمالي</th><th>الحالة</th></tr></thead><tbody>' +
+        ? '<div style="overflow:auto"><table class="table"><thead><tr><th>' + esc(tr('vn.vendor')) + '</th><th>' + esc(tr('vn.account')) + '</th><th>' + esc(tr('vn.printers')) + '</th><th>' + esc(tr('vn.approvedCol')) + '</th><th>' + esc(tr('vn.doneCol')) + '</th><th>' + esc(tr('vn.total')) + '</th><th>' + esc(tr('vn.state')) + '</th></tr></thead><tbody>' +
           rows.map(function (r) {
             return '<tr><td>' + esc(r.name) + '</td><td class="mono ltr">' + esc(r.user) + '</td>' +
-              '<td>' + (r.machines ? r.machines : '<span style="color:var(--pd-muted);font-size:12px">لا توجد طابعات مسندة للمورد</span>') + '</td>' +
+              '<td>' + (r.machines ? r.machines : '<span style="color:var(--pd-muted);font-size:12px">' + esc(tr('vn.noPrinters')) + '</span>') + '</td>' +
               '<td>' + r.approved + '</td>' +
               '<td>' + r.done + '</td><td>' + r.total + '</td>' +
-              '<td><span class="pd-pri pd-pri-' + (r.active ? 'low' : 'medium') + '">' + (r.active ? 'نشط' : 'موقوف') + '</span></td></tr>';
+              '<td><span class="pd-pri pd-pri-' + (r.active ? 'low' : 'medium') + '">' + (r.active ? tr('vn.on') : tr('vn.off')) + '</span></td></tr>';
           }).join('') + '</tbody></table></div>'
-        : emptyBox('🏢', 'لا يوجد موردون بعد', 'أضف حساب مورد من إدارة الحسابات ليظهر هنا.');
+        : emptyBox('🏢', tr('vn.empty'), tr('vn.emptySub'));
       var anyMachines = rows.some(function (r) { return r.machines > 0; });
-      root.innerHTML = shell('الموردون', kpis, body,
-        'ما يراه المورد هو الطلبات المعتمدة له فقط، بحالتين: قيد التنفيذ وتمت. ' +
-        (anyMachines ? '' : 'ولا توجد طابعات مسندة للمورد بعد، فحتى تُسند إليه ماكينة لا يستطيع تسجيل قراءة ولا تظهر له أجهزة.'));
+      root.innerHTML = shell(tr('vn.title'), kpis, body,
+        tr('vn.sub') + ' ' + (anyMachines ? '' : tr('vn.subNoPrinters')));
     }
   };
 
