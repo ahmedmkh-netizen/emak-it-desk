@@ -10,7 +10,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v11.16';
+  var BUILD = 'v11.17';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   function check () {
@@ -1776,6 +1776,24 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       'qs.fuser':'سخان','qs.fuserSub':'استبدال السخان (الفيوزر)',
       'qs.maint':'صيانة','qs.maintSub':'صيانة دورية أو إصلاح عطل',
       'qs.support':'دعم فني','qs.supportSub':'مشكلة في الأنظمة أو الأجهزة',
+      /* v11.17 — مهامي and its form */
+      'tk.screen':'مهامي','tk.open':'مهام مفتوحة','tk.late':'متأخرة','tk.done':'مكتملة','tk.total':'الإجمالي',
+      'tk.f.mine':'مهامي','tk.f.open':'معلقة','tk.f.appr':'بانتظار الموافقة','tk.f.late':'متأخرة',
+      'tk.f.done':'مكتملة','tk.f.week':'هذا الأسبوع','tk.f.month':'هذا الشهر',
+      'tk.col.task':'المهمة','tk.col.assignee':'المسؤول','tk.col.prio':'الأولوية','tk.col.state':'الحالة',
+      'tk.col.due':'الاستحقاق','tk.col.tags':'الوسوم',
+      'tk.off':'مخزن المهام غير مفعّل بعد','tk.offSub':'الشاشة وصلاحياتها جاهزة، ويُفعّل المخزن مع تحديث قاعدة البيانات القادم. لا تُعرض أرقام غير حقيقية.',
+      'tk.none':'لا توجد مهام بعد','tk.noneSub':'أنشئ مهمة لتبدأ متابعتها هنا.','tk.noneFilter':'لا توجد مهام مطابقة لهذا الفلتر.',
+      'tk.new':'مهمة جديدة','tk.edit':'تعديل مهمة','tk.f.title':'عنوان المهمة *','tk.f.assignee':'المسؤول',
+      'tk.f.assigneePh':'اسم الموظف أو رقمه','tk.f.prio':'الأولوية','tk.f.due':'تاريخ الاستحقاق',
+      'tk.f.state':'الحالة','tk.f.notes':'ملاحظات','tk.f.tags':'الوسوم','tk.f.tagsPh':'مثال: طابعات، صيانة',
+      'tk.cancel':'إلغاء','tk.save':'حفظ','tk.add':'إضافة',
+      'tk.errTitle':'عنوان المهمة مطلوب.','tk.errDue':'تاريخ الاستحقاق غير صحيح.',
+      'tk.storeOff':'مخزن المهام غير مفعّل بعد — لم يُحفظ شيء. يُفعّل مع تحديث قاعدة البيانات القادم.',
+      'tk.errSave':'تعذر الحفظ — يُرجى المحاولة مرة أخرى.','tk.saved':'تم حفظ المهمة','tk.added':'تمت إضافة المهمة',
+      'tk.noPerm':'لا تملك صلاحية تعديل المهام.','tk.stateOnly':'يمكنك تغيير حالة مهمتك فقط؛ بقية الحقول يعدّلها الفريق.',
+      'tk.st.new':'مفتوحة','tk.st.work':'قيد التنفيذ','tk.st.appr':'بانتظار الموافقة','tk.st.done':'مكتملة',
+      'tk.pr.urgent':'عاجل','tk.pr.high':'مهم','tk.pr.normal':'عادي',
       'home.newReq':'تذكرة جديدة','home.printersBtn':'سجل الأجهزة',
       'home.recentRequests':'آخر 5 طلبات طباعة','home.recentTickets':'آخر 5 تذاكر','home.activity':'آخر الأنشطة',
       'home.chart.title':'توزيع التذاكر حسب النوع',
@@ -1956,6 +1974,23 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       'qs.fuser':'Fuser','qs.fuserSub':'Replace the fuser unit',
       'qs.maint':'Maintenance','qs.maintSub':'Scheduled service or a fault repair',
       'qs.support':'IT support','qs.supportSub':'A problem with a system or a device',
+      'tk.screen':'My tasks','tk.open':'Open tasks','tk.late':'Overdue','tk.done':'Completed','tk.total':'Total',
+      'tk.f.mine':'My tasks','tk.f.open':'Open','tk.f.appr':'Awaiting approval','tk.f.late':'Overdue',
+      'tk.f.done':'Completed','tk.f.week':'This week','tk.f.month':'This month',
+      'tk.col.task':'Task','tk.col.assignee':'Assignee','tk.col.prio':'Priority','tk.col.state':'Status',
+      'tk.col.due':'Due','tk.col.tags':'Tags',
+      'tk.off':'The task store is not enabled yet','tk.offSub':'The screen and its permissions are ready; the store opens with the next database update. No numbers are shown that are not real.',
+      'tk.none':'No tasks yet','tk.noneSub':'Create a task to start tracking it here.','tk.noneFilter':'No tasks match this filter.',
+      'tk.new':'New task','tk.edit':'Edit task','tk.f.title':'Task title *','tk.f.assignee':'Assignee',
+      'tk.f.assigneePh':'Employee name or number','tk.f.prio':'Priority','tk.f.due':'Due date',
+      'tk.f.state':'Status','tk.f.notes':'Notes','tk.f.tags':'Tags','tk.f.tagsPh':'e.g. printers, maintenance',
+      'tk.cancel':'Cancel','tk.save':'Save','tk.add':'Add',
+      'tk.errTitle':'A task title is required.','tk.errDue':'That due date is not valid.',
+      'tk.storeOff':'The task store is not enabled yet — nothing was saved. It opens with the next database update.',
+      'tk.errSave':'Could not save — please try again.','tk.saved':'Task saved','tk.added':'Task added',
+      'tk.noPerm':'You do not have permission to edit tasks.','tk.stateOnly':'You can change the status of your own task; the team edits the other fields.',
+      'tk.st.new':'Open','tk.st.work':'In progress','tk.st.appr':'Awaiting approval','tk.st.done':'Completed',
+      'tk.pr.urgent':'Urgent','tk.pr.high':'High','tk.pr.normal':'Normal',
       'home.newReq':'New Request','home.printersBtn':'Asset Register',
       'home.recentRequests':'Latest 5 Requests','home.recentTickets':'Latest 5 Tickets','home.activity':'Recent Activity',
       'home.chart.title':'Requests by Type',
@@ -13259,9 +13294,12 @@ table tbody tr:last-child td{border-bottom:none!important}
   /* v11.11 — a task is written by admin and IT; the employee a task is assigned
      to may move its state and nothing else; everyone else reads. The Worker holds
      the same rule, so the screen only decides what it offers, never what is allowed. */
+  var tr = function (k) {
+    try { return (window.EMAK && EMAK.i18n && EMAK.i18n.t) ? EMAK.i18n.t(k) : k; } catch (e) { return k; }
+  };
   var TASK_STATES = ['مفتوحة', 'قيد التنفيذ', 'بانتظار الموافقة', 'مكتملة'];
   var TASK_PRIOS = ['عاجل', 'مهم', 'عادي'];
-  var TASK_STORE_OFF = 'مخزن المهام غير مفعّل بعد — لم يُحفظ شيء. يُفعّل مع تحديث قاعدة البيانات القادم.';
+  var TASK_STORE_OFF = function () { return tr('tk.storeOff'); };
 
   function canWriteTasks () { return !!(P.canWorkOnTicket && P.canWorkOnTicket()) || !!(P.isHQ && P.isHQ()); }
   function myEmpId () { return String((EMAK.state.user || {}).username || ''); }
@@ -13287,40 +13325,40 @@ table tbody tr:last-child td{border-bottom:none!important}
         return '<option value="' + esc(x) + '"' + (String(cur) === x ? ' selected' : '') + '>' + esc(x) + '</option>';
       }).join('');
     };
-    var head = row ? 'تعديل مهمة' : 'مهمة جديدة';
+    var head = row ? tr('tk.edit') : tr('tk.new');
     var body =
       '<div class="modal-header accent-info">' +
         '<span class="modal-title">🗂️ ' + esc(head) + '</span>' +
         '<button class="icon-btn" data-action="closeModal" aria-label="إغلاق">✕</button>' +
       '</div>' +
       '<div class="modal-body">' +
-        (stateOnly ? '<p style="margin:0 0 12px;font-size:13px;color:var(--pd-muted)">يمكنك تغيير حالة مهمتك فقط؛ بقية الحقول يعدّلها الفريق.</p>' : '') +
-        '<div class="form-group"><label for="tfTitle">عنوان المهمة *</label>' +
+        (stateOnly ? '<p style="margin:0 0 12px;font-size:13px;color:var(--pd-muted)">' + esc(tr('tk.stateOnly')) + '</p>' : '') +
+        '<div class="form-group"><label for="tfTitle">' + esc(tr('tk.f.title')) + '</label>' +
           '<input class="form-control" id="tfTitle" maxlength="160" value="' + esc(val('title')) + '"' + ro + '></div>' +
-        '<div class="form-group"><label for="tfAssignee">المسؤول</label>' +
-          '<input class="form-control" id="tfAssignee" maxlength="120" value="' + esc(val('assignee')) + '" placeholder="اسم الموظف أو رقمه"' + ro + '></div>' +
-        '<div class="form-group"><label for="tfPriority">الأولوية</label>' +
+        '<div class="form-group"><label for="tfAssignee">' + esc(tr('tk.f.assignee')) + '</label>' +
+          '<input class="form-control" id="tfAssignee" maxlength="120" value="' + esc(val('assignee')) + '" placeholder="' + esc(tr('tk.f.assigneePh')) + '"' + ro + '></div>' +
+        '<div class="form-group"><label for="tfPriority">' + esc(tr('tk.f.prio')) + '</label>' +
           '<select class="form-control" id="tfPriority"' + ro + '>' + opts(TASK_PRIOS, val('priority', 'عادي')) + '</select></div>' +
-        '<div class="form-group"><label for="tfDue">تاريخ الاستحقاق</label>' +
+        '<div class="form-group"><label for="tfDue">' + esc(tr('tk.f.due')) + '</label>' +
           '<input class="form-control" id="tfDue" type="date" value="' + esc(String(val('due')).slice(0, 10)) + '"' + ro + '></div>' +
-        '<div class="form-group"><label for="tfState">الحالة</label>' +
+        '<div class="form-group"><label for="tfState">' + esc(tr('tk.f.state')) + '</label>' +
           '<select class="form-control" id="tfState">' + opts(TASK_STATES, val('state', 'مفتوحة')) + '</select></div>' +
-        '<div class="form-group"><label for="tfNotes">ملاحظات</label>' +
+        '<div class="form-group"><label for="tfNotes">' + esc(tr('tk.f.notes')) + '</label>' +
           '<textarea class="form-control" id="tfNotes" rows="3" maxlength="1000"' + ro + '>' + esc(val('notes')) + '</textarea></div>' +
-        '<div class="form-group"><label for="tfTags">الوسوم</label>' +
-          '<input class="form-control" id="tfTags" maxlength="160" value="' + esc(val('tags')) + '" placeholder="مثال: طابعات، صيانة"' + ro + '></div>' +
+        '<div class="form-group"><label for="tfTags">' + esc(tr('tk.f.tags')) + '</label>' +
+          '<input class="form-control" id="tfTags" maxlength="160" value="' + esc(val('tags')) + '" placeholder="' + esc(tr('tk.f.tagsPh')) + '"' + ro + '></div>' +
         '<div class="field-error" id="tfErr" role="alert"></div>' +
       '</div>' +
       '<div class="modal-footer" style="gap:8px">' +
-        '<button type="button" class="btn btn-secondary" data-action="closeModal">إلغاء</button>' +
-        '<button type="button" class="btn btn-primary" id="tfSave">💾 حفظ</button>' +
+        '<button type="button" class="btn btn-secondary" data-action="closeModal">' + esc(tr('tk.cancel')) + '</button>' +
+        '<button type="button" class="btn btn-primary" id="tfSave">💾 ' + esc(tr('tk.save')) + '</button>' +
       '</div>';
     return body;
   }
 
   function taskFormOpen (root, row) {
     if (!canWriteTasks() && !taskOwn(row)) {
-      EMAK.Toast.warning('لا تملك صلاحية تعديل المهام.');
+      EMAK.Toast.warning(tr('tk.noPerm'));
       return;
     }
     EMAK.Modal.open(taskFormHtml(row), { size: 'lg' });
@@ -13342,9 +13380,9 @@ table tbody tr:last-child td{border-bottom:none!important}
         fields = { Status: g('tfState') };
       } else {
         var title = g('tfTitle').trim();
-        if (!title) { fail('عنوان المهمة مطلوب.'); return; }
+        if (!title) { fail(tr('tk.errTitle')); return; }
         var due = g('tfDue');
-        if (due && isNaN(new Date(due).getTime())) { fail('تاريخ الاستحقاق غير صحيح.'); return; }
+        if (due && isNaN(new Date(due).getTime())) { fail(tr('tk.errDue')); return; }
         fields = {
           Title: title,
           AssignedTo: g('tfAssignee').trim(),
@@ -13362,12 +13400,12 @@ table tbody tr:last-child td{border-bottom:none!important}
       btn.disabled = false;
       if (r.ok) {
         EMAK.Modal.close();
-        EMAK.Toast.success(row ? 'تم حفظ المهمة' : 'تمت إضافة المهمة');
+        EMAK.Toast.success(row ? tr('tk.saved') : tr('tk.added'));
         myTasks.render(root);
         return;
       }
-      if (taskStoreOff(r)) { fail(TASK_STORE_OFF); return; }
-      fail('تعذر الحفظ — يُرجى المحاولة مرة أخرى.');
+      if (taskStoreOff(r)) { fail(TASK_STORE_OFF()); return; }
+      fail(tr('tk.errSave'));
     });
   }
 
@@ -13394,13 +13432,13 @@ table tbody tr:last-child td{border-bottom:none!important}
       var weekEnd = new Date(today.getTime() + 7 * 864e5);
       var monthEnd = new Date(today.getFullYear(), today.getMonth() + 1, 0, 23, 59, 59);
       var FILTERS = [
-        { k: 'mine',   label: 'مهامي',             test: function (r) { return !r.assignee || r.assignee === me; } },
-        { k: 'open',   label: 'معلقة',             test: function (r) { return r.state !== 'مكتملة'; } },
-        { k: 'appr',   label: 'بانتظار الموافقة',  test: function (r) { return String(r.state).indexOf('موافقة') > -1 || String(r.state).indexOf('اعتماد') > -1; } },
-        { k: 'late',   label: 'متأخرة',            test: function (r) { return r.state !== 'مكتملة' && r.due && new Date(r.due) < today; } },
-        { k: 'done',   label: 'مكتملة',            test: function (r) { return r.state === 'مكتملة'; } },
-        { k: 'week',   label: 'هذا الأسبوع',       test: function (r) { var d = r.due ? new Date(r.due) : null; return !!d && d >= today && d <= weekEnd; } },
-        { k: 'month',  label: 'هذا الشهر',         test: function (r) { var d = r.due ? new Date(r.due) : null; return !!d && d >= today && d <= monthEnd; } }
+        { k: 'mine',   label: tr('tk.f.mine'),   test: function (r) { return !r.assignee || r.assignee === me; } },
+        { k: 'open',   label: tr('tk.f.open'),   test: function (r) { return r.state !== 'مكتملة'; } },
+        { k: 'appr',   label: tr('tk.f.appr'),   test: function (r) { return String(r.state).indexOf('موافقة') > -1 || String(r.state).indexOf('اعتماد') > -1; } },
+        { k: 'late',   label: tr('tk.f.late'),   test: function (r) { return r.state !== 'مكتملة' && r.due && new Date(r.due) < today; } },
+        { k: 'done',   label: tr('tk.f.done'),   test: function (r) { return r.state === 'مكتملة'; } },
+        { k: 'week',   label: tr('tk.f.week'),   test: function (r) { var d = r.due ? new Date(r.due) : null; return !!d && d >= today && d <= weekEnd; } },
+        { k: 'month',  label: tr('tk.f.month'),  test: function (r) { var d = r.due ? new Date(r.due) : null; return !!d && d >= today && d <= monthEnd; } }
       ];
       var activeFilter = myTasks.filter || '';
       if (activeFilter) {
@@ -13409,7 +13447,7 @@ table tbody tr:last-child td{border-bottom:none!important}
       }
       var canWrite = canWriteTasks();
       var newBtn = canWrite
-        ? '<button class="btn btn-primary btn-sm" id="taskNew" style="margin-inline-start:auto">＋ مهمة جديدة</button>'
+        ? '<button class="btn btn-primary btn-sm" id="taskNew" style="margin-inline-start:auto">＋ ' + esc(tr('tk.new')) + '</button>'
         : '';
       var chips = '<div class="filters" style="margin:0 0 12px;align-items:center">' + newBtn +
         FILTERS.map(function (x) {
@@ -13420,18 +13458,17 @@ table tbody tr:last-child td{border-bottom:none!important}
       var open = rows.filter(function (r) { return r.state !== 'مكتملة'; }).length;
       var late = rows.filter(function (r) { return r.state !== 'مكتملة' && r.due && new Date(r.due) < new Date(); }).length;
       var done = rows.filter(function (r) { return r.state === 'مكتملة'; }).length;
-      var kpis = kpi(open, 'مهام مفتوحة', '🗂️', 'a') + kpi(late, 'متأخرة', '⏰', 'c') +
-                 kpi(done, 'مكتملة', '✅', 'b') + kpi(rows.length, 'الإجمالي', '📋', 'e');
+      var kpis = kpi(open, tr('tk.open'), '🗂️', 'a') + kpi(late, tr('tk.late'), '⏰', 'c') +
+                 kpi(done, tr('tk.done'), '✅', 'b') + kpi(rows.length, tr('tk.total'), '📋', 'e');
       var body;
       if (!res.ok) {
-        body = chips + emptyBox('🗂️', 'مخزن المهام غير مفعّل بعد',
-          'الشاشة وصلاحياتها جاهزة، ويُفعّل المخزن مع تحديث قاعدة البيانات القادم. لا تُعرض أرقام غير حقيقية.',
-          canWrite ? '<button class="btn btn-primary" id="taskNew2" style="margin-top:10px">＋ مهمة جديدة</button>' : '');
+        body = chips + emptyBox('🗂️', tr('tk.off'), tr('tk.offSub'),
+          canWrite ? '<button class="btn btn-primary" id="taskNew2" style="margin-top:10px">＋ ' + esc(tr('tk.new')) + '</button>' : '');
       } else if (!rows.length) {
-        body = chips + emptyBox('🗂️', 'لا توجد مهام بعد',
-          activeFilter ? 'لا توجد مهام مطابقة لهذا الفلتر.' : 'أنشئ مهمة لتبدأ متابعتها هنا.', '');
+        body = chips + emptyBox('🗂️', tr('tk.none'),
+          activeFilter ? tr('tk.noneFilter') : tr('tk.noneSub'), '');
       } else {
-        body = chips + '<div style="overflow:auto"><table class="table"><thead><tr><th>المهمة</th><th>المسؤول</th><th>الأولوية</th><th>الحالة</th><th>الاستحقاق</th><th>الوسوم</th></tr></thead><tbody>' +
+        body = chips + '<div style="overflow:auto"><table class="table"><thead><tr><th>' + esc(tr('tk.col.task')) + '</th><th>' + esc(tr('tk.col.assignee')) + '</th><th>' + esc(tr('tk.col.prio')) + '</th><th>' + esc(tr('tk.col.state')) + '</th><th>' + esc(tr('tk.col.due')) + '</th><th>' + esc(tr('tk.col.tags')) + '</th></tr></thead><tbody>' +
           rows.map(function (r) {
             return '<tr data-task-id="' + esc(String(r.id)) + '"><td>' + esc(r.title || '—') +
               (r.notes ? '<div style="font-size:12px;color:var(--pd-muted);margin-top:2px">' + esc(String(r.notes).slice(0, 90)) + '</div>' : '') +
@@ -13441,7 +13478,7 @@ table tbody tr:last-child td{border-bottom:none!important}
               '<td>' + esc(fmtDay(r.due)) + '</td><td>' + esc(r.tags || '—') + '</td></tr>';
           }).join('') + '</tbody></table></div>';
       }
-      root.innerHTML = shell('مهامي', kpis, body);
+      root.innerHTML = shell(tr('tk.screen'), kpis, body);
       var nb = root.querySelector('#taskNew') || root.querySelector('#taskNew2');
       if (nb) nb.addEventListener('click', function () { taskFormOpen(root, null); });
       root.querySelectorAll('tr[data-task-id]').forEach(function (tr) {
