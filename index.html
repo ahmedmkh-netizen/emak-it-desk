@@ -10,7 +10,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v10.0';
+  var BUILD = 'v10.1';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   function check () {
@@ -160,10 +160,24 @@
 .nav-item{min-height:39px;border-radius:7px}
 .nav-item.active{background:var(--pd-tint-2);color:var(--pd-accent);font-weight:600}
 
+/* ---------- v10.1 priority chips, nav counts, ticket print ---------- */
+.pd-pri{display:inline-flex;align-items:center;height:26px;padding:0 10px;border-radius:999px;font-size:13px;font-weight:600;white-space:nowrap}
+.pd-pri-urgent{background:#FDECEE;color:#B42334}
+.pd-pri-high{background:#FFF4E5;color:#8A5300}
+.pd-pri-medium{background:#EAF1FF;color:#215DEA}
+.pd-pri-low{background:#EDF7F0;color:#2C7A4B}
+.nav-item .badge{margin-inline-start:auto;min-width:20px;height:20px;padding:0 6px;border-radius:999px;
+  background:var(--pd-tint-2);color:var(--pd-accent);font-size:12px;font-weight:600;display:inline-flex;align-items:center;justify-content:center}
+.nav-item.active .badge{background:#fff;color:var(--pd-accent)}
+body.print-ticket > *:not(.modal-backdrop):not(.modal){display:none !important}
+body.print-ticket .modal{position:static !important;max-height:none !important;box-shadow:none !important;border:0 !important}
+body.print-ticket .modal-footer .tk-actions,body.print-ticket .tk-note-add{display:none !important}
+
 /* ---------- v10.0 table rhythm ---------- */
 .table th,.table td{vertical-align:middle}
 .table tbody tr{height:64px}
 .table tbody td{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:0}
+.table tbody td:nth-child(2){max-width:18ch}
 .table tbody td .tk-desc{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.4;max-height:2.8em}
 .table td .mono.ltr{white-space:nowrap;vertical-align:middle}
 .table td .tk-longnum{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:inline-block;max-width:18ch}
@@ -4373,6 +4387,8 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
   function badge (route) {
     if (route === 'it-tickets') return '<span class="badge" id="badgeItTickets" hidden>0</span>';
     if (route === 'approvals') return '<span class="badge" id="badgeApprovals" hidden>0</span>';
+    if (route === 'accounts') return '<span class="badge" id="badgeAccounts" hidden>0</span>';
+    if (route === 'machines') return '<span class="badge" id="badgeMachines" hidden>0</span>';
     return '';
   }
 
@@ -4978,7 +4994,8 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       { key:'technician', label:t('it.technician'), width:'11%', text: r => r.assignedName || r.technicianName || t('it.unassigned'),
         render: r => escapeHtml(r.assignedName || r.technicianName || t('it.unassigned')) },
       { key:'priority', label:t('it.priority'), width:'10%', text: r => t('priority.' + EMAK.rules.priorityKey(r.priority)),
-        render: r => escapeHtml(t('priority.' + EMAK.rules.priorityKey(r.priority))) },
+        render: r => '<span class="pd-pri pd-pri-' + EMAK.rules.priorityKey(r.priority) + '">' +
+          escapeHtml(t('priority.' + EMAK.rules.priorityKey(r.priority))) + '</span>' },
       { key:'status', label:t('it.status'), width:'13%', text: r => window.emakReqStateAr(r),
         render: r => '<div style="display:flex;flex-direction:column;gap:5px;align-items:flex-start">' +
           '<span class="badge badge-' + escapeHtml(window.emakReqStateBadge(r)) + '">' +
@@ -5336,6 +5353,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
             ? '<button class="btn btn-primary" data-action="attachFormPhoto" data-id="' + escapeHtml(ticket.id) + '"><span class="tk-ic" aria-hidden="true">📎</span><span class="tk-lb">إرفاق الملف الموقّع</span></button>'
             : '') +
           '<button class="btn btn-secondary" data-action="toggleTicketFiles" data-id="' + escapeHtml(ticket.id) + '"><span class="tk-ic" aria-hidden="true">🗂</span><span class="tk-lb">الملفات المرفقة</span><span class="tk-badge" id="tkFilesBadge" hidden>0</span></button>' +
+          '<button class="btn btn-secondary" data-action="printTicketPdf" data-id="' + escapeHtml(ticket.id) + '"><span class="tk-ic" aria-hidden="true">🧾</span><span class="tk-lb">PDF</span></button>' +
           (Permissions.canUseIso()
             ? '<button class="btn btn-secondary" data-action="printItTicket" data-id="' + escapeHtml(ticket.id) + '"><span class="tk-ic" aria-hidden="true">🖨️</span><span class="tk-lb">' + escapeHtml('طباعة الفورم') + '</span></button>'
             : '') +
@@ -5418,6 +5436,15 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       { size: 'md' }
     );
     setTimeout(function () { loadTicketFiles(ticket.id); }, 120);
+  }
+
+  function printTicketPdf () {
+    document.body.classList.add('print-ticket');
+    setTimeout(function () {
+      try { window.print(); } finally {
+        setTimeout(function () { document.body.classList.remove('print-ticket'); }, 600);
+      }
+    }, 60);
   }
 
   function toggleTicketFiles (ticketId) {
@@ -6274,6 +6301,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
   EMAK.views.itIso = { render: renderIso };
 
   EMAK.itActions = {
+    printTicketPdf: printTicketPdf,
     openTicketFiles: openTicketFiles,
     openTicketDetails: openTicketDetails,
     saveTicketUpdate: saveTicketUpdate,
@@ -8531,6 +8559,15 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
         const requests = await EMAK.API.requests.list();
         setBadge('badgeRequests', requests.filter(r => ['approved', 'working'].indexOf(r.status) !== -1).length);
       }
+      /* v10.1 — a count beside every list a role can open */
+      if (Permissions.canManageAccounts && Permissions.canManageAccounts()) {
+        const accounts = await EMAK.API.accounts.list();
+        setBadge('badgeAccounts', accounts.length);
+      }
+      if (Permissions.canWorkOnTicket && Permissions.canWorkOnTicket()) {
+        const printers = await EMAK.API.printers.list();
+        setBadge('badgeMachines', printers.length);
+      }
       setBadge('badgeChat', await EMAK.itActions.unreadChats());
       await EMAK.Notifications.refreshBadge();
     } catch (error) { /* badges are decorative; never break the page */ }
@@ -8794,6 +8831,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
     saveMeterReading: el => EMAK.printerActions.saveMeter(el.getAttribute('data-id')),
     openVendorRequest: el => EMAK.suppliesActions.openVendorRequest(el.getAttribute('data-id')),
     openTicketFiles: el => EMAK.itActions.openTicketFiles(el.getAttribute('data-id')),
+    printTicketPdf: () => EMAK.itActions.printTicketPdf(),
     vendorSetStatus: el => EMAK.suppliesActions.vendorSetStatus(el.getAttribute('data-id'), el.getAttribute('data-status')),
     vendorAddNote: el => EMAK.suppliesActions.vendorAddNote(el.getAttribute('data-id')),
     filterPrinters: () => EMAK.views.printers.filter(),
