@@ -10,7 +10,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v11.29';
+  var BUILD = 'v11.30';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   function check () {
@@ -11382,6 +11382,11 @@ table tbody tr:last-child td{border-bottom:none!important}
 (function () {
   'use strict';
   if (!window.EMAK || !EMAK.views || !EMAK.views.home) return;
+
+  /* v11.30 - this block had no translator of its own, and the v11.29 edit called
+     t() here, which threw ReferenceError and took the whole home screen down.
+     One local helper, defined before anything uses it. */
+  var t = function (k) { try { return (window.EMAK && EMAK.i18n && EMAK.i18n.t) ? EMAK.i18n.t(k) : k; } catch (e) { return k; } };
 
   var SPRITE = '<svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true">' +
     '<symbol id="ic-devices" viewBox="0 0 24 24"><rect x="2.5" y="4" width="13" height="10" rx="1.5"/><path d="M2.5 17.5h13"/><rect x="17" y="8" width="4.5" height="12" rx="1"/></symbol>' +
