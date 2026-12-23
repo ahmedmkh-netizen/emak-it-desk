@@ -10,7 +10,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v10.7';
+  var BUILD = 'v10.8';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   function check () {
@@ -11019,6 +11019,7 @@ table tbody tr:last-child td{border-bottom:none!important}
   }
 
   var escHtml = (window.EMAK && EMAK.dom && EMAK.dom.escapeHtml) || function (v) { return String(v == null ? '' : v); };
+  var escapeHtml = escHtml; /* v10.8 — the hero/quick-service blocks below call escapeHtml; alias it in this scope */
   var original = EMAK.views.home.render;
   EMAK.views.home.render = async function (root) {
     /* the dashboard re-renders on every visit: drop the previous block first so
