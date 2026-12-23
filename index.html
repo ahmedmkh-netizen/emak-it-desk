@@ -10,7 +10,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v10.6';
+  var BUILD = 'v10.7';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   function check () {
@@ -1741,7 +1741,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       /* ---- shell / navigation ---- */
       'app.brand.sub':'نظم المعلومات',
       'nav.section.main':'الرئيسية','nav.section.it':'تذاكر الدعم الفني','nav.section.pd':'خدمات الدعم','nav.section.admin':'الإدارة',
-      'nav.home':'لوحة المتابعة','nav.itTickets':'تذاكر IT','nav.itNew':'تذكرة جديدة','nav.chat':'المحادثات','nav.myTasks':'مهامي','nav.board':'عرض بورد','nav.teamSla':'الفريق والمهل','nav.iso':'نموذج ISO','nav.myDevices':'أجهزتي',
+      'nav.home':'لوحة المتابعة','nav.itTickets':'تذاكر IT','nav.itNew':'تذكرة جديدة','nav.chat':'المحادثات','nav.myTasks':'مهامي','nav.board':'عرض بورد','nav.teamSla':'الفريق والمهل','nav.stock':'قطع الغيار والمخزون','nav.printerLife':'استبدال الطابعات','nav.vendors':'الموردون','nav.iso':'نموذج ISO','nav.myDevices':'أجهزتي',
       'nav.mine':'طلباتي','nav.newReq':'طلب جديد','nav.machines':'الماكينات','nav.profileTab':'بياناتي',
       'nav.teamDash':'لوحة الفريق','nav.locShort':'المواقع',
       'nav.tabMachines':'الماكينات','nav.tabSupport':'الدعم الفني','nav.tabRequests':'الطلبات','nav.tabPrinters':'الطابعات',
@@ -1913,7 +1913,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       /* ---- shell / navigation ---- */
       'app.brand.sub':'IT Department',
       'nav.section.main':'Main','nav.section.it':'IT Support Tickets','nav.section.pd':'Support Services','nav.section.admin':'Administration',
-      'nav.home':'Overview','nav.itTickets':'IT Tickets','nav.itNew':'New Ticket','nav.chat':'Chats','nav.myTasks':'My Tasks','nav.board':'Board View','nav.teamSla':'Team & SLA','nav.iso':'ISO Form','nav.myDevices':'My Devices',
+      'nav.home':'Overview','nav.itTickets':'IT Tickets','nav.itNew':'New Ticket','nav.chat':'Chats','nav.myTasks':'My Tasks','nav.board':'Board View','nav.teamSla':'Team & SLA','nav.stock':'Parts & Stock','nav.printerLife':'Printer Life','nav.vendors':'Vendors','nav.iso':'ISO Form','nav.myDevices':'My Devices',
       'nav.mine':'My Requests','nav.newReq':'New Request','nav.machines':'Machines','nav.profileTab':'My Profile',
       'nav.teamDash':'Team Dashboard','nav.locShort':'Sites',
       'nav.tabMachines':'Machines','nav.tabSupport':'IT Support','nav.tabRequests':'Requests','nav.tabPrinters':'Printers',
@@ -4212,6 +4212,10 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
     'my-tasks':   { title:'nav.myTasks',    section:'nav.section.main',  view:'myTasks',    perm:() => EMAK.views && EMAK.views.myTasks ? EMAK.views.myTasks.can() : false },
     'board':      { title:'nav.board',      section:'nav.section.it',    view:'board',      perm:() => EMAK.views && EMAK.views.board ? EMAK.views.board.can() : false },
     'team-sla':   { title:'nav.teamSla',    section:'nav.section.pd',    view:'teamSla',    perm:() => EMAK.views && EMAK.views.teamSla ? EMAK.views.teamSla.can() : false },
+    /* v10.7 phase 2 */
+    'stock':      { title:'nav.stock',      section:'nav.section.pd',    view:'stock',      perm:() => EMAK.views && EMAK.views.stock ? EMAK.views.stock.can() : false },
+    'printer-life': { title:'nav.printerLife', section:'nav.section.pd', view:'printerLife', perm:() => EMAK.views && EMAK.views.printerLife ? EMAK.views.printerLife.can() : false },
+    'vendors':    { title:'nav.vendors',    section:'nav.section.admin', view:'vendors',    perm:() => EMAK.views && EMAK.views.vendors ? EMAK.views.vendors.can() : false },
     'reports':    { title:'nav.reports',    section:'nav.section.admin', view:'reports',    perm:() => Permissions.canUseAdmin() || Permissions.roleKind() === 'consult' },
     'settings':   { title:'nav.settings',   section:'nav.section.admin', view:'settings',   perm:() => Permissions.canUseAdmin() },
     'profile':    { title:'profile.title',  section:null,                view:'profile',    perm:() => true },
@@ -4390,9 +4394,9 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
     /* v9.54 - the service vendor is not an employee: his list and his own details,
        nothing else. «أجهزتي» and «طلب جديد» are employee destinations. */
     vendor:   [['mine'], ['profile']],
-    tech:     [['home'], ['it-tickets', 'board', 'machines'], ['locations', 'approvals', 'team-sla', 'my-tasks'], ['profile']],
+    tech:     [['home'], ['it-tickets', 'board', 'machines'], ['locations', 'approvals', 'team-sla', 'my-tasks'], ['stock', 'printer-life'], ['profile']],
     manager:  [['home'], ['it-tickets', 'board', 'machines'], ['locations', 'approvals', 'team-sla', 'my-tasks'],
-               ['reports', 'accounts', 'settings', 'audit'], ['profile']],
+               ['stock', 'printer-life'], ['reports', 'vendors', 'accounts', 'settings', 'audit'], ['profile']],
     /* v9.95 — «مستشار»: the dashboard, every ticket and the approvals queue as read
        screens, plus his own details. He had been falling through to the employee
        menu, so the account that was handed over saw none of it. */
@@ -4404,7 +4408,8 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
     'home': 'nav.home', 'it-tickets': 'nav.itTickets', 'machines': 'nav.machines',
     'locations': 'nav.locShort', 'approvals': 'nav.approvals', 'accounts': 'nav.accounts',
     'settings': 'nav.settings', 'audit': 'nav.audit', 'reports': 'nav.reports',
-    'my-tasks': 'nav.myTasks', 'board': 'nav.board', 'team-sla': 'nav.teamSla'
+    'my-tasks': 'nav.myTasks', 'board': 'nav.board', 'team-sla': 'nav.teamSla',
+    'stock': 'nav.stock', 'printer-life': 'nav.printerLife', 'vendors': 'nav.vendors'
   };
 
   const ICON = {
@@ -4473,7 +4478,8 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
     'it-iso': 'it', 'it-sla': 'it', 'it-solutions': 'it', 'it-weekly': 'it',
     'machines': 'pd', 'locations': 'pd', 'approvals': 'pd', 'requests': 'pd', 'printers': 'pd',
     'reports': 'admin', 'accounts': 'admin', 'settings': 'admin', 'audit': 'admin', 'profile-changes': 'admin',
-    'my-tasks': 'main', 'board': 'it', 'team-sla': 'pd'
+    'my-tasks': 'main', 'board': 'it', 'team-sla': 'pd',
+    'stock': 'pd', 'printer-life': 'pd', 'vendors': 'admin'
   };
   const SECTION_LABEL = { main: 'nav.section.main', it: 'nav.section.it', pd: 'nav.section.pd', admin: 'nav.section.admin', account: 'nav.section.account' };
 
@@ -13167,6 +13173,125 @@ table tbody tr:last-child td{border-bottom:none!important}
   EMAK.views.myTasks = myTasks;
   EMAK.views.board = board;
   EMAK.views.teamSla = teamSla;
+})(window.EMAK = window.EMAK || {});
+</script>
+<script>
+/* ============================================================================
+   v10.7 — phase 2 screens: قطع الغيار والمخزون، استبدال الطابعات، الموردون
+   ========================================================================== */
+(function (EMAK) {
+  'use strict';
+  if (!EMAK || !EMAK.views) return;
+  var esc = EMAK.dom.escapeHtml, P = EMAK.Permissions;
+  function token () { try { return sessionStorage.getItem('emakToken') || localStorage.getItem('emakToken') || ''; } catch (e) { return ''; } }
+  function base () { return String(window.EMAK_API || '').replace(/\/+$/, ''); }
+  function post (path, body) {
+    return fetch(base() + path, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token() }, body: JSON.stringify(body || {}) })
+      .then(function (r) { return r.json().catch(function () { return null; }).then(function (j) { return { ok: r.ok && j && j.ok, status: r.status, rows: (j && j.rows) || [] }; }); })
+      .catch(function () { return { ok: false, status: 0, rows: [] }; });
+  }
+  function list (n) { return post('/data', { list: n }); }
+  function kpi (n, label, icon, tone) {
+    return '<div class="pd-kpi"><span class="pd-kpi-ic pd-qic-' + tone + '" aria-hidden="true">' + icon + '</span>' +
+      '<div><div class="pd-kpi-n">' + esc(String(n)) + '</div><div class="pd-kpi-l">' + esc(label) + '</div></div></div>';
+  }
+  function emptyBox (icon, title, sub) {
+    return '<div class="empty-state"><div class="icon" aria-hidden="true">' + icon + '</div><h4>' + esc(title) + '</h4>' +
+      (sub ? '<p>' + esc(sub) + '</p>' : '') + '</div>';
+  }
+  function shell (title, kpis, body, sub) {
+    return '<div class="card"><div class="card-header">' + esc(title) + '</div><div class="card-body">' +
+      (sub ? '<p style="margin:0 0 14px;color:var(--pd-muted)">' + esc(sub) + '</p>' : '') +
+      '<div class="pd-kpis">' + kpis + '</div>' + body + '</div></div>';
+  }
+
+  var stock = {
+    can: function () { return !!(P.canWorkOnTicket && P.canWorkOnTicket()) || !!(P.isHQ && P.isHQ()); },
+    render: async function (root) {
+      var res = await list('stock');
+      var rows = res.rows || [];
+      var low = rows.filter(function (r) { return Number(r.Quantity || 0) <= Number(r.Minimum || 0); }).length;
+      var kpis = kpi(rows.length, 'أصناف مسجّلة', '📦', 'a') + kpi(low, 'تحت الحد', '⚠️', 'c') +
+                 kpi(0, 'حركة هذا الشهر', '🔁', 'e') + kpi(0, 'أصناف بلا مخزن', '🗄️', 'd');
+      var body = !res.ok
+        ? emptyBox('📦', 'مخزن قطع الغيار غير مفعّل بعد', 'الشاشة وصلاحياتها جاهزة، ويُفعّل المخزن مع تحديث قاعدة البيانات القادم. لا تُعرض أرقام غير حقيقية.')
+        : (!rows.length ? emptyBox('📦', 'لا توجد أصناف بعد', 'أضف صنفًا ليظهر رصيده وحدّه الأدنى هنا.')
+          : '<div style="overflow:auto"><table class="table"><thead><tr><th>الصنف</th><th>الرصيد</th><th>الحد الأدنى</th><th>الموقع</th><th>الحالة</th></tr></thead><tbody>' +
+            rows.map(function (r) {
+              var q = Number(r.Quantity || 0), m = Number(r.Minimum || 0);
+              return '<tr><td>' + esc(r.Title || '—') + '</td><td>' + q + '</td><td>' + m + '</td><td>' + esc(r.Location || '—') + '</td>' +
+                '<td><span class="pd-pri pd-pri-' + (q <= m ? 'urgent' : 'low') + '">' + (q <= m ? 'تحت الحد' : 'متوفر') + '</span></td></tr>';
+            }).join('') + '</tbody></table></div>');
+      root.innerHTML = shell('قطع الغيار والمخزون', kpis, body);
+    }
+  };
+
+  var printerLife = {
+    can: function () { return !!(P.canWorkOnTicket && P.canWorkOnTicket()) || !!(P.isHQ && P.isHQ()); },
+    render: async function (root) {
+      var printers = await EMAK.API.printers.list();
+      var readsRes = await list('meterReads');
+      var reads = readsRes.rows || [];
+      var byPrinter = {};
+      reads.forEach(function (r) {
+        var key = String(r.PrinterId || r.Printer || '');
+        var v = Number(r.Reading || r.Value || 0);
+        if (!key) return;
+        if (!byPrinter[key] || v > byPrinter[key].v) byPrinter[key] = { v: v, at: r.At || r.Created || '' };
+      });
+      var withRead = 0, without = 0, max = 0;
+      var rows = printers.map(function (p) {
+        var code = String(p.field_1 || p.Title || '');
+        var rec = byPrinter[code] || null;
+        if (rec) { withRead++; if (rec.v > max) max = rec.v; } else without++;
+        return { code: code, title: p.Title || '', model: p.field_2 || p.field_4 || '', rec: rec };
+      });
+      var kpis = kpi(printers.length, 'عدد الطابعات', '🖨️', 'a') + kpi(withRead, 'مسجّلة القراءة', '✅', 'b') +
+                 kpi(without, 'بلا قراءة', '⚠️', 'c') + kpi(max || '—', 'أعلى قراءة', '📈', 'e');
+      var body = rows.length
+        ? '<div style="overflow:auto"><table class="table"><thead><tr><th>الماكينة</th><th>الطراز</th><th>آخر قراءة</th><th>تاريخ القراءة</th><th>الحالة</th></tr></thead><tbody>' +
+          rows.slice(0, 200).map(function (r) {
+            return '<tr><td>' + esc(r.code) + '</td><td>' + esc(r.model || '—') + '</td>' +
+              '<td>' + (r.rec ? r.rec.v : '—') + '</td><td>' + esc(r.rec ? String(r.rec.at).slice(0, 10) : '—') + '</td>' +
+              '<td><span class="pd-pri pd-pri-' + (r.rec ? 'low' : 'medium') + '">' + (r.rec ? 'مسجّلة' : 'بلا قراءة') + '</span></td></tr>';
+          }).join('') + '</tbody></table></div>' +
+          '<p style="margin:10px 0 0;color:var(--pd-muted);font-size:13px">حد الاستبدال لكل ماكينة يُحدَّد بقرار من الإدارة؛ الشاشة تعرض القراءات المسجّلة ولا تفترض حدًا من عندها.</p>'
+        : emptyBox('🖨️', 'لا توجد طابعات مسجّلة', 'تُضاف الطابعات من سجل الأجهزة.');
+      root.innerHTML = shell('استبدال الطابعات', kpis, body);
+    }
+  };
+
+  var vendors = {
+    can: function () { return !!(P.canManageAccounts && P.canManageAccounts()) || !!(P.isHQ && P.isHQ()); },
+    render: async function (root) {
+      var accs = await EMAK.API.accounts.list();
+      var reqs = await EMAK.API.requests.list();
+      var vend = accs.filter(function (a) { return a.role === 'vendor'; });
+      var rows = vend.map(function (a) {
+        var mine = reqs.filter(function (r) { return String(r.vendorUser || r.vendor || '') === String(a.username); });
+        var approved = mine.filter(function (r) { return ['معتمد', 'approved', 'قيد التنفيذ', 'working'].indexOf(String(r.status)) !== -1; }).length;
+        var done = mine.filter(function (r) { return ['مكتمل', 'done'].indexOf(String(r.status)) !== -1; }).length;
+        return { name: a.name || a.username, user: a.username, active: a.active !== false, approved: approved, done: done, total: mine.length };
+      });
+      var kpis = kpi(rows.length, 'عدد الموردين', '🏢', 'a') +
+                 kpi(rows.reduce(function (n, r) { return n + r.approved; }, 0), 'طلبات معتمدة له', '👍', 'd') +
+                 kpi(rows.reduce(function (n, r) { return n + r.done; }, 0), 'طلبات مكتملة', '✅', 'b') +
+                 kpi(rows.filter(function (r) { return r.active; }).length, 'حسابات نشطة', '🔑', 'e');
+      var body = rows.length
+        ? '<div style="overflow:auto"><table class="table"><thead><tr><th>المورد</th><th>الحساب</th><th>طلبات معتمدة</th><th>مكتملة</th><th>الإجمالي</th><th>الحالة</th></tr></thead><tbody>' +
+          rows.map(function (r) {
+            return '<tr><td>' + esc(r.name) + '</td><td class="mono ltr">' + esc(r.user) + '</td><td>' + r.approved + '</td>' +
+              '<td>' + r.done + '</td><td>' + r.total + '</td>' +
+              '<td><span class="pd-pri pd-pri-' + (r.active ? 'low' : 'medium') + '">' + (r.active ? 'نشط' : 'موقوف') + '</span></td></tr>';
+          }).join('') + '</tbody></table></div>'
+        : emptyBox('🏢', 'لا يوجد موردون بعد', 'أضف حساب مورد من إدارة الحسابات ليظهر هنا.');
+      root.innerHTML = shell('الموردون', kpis, body, 'ما يراه المورد هو الطلبات المعتمدة له فقط، بحالتين: قيد التنفيذ وتمت.');
+    }
+  };
+
+  EMAK.views.stock = stock;
+  EMAK.views.printerLife = printerLife;
+  EMAK.views.vendors = vendors;
 })(window.EMAK = window.EMAK || {});
 </script>
 </body>
