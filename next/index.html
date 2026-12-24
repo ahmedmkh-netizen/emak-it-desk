@@ -10,7 +10,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v11.91';
+  var BUILD = 'v11.92';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   function check () {
@@ -2126,7 +2126,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       'common.prev':'السابق','common.next':'التالي','common.optional':'اختياري',
 
       /* ---- status / priority / types ---- */
-      'status.pending':'بانتظار الاعتماد','status.approved':'معتمد','status.rejected':'مرفوض','status.working':'قيد التنفيذ','status.done':'مكتمل',
+      'status.pending':'بانتظار الاعتماد','ap.needAssign':'لا يمكن الاعتماد قبل إسناد التذكرة إلى موظف دعم فني','status.approved':'معتمد','status.rejected':'مرفوض','status.working':'قيد التنفيذ','status.done':'مكتمل',
       'status.new':'جديد','status.inprogress':'قيد التنفيذ','status.completed':'مكتمل','status.clarify':'تحت التوضيح',
       'priority.low':'منخفض','priority.medium':'متوسط','priority.high':'عاجل',
       'req.type.toner':'أحبار','req.type.computer':'حاسب مكتبي "ديسك توب"','req.type.laptop':'حاسب محمول "لابتوب"','req.type.printer':'طابعة','req.type.network':'شبكة / إنترنت','req.type.email':'بريد إلكتروني','req.type.software':'برمجيات','req.type.other':'أخرى','req.type.parts':'قطع غيار','req.type.maintenance':'بلاغ صيانة',
@@ -2412,7 +2412,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       'common.prev':'Previous','common.next':'Next','common.optional':'Optional',
 
       /* ---- status / priority / types ---- */
-      'status.pending':'Pending Approval','status.approved':'Approved','status.rejected':'Rejected','status.working':'In Progress','status.done':'Completed',
+      'status.pending':'Pending Approval','ap.needAssign':'Assign the ticket to a technician before approving it','status.approved':'Approved','status.rejected':'Rejected','status.working':'In Progress','status.done':'Completed',
       'status.new':'New','status.inprogress':'In Progress','status.completed':'Completed','status.clarify':'Needs Clarification',
       'priority.low':'Low','priority.medium':'Medium','priority.high':'Urgent',
       'req.type.toner':'Toner','req.type.computer':'Computer','req.type.laptop':'Laptop','req.type.printer':'Printer','req.type.network':'Network / Internet','req.type.email':'Email','req.type.software':'Software','req.type.other':'Other','req.type.parts':'Spare Parts','req.type.maintenance':'Maintenance',
@@ -7346,6 +7346,11 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
     const requests = await EMAK.API.requests.list();
     const request = requests.find(r => r.id === id);
     if (!request) return;
+    /* v11.92 - no approval before assignment: a ticket nobody owns cannot be signed off */
+    if (!(request.assignedTo || request.assignedName || request.technicianName)) {
+      if (EMAK.Toast && EMAK.Toast.error) EMAK.Toast.error(t('ap.needAssign'));
+      return;
+    }
     await EMAK.Notifications.create({
       userId: request.createdBy, title: t('notif.reqApproved'), message: request.code || request.id
     });
@@ -7949,14 +7954,17 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
         render: r => '<span class="ap-reason">' + escapeHtml(r.description || '—') + '</span>' },
       { key:'createdAt', label:'تاريخ الطلب', text: r => r.createdAt, render: r => escapeHtml(fmtDateShort(r.createdAt)) },
       { key:'actions', label:'القرار', sortable:false, exportable:false,
-        render: r => '<div class="ap-actions">' +
-          '<button class="ap-btn ap-btn-ok" data-action="approveRequest" data-id="' + escapeHtml(r.id) + '">' +
+        render: r => {
+          var assigned = !!(r.assignedTo || r.assignedName || r.technicianName);
+          return '<div class="ap-actions">' +
+          '<button class="ap-btn ap-btn-ok"' + (assigned ? '' : ' disabled aria-disabled="true" title="' + escapeHtml(t('ap.needAssign')) + '"') +
+            ' data-action="approveRequest" data-id="' + escapeHtml(r.id) + '">' +
             escapeHtml(t('req.approve')) + '</button>' +
           '<button class="ap-btn ap-btn-no" data-action="rejectRequest" data-id="' + escapeHtml(r.id) + '">' +
             escapeHtml(t('req.reject')) + '</button>' +
           '<button class="ap-btn ap-btn-open" data-action="openRequestDetails" data-id="' + escapeHtml(r.id) + '">' +
             escapeHtml(t('a11y.open')) + '</button>' +
-        '</div>' }
+        '</div>'; }
     ];
 
     const table = EMAK.DataTable.create({
