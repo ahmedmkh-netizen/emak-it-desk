@@ -10,7 +10,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v11.67';
+  var BUILD = 'v11.68';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   function check () {
@@ -5191,7 +5191,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
     }
     try { localStorage.setItem(CONTACT_KEY, 'done'); } catch (e) {}
     EMAK.Modal.close();
-    EMAK.Toast.success('تم إرسال طلب التعديل للاعتماد');
+    EMAK.Toast.success('تم الإرسال للإدارة للمراجعة والاعتماد');
   }
 
   async function showContactCapture (force) {
@@ -12803,19 +12803,16 @@ table tbody tr:last-child td{border-bottom:none!important}
     var who = String(me.employeeId || me.username || '');
     try {
       if (approve) {
-        var accs = await EMAK.API.accounts.list();
-        var acc = accs.filter(function (a) { return String(a.employeeId) === String(row.EmployeeId); })[0];
-        if (!acc || !acc.id) throw new Error('account_not_found');
-        var field = String(row.Field || 'Email');
-        var payload = {};
-        payload[field === 'Mobile' ? 'Mobile' : 'Email'] = String(row.NewValue || '');
-        await window.emakApiWrite('accounts', 'update', String(acc.id), payload);
+        /* 24 Dec — the server writes the field and marks the request approved in one
+           step, so a request can never read «معتمدة» without its field written. */
+        await window.emakApiWrite('profileChanges', 'approve', String(id), {});
+      } else {
+        await window.emakApiWrite('profileChanges', 'update', String(id), {
+          Status: 'rejected',
+          ReviewedBy: who,
+          ReviewedAt: new Date().toISOString()
+        });
       }
-      await window.emakApiWrite('profileChanges', 'update', String(id), {
-        Status: approve ? 'approved' : 'rejected',
-        ReviewedBy: who,
-        ReviewedAt: new Date().toISOString()
-      });
       EMAK.Toast.success(approve ? 'تم اعتماد التعديل' : 'تم رفض الطلب');
       EMAK.Router.handle();
     } catch (e) {
