@@ -10,7 +10,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v11.63';
+  var BUILD = 'v11.64';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   function check () {
@@ -9611,7 +9611,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       var tk = (d.ticker || []).map(function (x) { return x.type + ' — ' + x.status; }).join('   •   ');
       document.getElementById('wallTick').textContent = tk || 'لا توجد طلبات مكتملة اليوم';
       var n = document.getElementById('wallNote');
-      if (n) n.textContent = 'آخر تحديث ' + two(new Date().getHours()) + ':' + two(new Date().getMinutes()) + ' — بدون أسماء';
+      if (n) n.textContent = 'آخر تحديث ' + two(new Date().getHours()) + ':' + two(new Date().getMinutes());
     }
     async function refresh () {
       try {
