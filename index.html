@@ -10,7 +10,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v11.50';
+  var BUILD = 'v11.51';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   function check () {
@@ -1756,11 +1756,11 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       'nav.section.main':'مساحة العمل','nav.section.it':'تذاكر الدعم الفني','nav.section.pd':'خدمات الدعم','nav.section.team':'أدوات الفريق','nav.section.admin':'الإدارة',
       'nav.home':'لوحة المتابعة','nav.itTickets':'تذاكر IT','nav.itNew':'تذكرة جديدة','nav.chat':'المحادثات','nav.myTasks':'مهامي','nav.sla':'تقرير SLA الشهري','nav.weekly':'التقرير الأسبوعي','nav.solutions':'قاعدة الحلول','nav.board':'عرض بورد','nav.teamSla':'الفريق والمهل','nav.stock':'قطع الغيار والمخزون','nav.printerLife':'استبدال الطابعات','nav.vendors':'الموردون','nav.alerts':'التنبيهات','nav.projects':'المشاريع','nav.assetAudit':'مراجعة حصر الأصول','nav.display':'شاشة العرض','nav.iso':'نموذج ISO','nav.myDevices':'أجهزتي',
       'nav.mine':'طلباتي','nav.newReq':'تذكرة جديدة','nav.machines':'الماكينات','nav.profileTab':'بياناتي',
-      'nav.teamDash':'لوحة الفريق','nav.locShort':'المواقع',
+      'nav.teamDash':'لوحة الفريق','nav.locShort':'الإدارات',
       'nav.tabMachines':'الماكينات','nav.tabSupport':'الدعم الفني','nav.tabRequests':'الطلبات','nav.tabPrinters':'الطابعات',
       'nav.tabReadings':'قراءات العدادات','nav.tabPrintShort':'طباعة','nav.tabSupportShort':'دعم','nav.tabPrintFull':'ماكينات التصوير والطابعات','nav.tabSupportFull':'طلب دعم فني',
       'nav.section.account':'الحساب','nav.section.supplies':'طلبات ماكينات التصوير والطابعات','nav.supplies':'سجل طلبات الماكينات','nav.suppliesNew':'طلب ماكينات جديد','nav.profileChanges':'طلبات تعديل البيانات','msg.denied':'غير مصرّح','msg.deniedBody':'هذه الشاشة غير متاحة لحسابك. يُرجى التواصل مع إدارة تقنية المعلومات للحصول على الصلاحية.',
-      'nav.requests':'سجل طلبات الطباعة','nav.printers':'سجل الأجهزة','nav.locations':'المواقع والإدارات','nav.approvals':'اعتماد التذاكر','nav.assignment':'إسناد التذاكر','assign.title':'إسناد التذاكر','assign.unassigned':'تذاكر غير مسندة','assign.workload':'حمل الفنيين','assign.openTickets':'تذكرة مفتوحة','assign.assign':'تعيين','it.employee':'الموظف','it.type':'النوع',
+      'nav.requests':'سجل طلبات الطباعة','nav.printers':'سجل الأجهزة','nav.locations':'الإدارات / المشاريع','nav.approvals':'اعتماد التذاكر','nav.assignment':'إسناد التذاكر','assign.title':'إسناد التذاكر','assign.unassigned':'تذاكر غير مسندة','assign.workload':'حمل الفنيين','assign.openTickets':'تذكرة مفتوحة','assign.assign':'تعيين','it.employee':'الموظف','it.type':'النوع',
       'nav.accounts':'إدارة الحسابات','nav.audit':'سجل التدقيق','nav.settings':'الإعدادات','nav.reports':'التقارير',
       'nav.homeShort':'الرئيسية','nav.requestsShort':'طلبات الطباعة','nav.printersShort':'الأجهزة','nav.itShort':'تذاكر','nav.more':'المزيد',
       'nav.logout':'تسجيل الخروج',
@@ -1899,7 +1899,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       'home.newReq':'تذكرة جديدة','home.printersBtn':'سجل الأجهزة',
       'home.recentRequests':'آخر 5 طلبات طباعة','home.recentTickets':'آخر 5 تذاكر','home.activity':'آخر الأنشطة',
       'home.chart.title':'توزيع التذاكر حسب النوع',
-      'stat.printers':'الأجهزة','stat.locations':'المواقع','stat.pending':'بانتظار الاعتماد','stat.working':'قيد التنفيذ',
+      'stat.printers':'الأجهزة','stat.locations':'الإدارات','stat.pending':'بانتظار الاعتماد','stat.working':'قيد التنفيذ',
       'stat.done':'مكتمل','stat.itTickets':'تذاكر IT',
       'dash.scope':'النطاق','dash.scope.all':'كل النطاق','dash.scope.mine':'موقعي فقط',
 
@@ -2057,11 +2057,11 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       'nav.section.main':'Workspace','nav.section.it':'IT Support Tickets','nav.section.pd':'Support Services','nav.section.team':'Team tools','nav.section.admin':'Administration',
       'nav.home':'Overview','nav.itTickets':'IT Tickets','nav.itNew':'New Ticket','nav.chat':'Chats','nav.myTasks':'My Tasks','nav.sla':'Monthly SLA report','nav.weekly':'Weekly report','nav.solutions':'Solutions base','nav.board':'Board View','nav.teamSla':'Team & SLA','nav.stock':'Parts & Stock','nav.printerLife':'Printer Life','nav.vendors':'Vendors','nav.alerts':'Alerts','nav.projects':'Projects','nav.assetAudit':'Asset Audit','nav.display':'Display Board','nav.iso':'ISO Form','nav.myDevices':'My Devices','nav.section.account':'Account','it.today':"Today's tickets",'role.opt.consult':'Consultant',
       'nav.mine':'My Requests','nav.newReq':'New Request','nav.machines':'Machines','nav.profileTab':'My Profile',
-      'nav.teamDash':'Team Dashboard','nav.locShort':'Sites',
+      'nav.teamDash':'Team Dashboard','nav.locShort':'Departments',
       'nav.tabMachines':'Machines','nav.tabSupport':'IT Support','nav.tabRequests':'Requests','nav.tabPrinters':'Printers',
       'nav.tabReadings':'Meter Readings','nav.tabPrintShort':'Printing','nav.tabSupportShort':'Support','nav.tabPrintFull':'Printers and copiers','nav.tabSupportFull':'IT support request',
       'nav.section.supplies':'Copier & Printer Requests','nav.supplies':'Machine requests','nav.suppliesNew':'New machine request','nav.profileChanges':'Profile change requests','msg.denied':'Not allowed','msg.deniedBody':'This screen is not available for your account. Contact IT if you need access.',
-      'nav.requests':'Requests','nav.printers':'Asset Register','nav.locations':'Sites & Departments','nav.approvals':'Approvals','nav.assignment':'Assign tickets','assign.title':'Assign tickets','assign.unassigned':'Unassigned tickets','assign.workload':'Technician workload','assign.openTickets':'open tickets','assign.assign':'Assign','it.employee':'Employee','it.type':'Type',
+      'nav.requests':'Requests','nav.printers':'Asset Register','nav.locations':'Departments / Projects','nav.approvals':'Approvals','nav.assignment':'Assign tickets','assign.title':'Assign tickets','assign.unassigned':'Unassigned tickets','assign.workload':'Technician workload','assign.openTickets':'open tickets','assign.assign':'Assign','it.employee':'Employee','it.type':'Type',
       'nav.accounts':'User Accounts','nav.audit':'Audit Trail','nav.settings':'Settings','nav.reports':'Reports',
       'nav.homeShort':'Home','nav.requestsShort':'Requests','nav.printersShort':'Assets','nav.itShort':'Tickets','nav.more':'More',
       'nav.logout':'Sign out',
@@ -2183,7 +2183,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       'home.newReq':'New Request','home.printersBtn':'Asset Register',
       'home.recentRequests':'Latest 5 Requests','home.recentTickets':'Latest 5 Tickets','home.activity':'Recent Activity',
       'home.chart.title':'Requests by Type',
-      'stat.printers':'Devices','stat.locations':'Locations','stat.pending':'Pending Approval','stat.working':'In Progress',
+      'stat.printers':'Devices','stat.locations':'Departments','stat.pending':'Pending Approval','stat.working':'In Progress',
       'stat.done':'Completed','stat.itTickets':'IT Tickets',
       'dash.scope':'Scope','dash.scope.all':'All scope','dash.scope.mine':'My location',
 
@@ -7468,7 +7468,12 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
     root.innerHTML =
       (window.emakDimTabs ? window.emakDimTabs('locations') : '') +
       '<div class="card"><div class="card-header">📍 ' + escapeHtml(t('nav.locations')) + '</div>' +
-        '<div class="card-body"><div id="locationsTable"></div></div></div>';
+        '<div class="card-body">' +
+          '<div class="filters"><div class="search-box"><span class="icon" aria-hidden="true">🔍</span>' +
+            '<input class="form-control" id="locSearch" type="search" placeholder="' + escapeHtml(t('common.search')) + '" ' +
+              'aria-label="' + escapeHtml(t('common.search')) + '" data-action="filterLocations" data-on="input">' +
+          '</div></div>' +
+          '<div id="locationsTable"></div></div></div>';
 
     /* The register stores each machine's project as its NAME, while a location row
        is keyed by CODE — comparing the two directly is why every count read 0. */
@@ -7503,11 +7508,24 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       empty: { icon: '📍', text: t('common.noData') }
     });
     table.mount(qs('#locationsTable'));
+    /* the same search the registers already use: name and the identifier the
+       list shows, filtered as he types */
+    EMAK.views.locations.table = table;
+    EMAK.views.locations.all = visible;
+  }
+
+  function filterLocations () {
+    const view = EMAK.views.locations;
+    if (!view || !view.table) return;
+    const box = qs('#locSearch');
+    const query = box ? String(box.value || '') : '';
+    const rows = EMAK.rules.searchRows(view.all || [], query, ['id', 'name', 'type', 'dept']);
+    view.table.setRows(rows);
   }
 
   EMAK.views = EMAK.views || {};
   EMAK.views.printers = Object.assign(EMAK.views.printers || {}, { render: renderPrinters, filter: filterPrinters });
-  EMAK.views.locations = { render: renderLocations };
+  EMAK.views.locations = { render: renderLocations, filter: filterLocations };
 
   EMAK.printerActions = {
     openCard: openPrinterCard,
@@ -8071,7 +8089,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
             '<h3 style="margin:0 0 6px;color:#8E1B12;font-size:1rem">⚠️ ' + escapeHtml(lang === 'ar' ? 'منطقة خطر' : 'Danger zone') + '</h3>' +
             '<p style="margin:0 0 12px;font-size:.88rem;line-height:1.9;color:#7A1F16">' +
               escapeHtml(lang === 'ar'
-                ? 'تعيد «إعادة تعيين بيانات IT Desk» تعيين النسخة المحفوظة على المتصفح من الطابعات والمواقع والطلبات المحلية، ثم تُعاد تحميلها. لا تحذف أي تذاكر أو حسابات أو قراءات عدادات.'
+                ? 'تعيد «إعادة تعيين بيانات IT Desk» تعيين النسخة المحفوظة على المتصفح من الطابعات والإدارات والطلبات المحلية، ثم تُعاد تحميلها. لا تحذف أي تذاكر أو حسابات أو قراءات عدادات.'
                 : 'This clears the browser copy of the printers, sites and local requests, and the portal reloads them from the server. It deletes no tickets, accounts or meter readings on the server.') +
             '</p>' +
             '<button class="btn btn-danger" data-action="resetPdSeed">🔄 ' + escapeHtml(t('settings.reset')) + '</button>' +
@@ -9273,6 +9291,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
     vendorSetStatus: el => EMAK.suppliesActions.vendorSetStatus(el.getAttribute('data-id'), el.getAttribute('data-status')),
     vendorAddNote: el => EMAK.suppliesActions.vendorAddNote(el.getAttribute('data-id')),
     filterPrinters: () => EMAK.views.printers.filter(),
+    filterLocations: () => EMAK.views.locations.filter(),
 
     /* admin */
     openAccountModal: el => EMAK.adminActions.openAccountModal(el.getAttribute('data-id')),
@@ -9884,7 +9903,7 @@ table tbody tr:last-child td{border-bottom:none!important}
         return graphGet('/sites/' + SITE + '/lists/EMAK_Locations/items?$expand=fields($select=Title)&$top=200');
       })
       .then(function (loc) {
-        rows.push(row('المواقع (EMAK_Locations)', loc, 25));
+        rows.push(row('الإدارات / المشاريع (EMAK_Locations)', loc, 25));
         return graphGet('/sites/' + SITE + '/lists/EMAK_Printers/items?$expand=fields($select=Title)&$top=400');
       })
       .then(function (pr) {
@@ -10188,7 +10207,7 @@ table tbody tr:last-child td{border-bottom:none!important}
     bar.setAttribute('role', 'alert');
     bar.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:9999;background:#b3261e;color:#fff;' +
       'padding:10px 16px;display:flex;gap:12px;align-items:center;justify-content:center;font-weight:700;font-size:14px';
-    var LIST_AR = { accounts: 'الموظفين', printers: 'الطابعات', locations: 'المواقع', requests: 'الطلبات',
+    var LIST_AR = { accounts: 'الموظفين', printers: 'الطابعات', locations: 'الإدارات / المشاريع', requests: 'الطلبات',
       assets: 'الأصول', comments: 'التعليقات', meterReads: 'قراءات العدادات', profileChanges: 'طلبات تعديل البيانات' };
     var what = (e && e.list) ? ('بيانات «' + (LIST_AR[e.list] || e.list) + '»') : 'البيانات';
     /* v9.78 - no raw code on screen; it belongs in the console */
@@ -14901,7 +14920,7 @@ table tbody tr:last-child td{border-bottom:none!important}
     { key: 'pd_printers',    label: 'الطابعات',           list: 'printers',
       sig: function (r) { return [r.id, r.code, r.Title].filter(Boolean).join('|'); },
       match: function (loc, srv) { return sameText(loc.code || loc.Title, srv.field_1 || srv.Title); } },
-    { key: 'pd_locations',   label: 'المواقع',            list: 'locations',
+    { key: 'pd_locations',   label: 'الإدارات / المشاريع', list: 'locations',
       sig: function (r) { return [r.id, r.name, r.Title].filter(Boolean).join('|'); },
       match: function (loc, srv) { return sameText(loc.name || loc.Title, srv.Title || srv.field_1); } },
     { key: 'emak_chats',     label: 'المحادثات',          list: null,
