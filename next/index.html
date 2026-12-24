@@ -10,7 +10,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v11.90';
+  var BUILD = 'v11.91';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   function check () {
@@ -15470,6 +15470,20 @@ html[dir="ltr"] .btn-lg{padding:0 9px 0 22px}
 .ap-btn-open:hover{background:#F6F8FC;border-color:var(--pd-accent);color:var(--pd-accent)}
 .ap-btn-open .btn-ico{background:#EEF2F8;color:#1B2A4A}
 @media(max-width:520px){.btn{--btn-h:40px;font-size:13px}.btn-sm{--btn-h:38px}.ap-actions{gap:8px}}
+
+/* v11.91 - status as an accent, not a wash: neutral rows, thin leading edge, light divider */
+table.data tr.row-need>td,.table tr.row-need>td,
+table.data tr.row-work>td,.table tr.row-work>td,
+table.data tr.row-done>td,.table tr.row-done>td,
+[data-theme="dark"] table.data tr.row-need>td,[data-theme="dark"] table.data tr.row-work>td,[data-theme="dark"] table.data tr.row-done>td,
+[data-theme="dark"] .table tr.row-need>td,[data-theme="dark"] .table tr.row-work>td,[data-theme="dark"] .table tr.row-done>td{background:transparent}
+table.data tbody tr>td,.table tbody tr>td{border-bottom:1px solid #EDF0F5}
+table.data tr.row-need>td:first-child,.table tr.row-need>td:first-child{border-inline-start:4px solid #B42334}
+table.data tr.row-work>td:first-child,.table tr.row-work>td:first-child{border-inline-start:4px solid #C98A00}
+table.data tr.row-done>td:first-child,.table tr.row-done>td:first-child{border-inline-start:4px solid #0F7B47}
+table.data tbody tr:hover>td,.table tbody tr:hover>td{background:#F8FAFD}
+table.data tbody td.nowrap,.table tbody td.nowrap{white-space:nowrap;text-overflow:clip}
+
 
 #itTicketsTable .tk-pend{position:relative;padding-inline-start:20px}
 #itTicketsTable .tk-pend::before{content:"";position:absolute;inset-inline-start:8px;top:50%;margin-top:-4px;width:8px;height:8px;border-radius:50%;background:#E0A200}
