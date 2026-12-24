@@ -10,7 +10,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v11.66';
+  var BUILD = 'v11.67';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   function check () {
@@ -8236,7 +8236,17 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
         '<div class="card-body">' +
           '<div class="form-block"><h3>' + escapeHtml(lang === 'ar' ? 'بيانات الحساب' : 'Account') + '</h3>' +
           '<div class="u-grid-2" style="margin-bottom:4px">' +
-            '<div><strong>' + escapeHtml(t('accounts.name')) + ':</strong> ' + escapeHtml(isVendor ? 'Prime Advantage Technology' : account.name) + '</div>' +
+            '<div><strong>' + escapeHtml(t('accounts.name')) + ':</strong> ' + escapeHtml(isVendor ? 'Prime Advantage Technology' : account.name) +
+              /* 24 Dec — his title shows under the name, Arabic line then English, from
+                 the account's own job fields so a correction is one field change. */
+              ((!isVendor && (account.jobAR || account.jobEN))
+                ? '<div class="small" style="margin-top:2px;color:var(--pd-muted);line-height:1.5">' +
+                    (account.jobAR ? escapeHtml(account.jobAR) : '') +
+                    (account.jobAR && account.jobEN ? '<br>' : '') +
+                    (account.jobEN ? escapeHtml(account.jobEN) : '') +
+                  '</div>'
+                : '') +
+            '</div>' +
             /* v9.67 - the username and the employee id were the same number printed
                twice, and «النطاق: all» was English in an Arabic screen */
             (String(account.username || '') !== String(account.employeeId || '')
