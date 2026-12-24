@@ -14825,8 +14825,8 @@ table tbody tr:last-child td{border-bottom:none!important}
          seconds, so a save followed straight away by a read came back empty in
          the battery test. Retry briefly before believing the list is empty. */
       var row = await settingsRow();
-      for (var i = 0; i < 3 && !row; i++) {
-        await new Promise(function (r) { setTimeout(r, 1200); });
+      for (var i = 0; i < 6 && !row; i++) {
+        await new Promise(function (r) { setTimeout(r, 1500); });
         row = await settingsRow();
       }
       if (!row || !row.Value) return {};
