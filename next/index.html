@@ -10,7 +10,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v11.83';
+  var BUILD = 'v11.85';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   function check () {
@@ -14517,7 +14517,7 @@ table tbody tr:last-child td{border-bottom:none!important}
       var mode = 'grid';
       try { mode = localStorage.getItem('emakBoardMode') === 'list' ? 'list' : 'grid'; } catch (e) {}
       var body = '<div class="pd-btoolbar">' +
-          '<button class="btn btn-sm' + (mode === 'grid' ? ' btn-primary' : ' btn-secondary') + '" data-bmode="grid">▦ ' + esc(tr('bd.grid')) + '</button>' +
+          '<button class="btn btn-sm' + (mode === 'grid' ? ' btn-primary' : ' btn-outline') + '" data-bmode="grid">▦ ' + esc(tr('bd.grid')) + '</button>' +
           '<button class="btn btn-sm' + (mode === 'list' ? ' btn-primary' : ' btn-secondary') + '" data-bmode="list">☰ ' + esc(tr('bd.list')) + '</button>' +
         '</div>' +
         '<div class="pd-board' + (mode === 'list' ? ' pd-aslist' : '') + '">' + cols.map(function (c) {
@@ -14544,7 +14544,7 @@ table tbody tr:last-child td{border-bottom:none!important}
           root.querySelectorAll('[data-bmode]').forEach(function (x) {
             var on = x.getAttribute('data-bmode') === m;
             x.classList.toggle('btn-primary', on);
-            x.classList.toggle('btn-secondary', !on);
+            x.classList.toggle('btn-outline', !on);
           });
         });
       });
@@ -15420,39 +15420,111 @@ table tbody tr:last-child td{border-bottom:none!important}
 .pd-bcard-t{font-weight:600}
 @media(max-width:520px){.tk-open,.ap-btn{height:38px}.ap-actions{gap:8px}}
 </style>
-<style id="pd-buttons-v1183">
-/* ---- v11.83 shared button family (Daftari language) ---- */
-.btn{--btn-h:38px;display:inline-flex;align-items:center;justify-content:center;gap:8px;height:var(--btn-h);padding:0 16px;border-radius:10px;border:1px solid transparent;font-size:14px;font-weight:700;line-height:1;cursor:pointer;white-space:nowrap;box-shadow:0 1px 2px rgba(15,26,51,.07);transition:background .15s,box-shadow .15s,border-color .15s,transform .06s}
+<style id="pd-buttons-v1184">
+/* ---- v11.84 pill buttons with an icon disc (one component portal-wide) ---- */
+.btn{--btn-h:38px;--disc:calc(var(--btn-h) - 12px);display:inline-flex;align-items:center;justify-content:center;gap:9px;height:var(--btn-h);padding:0 18px 0 8px;border-radius:999px;border:1px solid transparent;font-size:14px;font-weight:700;line-height:1;cursor:pointer;white-space:nowrap;box-shadow:0 1px 2px rgba(15,26,51,.08);transition:background .15s,box-shadow .15s,border-color .15s,transform .06s}
+html[dir="ltr"] .btn{padding:0 8px 0 18px}
+.btn .btn-ico{width:var(--disc);height:var(--disc);border-radius:50%;background:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:calc(var(--disc) * .5);flex:0 0 auto;box-shadow:0 1px 2px rgba(15,26,51,.12)}
+.btn:not(:has(.btn-ico)){padding:0 18px}
 .btn:active{transform:translateY(1px)}
-.btn:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(33,93,234,.28),0 1px 2px rgba(15,26,51,.07)}
-.btn-sm{--btn-h:34px;padding:0 12px;font-size:13px;border-radius:9px}
-.btn-lg{--btn-h:44px;padding:0 20px;font-size:15px;border-radius:12px}
+.btn:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(33,93,234,.28),0 1px 2px rgba(15,26,51,.08)}
+.btn-sm{--btn-h:34px;padding:0 14px 0 7px;font-size:13px;border-radius:999px}
+html[dir="ltr"] .btn-sm{padding:0 7px 0 14px}
+.btn-lg{--btn-h:44px;padding:0 22px 0 9px;font-size:15px}
+html[dir="ltr"] .btn-lg{padding:0 9px 0 22px}
 .btn-primary{background:var(--pd-accent);color:#fff;border-color:var(--pd-accent)}
-.btn-primary:hover{background:#1B4FCC;box-shadow:0 4px 14px rgba(33,93,234,.28)}
-.btn-secondary{background:#fff;color:var(--pd-text);border-color:#D7DDE8}
-.btn-secondary:hover{background:#F6F8FC;border-color:#BFC9DA;box-shadow:0 3px 10px rgba(15,26,51,.08)}
-.btn-success{background:#EAF6EF;color:#127A46;border-color:#BFE3CD}
-.btn-success:hover{background:#DCF0E5;border-color:#A6D6BA}
-.btn-danger{background:#FCEDEF;color:#A52634;border-color:#F1C9CF}
-.btn-danger:hover{background:#F9DFE3;border-color:#E7AEB6}
-.btn-warning{background:#FFF5E6;color:#8A5300;border-color:#F2DCB2}
-.btn-warning:hover{background:#FDEBCF}
-.btn-outline{background:transparent;border-color:var(--pd-accent);color:var(--pd-accent);box-shadow:none}
-.btn-outline:hover{background:var(--pd-tint-2)}
-.btn-link{background:transparent;border:0;box-shadow:none;color:var(--pd-accent);padding:0 8px;font-weight:600}
+.btn-primary:hover{background:#1B4FCC;box-shadow:0 6px 18px rgba(33,93,234,.30)}
+.btn-primary .btn-ico{color:var(--pd-accent)}
+.btn-secondary{background:#1B2A4A;color:#fff;border-color:#1B2A4A}
+.btn-secondary:hover{background:#14203A;box-shadow:0 6px 18px rgba(15,26,51,.26)}
+.btn-secondary .btn-ico{color:#1B2A4A}
+.btn-success{background:#0F7B47;color:#fff;border-color:#0F7B47}
+.btn-success:hover{background:#0C6639;box-shadow:0 6px 18px rgba(15,123,71,.28)}
+.btn-success .btn-ico{color:#0F7B47}
+.btn-danger{background:#B03A47;color:#fff;border-color:#B03A47}
+.btn-danger:hover{background:#992F3B;box-shadow:0 6px 18px rgba(176,58,71,.26)}
+.btn-danger .btn-ico{color:#B03A47}
+.btn-warning{background:#B07600;color:#fff;border-color:#B07600}
+.btn-warning .btn-ico{color:#B07600}
+.btn-outline{background:#fff;color:#1B2A4A;border-color:#D7DDE8;box-shadow:0 1px 2px rgba(15,26,51,.07)}
+.btn-outline:hover{background:#F6F8FC;border-color:#BFC9DA;box-shadow:0 4px 14px rgba(15,26,51,.10)}
+.btn-outline .btn-ico{background:#EEF2F8;color:#1B2A4A}
+.btn-link{background:transparent;border:0;box-shadow:none;color:var(--pd-accent);padding:0 6px;font-weight:700}
 .btn-link:hover{text-decoration:underline}
-.btn:disabled,.btn[disabled],.btn.is-disabled{opacity:.5;box-shadow:none;cursor:not-allowed;transform:none;filter:grayscale(.15)}
-.btn:disabled:hover,.btn[disabled]:hover{background:inherit;box-shadow:none}
-.btn-icon{box-shadow:none;border-width:1px;border-color:#D7DDE8;background:#fff;border-radius:10px}
-.btn-icon:hover{background:#F6F8FC;border-color:#BFC9DA}
-.ap-btn{--btn-h:34px;height:34px;border-radius:9px}
-.ap-btn-ok{background:var(--pd-accent);color:#fff;border-color:var(--pd-accent);box-shadow:0 1px 2px rgba(33,93,234,.25)}
-.ap-btn-ok:hover{background:#1B4FCC}
-.ap-btn-no{background:#FCEDEF;color:#A52634;border-color:#F1C9CF}
-.ap-btn-no:hover{background:#F9DFE3}
-.ap-btn-open{background:transparent;color:var(--pd-accent);border:0;box-shadow:none;padding:0 6px}
-.ap-btn-open:hover{text-decoration:underline}
-.tk-open{background:#fff;color:var(--pd-text);border:1px solid #D7DDE8;box-shadow:0 1px 2px rgba(15,26,51,.07);border-radius:9px}
-.tk-open:hover{background:#F6F8FC;border-color:var(--pd-accent);color:var(--pd-accent);box-shadow:0 3px 10px rgba(15,26,51,.08)}
-@media(max-width:520px){.btn{--btn-h:40px}.btn-sm{--btn-h:38px}}
+.btn-link .btn-ico{background:transparent;box-shadow:none}
+.btn:disabled,.btn[disabled],.btn.is-disabled{opacity:.45;box-shadow:none;cursor:not-allowed;transform:none;filter:grayscale(.35)}
+.btn-icon{border-radius:12px;box-shadow:0 1px 2px rgba(15,26,51,.07)}
+/* tickets + approvals row actions reuse the same pill */
+.tk-open{--btn-h:34px;--disc:22px;background:#fff;color:#1B2A4A;border:1px solid #D7DDE8;box-shadow:0 1px 2px rgba(15,26,51,.07);border-radius:999px;padding:0 14px 0 7px;gap:8px}
+.tk-open:hover{background:#F6F8FC;border-color:var(--pd-accent);color:var(--pd-accent);box-shadow:0 4px 14px rgba(15,26,51,.10)}
+.tk-open .btn-ico{background:#EEF2F8;color:#1B2A4A}
+.ap-btn{--btn-h:34px;--disc:22px;border-radius:999px;gap:8px;padding:0 14px 0 7px}
+.ap-btn-ok{background:#0F7B47;color:#fff;border-color:#0F7B47;box-shadow:0 1px 2px rgba(15,123,71,.25)}
+.ap-btn-ok:hover{background:#0C6639;box-shadow:0 5px 16px rgba(15,123,71,.26)}
+.ap-btn-ok .btn-ico{color:#0F7B47}
+.ap-btn-no{background:#B03A47;color:#fff;border-color:#B03A47;box-shadow:0 1px 2px rgba(176,58,71,.22)}
+.ap-btn-no:hover{background:#992F3B;box-shadow:0 5px 16px rgba(176,58,71,.24)}
+.ap-btn-no .btn-ico{color:#B03A47}
+.ap-btn-open{background:#fff;color:#1B2A4A;border:1px solid #D7DDE8;box-shadow:0 1px 2px rgba(15,26,51,.07);padding:0 14px 0 7px}
+.ap-btn-open:hover{background:#F6F8FC;border-color:var(--pd-accent);color:var(--pd-accent)}
+.ap-btn-open .btn-ico{background:#EEF2F8;color:#1B2A4A}
+@media(max-width:520px){.btn{--btn-h:40px;font-size:13px}.btn-sm{--btn-h:38px}.ap-actions{gap:8px}}
+
+/* ---- v11.85 sidebar: one icon family, each glyph in a disc ---- */
+.sidebar .nav-item{gap:11px;min-height:46px;padding:8px 12px!important;border-radius:12px!important}
+.sidebar .nav-item .ic{width:30px;height:30px;padding:7px;border-radius:10px;background:#EDF1F7;color:#1B2A4A;box-sizing:border-box;flex:0 0 auto;transition:background .15s,color .15s}
+.sidebar .nav-item:hover .ic{background:#E1E8F3}
+.sidebar .nav-item.active .ic{background:rgba(255,255,255,.24);color:#fff}
+.sidebar .nav-item.active:hover .ic{background:rgba(255,255,255,.32)}
+.sidebar .nav-section{font-size:11.5px;letter-spacing:.02em}
+.sidebar .nav-sub .nav-item .ic{width:26px;height:26px;padding:6px;border-radius:8px}
+.sidebar.collapsed .nav-item .ic{width:32px;height:32px;padding:7px}
+@media(max-width:520px){.sidebar .nav-item{min-height:48px}.sidebar .nav-item .ic{width:32px;height:32px;padding:7px}}
 </style>
+
+<script>
+/* v11.84 - upgrade every existing button to the pill + icon-disc component.
+   Presentation only: no handler, no permission and no data path changes. */
+(function () {
+  var MAP = { save:'\uD83D\uDCBE', add:'\u2795', create:'\u2795', export:'\u2B07', columns:'\u25A6', approve:'\u2713',
+              reject:'\u2715', open:'\u2197', delete:'\uD83D\uDDD1', remove:'\uD83D\uDDD1', edit:'\u270F', refresh:'\u21BB',
+              close:'\u2715', send:'\uD83D\uDCE4', print:'\uD83D\uDDA8', filter:'\u2699', copy:'\u29C9', login:'\u2192',
+              logout:'\u2192', upload:'\u2B06', download:'\u2B07', search:'\uD83D\uDD0D' };
+  var EMOJI = /^[\u2190-\u2BFF\u2600-\u27BF\uFE0F\uD83C-\uD83E\uD800-\uDFFF]+\s*/;
+  function upgrade(b) {
+    if (b.getAttribute('data-ico') === '1') return;
+    b.setAttribute('data-ico', '1');
+    var first = b.firstChild, ico = null;
+    if (first && first.nodeType === 3) {
+      var m = String(first.nodeValue).match(EMOJI);
+      if (m && m[0]) { ico = m[0].replace(/\s+$/, ''); first.nodeValue = String(first.nodeValue).slice(m[0].length); }
+      else {
+        var a = (b.getAttribute('data-action') || b.id || '').toLowerCase();
+        for (var k in MAP) { if (a.indexOf(k) >= 0) { ico = MAP[k]; break; } }
+      }
+      if (ico) {
+        var sp = document.createElement('span');
+        sp.className = 'btn-ico'; sp.setAttribute('aria-hidden', 'true'); sp.textContent = ico;
+        b.insertBefore(sp, b.firstChild);
+      }
+    }
+  }
+  function scan(root) {
+    if (!root || !root.querySelectorAll) return;
+    if (root.matches && root.matches('.btn,.tk-open,.ap-btn')) upgrade(root);
+    var list = root.querySelectorAll('.btn,.tk-open,.ap-btn');
+    for (var i = 0; i < list.length; i++) upgrade(list[i]);
+  }
+  function boot() {
+    scan(document);
+    new MutationObserver(function (ms) {
+      ms.forEach(function (m) {
+        for (var i = 0; i < m.addedNodes.length; i++) {
+          if (m.addedNodes[i].nodeType === 1) scan(m.addedNodes[i]);
+        }
+      });
+    }).observe(document.body, { childList: true, subtree: true });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();
+})();
+</script>
