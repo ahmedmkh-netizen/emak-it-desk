@@ -3921,6 +3921,8 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
   function close () {
     const bd = backdrop();
     if (bd) bd.classList.remove('show');
+    /* v11.72 — a closed dialog drops any unsent-save retry it was holding */
+    try { if (window.EMAK && EMAK.Net && EMAK.Net.forget) EMAK.Net.forget(); } catch (e) {}
     document.body.style.overflow = '';
     if (keyHandler) { document.removeEventListener('keydown', keyHandler, true); keyHandler = null; }
     if (previousFocus && typeof previousFocus.focus === 'function') previousFocus.focus();
@@ -7323,6 +7325,10 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
   }
 
   async function submitNewRequest () {
+    /* v11.72 — the form must still be the open one: a late retry after the
+       dialog closed must never post an empty request. */
+    const backdrop = document.getElementById('modalBackdrop');
+    if (!qs('#newReqPrinter') || !backdrop || !backdrop.classList.contains('show')) return;
     const printerId = qs('#newReqPrinter') ? qs('#newReqPrinter').value : '';
     const type = qs('#newReqType') ? qs('#newReqType').value : 'toner';
 
@@ -7394,7 +7400,11 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       if (EMAK.Net) {
         var retry = async function () {
           /* the form was closed since: nothing left to re-send, just re-check */
-          if (!document.getElementById('newReqPrinter')) { if (EMAK.Net) return EMAK.Net.ping(); return; }
+          var bd = document.getElementById('modalBackdrop');
+          if (!bd || !bd.classList.contains('show') || !document.getElementById('newReqPrinter')) {
+            if (EMAK.Net) return EMAK.Net.ping();
+            return;
+          }
           /* the first attempt may have reached the server before the connection
              dropped — check before posting a second one */
           try {
@@ -11017,6 +11027,10 @@ table tbody tr:last-child td{border-bottom:none!important}
     body.insertBefore(d, body.firstChild);
   }
 
+  /** The dialog that owned the unsent save was closed: drop the retry with it,
+   *  so a stale button can never post an empty form later. */
+  function forget () { netPending = null; }
+
   function sentOk () {
     var d = document.getElementById('emakNotSent');
     if (d && d.parentNode) d.parentNode.removeChild(d);
@@ -11025,7 +11039,7 @@ table tbody tr:last-child td{border-bottom:none!important}
   }
 
   EMAK.Net = { setDown: setNetDown, isDown: netIsDown, isNetError: isNetError,
-    saveError: saveError, notSent: notSent, sentOk: sentOk, retry: retryPending, ping: pingBridge };
+    saveError: saveError, notSent: notSent, sentOk: sentOk, forget: forget, retry: retryPending, ping: pingBridge };
 
   (function wireNetRetry () {
     function bind () {
