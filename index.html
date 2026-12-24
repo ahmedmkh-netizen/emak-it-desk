@@ -10,7 +10,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v11.78';
+  var BUILD = 'v11.79';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   function check () {
@@ -10839,7 +10839,28 @@ table tbody tr:last-child td{border-bottom:none!important}
   }
   function val (v) { return (v && typeof v === 'object') ? (v.Value || v.LookupValue || '') : (v || ''); }
 
-  window.emakData = data;
+  /* v11.79 — the readings list holds two shapes: the old rows (PrinterCode /
+     Value / ReadAt) and the rows the Worker writes now (PrinterId / Mono /
+     Color / ReadingDate). Every screen reads the old keys, so a new row was
+     invisible to «آخر قراءة», to the register, and to the «القراءة ≥ آخر قراءة»
+     check. Normalise once, here, so no screen has to know about the split. */
+  window.emakData = async function (key) {
+    var rows = await data(key);
+    if (String(key) !== 'meterReads' || !Array.isArray(rows)) return rows;
+    return rows.map(function (r) {
+      if (r == null || typeof r !== 'object') return r;
+      var code = (r.PrinterId != null && r.PrinterId !== '') ? r.PrinterId : (r.PrinterCode != null ? r.PrinterCode : '');
+      var mono = (r.Mono != null && r.Mono !== '') ? r.Mono : r.Value;
+      var at = r.ReadingDate || r.ReadAt || r.Created || null;
+      return Object.assign({}, r, {
+        PrinterCode: String(code == null ? '' : code),
+        Value: mono,
+        Mono: mono,
+        Color: (r.Color == null || r.Color === '') ? null : r.Color,
+        ReadAt: at
+      });
+    });
+  };
   window.emakToken = token;
   window.emakBase = base;
 
@@ -13153,15 +13174,11 @@ table tbody tr:last-child td{border-bottom:none!important}
       var btn = qs('#spSubmit');
       btn.disabled = true; btn.textContent = '... جارٍ الإرسال';
       try {
-        var created = await window.emakApiWrite('requests', 'create', null, {
-          Title: (k.v === 'labels' || k.supply ? 'toner' : 'printer') + ' - ' + emp + ' - ' + stamp,
-          RequestType: (k.v === 'labels' || k.supply) ? 'toner' : 'printer',
-          FaultDescription: desc.slice(0, 4000),
-          PrinterCode: code,
-          PrinterModel: String(p.field_2 || ''),
-          LocationName: String(locEl.value || '')
-        });
-        var ticketId = created && created.id ? String(created.id) : '';
+        /* v11.79 — the reading goes in first. The notification for a machine request
+           is composed on the server the moment the request row is created, so a
+           reading written after it never reached the message: the mail said
+           «غير مسجّلة في الطلب» for a reading the person had just typed. The register
+           now holds the reading before the request exists. */
         if (reading != null || readingColor != null) {
           try {
             /* v11.76 — the Worker takes one reading per machine per period, keyed
@@ -13194,9 +13211,22 @@ table tbody tr:last-child td{border-bottom:none!important}
             }
           } catch (e2) {
             /* say what actually happened and where to put it right — no phone call */
-            EMAK.Toast.error('اتسجل الطلب، لكن قراءة العداد لم تُحفظ. سجّلها من: ماكينات التصوير ← قراءات العدادات.');
+            /* a period that already holds its reading is not a failure: the
+               register already has this month's number for the machine */
+            if (!(e2 && e2.code === 'reading_exists')) {
+              EMAK.Toast.error('قراءة العداد لم تُحفظ. سجّلها من: ماكينات التصوير ← قراءات العدادات.');
+            }
           }
         }
+        var created = await window.emakApiWrite('requests', 'create', null, {
+          Title: (k.v === 'labels' || k.supply ? 'toner' : 'printer') + ' - ' + emp + ' - ' + stamp,
+          RequestType: (k.v === 'labels' || k.supply) ? 'toner' : 'printer',
+          FaultDescription: desc.slice(0, 4000),
+          PrinterCode: code,
+          PrinterModel: String(p.field_2 || ''),
+          LocationName: String(locEl.value || '')
+        });
+        var ticketId = created && created.id ? String(created.id) : '';
         EMAK.Toast.success('تم إرسال الطلب');
         EMAK.Router.navigate('supplies');
       } catch (e) {
