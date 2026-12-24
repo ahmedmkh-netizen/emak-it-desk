@@ -290,6 +290,33 @@ body.print-ticket .modal-footer .tk-actions,body.print-ticket .tk-note-add{displ
 .pd-hero-cta .btn-ghost:hover{background:rgba(255,255,255,.18)}
 body.dark-mode .pd-hero{background:linear-gradient(135deg,#0E1B2E 0%,#16305C 55%,#2158E4 100%)}
 
+/* ===== 24 Dec — composition pass 2: tickets and the registers ===== */
+/* the screen title bar above a card */
+.card-header{display:flex!important;align-items:center!important;gap:10px!important;min-height:52px}
+.card-header .btn{margin-inline-start:auto}
+/* filter row: chips breathe, the search takes the lead */
+.filters{display:flex!important;flex-wrap:wrap!important;gap:10px!important;align-items:center!important;
+  background:var(--it-field,#f6f8fc)!important;border:1px solid var(--pd-border)!important;border-radius:14px!important;padding:12px 14px!important;margin-bottom:14px!important}
+.filters .form-control,.filters select{background:#fff!important;min-height:36px}
+body.dark-mode .filters{background:var(--it-field,#192943)!important}
+body.dark-mode .filters .form-control,body.dark-mode .filters select{background:var(--it-paper,#142139)!important;color:var(--it-text,#eef4ff)!important}
+/* tables: airier rows, calmer borders, a clear hover */
+.table{width:100%;border-collapse:separate!important;border-spacing:0!important}
+.table thead th{position:sticky;top:0;font-size:12.5px!important;letter-spacing:.2px;padding:12px 10px!important;white-space:nowrap}
+.table tbody td{padding:12px 10px!important;border-bottom:1px solid var(--pd-border)!important;font-size:13.5px}
+.table tbody tr:last-child td{border-bottom:0!important}
+.table-wrap,.table-container{border:1px solid var(--pd-border);border-radius:14px;overflow:hidden;background:var(--pd-card)}
+/* KPI cards on the registers and dashboards */
+.stat-card{border-radius:16px!important;padding:16px 18px!important}
+.stat-card .stat-value{font-size:26px!important}
+.stat-grid{gap:14px!important}
+/* empty states read like the design, not like a missing page */
+.empty-state{padding:36px 18px!important;text-align:center;color:var(--pd-muted)!important}
+.empty-state .icon,.empty-state .emoji{font-size:34px!important;opacity:.85;display:block;margin-bottom:8px}
+/* tabs and chips inside screens (locations/projects, ISO, solutions) */
+.tabbar{gap:8px!important;border-bottom:1px solid var(--pd-border)!important;padding-bottom:10px!important;margin-bottom:14px!important}
+.tabbar .chip.active{box-shadow:0 4px 12px rgba(23,78,211,.22)}
+
 /* ===== 24 Dec — composition pass: the tile row and the header, his look ===== */
 .pd-quick-head h3{font-size:17px;font-weight:800;margin:0 0 10px;color:var(--pd-text)}
 .pd-quick-grid{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:14px!important}
