@@ -10,7 +10,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v12.2';
+  var BUILD = 'v12.3';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   function check () {
@@ -5600,7 +5600,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
         '<div class="card-header">🎫 ' + escapeHtml(t('it.title')) +
         '</div>' +
         '<div class="card-body">' +
-          '<div class="filters">' +
+          '<div class="filters tk-filters">' +
             '<div class="search-box"><span class="icon" aria-hidden="true">🔍</span>' +
               '<input class="form-control" id="itSearch" type="search" placeholder="' + escapeHtml(t('common.search')) + '" ' +
                 'aria-label="' + escapeHtml(t('common.search')) + '" data-action="filterTickets" data-on="input">' +
@@ -5614,7 +5614,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
             (Permissions.canHideTicket()
               ? '<button class="chip' + (showHidden ? ' active' : '') + '" data-action="toggleHiddenTickets">🗄 ' + escapeHtml(t('it.hidden')) + ' (' + hiddenRows.length + ')</button>'
               : '') +
-            '<select class="form-select form-select-sm tk-filter" id="itTypeFilter" aria-label="' + escapeHtml(t('it.serviceType')) + '" data-action="filterTickets" data-on="change"><option value="">' + escapeHtml(t('it.serviceType')) + '</option></select>' +
+            '<details class="tk-adv"><summary class="tk-adv-sum">فلاتر متقدمة ⚙</summary><div class="tk-adv-body">' + '<select class="form-select form-select-sm tk-filter" id="itTypeFilter" aria-label="' + escapeHtml(t('it.serviceType')) + '" data-action="filterTickets" data-on="change"><option value="">' + escapeHtml(t('it.serviceType')) + '</option></select>' +
             /* v9.67 - an employee filters by a technician he cannot pick and cannot see */
             (Permissions.canViewAllIt()
               ? '<select class="form-select form-select-sm tk-filter" id="itTechFilter" aria-label="' + escapeHtml(t('it.technician')) + '" data-action="filterTickets" data-on="change"><option value="">' + escapeHtml(t('it.technician')) + '</option></select>'
@@ -5623,7 +5623,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
               '<option value="">' + escapeHtml(t('common.all')) + '</option>' +
               '<option value="7">' + escapeHtml(t('tk.last7')) + '</option>' +
               '<option value="30">' + escapeHtml(t('tk.last30')) + '</option>' +
-            '</select>' +
+            '</select>' + '</div></details>' +
           '</div>' +
           '<div id="itTicketsTable"></div>' +
         '</div>' +
@@ -15660,6 +15660,32 @@ table.data tbody td.nowrap,.table tbody td.nowrap{white-space:nowrap;text-overfl
 #itTicketsTable .tk-open{display:inline-flex;align-items:center;gap:9px;height:44px;padding:0 18px 0 8px;border-radius:999px;background:#101E3C;color:#fff;border:0;font:inherit;font-weight:700;font-size:13.5px;cursor:pointer;white-space:nowrap;box-shadow:0 8px 18px rgba(16,30,64,.18)}
 #itTicketsTable .tk-open .disc{width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.16);display:grid;place-items:center;font-size:12px}
 #itTicketsTable .tk-empty{padding:34px;text-align:center;color:#68738C}
+
+/* v12.3 - card alignment, action inside the card, compact filters on the phone */
+#itTicketsTable .tk-card{text-align:start;direction:rtl}
+#itTicketsTable .tk-title{text-align:start}
+#itTicketsTable .tk-meta{direction:rtl;text-align:start}
+#itTicketsTable .tk-side{padding-inline-start:8px;min-width:0}
+#itTicketsTable .tk-open{max-width:100%}
+.tk-filters .tk-adv summary{display:none}
+.tk-filters .tk-adv-body{display:contents}
+@media(max-width:560px){
+  .tk-filters{gap:8px!important;padding:10px!important}
+  .tk-filters .search-box{width:100%;order:-1}
+  .tk-filters .chip{white-space:nowrap;flex:0 0 auto}
+  .tk-filters{overflow-x:auto;flex-wrap:nowrap!important;align-items:center}
+  .tk-filters .search-box{order:-2}
+  .tk-filters .tk-adv{order:99;flex:0 0 auto}
+  .tk-filters .tk-adv-sum{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 14px;border-radius:999px;border:1px solid var(--pd-border);background:#fff;font-size:12.5px;font-weight:700;color:var(--pd-text);white-space:nowrap;cursor:pointer;list-style:none}
+  .tk-filters .tk-adv-sum::-webkit-details-marker{display:none}
+  .tk-filters .tk-adv-body{display:none}
+  .tk-filters .tk-adv[open]{flex:1 0 100%;order:100}
+  .tk-filters .tk-adv[open] .tk-adv-body{display:flex;flex-wrap:wrap;gap:8px;width:100%}
+  .tk-filters .tk-adv-body .tk-filter{flex:1 1 45%}
+  #itTicketsTable .tk-bar{margin-top:6px}
+  #itTicketsTable .tk-kpi{padding:12px}
+  #itTicketsTable .tk-kpi b{font-size:22px}
+}
 #itTicketsTable .tk-pager{display:flex;align-items:center;justify-content:center;gap:12px;margin:14px 0 4px;color:#68738C;font-size:12.5px}
 
 @media(max-width:900px){#itTicketsTable .tk-kpis{grid-template-columns:repeat(2,1fr)}}
