@@ -10,7 +10,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v11.61';
+  var BUILD = 'v11.62';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   function check () {
@@ -9578,9 +9578,11 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       ['مفتوحة', 'open', '#60a5fa'], ['جاري', 'progress', '#fbbf24'], ['مكتملة', 'done', '#34d399'],
       ['بانتظار', 'pending', '#a78bfa'], ['عاجل', 'urgent', '#f87171'], ['مهم', 'important', '#fbbf24'], ['إجمالي', 'total', '#93c5fd']
     ];
+    /* His order, first list of the display work: priority columns, then completed,
+       then in progress. «بانتظار الموافقة» is off the wall. */
     var COLS = [
-      ['بانتظار الموافقة', 'pending', ''], ['عاجل', 'urgent', 'u'], ['مهم', 'important', 'i'],
-      ['قيد التنفيذ', 'progress', ''], ['مكتمل', 'done', 'd']
+      ['عاجل', 'urgent', 'u'], ['مهم', 'important', 'i'], ['عادية', 'normal', ''],
+      ['مكتمل', 'done', 'd'], ['قيد التنفيذ', 'progress', '']
     ];
     function render (d) {
       var c = d.counts || {};
@@ -13686,7 +13688,7 @@ table tbody tr:last-child td{border-bottom:none!important}
     try { return (window.EMAK && EMAK.i18n && EMAK.i18n.t) ? EMAK.i18n.t(k) : k; } catch (e) { return k; }
   };
   var TASK_STATES = ['مفتوحة', 'قيد التنفيذ', 'بانتظار الموافقة', 'مكتملة'];
-  var TASK_PRIOS = ['عاجل', 'مهم', 'عادي'];
+  var TASK_PRIOS = ['عاجل', 'مهم', 'عادية'];
   var TASK_STORE_OFF = function () { return tr('tk.storeOff'); };
 
   function canWriteTasks () { return !!(P.canWorkOnTicket && P.canWorkOnTicket()) || !!(P.isHQ && P.isHQ()); }
@@ -13728,7 +13730,7 @@ table tbody tr:last-child td{border-bottom:none!important}
           '<datalist id="tfAssigneeList"></datalist>' +
           '<div class="form-hint" id="tfAssigneeHint" style="font-size:12px;color:var(--pd-muted);margin-top:4px"></div></div>' +
         '<div class="form-group"><label for="tfPriority">' + esc(tr('tk.f.prio')) + '</label>' +
-          '<select class="form-control" id="tfPriority"' + ro + '>' + opts(TASK_PRIOS, val('priority', 'عادي')) + '</select></div>' +
+          '<select class="form-control" id="tfPriority"' + ro + '>' + opts(TASK_PRIOS, val('priority', 'عادية')) + '</select></div>' +
         '<div class="form-group"><label for="tfDue">' + esc(tr('tk.f.due')) + '</label>' +
           '<input class="form-control" id="tfDue" type="date" value="' + esc(String(val('due')).slice(0, 10)) + '"' + ro + '></div>' +
         '<div class="form-group"><label for="tfState">' + esc(tr('tk.f.state')) + '</label>' +
