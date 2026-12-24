@@ -10,7 +10,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v12.5';
+  var BUILD = 'v12.6';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   function check () {
@@ -5605,6 +5605,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
               '<input class="form-control" id="itSearch" type="search" placeholder="' + escapeHtml(t('common.search')) + '" ' +
                 'aria-label="' + escapeHtml(t('common.search')) + '" data-action="filterTickets" data-on="input">' +
             '</div>' +
+            '<div class="tk-chips">' +
             '<button class="chip active" data-status="all" data-action="setItFilter">' + escapeHtml(t('common.all')) + '</button>' +
             '<button class="chip" data-status="جديد" data-action="setItFilter">' + escapeHtml(t('status.new')) + '</button>' +
             '<button class="chip" data-status="معتمد" data-action="setItFilter">' + escapeHtml(t('status.approved')) + '</button>' +
@@ -5614,6 +5615,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
             (Permissions.canHideTicket()
               ? '<button class="chip' + (showHidden ? ' active' : '') + '" data-action="toggleHiddenTickets">🗄 ' + escapeHtml(t('it.hidden')) + ' (' + hiddenRows.length + ')</button>'
               : '') +
+            '</div>' +
             '<details class="tk-adv"><summary class="tk-adv-sum">فلاتر متقدمة ⚙</summary><div class="tk-adv-body">' + '<select class="form-select form-select-sm tk-filter" id="itTypeFilter" aria-label="' + escapeHtml(t('it.serviceType')) + '" data-action="filterTickets" data-on="change"><option value="">' + escapeHtml(t('it.serviceType')) + '</option></select>' +
             /* v9.67 - an employee filters by a technician he cannot pick and cannot see */
             (Permissions.canViewAllIt()
@@ -15667,15 +15669,19 @@ table.data tbody td.nowrap,.table tbody td.nowrap{white-space:nowrap;text-overfl
 #itTicketsTable .tk-meta{direction:rtl;text-align:right!important}
 #itTicketsTable .tk-side{padding-inline-start:8px;min-width:0}
 #itTicketsTable .tk-open{max-width:100%}
+.tk-chips{display:contents}
 .tk-filters .tk-adv summary{display:none}
 .tk-filters .tk-adv-body{display:contents}
 @media(max-width:560px){
   .tk-filters{gap:8px!important;padding:10px!important}
   .tk-filters .search-box{width:100%;order:-1}
   .tk-filters .chip{white-space:nowrap;flex:0 0 auto}
-  .tk-filters{overflow-x:auto;flex-wrap:nowrap!important;align-items:center}
-  .tk-filters .search-box{order:-2}
-  .tk-filters .tk-adv{order:-2;flex:0 0 auto}
+  .tk-filters{overflow:visible;flex-wrap:wrap!important;align-items:center}
+  .tk-filters .search-box{order:-3;width:100%}
+  .tk-chips{display:flex;gap:8px;overflow-x:auto;flex:1 1 auto;order:0;padding-bottom:2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .tk-chips::-webkit-scrollbar{display:none}
+  .tk-chips .chip{margin:0}
+  .tk-filters .tk-adv{order:1;flex:0 0 auto}
   .tk-filters .tk-adv-sum{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 14px;border-radius:999px;border:1px solid var(--pd-border);background:#fff;font-size:12.5px;font-weight:700;color:var(--pd-text);white-space:nowrap;cursor:pointer;list-style:none}
   .tk-filters .tk-adv-sum::-webkit-details-marker{display:none}
   .tk-filters .tk-adv-body{display:none}
