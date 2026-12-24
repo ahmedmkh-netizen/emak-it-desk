@@ -10,7 +10,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v11.81';
+  var BUILD = 'v11.82';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   function check () {
@@ -5642,22 +5642,24 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       { key:'technician', label:t('it.technician'), width:'11%', text: r => r.assignedName || r.technicianName || t('it.unassigned'),
         render: r => escapeHtml(r.assignedName || r.technicianName || t('it.unassigned')) },
       { key:'priority', label:t('it.priority'), width:'10%', text: r => t('priority.' + EMAK.rules.priorityKey(r.priority)),
-        render: r => '<span class="pd-pri pd-pri-' + EMAK.rules.priorityKey(r.priority) + '">' +
+        render: r => '<span class="tk-pri tk-pri-' + EMAK.rules.priorityKey(r.priority) + '"><i aria-hidden="true"></i>' +
           escapeHtml(t('priority.' + EMAK.rules.priorityKey(r.priority))) + '</span>' },
       { key:'status', label:t('it.status'), width:'13%', text: r => window.emakReqStateAr(r),
-        render: r => '<div style="display:flex;flex-direction:column;gap:5px;align-items:flex-start">' +
+        render: r => '<span class="tk-st">' +
           '<span class="badge badge-' + escapeHtml(window.emakReqStateBadge(r)) + '">' +
             escapeHtml(window.emakReqStateAr(r)) + '</span>' +
           ((String(r.serverStatus || r.status) === 'pending' && Permissions.canViewApprovals())
             ? window.emakActionPill() : '') +
-        '</div>' },
+        '</span>' },
       { key:'createdAt', label:t('printer.at'), width:'14%', className:'nowrap', text: r => r.createdAt, render: r => escapeHtml(fmtDateShort(r.createdAt)) },
-      { key:'actions', label:t('a11y.open'), width:'6%', sortable:false, exportable:false,
-        render: r => '<button class="btn-icon" data-action="openItTicketDetails" data-id="' + escapeHtml(r.id) + '" aria-label="' +
-          escapeHtml(t('a11y.open')) + '">👁</button>' +
+      { key:'actions', label:'', width:'112px', sortable:false, exportable:false, className:'tk-actions-col',
+        render: r => '<div class="tk-actions">' +
+          '<button class="tk-open" data-action="openItTicketDetails" data-id="' + escapeHtml(r.id) + '" aria-label="' +
+            escapeHtml(t('a11y.open')) + '">' + escapeHtml(t('a11y.open')) + '</button>' +
           (showHidden && Permissions.canHideTicket()
             ? '<button class="btn-icon" data-action="restoreItTicket" data-id="' + escapeHtml(r.id) + '" title="' + escapeHtml(t('it.restore')) + '">♻️</button>'
-            : '') }
+            : '') +
+        '</div>' }
     ];
 
     if (Permissions.canViewAllIt()) {
@@ -7929,7 +7931,9 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
 
     const columns = [
       { key:'id', label:'#', className:'mono ltr', text: r => r.id,
-        render: r => escapeHtml(r.id) + '<div style="margin-top:6px">' + window.emakActionPill() + '</div>' },
+        render: r => '<div style="display:flex;flex-direction:column;align-items:flex-start;gap:6px">' +
+          '<span class="mono ltr">' + escapeHtml(r.id) + '</span>' +
+          '<span class="ap-need">بانتظار إجراء</span></div>' },
       { key:'requester', label:'مقدّم الطلب', text: r => r.employeeName || r.requester || '',
         render: r => escapeHtml(r.employeeName || r.requester || '—') },
       { key:'type', label:'نوع الطلب', text: r => t('req.type.' + r.type),
@@ -7942,12 +7946,12 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
         render: r => '<span class="ap-reason">' + escapeHtml(r.description || '—') + '</span>' },
       { key:'createdAt', label:'تاريخ الطلب', text: r => r.createdAt, render: r => escapeHtml(fmtDateShort(r.createdAt)) },
       { key:'actions', label:'القرار', sortable:false, exportable:false,
-        render: r => '<div class="u-row" style="gap:6px;flex-wrap:wrap">' +
-          '<button class="btn btn-sm btn-success" data-action="approveRequest" data-id="' + escapeHtml(r.id) + '">✅ ' +
+        render: r => '<div class="ap-actions">' +
+          '<button class="ap-btn ap-btn-ok" data-action="approveRequest" data-id="' + escapeHtml(r.id) + '">' +
             escapeHtml(t('req.approve')) + '</button>' +
-          '<button class="btn btn-sm btn-danger" data-action="rejectRequest" data-id="' + escapeHtml(r.id) + '">❌ ' +
+          '<button class="ap-btn ap-btn-no" data-action="rejectRequest" data-id="' + escapeHtml(r.id) + '">' +
             escapeHtml(t('req.reject')) + '</button>' +
-          '<button class="btn btn-sm btn-secondary" data-action="openRequestDetails" data-id="' + escapeHtml(r.id) + '">👁 ' +
+          '<button class="ap-btn ap-btn-open" data-action="openRequestDetails" data-id="' + escapeHtml(r.id) + '">' +
             escapeHtml(t('a11y.open')) + '</button>' +
         '</div>' }
     ];
@@ -10832,7 +10836,7 @@ table tbody tr:last-child td{border-bottom:none!important}
     return 'done';
   };
   window.emakActionPill = function (text) {
-    return '<span class="act-pill">' + (text || '⏳ بانتظار إجراء') + '</span>';
+    return '<span class="act-pill">' + (text || 'بانتظار إجراء') + '</span>';
   };
   window.emakDisplayJob = function (acc) {
     if (!acc) return '';
@@ -14516,10 +14520,11 @@ table tbody tr:last-child td{border-bottom:none!important}
         '</div>' +
         '<div class="pd-board' + (mode === 'list' ? ' pd-aslist' : '') + '">' + cols.map(function (c) {
         var cards = rows.filter(function (r) { return String(r.status) === c; }).map(function (r) {
-          return '<article class="pd-bcard"' + (writable ? ' draggable="true" data-ticket="' + esc(String(r.id)) + '"' : '') + '>' +
+          var pk = EMAK.rules.priorityKey(r.priority);
+          return '<article class="pd-bcard pri-' + pk + '"' + (writable ? ' draggable="true" data-ticket="' + esc(String(r.id)) + '"' : '') + '>' +
             '<div class="pd-bcard-h"><span>#' + esc(String(r.id)) + '</span>' +
-            '<span class="pd-pri pd-pri-' + (r.priority === 'high' ? 'urgent' : r.priority === 'low' ? 'low' : 'medium') + '">' +
-            esc(EMAK.i18n.t('priority.' + EMAK.rules.priorityKey(r.priority))) + '</span></div>' +
+            '<span class="pd-pri pd-pri-' + pk + '">' +
+            esc(EMAK.i18n.t('priority.' + pk)) + '</span></div>' +
             '<div class="pd-bcard-t">' + esc(String(r.description || r.title || '').slice(0, 90)) + '</div>' +
             '<div class="pd-bcard-f">' + esc(r.employeeName || '') + '</div></article>';
         }).join('') || '<div class="pd-bempty">' + esc(tr('bd.emptyCol')) + '</div>';
@@ -15377,3 +15382,39 @@ table tbody tr:last-child td{border-bottom:none!important}
 </script>
 </body>
 </html>
+<style id="pd-polish-v1182">
+/* v11.82 - presentation only: tickets table, approvals buttons, board card colours */
+.act-pill{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:999px;background:#FFF4E5;color:#8A5300;border:1px solid #F1DCB4;font-size:12px;font-weight:700;white-space:nowrap;line-height:1;max-width:none;word-break:normal}
+#itTicketsTable .table tbody td{vertical-align:middle}
+#itTicketsTable .table tbody tr{height:58px}
+#itTicketsTable .tk-desc{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%;-webkit-line-clamp:unset;line-height:1.5}
+#itTicketsTable .tk-pri{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;white-space:nowrap}
+#itTicketsTable .tk-pri i{width:8px;height:8px;border-radius:50%;background:currentColor;display:inline-block}
+#itTicketsTable .tk-pri-urgent{color:#B42334}
+#itTicketsTable .tk-pri-high{color:#B76A00}
+#itTicketsTable .tk-pri-medium{color:#215DEA}
+#itTicketsTable .tk-pri-low{color:#2C7A4B}
+#itTicketsTable .tk-st{display:inline-flex;align-items:center;gap:6px;flex-wrap:nowrap;white-space:nowrap}
+#itTicketsTable .tk-actions{display:flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+.tk-open{height:34px;padding:0 14px;border-radius:9px;border:1px solid var(--pd-border);background:var(--pd-card);color:var(--pd-text);font-size:13px;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+.tk-open:hover{background:var(--pd-tint-2);border-color:var(--pd-accent);color:var(--pd-accent)}
+.ap-actions{display:flex;align-items:center;gap:6px;flex-wrap:nowrap}
+.ap-btn{height:34px;padding:0 12px;border-radius:9px;font-size:13px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid transparent;cursor:pointer;white-space:nowrap;line-height:1}
+.ap-btn-ok{background:#127A46;color:#fff}
+.ap-btn-ok:hover{background:#0E6438}
+.ap-btn-no{background:#fff;color:#B42334;border-color:#F0C3C8}
+.ap-btn-no:hover{background:#FDECEE}
+.ap-btn-open{background:transparent;color:var(--pd-accent);border:0;padding:0 8px;font-weight:600}
+.ap-btn-open:hover{text-decoration:underline}
+.ap-need{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:999px;background:#FFF4E5;color:#8A5300;border:1px solid #F1DCB4;font-size:12px;font-weight:700;white-space:nowrap;line-height:1}
+#approvalsTable .ap-reason{display:block;max-width:280px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pd-bcard{position:relative;border-inline-start:4px solid var(--pd-border);box-shadow:0 1px 2px rgba(15,26,51,.05)}
+.pd-bcard:hover{box-shadow:0 6px 18px rgba(15,26,51,.10)}
+.pd-bcard.pri-urgent{border-inline-start-color:#D22C3F;background:#FEF6F7}
+.pd-bcard.pri-high{border-inline-start-color:#E08A00;background:#FFFBF3}
+.pd-bcard.pri-medium{border-inline-start-color:#215DEA;background:#F7F9FF}
+.pd-bcard.pri-low{border-inline-start-color:#5B7A6B;background:#F8FAF9}
+.pd-bcard .pd-pri{font-size:12px;height:24px}
+.pd-bcard-t{font-weight:600}
+@media(max-width:520px){.tk-open,.ap-btn{height:38px}.ap-actions{gap:8px}}
+</style>
