@@ -10,7 +10,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v11.54';
+  var BUILD = 'v11.55';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   function check () {
@@ -13614,6 +13614,25 @@ table tbody tr:last-child td{border-bottom:none!important}
      the manager and the administrator. The 702 project accounts, the vendor and
      the consultant are not assignees. The list is searchable: typing in the field
      filters it by name or employee number. */
+  /* v11.53 — AssignedTo stores the employee number, which is what the Worker
+     compares against the session (meOf) and what the screen's own taskOwn test
+     compares against myEmpId(). A name typed by hand is resolved here, so a task
+     assigned from this form always lands on the assignee's own screen. */
+  function taskAssigneeId (raw) {
+    var v = String(raw || '').trim();
+    if (!v) return '';
+    var dl = document.getElementById('tfAssigneeList');
+    if (dl) {
+      var list = [].slice.call(dl.options);
+      for (var i = 0; i < list.length; i++) {
+        var o = list[i];
+        var nm = String(o.textContent || '').split(' — ')[0].trim();
+        if (o.value === v || String(o.textContent || '').trim() === v || nm === v) return o.value;
+      }
+    }
+    return v;
+  }
+
   async function fillTaskAssigneeList () {
     var dl = document.getElementById('tfAssigneeList');
     if (!dl) return;
@@ -13627,7 +13646,7 @@ table tbody tr:last-child td{border-bottom:none!important}
       staff.sort(function (a, b) { return String(a.name || '').localeCompare(String(b.name || ''), 'ar'); });
       dl.innerHTML = staff.map(function (a) {
         var label = (a.name || a.employeeId || '') + ' — ' + (a.employeeId || '') + (String(a.role || '').toLowerCase() === 'manager' ? ' (' + tr('role.manager') + ')' : '');
-        return '<option value="' + esc(a.name || a.employeeId || '') + '">' + esc(label) + '</option>';
+        return '<option value="' + esc(a.employeeId || '') + '">' + esc(label) + '</option>';
       }).join('');
       if (hint) hint.textContent = String(tr('tk.assigneeHint') || '').replace('{n}', String(staff.length));
     } catch (e) { if (hint) hint.textContent = ''; }
@@ -13663,7 +13682,7 @@ table tbody tr:last-child td{border-bottom:none!important}
         if (due && isNaN(new Date(due).getTime())) { fail(tr('tk.errDue')); return; }
         fields = {
           Title: title,
-          AssignedTo: g('tfAssignee').trim(),
+          AssignedTo: taskAssigneeId(g('tfAssignee').trim()),
           Priority: g('tfPriority'),
           DueDate: due,
           Status: g('tfState'),
