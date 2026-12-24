@@ -10,7 +10,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v11.72';
+  var BUILD = 'v11.73';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   function check () {
@@ -782,6 +782,31 @@ html[dir="rtl"] .drawer.show{animation-name:drawerInRtl}
   background:transparent;color:var(--pd-text);font:inherit;font-size:.65rem;font-weight:600;border-radius:10px;cursor:pointer;opacity:.72;position:relative}
 .bottom-nav .bn-item .bn-icon{font-size:1.15rem;line-height:1}
 .bottom-nav .bn-item[aria-current="page"]{color:var(--pd-accent);opacity:1}
+
+/* v11.73 — settings: fields in a readable two-up grid, the save button with them */
+.set-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px 18px;align-items:end}
+.set-grid .form-group{margin:0}
+.set-grid .set-actions{display:flex;align-items:end;justify-content:flex-end;gap:10px}
+@media (max-width:700px){.set-grid{grid-template-columns:1fr}}
+/* audit: filter and the export buttons share one line */
+.filters .filters-end{margin-inline-start:auto;display:flex;gap:8px;flex-wrap:wrap}
+
+/* v11.73 — the merged sidebar: one collapsible group for the registers */
+.nav-group{display:flex;flex-direction:column}
+.nav-group-toggle{width:100%!important;justify-content:flex-start!important;text-align:start}
+.nav-group-toggle{gap:8px!important}
+.nav-group-toggle .nav-caret{margin-inline-start:auto;font-size:12px;line-height:1;opacity:.65;transition:transform .15s ease;padding-inline-start:2px}
+.nav-group-toggle[aria-expanded="true"] .nav-caret{transform:rotate(-90deg)}
+.nav-sub{display:flex;flex-direction:column;gap:2px;margin:2px 14px 8px 0;padding-inline-start:10px;
+  border-inline-start:2px solid var(--pd-border)}
+.nav-sub[hidden]{display:none!important}
+.nav-sub .nav-item{padding:8px 10px!important;font-size:.94em!important;margin:0!important;gap:0!important}
+.nav-sub .nav-item .ic{display:none}
+.nav-sub .nav-item span{white-space:normal;line-height:1.35}
+.nav-group-toggle span:not(.nav-caret){white-space:normal;line-height:1.25;font-size:.9em}
+.nav-group-toggle .ic,.nav-group-toggle .nav-caret{flex:0 0 auto}
+.sidebar.collapsed .nav-sub{display:none!important}
+.sidebar.collapsed .nav-caret{display:none}
 
 /* ---------- Tooltip (sidebar icons when collapsed) ---------- */
 .tip{position:relative}
@@ -1909,6 +1934,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       'app.brand.sub':'نظم المعلومات',
       'nav.section.main':'مساحة العمل','nav.section.it':'تذاكر الدعم الفني','nav.section.pd':'خدمات الدعم','nav.section.team':'أدوات الفريق','nav.section.admin':'الإدارة',
       'nav.home':'لوحة المتابعة','nav.itTickets':'تذاكر IT','nav.itNew':'تذكرة جديدة','nav.chat':'المحادثات','nav.myTasks':'مهامي','nav.sla':'تقرير SLA الشهري','nav.weekly':'التقرير الأسبوعي','nav.solutions':'قاعدة الحلول','nav.board':'قائمة المهام','nav.teamSla':'الفريق والمهل','nav.stock':'قطع الغيار والمخزون','nav.printerLife':'استبدال الطابعات','nav.vendors':'الموردون','nav.alerts':'التنبيهات','nav.projects':'المشاريع','nav.assetAudit':'مراجعة حصر الأصول','nav.display':'شاشة العرض','nav.iso':'نموذج ISO','nav.myDevices':'أجهزتي',
+      'nav.records':'السجلات والمخزون','nav.recordsHint':'افتح القائمة الفرعية','nav.section.adminSystems':'الإدارة والأنظمة',
       'nav.mine':'طلباتي','nav.newReq':'تذكرة جديدة','nav.machines':'ماكينات التصوير','nav.profileTab':'بياناتي',
       'nav.teamDash':'لوحة الفريق','nav.locShort':'الإدارات / المشاريع',
       'nav.tabMachines':'ماكينات التصوير','nav.tabSupport':'الدعم الفني','nav.tabRequests':'الطلبات','nav.tabPrinters':'الطابعات',
@@ -2210,7 +2236,8 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       /* ---- shell / navigation ---- */
       'app.brand.sub':'IT Department',
       'nav.section.main':'Workspace','nav.section.it':'IT Support Tickets','nav.section.pd':'Support Services','nav.section.team':'Team tools','nav.section.admin':'Administration',
-      'nav.home':'Overview','nav.itTickets':'IT Tickets','nav.itNew':'New Ticket','nav.chat':'Chats','nav.myTasks':'My Tasks','nav.sla':'Monthly SLA report','nav.weekly':'Weekly report','nav.solutions':'Solutions base','nav.board':'Task list','nav.teamSla':'Team & SLA','nav.stock':'Parts & Stock','nav.printerLife':'Printer Life','nav.vendors':'Vendors','nav.alerts':'Alerts','nav.projects':'Projects','nav.assetAudit':'Asset Audit','nav.display':'Display Board','nav.iso':'ISO Form','nav.myDevices':'My Devices','nav.section.account':'Account','it.today':"Today's tickets",'role.opt.consult':'Consultant',
+      'nav.home':'Overview','nav.itTickets':'IT Tickets','nav.itNew':'New Ticket','nav.chat':'Chats','nav.myTasks':'My Tasks','nav.sla':'Monthly SLA report','nav.weekly':'Weekly report','nav.solutions':'Solutions base','nav.board':'Task list','nav.teamSla':'Team & SLA','nav.stock':'Parts & Stock','nav.printerLife':'Printer Life','nav.vendors':'Vendors','nav.alerts':'Alerts','nav.projects':'Projects','nav.assetAudit':'Asset Audit','nav.display':'Display Board','nav.iso':'ISO Form','nav.myDevices':'My Devices',
+      'nav.records':'Records & inventory','nav.recordsHint':'Open the submenu','nav.section.adminSystems':'Administration & systems','nav.section.account':'Account','it.today':"Today's tickets",'role.opt.consult':'Consultant',
       'nav.mine':'My Requests','nav.newReq':'New Request','nav.machines':'Copier machines','nav.profileTab':'My Profile',
       'nav.teamDash':'Team Dashboard','nav.locShort':'Departments / Projects',
       'nav.tabMachines':'Copier machines','nav.tabSupport':'IT Support','nav.tabRequests':'Requests','nav.tabPrinters':'Printers',
@@ -4914,21 +4941,70 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
     'reports': 'admin', 'accounts': 'admin', 'settings': 'admin', 'audit': 'admin', 'profile-changes': 'admin',
     'vendors': 'admin', 'profile': 'account'
   };
-  const SECTION_LABEL = { main: 'nav.section.main', it: 'nav.section.it', pd: 'nav.section.pd', team: 'nav.section.team', admin: 'nav.section.admin', account: 'nav.section.account' };
+  const SECTION_LABEL = { main: 'nav.section.main', it: 'nav.section.it', pd: 'nav.section.pd', team: 'nav.section.team', admin: 'nav.section.admin', adminSystems: 'nav.section.adminSystems', account: 'nav.section.account' };
+
+  /* v11.73 — the merged navigation. The shape is the design's: three bands, the
+     five registers folded into one collapsible entry. The role's own NAV list
+     still decides what may appear — this only decides the order and the nesting,
+     so no account gains or loses a destination. */
+  const RECORDS = ['machines', 'locations', 'stock', 'printer-life', 'asset-audit', 'projects'];
+  const NAV_SHAPE = [
+    { section: 'main', items: ['mine', 'new', 'my-devices', 'home', 'it-tickets', 'board', 'my-tasks', 'approvals', 'display'] },
+    { section: 'team', items: [
+        { key: 'records', label: 'nav.records', icon: 'ic-stock', routes: RECORDS },
+        'team-sla', 'alerts'
+      ] },
+    { section: 'adminSystems', items: ['reports', 'accounts', 'settings', 'audit', 'vendors', 'profile-changes'] },
+    { section: 'account', items: ['profile'] }
+  ];
+
+  function recordsOpen (allowed) {
+    var current = (EMAK.Router && EMAK.Router.current) ? EMAK.Router.current() : null;
+    if (current && RECORDS.indexOf(current) !== -1) return true;
+    var saved = null;
+    try { saved = localStorage.getItem('emakNavRecords'); } catch (e) {}
+    return saved === '1';
+  }
+
+  function toggleGroup (btn) {
+    var box = btn.parentNode ? btn.parentNode.querySelector('.nav-sub') : null;
+    var open = btn.getAttribute('aria-expanded') === 'true';
+    btn.setAttribute('aria-expanded', open ? 'false' : 'true');
+    if (box) box.hidden = open;
+    try { localStorage.setItem('emakNavRecords', open ? '0' : '1'); } catch (e) {}
+  }
+  EMAK.NavToggle = toggleGroup;
 
   function render () {
     const list = document.getElementById('navList');
     if (list) {
-      let last = '';
-      list.innerHTML = groups().map(function (group) {
-        const sec = SECTION[group[0]] || 'main';
-        let head = '';
-        if (sec !== last) {
-          head = '<div class="nav-section" data-section="' + sec + '" data-i18n="' + SECTION_LABEL[sec] + '">' + t(SECTION_LABEL[sec]) + '</div>';
-          last = sec;
-        }
-        return head + group.map(function (route) { return button(route, 'nav-item'); }).join('');
+      const allowed = items();
+      const html = NAV_SHAPE.map(function (sec) {
+        const body = sec.items.map(function (entry) {
+          if (typeof entry === 'string') {
+            return allowed.indexOf(entry) !== -1 ? button(entry, 'nav-item') : '';
+          }
+          const inner = entry.routes.filter(function (r) { return allowed.indexOf(r) !== -1; });
+          if (!inner.length) return '';
+          const open = recordsOpen(allowed);
+          return '<div class="nav-group" data-group="' + entry.key + '">' +
+            '<button class="nav-item nav-group-toggle" type="button" data-action="toggleNavGroup" data-group="' + entry.key + '"' +
+              ' aria-expanded="' + (open ? 'true' : 'false') + '" aria-controls="navSub-' + entry.key + '"' +
+              ' title="' + t(entry.label) + '">' +
+              '<svg class="ic" aria-hidden="true"><use href="#' + entry.icon + '"/></svg>' +
+              '<span data-i18n="' + entry.label + '">' + t(entry.label) + '</span>' +
+              '<span class="nav-caret" aria-hidden="true">‹</span>' +
+            '</button>' +
+            '<div class="nav-sub" id="navSub-' + entry.key + '"' + (open ? '' : ' hidden') + '>' +
+              inner.map(function (r) { return button(r, 'nav-item'); }).join('') +
+            '</div>' +
+          '</div>';
+        }).join('');
+        if (!body) return '';
+        return '<div class="nav-section" data-section="' + sec.section + '" data-i18n="' + SECTION_LABEL[sec.section] + '">' +
+          t(SECTION_LABEL[sec.section]) + '</div>' + body;
       }).join('');
+      list.innerHTML = html;
     }
 
     if (EMAK.Router && EMAK.Router.current && EMAK.Router.current()) {
@@ -8185,14 +8261,6 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
     root.innerHTML =
       '<div class="card"><div class="card-header">📜 ' + escapeHtml(t('audit.title')) + '</div>' +
         '<div class="card-body">' +
-          '<div class="filters" style="margin-bottom:12px">' +
-            '<select class="form-select form-select-sm" id="auditFilter" style="max-width:260px" aria-label="' + escapeHtml(t('au.filter')) + '">' +
-              '<option value="work">' + escapeHtml(t('au.work')) + '</option>' +
-              '<option value="vendor">' + escapeHtml(t('au.vendor')) + '</option>' +
-              '<option value="login">' + escapeHtml(t('au.login')) + '</option>' +
-              '<option value="all">' + escapeHtml(t('au.all')) + '</option>' +
-            '</select>' +
-          '</div>' +
           '<div id="auditTable"></div>' +
         '</div></div>';
 
@@ -8215,6 +8283,13 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       sortKey: 'time',
       sortDir: 'desc',
       exportName: 'audit_trail',
+      /* v11.73 — the filter sits in the table's toolbar, next to the exports */
+      toolbarExtra: '<select class="form-select form-select-sm" id="auditFilter" style="max-width:260px" aria-label="' + escapeHtml(t('au.filter')) + '">' +
+          '<option value="work">' + escapeHtml(t('au.work')) + '</option>' +
+          '<option value="vendor">' + escapeHtml(t('au.vendor')) + '</option>' +
+          '<option value="login">' + escapeHtml(t('au.login')) + '</option>' +
+          '<option value="all">' + escapeHtml(t('au.all')) + '</option>' +
+        '</select>',
       empty: { icon: '📜', text: t('audit.noRecords') }
     });
     table.mount(qs('#auditTable'));
@@ -8257,7 +8332,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
     root.innerHTML =
       '<div class="card"><div class="card-header">⚙️ ' + escapeHtml(t('settings.title')) + '</div>' +
         '<div class="card-body">' +
-          '<div class="form-block"><h3>' + escapeHtml(lang === 'ar' ? 'المظهر واللغة' : 'Appearance & language') + '</h3>' +
+          '<div class="form-block set-grid"><h3 style="grid-column:1/-1">' + escapeHtml(lang === 'ar' ? 'المظهر واللغة' : 'Appearance & language') + '</h3>' +
           '<div class="form-group"><label for="setLang">' + escapeHtml(t('settings.lang')) + '</label>' +
             '<select class="form-select" id="setLang" data-action="changeLang" data-on="change">' +
               '<option value="ar"' + (lang === 'ar' ? ' selected' : '') + '>العربية</option>' +
@@ -9413,6 +9488,10 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
   /* ============================== action table ============================= */
 
   const Actions = {
+    /* v11.73 — the registers fold out under one entry */
+    toggleNavGroup: function (el) {
+      if (EMAK.NavToggle) EMAK.NavToggle(el);
+    },
     /* navigation & shell */
     navigate: el => {
       const raw = el.getAttribute('data-params');
