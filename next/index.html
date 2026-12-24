@@ -10,7 +10,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v12.1';
+  var BUILD = 'v12.2';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   function check () {
@@ -5686,7 +5686,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
             '<span class="chip chip-' + chip + '">' + escapeHtml(window.emakReqStateAr(r)) + '</span>' +
             '<span class="tk-pri tk-pri-' + pk + '"><i aria-hidden="true"></i>' + escapeHtml(t('priority.' + pk)) + '</span>' +
           '</div>' +
-          '<h3 class="tk-title">' + escapeHtml(r.description || '—') + '</h3>' +
+          '<h3 class="tk-title">' + escapeHtml(r.description || r.title || '—') + '</h3>' +
           '<dl class="tk-meta">' +
             '<div><dt>مقدّم الطلب</dt><dd>' + escapeHtml(r.employeeName || r.createdBy || '—') + '</dd></div>' +
             '<div><dt>نوع الخدمة</dt><dd>' + escapeHtml(window.emakServiceTypeAr(r.serviceType) || '—') + '</dd></div>' +
@@ -5722,6 +5722,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
     }
     function tkRender (host, rows, all, page) {
       if (!host) return;
+      rows = rows.slice().sort(function (a, b) { return new Date(b.createdAt || 0) - new Date(a.createdAt || 0); });
       var per = 10, pg = page || 0, pages = Math.max(1, Math.ceil(rows.length / per));
       if (pg > pages - 1) pg = pages - 1;
       var shown = rows.slice(pg * per, pg * per + per);
