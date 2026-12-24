@@ -10,7 +10,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v11.92';
+  var BUILD = 'v11.93';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   function check () {
@@ -7190,7 +7190,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
           row(t('printer.model'), escapeHtml(request.printerModel || '—')) +
           row(t('printer.location'), escapeHtml(request.locationName || '—')) +
           row(t('req.type.toner'), escapeHtml(t('req.type.' + request.type))) +
-          row(t('req.details'), '<span class="badge badge-' + escapeHtml(window.emakStateClass(request.status)) + '">' + escapeHtml(t('status.' + request.status)) + '</span>') +
+          row(t('req.details'), '<span class="badge badge-' + escapeHtml(String(request.status).toLowerCase() === 'pending' && !(request.assignedTo || request.assignedName || request.technicianName) ? 'new' : window.emakStateClass(request.status)) + '">' + escapeHtml(window.emakRealStatus(request)) + '</span>') +
           row(t('printer.at'), escapeHtml(fmtDate(request.createdAt))) +
           row(t('req.by'), escapeHtml(request.createdByName || '—')) +
         '</div>' +
@@ -10845,6 +10845,14 @@ table tbody tr:last-child td{border-bottom:none!important}
     if (st === 'approved' || st === 'working' || st === 'inprogress') return 'work';
     if (st === 'rejected') return 'off';
     return 'done';
+  };
+  /* v11.93 - the real status, never the approval flag dressed as one:
+     a pending row that nobody owns is «جديد»; «بانتظار الاعتماد» only once assigned. */
+  window.emakRealStatus = function (request) {
+    var st = String((request && request.status) || '').toLowerCase();
+    if (st !== 'pending') return t('status.' + ((request && request.status) || ''));
+    var assigned = !!(request && (request.assignedTo || request.assignedName || request.technicianName));
+    return assigned ? t('status.pending') : t('status.new');
   };
   window.emakActionPill = function (text) {
     return '<span class="act-pill">' + (text || 'بانتظار إجراء') + '</span>';
