@@ -10,7 +10,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v11.73';
+  var BUILD = 'v11.74';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   function check () {
@@ -782,6 +782,29 @@ html[dir="rtl"] .drawer.show{animation-name:drawerInRtl}
   background:transparent;color:var(--pd-text);font:inherit;font-size:.65rem;font-weight:600;border-radius:10px;cursor:pointer;opacity:.72;position:relative}
 .bottom-nav .bn-item .bn-icon{font-size:1.15rem;line-height:1}
 .bottom-nav .bn-item[aria-current="page"]{color:var(--pd-accent);opacity:1}
+
+/* ===== v11.74 — the employee-side screens: the same frames as the rest ===== */
+/* the breadcrumb was wrapping to two lines on the long route names and pushing
+   the whole topbar down; it now stays on one line */
+.breadcrumb{display:flex!important;align-items:center;gap:6px;flex-wrap:nowrap!important;min-width:0}
+.breadcrumb span,.breadcrumb a,.breadcrumb strong{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+/* the two request forms: one calm panel, fields in a two-up grid on a desktop */
+.card-body>form .form-group,.card-body form .form-group{margin-bottom:0}
+@media (min-width:900px){
+  .card-body>form:not(.u-row-wrap){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px;align-items:start}
+  .card-body>form:not(.u-row-wrap) .form-group:has(textarea),
+  .card-body>form:not(.u-row-wrap) .form-group:has(textarea) ~ .form-group{grid-column:1/-1}
+  .card-body>form:not(.u-row-wrap)>p,.card-body>form:not(.u-row-wrap)>.alert,
+  .card-body>form:not(.u-row-wrap)>.hint{grid-column:1/-1}
+  .card-body>form:not(.u-row-wrap)>button[type=submit],
+  .card-body>form:not(.u-row-wrap)>.form-actions{grid-column:1/-1;justify-self:start;min-width:220px}
+}
+/* the hint paragraph above a form reads as a panel, not as loose text */
+.card-body>p:first-child,.card-body>.form-hint{background:var(--it-field,#f6f8fc);border:1px solid var(--pd-border);
+  border-radius:12px;padding:12px 14px;font-size:.88rem;line-height:1.6;color:var(--pd-muted);margin:0 0 16px}
+body.dark-mode .card-body>p:first-child,body.dark-mode .card-body>.form-hint{background:var(--it-hover,#1b304d)}
+/* the employee's own request list: the same tinted head and airy rows as the registers */
+#mainContent .card .table thead th{font-size:12.5px!important}
 
 /* v11.73 — settings: fields in a readable two-up grid, the save button with them */
 .set-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px 18px;align-items:end}
