@@ -10,7 +10,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v11.52';
+  var BUILD = 'v11.46';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   function check () {
@@ -1443,8 +1443,8 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
    *  demo driver and a real HTTP backend (see assets/js/core/api.js). */
   const CONFIG = {
     version: '3.1.0',
-    apiMode: 'http',             // 'local' | 'http'
-    apiBaseUrl: 'https://broken-snowflake-1d26.ahmedmkh.workers.dev',
+    apiMode: 'local',            // 'local' | 'http'
+    apiBaseUrl: '',              // e.g. 'https://portal.emak.local/api' once server.js exists
     apiTimeoutMs: 15000,
     apiRetries: 2,
     sessionTtlHours: 12,
@@ -1755,12 +1755,12 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       'app.brand.sub':'نظم المعلومات',
       'nav.section.main':'مساحة العمل','nav.section.it':'تذاكر الدعم الفني','nav.section.pd':'خدمات الدعم','nav.section.team':'أدوات الفريق','nav.section.admin':'الإدارة',
       'nav.home':'لوحة المتابعة','nav.itTickets':'تذاكر IT','nav.itNew':'تذكرة جديدة','nav.chat':'المحادثات','nav.myTasks':'مهامي','nav.sla':'تقرير SLA الشهري','nav.weekly':'التقرير الأسبوعي','nav.solutions':'قاعدة الحلول','nav.board':'عرض بورد','nav.teamSla':'الفريق والمهل','nav.stock':'قطع الغيار والمخزون','nav.printerLife':'استبدال الطابعات','nav.vendors':'الموردون','nav.alerts':'التنبيهات','nav.projects':'المشاريع','nav.assetAudit':'مراجعة حصر الأصول','nav.display':'شاشة العرض','nav.iso':'نموذج ISO','nav.myDevices':'أجهزتي',
-      'nav.mine':'طلباتي','nav.newReq':'تذكرة جديدة','nav.machines':'ماكينات التصوير','nav.profileTab':'بياناتي',
-      'nav.teamDash':'لوحة الفريق','nav.locShort':'الإدارات',
-      'nav.tabMachines':'ماكينات التصوير','nav.tabSupport':'الدعم الفني','nav.tabRequests':'الطلبات','nav.tabPrinters':'الطابعات',
+      'nav.mine':'طلباتي','nav.newReq':'تذكرة جديدة','nav.machines':'الماكينات','nav.profileTab':'بياناتي',
+      'nav.teamDash':'لوحة الفريق','nav.locShort':'المواقع',
+      'nav.tabMachines':'الماكينات','nav.tabSupport':'الدعم الفني','nav.tabRequests':'الطلبات','nav.tabPrinters':'الطابعات',
       'nav.tabReadings':'قراءات العدادات','nav.tabPrintShort':'طباعة','nav.tabSupportShort':'دعم','nav.tabPrintFull':'ماكينات التصوير والطابعات','nav.tabSupportFull':'طلب دعم فني',
-      'nav.section.account':'الحساب','nav.section.supplies':'طلبات ماكينات التصوير والطابعات','nav.supplies':'سجل طلبات ماكينات التصوير','nav.suppliesNew':'طلب ماكينات تصوير جديد','nav.profileChanges':'طلبات تعديل البيانات','msg.denied':'غير مصرّح','msg.deniedBody':'هذه الشاشة غير متاحة لحسابك. يُرجى التواصل مع إدارة تقنية المعلومات للحصول على الصلاحية.',
-      'nav.requests':'سجل طلبات الطباعة','nav.printers':'سجل الأجهزة','nav.locations':'الإدارات / المشاريع','nav.approvals':'اعتماد التذاكر','nav.assignment':'إسناد التذاكر','assign.title':'إسناد التذاكر','assign.unassigned':'تذاكر غير مسندة','assign.workload':'حمل الفنيين','assign.openTickets':'تذكرة مفتوحة','assign.assign':'تعيين','it.employee':'الموظف','it.type':'النوع',
+      'nav.section.account':'الحساب','nav.section.supplies':'طلبات ماكينات التصوير والطابعات','nav.supplies':'سجل طلبات الماكينات','nav.suppliesNew':'طلب ماكينات جديد','nav.profileChanges':'طلبات تعديل البيانات','msg.denied':'غير مصرّح','msg.deniedBody':'هذه الشاشة غير متاحة لحسابك. يُرجى التواصل مع إدارة تقنية المعلومات للحصول على الصلاحية.',
+      'nav.requests':'سجل طلبات الطباعة','nav.printers':'سجل الأجهزة','nav.locations':'المواقع والإدارات','nav.approvals':'اعتماد التذاكر','nav.assignment':'إسناد التذاكر','assign.title':'إسناد التذاكر','assign.unassigned':'تذاكر غير مسندة','assign.workload':'حمل الفنيين','assign.openTickets':'تذكرة مفتوحة','assign.assign':'تعيين','it.employee':'الموظف','it.type':'النوع',
       'nav.accounts':'إدارة الحسابات','nav.audit':'سجل التدقيق','nav.settings':'الإعدادات','nav.reports':'التقارير',
       'nav.homeShort':'الرئيسية','nav.requestsShort':'طلبات الطباعة','nav.printersShort':'الأجهزة','nav.itShort':'تذاكر','nav.more':'المزيد',
       'nav.logout':'تسجيل الخروج',
@@ -1875,7 +1875,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       'dp.badPin':'الرمز غير صحيح',
       /* v11.22 — الماكينات: the request log, its columns, the new-request card and
          the maintenance log read from the dictionary. */
-      'mac.title':'سجل طلبات ماكينات التصوير','mac.new':'طلب ماكينات تصوير جديد','mac.files':'ملفات التذكرة',
+      'mac.title':'سجل طلبات الماكينات','mac.new':'طلب ماكينات جديد','mac.files':'ملفات التذكرة',
       'mac.employee':'الموظف','mac.kind':'نوع الطلب','mac.printer':'الطابعة','mac.loc':'الموقع',
       'mac.state':'الحالة','mac.date':'التاريخ','mac.updated':'آخر تحديث',
       'mac.empty':'لا توجد طلبات طباعة حتى الآن.',
@@ -1899,7 +1899,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       'home.newReq':'تذكرة جديدة','home.printersBtn':'سجل الأجهزة',
       'home.recentRequests':'آخر 5 طلبات طباعة','home.recentTickets':'آخر 5 تذاكر','home.activity':'آخر الأنشطة',
       'home.chart.title':'توزيع التذاكر حسب النوع',
-      'stat.printers':'الأجهزة','stat.locations':'الإدارات','stat.pending':'بانتظار الاعتماد','stat.working':'قيد التنفيذ',
+      'stat.printers':'الأجهزة','stat.locations':'المواقع','stat.pending':'بانتظار الاعتماد','stat.working':'قيد التنفيذ',
       'stat.done':'مكتمل','stat.itTickets':'تذاكر IT',
       'dash.scope':'النطاق','dash.scope.all':'كل النطاق','dash.scope.mine':'موقعي فقط',
 
@@ -1991,7 +1991,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       /* ---- notifications ---- */
       'notif.title':'الإشعارات','notif.clearAll':'حذف الكل','notif.markAll':'تعليم الكل كمقروء',
       'notif.markRead':'تعليم كمقروء','notif.markUnread':'تعليم كغير مقروء','notif.empty':'لا توجد إشعارات',
-      'notif.techApproved':'اعتماد طلب ماكينات تصوير','notif.techRejected':'رفض طلب ماكينات تصوير','notif.newTicket':'تذكرة جديدة','notif.ticketUpdate':'تحديث على تذكرتك','notif.newRequest':'طلب طباعة جديد',
+      'notif.techApproved':'اعتماد طلب ماكينات','notif.techRejected':'رفض طلب ماكينات','notif.newTicket':'تذكرة جديدة','notif.ticketUpdate':'تحديث على تذكرتك','notif.newRequest':'طلب طباعة جديد',
       'notif.reqApproved':'تم اعتماد طلب الطباعة الخاص بك','notif.reqRejected':'تم رفض طلب الطباعة الخاص بك','notif.reqDone':'تم إتمام طلب الطباعة الخاص بك',
       'notif.cleared':'تم حذف كل الإشعارات',
 
@@ -2005,7 +2005,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       'msg.error':'حدث خطأ','msg.confirm':'هل أنت متأكد؟',
       'msg.limitDaily':'وصلت للحد اليومي المسموح به',
       'msg.limitDailyMaintenance':'وصلت لحد بلاغات الصيانة اليومي — بلاغ واحد في اليوم',
-      'msg.vendorScope':'حسابك مخصص لطلبات ماكينات التصوير فقط','msg.limitMonthly':'وصلت للحد الشهري',
+      'msg.vendorScope':'حسابك مخصص لطلبات الماكينات فقط','msg.limitMonthly':'وصلت للحد الشهري',
       'msg.meterSaved':'تم حفظ القراءة','msg.meterLocked':'القراءة مقفلة مسبقاً',
       'msg.mapInvalid':'رابط الخريطة غير موثوق','msg.reasonRequired':'السبب إلزامي','msg.detailsRequired':'التفاصيل إلزامية للإتمام',
       'msg.syncOk':'تمت المزامنة','msg.syncFail':'فشلت المزامنة',
@@ -2056,12 +2056,12 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       'app.brand.sub':'IT Department',
       'nav.section.main':'Workspace','nav.section.it':'IT Support Tickets','nav.section.pd':'Support Services','nav.section.team':'Team tools','nav.section.admin':'Administration',
       'nav.home':'Overview','nav.itTickets':'IT Tickets','nav.itNew':'New Ticket','nav.chat':'Chats','nav.myTasks':'My Tasks','nav.sla':'Monthly SLA report','nav.weekly':'Weekly report','nav.solutions':'Solutions base','nav.board':'Board View','nav.teamSla':'Team & SLA','nav.stock':'Parts & Stock','nav.printerLife':'Printer Life','nav.vendors':'Vendors','nav.alerts':'Alerts','nav.projects':'Projects','nav.assetAudit':'Asset Audit','nav.display':'Display Board','nav.iso':'ISO Form','nav.myDevices':'My Devices','nav.section.account':'Account','it.today':"Today's tickets",'role.opt.consult':'Consultant',
-      'nav.mine':'My Requests','nav.newReq':'New Request','nav.machines':'Copiers','nav.profileTab':'My Profile',
-      'nav.teamDash':'Team Dashboard','nav.locShort':'Departments',
-      'nav.tabMachines':'Copiers','nav.tabSupport':'IT Support','nav.tabRequests':'Requests','nav.tabPrinters':'Printers',
+      'nav.mine':'My Requests','nav.newReq':'New Request','nav.machines':'Machines','nav.profileTab':'My Profile',
+      'nav.teamDash':'Team Dashboard','nav.locShort':'Sites',
+      'nav.tabMachines':'Machines','nav.tabSupport':'IT Support','nav.tabRequests':'Requests','nav.tabPrinters':'Printers',
       'nav.tabReadings':'Meter Readings','nav.tabPrintShort':'Printing','nav.tabSupportShort':'Support','nav.tabPrintFull':'Printers and copiers','nav.tabSupportFull':'IT support request',
-      'nav.section.supplies':'Copier & Printer Requests','nav.supplies':'Copier requests','nav.suppliesNew':'New copier request','nav.profileChanges':'Profile change requests','msg.denied':'Not allowed','msg.deniedBody':'This screen is not available for your account. Contact IT if you need access.',
-      'nav.requests':'Requests','nav.printers':'Asset Register','nav.locations':'Departments / Projects','nav.approvals':'Approvals','nav.assignment':'Assign tickets','assign.title':'Assign tickets','assign.unassigned':'Unassigned tickets','assign.workload':'Technician workload','assign.openTickets':'open tickets','assign.assign':'Assign','it.employee':'Employee','it.type':'Type',
+      'nav.section.supplies':'Copier & Printer Requests','nav.supplies':'Machine requests','nav.suppliesNew':'New machine request','nav.profileChanges':'Profile change requests','msg.denied':'Not allowed','msg.deniedBody':'This screen is not available for your account. Contact IT if you need access.',
+      'nav.requests':'Requests','nav.printers':'Asset Register','nav.locations':'Sites & Departments','nav.approvals':'Approvals','nav.assignment':'Assign tickets','assign.title':'Assign tickets','assign.unassigned':'Unassigned tickets','assign.workload':'Technician workload','assign.openTickets':'open tickets','assign.assign':'Assign','it.employee':'Employee','it.type':'Type',
       'nav.accounts':'User Accounts','nav.audit':'Audit Trail','nav.settings':'Settings','nav.reports':'Reports',
       'nav.homeShort':'Home','nav.requestsShort':'Requests','nav.printersShort':'Assets','nav.itShort':'Tickets','nav.more':'More',
       'nav.logout':'Sign out',
@@ -2161,7 +2161,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       'dp.title':'Display board','dp.sub':'A display board for daily follow-up.','dp.openTickets':'Open tickets',
       'dp.needRead':'Printers needing a reading','dp.inService':'Printers in service','dp.allTickets':'Total tickets',
       'dp.badPin':'The code is not correct',
-      'mac.title':'Copier requests log','mac.new':'New copier request','mac.files':'Ticket files',
+      'mac.title':'Machine requests log','mac.new':'New machine request','mac.files':'Ticket files',
       'mac.employee':'Employee','mac.kind':'Request type','mac.printer':'Printer','mac.loc':'Site',
       'mac.state':'Status','mac.date':'Date','mac.updated':'Last update',
       'mac.empty':'No print requests yet.',
@@ -2183,7 +2183,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       'home.newReq':'New Request','home.printersBtn':'Asset Register',
       'home.recentRequests':'Latest 5 Requests','home.recentTickets':'Latest 5 Tickets','home.activity':'Recent Activity',
       'home.chart.title':'Requests by Type',
-      'stat.printers':'Devices','stat.locations':'Departments','stat.pending':'Pending Approval','stat.working':'In Progress',
+      'stat.printers':'Devices','stat.locations':'Locations','stat.pending':'Pending Approval','stat.working':'In Progress',
       'stat.done':'Completed','stat.itTickets':'IT Tickets',
       'dash.scope':'Scope','dash.scope.all':'All scope','dash.scope.mine':'My location',
 
@@ -4442,10 +4442,13 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
     'home':       { title:'nav.home',       section:'nav.section.main',  view:'home',       perm:() => Permissions.canSeeTeamDash() },
     'my-devices': { title:'nav.myDevices',  section:'nav.section.main',  view:'myDevices',  perm:() => !(Permissions.isVendor && Permissions.isVendor()) },
     'it-tickets': { title:'nav.itTickets',  section:'nav.section.it',    view:'itTickets',  perm:() => Permissions.canUseIt() },
+    'it-new':     { title:'nav.itNew',      section:'nav.section.it',    view:'itNew',      perm:() => Permissions.canUseIt() && Permissions.canCreateItTicket() },
     /* v9.105 - hidden: the chat wrote to browser storage only, so no message
        ever reached another person. A screen that looks like a chat and delivers
        nothing is worse than no screen; it comes back when it has a real list. */
                         'supplies':    { title:'nav.supplies',  section:'nav.section.supplies', view:'supplies',   perm:() => Permissions.roleKind() !== 'consult' && Permissions.canUseIt() },
+    'supplies-new':{ title:'nav.suppliesNew', section:'nav.section.supplies', view:'suppliesNew', perm:() => Permissions.canUseIt() && Permissions.canCreateItTicket() },
+    'profile-changes': { title:'nav.profileChanges', section:'nav.section.admin', view:'profileChanges', perm:() => Permissions.roleKind() !== 'consult' && (Permissions.canUseAdmin() || Permissions.canUseIt()) },
             'locations':  { title:'nav.locations',  section:'nav.section.pd',    view:'locations',  perm:() => Permissions.roleKind() !== 'consult' && Permissions.canSeeRegisters() },
     'approvals':  { title:'nav.approvals',  section:'nav.section.pd',    view:'approvals',  perm:() => Permissions.canViewApprovals() },
     'assignment': { title:'nav.assignment', section:'nav.section.it', view:'assignment', perm:() => Permissions.canUseAssignment() },
@@ -4454,9 +4457,11 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
     /* v9.96 — «التقارير»: management only; the consult reads everything, so he reads the numbers too. */
     /* v10.4 phase 1 */
     'my-tasks':   { title:'nav.myTasks',    section:'nav.section.main',  view:'myTasks',    perm:() => EMAK.views && EMAK.views.myTasks ? EMAK.views.myTasks.can() : false },
+    'board':      { title:'nav.board',      section:'nav.section.it',    view:'board',      perm:() => Permissions.roleKind() !== 'consult' && EMAK.views && EMAK.views.board ? EMAK.views.board.can() : false },
     'team-sla':   { title:'nav.teamSla',    section:'nav.section.pd',    view:'teamSla',    perm:() => EMAK.views && EMAK.views.teamSla ? EMAK.views.teamSla.can() : false },
     /* v10.7 phase 2 */
     'stock':      { title:'nav.stock',      section:'nav.section.pd',    view:'stock',      perm:() => EMAK.views && EMAK.views.stock ? EMAK.views.stock.can() : false },
+    'printer-life': { title:'nav.printerLife', section:'nav.section.pd', view:'printerLife', perm:() => EMAK.views && EMAK.views.printerLife ? EMAK.views.printerLife.can() : false },
     'vendors':    { title:'nav.vendors',    section:'nav.section.admin', view:'vendors',    perm:() => EMAK.views && EMAK.views.vendors ? EMAK.views.vendors.can() : false },
     /* v11.0 - التنبيهات: printer threshold alerts, built on real readings only */
     'alerts':     { title:'nav.alerts',     section:'nav.section.main',  view:'alerts',     perm:() => EMAK.views && EMAK.views.alerts ? EMAK.views.alerts.can() : false },
@@ -4464,6 +4469,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
     'projects':   { title:'nav.projects',   section:'nav.section.pd',    view:'projects',   perm:() => Permissions.roleKind() !== 'consult' && EMAK.views && EMAK.views.projects ? EMAK.views.projects.can() : false },
     'asset-audit':{ title:'nav.assetAudit', section:'nav.section.pd',    view:'assetAudit', perm:() => EMAK.views && EMAK.views.assetAudit ? EMAK.views.assetAudit.can() : false },
     'display':    { title:'nav.display',    section:'nav.section.main',  view:'display',    perm:() => EMAK.views && EMAK.views.display ? EMAK.views.display.can() : false },
+    'reports':    { title:'nav.reports',    section:'nav.section.admin', view:'reports',    perm:() => Permissions.canUseAdmin() || Permissions.roleKind() === 'consult' },
     'settings':   { title:'nav.settings',   section:'nav.section.admin', view:'settings',   perm:() => Permissions.canUseAdmin() },
     'profile':    { title:'profile.title',  section:null,                view:'profile',    perm:() => true },
     /* v9.44 — the three new destinations; every old route above still resolves */
@@ -7468,12 +7474,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
     root.innerHTML =
       (window.emakDimTabs ? window.emakDimTabs('locations') : '') +
       '<div class="card"><div class="card-header">📍 ' + escapeHtml(t('nav.locations')) + '</div>' +
-        '<div class="card-body">' +
-          '<div class="filters"><div class="search-box"><span class="icon" aria-hidden="true">🔍</span>' +
-            '<input class="form-control" id="locSearch" type="search" placeholder="' + escapeHtml(t('common.search')) + '" ' +
-              'aria-label="' + escapeHtml(t('common.search')) + '" data-action="filterLocations" data-on="input">' +
-          '</div></div>' +
-          '<div id="locationsTable"></div></div></div>';
+        '<div class="card-body"><div id="locationsTable"></div></div></div>';
 
     /* The register stores each machine's project as its NAME, while a location row
        is keyed by CODE — comparing the two directly is why every count read 0. */
@@ -7508,24 +7509,11 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       empty: { icon: '📍', text: t('common.noData') }
     });
     table.mount(qs('#locationsTable'));
-    /* the same search the registers already use: name and the identifier the
-       list shows, filtered as he types */
-    EMAK.views.locations.table = table;
-    EMAK.views.locations.all = visible;
-  }
-
-  function filterLocations () {
-    const view = EMAK.views.locations;
-    if (!view || !view.table) return;
-    const box = qs('#locSearch');
-    const query = box ? String(box.value || '') : '';
-    const rows = EMAK.rules.searchRows(view.all || [], query, ['id', 'name', 'type', 'dept']);
-    view.table.setRows(rows);
   }
 
   EMAK.views = EMAK.views || {};
   EMAK.views.printers = Object.assign(EMAK.views.printers || {}, { render: renderPrinters, filter: filterPrinters });
-  EMAK.views.locations = { render: renderLocations, filter: filterLocations };
+  EMAK.views.locations = { render: renderLocations };
 
   EMAK.printerActions = {
     openCard: openPrinterCard,
@@ -8089,7 +8077,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
             '<h3 style="margin:0 0 6px;color:#8E1B12;font-size:1rem">⚠️ ' + escapeHtml(lang === 'ar' ? 'منطقة خطر' : 'Danger zone') + '</h3>' +
             '<p style="margin:0 0 12px;font-size:.88rem;line-height:1.9;color:#7A1F16">' +
               escapeHtml(lang === 'ar'
-                ? 'تعيد «إعادة تعيين بيانات IT Desk» تعيين النسخة المحفوظة على المتصفح من الطابعات والإدارات والطلبات المحلية، ثم تُعاد تحميلها. لا تحذف أي تذاكر أو حسابات أو قراءات عدادات.'
+                ? 'تعيد «إعادة تعيين بيانات IT Desk» تعيين النسخة المحفوظة على المتصفح من الطابعات والمواقع والطلبات المحلية، ثم تُعاد تحميلها. لا تحذف أي تذاكر أو حسابات أو قراءات عدادات.'
                 : 'This clears the browser copy of the printers, sites and local requests, and the portal reloads them from the server. It deletes no tickets, accounts or meter readings on the server.') +
             '</p>' +
             '<button class="btn btn-danger" data-action="resetPdSeed">🔄 ' + escapeHtml(t('settings.reset')) + '</button>' +
@@ -9291,7 +9279,6 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
     vendorSetStatus: el => EMAK.suppliesActions.vendorSetStatus(el.getAttribute('data-id'), el.getAttribute('data-status')),
     vendorAddNote: el => EMAK.suppliesActions.vendorAddNote(el.getAttribute('data-id')),
     filterPrinters: () => EMAK.views.printers.filter(),
-    filterLocations: () => EMAK.views.locations.filter(),
 
     /* admin */
     openAccountModal: el => EMAK.adminActions.openAccountModal(el.getAttribute('data-id')),
@@ -9903,7 +9890,7 @@ table tbody tr:last-child td{border-bottom:none!important}
         return graphGet('/sites/' + SITE + '/lists/EMAK_Locations/items?$expand=fields($select=Title)&$top=200');
       })
       .then(function (loc) {
-        rows.push(row('الإدارات / المشاريع (EMAK_Locations)', loc, 25));
+        rows.push(row('المواقع (EMAK_Locations)', loc, 25));
         return graphGet('/sites/' + SITE + '/lists/EMAK_Printers/items?$expand=fields($select=Title)&$top=400');
       })
       .then(function (pr) {
@@ -10207,7 +10194,7 @@ table tbody tr:last-child td{border-bottom:none!important}
     bar.setAttribute('role', 'alert');
     bar.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:9999;background:#b3261e;color:#fff;' +
       'padding:10px 16px;display:flex;gap:12px;align-items:center;justify-content:center;font-weight:700;font-size:14px';
-    var LIST_AR = { accounts: 'الموظفين', printers: 'الطابعات', locations: 'الإدارات / المشاريع', requests: 'الطلبات',
+    var LIST_AR = { accounts: 'الموظفين', printers: 'الطابعات', locations: 'المواقع', requests: 'الطلبات',
       assets: 'الأصول', comments: 'التعليقات', meterReads: 'قراءات العدادات', profileChanges: 'طلبات تعديل البيانات' };
     var what = (e && e.list) ? ('بيانات «' + (LIST_AR[e.list] || e.list) + '»') : 'البيانات';
     /* v9.78 - no raw code on screen; it belongs in the console */
@@ -14080,10 +14067,6 @@ table tbody tr:last-child td{border-bottom:none!important}
         '<p style="margin:0 0 14px;font-size:.9rem">' + esc(row.code) + ' — ' + esc(row.model || '—') + '</p>' +
         '<div class="form-group"><label for="plVal" class="required">قراءة العداد</label>' +
           '<input class="form-control" id="plVal" inputmode="numeric" autocomplete="off" placeholder="مثال: 125400"></div>' +
-        ((window.EMAK && EMAK.CONFIG && EMAK.CONFIG.apiMode === 'http' && String(((row.p || {}).field_3) || '').toLowerCase() === 'color')
-          ? '<div class="form-group"><label for="plValColor" class="required">قراءة الألوان</label>' +
-              '<input class="form-control" id="plValColor" inputmode="numeric" autocomplete="off" placeholder="مثال: 45000"></div>'
-          : '') +
         '<div class="form-group"><label for="plDate">تاريخ القراءة</label>' +
           '<input class="form-control" id="plDate" type="date" value="' + today + '"></div>' +
         '<div class="field-error" id="plErr" role="alert"></div>' +
@@ -14102,30 +14085,21 @@ table tbody tr:last-child td{border-bottom:none!important}
       var dateEl = document.getElementById('plDate');
       var err = document.getElementById('plErr');
       var raw = String((valEl && valEl.value) || '').replace(/[,\s]/g, '').trim();
-      /* patch28 — a colour machine takes two counters (Mono and Color); the Worker
-         refuses a mono-only reading on one. The second field exists only in http
-         mode, so the local driver path (one value) is untouched. */
-      var colEl = document.getElementById('plValColor');
-      var rawColor = colEl ? String(colEl.value || '').replace(/[,\s]/g, '').trim() : '';
       var day = String((dateEl && dateEl.value) || '').trim();
       function fail (msg) {
         if (err) { err.textContent = msg; err.classList.add('show'); }
         if (valEl) { valEl.classList.add('error'); valEl.focus(); }
       }
       if (!/^\d+$/.test(raw) || Number(raw) <= 0) return fail('أدخل قراءة رقمية أكبر من صفر.');
-      if (colEl && (!/^\d+$/.test(rawColor) || Number(rawColor) <= 0)) return fail('أدخل قراءة الألوان رقمية أكبر من صفر.');
       btn.disabled = true;
       try {
-        if (colEl) await EMAK.API.printers.saveMeter(row.p.id, Number(raw), Number(rawColor), day || undefined);
-        else await EMAK.API.printers.saveMeter(row.p.id, Number(raw), day || undefined);
+        await EMAK.API.printers.saveMeter(row.p.id, Number(raw), day || undefined);
         EMAK.Modal.close();
         EMAK.Toast.success('تم تسجيل القراءة');
         await printerLife.render(root);
       } catch (e) {
         btn.disabled = false;
         if (e && e.code === 'conflict') fail('القراءة مقفلة ولا تُستبدل؛ التصحيح قيد جديد.');
-        else if (e && e.code === 'reading_exists') fail('توجد قراءة لهذه الطابعة في هذه الفترة؛ التصحيح قيد جديد.');
-        else if (e && e.code === 'incomplete_counters') fail('القراءتان مطلوبتان لهذه الطابعة.');
         else fail('تعذّر حفظ القراءة، حاول مرة أخرى.');
       }
     });
@@ -14654,448 +14628,6 @@ table tbody tr:last-child td{border-bottom:none!important}
   fold('itTickets', 'nav.itTickets', [{ label: 'nav.iso', view: 'itIso' }, { label: 'nav.solutions', view: 'itSolutions' }]);
   fold('teamSla', 'nav.teamSla', [{ label: 'nav.sla', view: 'itSla' }, { label: 'nav.weekly', view: 'itWeekly' }]);
 })();
-</script>
-<script>
-/* ============================================================================
-   EMAK IT Desk — http write driver (draft)
-   Built 23 Dec 2026 against Worker patch26 (script broken-snowflake-1d26).
-
-   Why this file exists: in apiMode 'http' the portal's http driver object holds
-   only a `request` helper, so every facade call that still goes through
-   EMAK.API's dispatcher rejects with `missing-driver-method:<name>`.
-   Reads were re-wired straight to /data; writes were not.
-
-   Contract (verified live tonight against the real Worker, as admin 1038):
-     POST {base}/api?b={BUILD}
-     headers: Content-Type: application/json, Authorization: Bearer <token>
-     body:    { list, action, fields, id }
-     list names (Worker LISTS): accounts assets printers locations requests
-       comments sessions categories notifications meterReads settings
-       pushSubs profileChanges audit tasks stock
-     action:  create | update | delete   (anything else -> 400 bad_action)
-
-   Proven live: meterReads create -> /data read-back -> delete, on printer
-   1151400017 (Mono 987654, id 8, period 2026-12-22). Row deleted, list back to
-   its original 2 rows. Colour machines demand BOTH counters: a create with
-   Mono only returns 400 {error:'incomplete_counters', missing:['Mono','Color']}.
-
-   This block installs only in http mode, so it cannot affect the live page
-   while apiMode is 'local'.
-   ============================================================================ */
-(function () {
-  var E = window.EMAK;
-  if (!E || !E.CONFIG || E.CONFIG.apiMode !== 'http') return;
-  if (!E.API) return;
-
-  function base () {
-    return String(window.EMAK_API || E.CONFIG.apiBaseUrl || '').replace(/\/+$/, '');
-  }
-  function build () {
-    return String(window.EMAK_BUILD || 'v11.44');
-  }
-  function token () {
-    try { return sessionStorage.getItem('emakToken') || localStorage.getItem('emakToken') || ''; }
-    catch (e) { return ''; }
-  }
-  function today () {
-    return new Date().toISOString().slice(0, 10);
-  }
-
-  /* the one write path: every method below goes through it */
-  async function post (body) {
-    var r = await fetch(base() + '/api?b=' + build(), {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token() },
-      body: JSON.stringify(body)
-    });
-    var j = null;
-    try { j = await r.json(); } catch (e) { j = null; }
-    if (!j || !j.ok) {
-      var err = new Error((j && j.error) || ('http_' + r.status));
-      err.code = (j && j.error) || ('http_' + r.status);
-      err.status = r.status;
-      if (j && j.missing) err.missing = j.missing;
-      throw err;
-    }
-    if (E.API && E.API.__bustCache) { try { E.API.__bustCache(); } catch (e) {} }
-    return j;
-  }
-
-  /* ---- meter readings -------------------------------------------------------
-     The Worker derives the counters from the machine itself: a mono machine
-     takes Mono, a colour machine takes Mono and Color. Recording twice in the
-     same period is 409 reading_exists (a correction is an admin edit, not a
-     second row).
-
-     The save dialog currently offers ONE counter field, so a colour machine
-     cannot be recorded through it. saveMeter keeps its old signature for a mono
-     machine and takes an optional colour value as the third argument; the caller
-     must pass it for a colour machine or the UI must show a second field.       */
-  if (E.API.printers) {
-    E.API.printers.saveMeter = async function (printerId, mono, colorOrDay, maybeDay) {
-      var color = (typeof colorOrDay === 'number') ? colorOrDay : null;
-      var day = (typeof colorOrDay === 'string' ? colorOrDay : maybeDay) || today();
-      var fields = { PrinterId: String(printerId), ReadingDate: String(day).slice(0, 10), Mono: Number(mono) };
-      if (color != null) fields.Color = Number(color);
-      var res = await post({ list: 'meterReads', action: 'create', fields: fields });
-      return { id: res.id || null, periodStart: res.periodStart || null, counters: res.counters || null };
-    };
-  }
-
-  /* ---- notifications --------------------------------------------------------
-     Row columns the Worker list actually carries: Title, Message, EmployeeId,
-     Read, CreatedAt. EmployeeId is the account's EmployeeId (not the username). */
-  if (E.API.notifications) {
-    E.API.notifications.create = async function (dto) {
-      var d = dto || {};
-      return post({
-        list: 'notifications',
-        action: 'create',
-        fields: {
-          Title: String(d.title || ''),
-          Message: String(d.message || ''),
-          EmployeeId: String(d.userId || d.employeeId || ''),
-          Read: false
-        }
-      });
-    };
-    E.API.notifications.setRead = async function (id, read) {
-      return post({ list: 'notifications', action: 'update', id: String(id), fields: { Read: !!read } });
-    };
-  }
-
-  /* ---- accounts -------------------------------------------------------------
-     Corrected after reading the accounts screen (23 Dec): CREATE is already
-     wired straight to /api by the v9.87 block, so only UPDATE is missing here.
-     The screen calls EMAK.API.accounts.update(account.username, patch) and the
-     Worker's update needs the list item id, so resolve the row first.
-
-     LIMIT FOUND LIVE (23 Dec): the Worker strips PasswordHash from every update
-     (PROTECTED_FIELDS, kept only on create). So a password reset through
-     accounts.update is silently a no-op on the server: the screen would say the
-     password was reset while the old one still signs in. Do NOT route reset
-     through this method — the Worker needs a dedicated reset action first.
-
-     patch keys the screen sends: name, employeeId, role, pdRole, scope,
-     locationId, active, password, temp. Columns the Worker keeps on create:
-     EmployeeId, Name, PasswordHash (64-hex PBKDF2), Role, Active, Scope,
-     LocationId. A plaintext `password` becomes the derived hash here; the
-     plaintext never leaves the page. `temp` has no proven column — do not send
-     it until the EMAK_Accounts columns are confirmed. */
-  function accountFields (patch, derivedHash) {
-    var p = patch || {};
-    var f = {};
-    if (p.name != null) f.Name = String(p.name);
-    if (p.employeeId != null) f.EmployeeId = String(p.employeeId);
-    if (p.role != null || p.pdRole != null) f.Role = String(p.role || p.pdRole);
-    if (p.scope != null) f.Scope = String(p.scope);
-    if (p.locationId != null) f.LocationId = String(p.locationId);
-    if (p.active != null) f.Active = !!p.active;
-    if (derivedHash) f.PasswordHash = derivedHash;
-    return f;
-  }
-
-  E.API.accounts = E.API.accounts || {};
-  E.API.accounts.update = async function (usernameOrId, patch) {
-    var key = String(usernameOrId || '').trim();
-    if (!key) throw new Error('bad_request');
-    var r = await fetch(base() + '/data?b=' + build(), {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token() },
-      body: JSON.stringify({ list: 'accounts' })
-    });
-    var j = await r.json().catch(function () { return null; });
-    if (!j || !j.ok) throw new Error((j && j.error) || ('http_' + r.status));
-    var rows = j.rows || [];
-    var row = rows.filter(function (x) {
-      return String(x.EmployeeId || '') === key || String(x.Username || '') === key || String(x.__id || x.id) === key;
-    })[0];
-    if (!row) { var e = new Error('not_found'); e.code = 'not_found'; throw e; }
-    var hash = '';
-    if (patch && patch.password && window.emakDerive) hash = await window.emakDerive(key, String(patch.password));
-    var fields = accountFields(patch, hash);
-    var res = await post({ list: 'accounts', action: 'update', id: String(row.__id || row.id), fields: fields });
-    return Object.assign({ username: key }, res);
-  };
-
-  /* ---- settings -------------------------------------------------------------
-     Probed live tonight: EMAK_Settings has a Title column and a Value column and
-     nothing else this app needs — 'Json', 'Data', 'Settings', 'Body' and
-     'Payload' are all refused by SharePoint ("Field 'X' is not recognized"),
-     while {Title:'__probe', Value:'x'} creates fine (and was deleted again).
-     So the whole settings object is one row: Title 'portal', Value the JSON.
-     The list was empty, so a save is a create; once the row exists it is an
-     update by its list id.                                                    */
-  var SETTINGS_ROW = 'portal';
-  async function settingsRow () {
-    var r = await fetch(base() + '/data?b=' + build(), {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token() },
-      body: JSON.stringify({ list: 'settings' })
-    });
-    var j = await r.json().catch(function () { return null; });
-    if (!j || !j.ok) throw new Error((j && j.error) || ('http_' + r.status));
-    var rows = j.rows || [];
-    return rows.filter(function (x) { return String(x.Title || '') === SETTINGS_ROW; })[0] || null;
-  }
-  if (E.API.settings) {
-    E.API.settings.get = async function () {
-      /* a write is not readable at once: SharePoint settles in about three
-         seconds, so a save followed straight away by a read came back empty in
-         the battery test. Retry briefly before believing the list is empty. */
-      var row = await settingsRow();
-      for (var i = 0; i < 6 && !row; i++) {
-        await new Promise(function (r) { setTimeout(r, 1500); });
-        row = await settingsRow();
-      }
-      if (!row || !row.Value) return {};
-      var raw = String(row.Value);
-      var txt = raw.replace(/<[^>]*>/g, '')
-        .replace(/&#(\d+);/g, function (m, d) { return String.fromCharCode(Number(d)); })
-        .replace(/&quot;/g, '"').replace(/&#39;/g, "'")
-        .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
-      try { return JSON.parse(txt); } catch (e) { return {}; }
-    };
-    E.API.settings.save = async function (value) {
-      var body = JSON.stringify(value || {});
-      var row = await settingsRow();
-      if (row) return post({ list: 'settings', action: 'update', id: String(row.__id || row.id), fields: { Value: body } });
-      return post({ list: 'settings', action: 'create', fields: { Title: SETTINGS_ROW, Value: body } });
-    };
-  }
-
-  /* ---- chats ----------------------------------------------------------------
-     There is NO chats list in the Worker (LISTS has comments, not chats), so
-     chat stays browser-local. Do not invent a server list for it: either map it
-     onto comments (one row per message, keyed by the pair) or leave it local and
-     say so. */
-})();
-
-/* ----------------------------------------------------------------------------
-   Open items before this can go live
-   1. Colour machines: the reading dialog needs a second counter field (or the
-      caller must pass it); the Worker refuses Mono-only on a colour machine.
-   2. accounts: create is already wired in the page (v9.87); update now goes
-      through this driver. Confirm what the created row carries so a new
-      employee signs in with an identity (the employee-identity defect): the
-      create path sends EmployeeId and no Username, and the session needs both.
-   3. settings: DONE — Title + Value, one row, Title 'portal', Value the JSON.
-   4. password reset: the Worker must gain a reset action; accounts.update
-      cannot carry PasswordHash.
-   5. Everything else on the facade (tickets create/update, requests, printers
-      list, audit list) already works through /data and /api — no change.
-   ---------------------------------------------------------------------------- */
-
-</script>
-<script>
-/* v11.48 — local-data continuity check.
-   The portal ran on each browser's own store before the switch to http. Any
-   record that only ever existed there must not vanish silently. This block runs
-   only in http mode, after sign-in: it reads the record-bearing local keys,
-   compares them against the server lists, and shows one banner for the rows that
-   exist only in this browser, with an export button. It never imports, never
-   deletes and never writes to the server. */
-(function () {
-  'use strict';
-  var E = window.EMAK;
-  if (!E || !E.CONFIG || E.CONFIG.apiMode !== 'http') return;
-
-  var SOURCES = [
-    { key: 'pd_requests',    label: 'طلبات الطباعة',      list: 'requests',
-      sig: function (r) { return [r.id, r.Title, r.title, r.FaultDescription].filter(Boolean).join('|'); },
-      match: function (loc, srv) { return sameText(loc.Title || loc.title || loc.id, srv.Title || srv.field_1 || srv.__id); } },
-    { key: 'emak_tickets',   label: 'تذاكر IT',           list: 'requests',
-      sig: function (r) { return [r.id, r.title, r.description].filter(Boolean).join('|'); },
-      match: function (loc, srv) { return sameText(loc.title || loc.id, srv.Title || srv.field_1); } },
-    { key: 'pd_meter_reads', label: 'قراءات العدادات',    list: 'meterReads',
-      sig: function (r) { return [r.id, r.Title, r.printerId, r.value].filter(Boolean).join('|'); },
-      match: function (loc, srv) {
-        var lp = String(loc.printerId || loc.PrinterId || loc.printerCode || '');
-        var sp = String(srv.PrinterId || '');
-        if (!lp || lp !== sp) return false;
-        var lv = Number(loc.value != null ? loc.value : loc.Value);
-        var sv = Number(srv.Mono != null ? srv.Mono : srv.Value);
-        return lv === sv;
-      } },
-    { key: 'pd_printers',    label: 'الطابعات',           list: 'printers',
-      sig: function (r) { return [r.id, r.code, r.Title].filter(Boolean).join('|'); },
-      match: function (loc, srv) { return sameText(loc.code || loc.Title, srv.field_1 || srv.Title); } },
-    { key: 'pd_locations',   label: 'الإدارات / المشاريع', list: 'locations',
-      sig: function (r) { return [r.id, r.name, r.Title].filter(Boolean).join('|'); },
-      match: function (loc, srv) { return sameText(loc.name || loc.Title, srv.Title || srv.field_1); } },
-    { key: 'emak_chats',     label: 'المحادثات',          list: null,
-      sig: function (r) { return [r.id, r.text].filter(Boolean).join('|'); },
-      match: function () { return false; } }
-  ];
-
-  function sameText (a, b) {
-    var x = String(a == null ? '' : a).trim().toLowerCase();
-    var y = String(b == null ? '' : b).trim().toLowerCase();
-    return !!x && x === y;
-  }
-  function readRows (k) {
-    try { var raw = localStorage.getItem(k); if (!raw) return []; var v = JSON.parse(raw); return Array.isArray(v) ? v : []; }
-    catch (e) { return []; }
-  }
-  function token () {
-    try { return sessionStorage.getItem('emakToken') || localStorage.getItem('emakToken') || ''; }
-    catch (e) { return ''; }
-  }
-  async function serverRows (list) {
-    if (!list) return null;
-    var base = String(window.EMAK_API || E.CONFIG.apiBaseUrl || '').replace(/\/+$/, '');
-    try {
-      var r = await fetch(base + '/data?b=' + (window.EMAK_BUILD || 'v11.48'), {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token() },
-        body: JSON.stringify({ list: list })
-      });
-      var j = await r.json();
-      if (!j || !j.ok) return null;
-      return j.rows || [];
-    } catch (e) { return null; }
-  }
-  function exportRows (items) {
-    var payload = { exportedAt: new Date().toISOString(), note: 'بيانات محفوظة في هذا المتصفح فقط قبل التحول إلى الخادم', counts: {}, data: {} };
-    items.forEach(function (it) { payload.data[it.key] = it.rows; payload.counts[it.key] = it.rows.length; });
-    var blob = new Blob([JSON.stringify(payload, null, 1)], { type: 'application/json' });
-    var a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = 'emak-browser-only-' + new Date().toISOString().slice(0, 10) + '.json';
-    document.body.appendChild(a); a.click();
-    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 2000);
-    try { sessionStorage.setItem('emakLocalDataAck', String(totalCount(items))); } catch (e) {}
-  }
-  function totalCount (items) { return items.reduce(function (n, it) { return n + it.rows.length; }, 0); }
-
-  function show (items) {
-    var old = document.getElementById('localDataBanner');
-    if (old) old.remove();
-    var total = totalCount(items);
-    var box = document.createElement('div');
-    box.id = 'localDataBanner';
-    box.setAttribute('role', 'status');
-    box.dir = 'rtl';
-    box.style.cssText = 'position:fixed;inset-inline:16px;bottom:16px;z-index:9999;background:#fff8e6;border:1px solid #c9a227;border-radius:12px;padding:14px 16px;box-shadow:0 6px 18px rgba(16,36,54,.18)';
-    box.innerHTML =
-      '<div style="font-weight:700;margin-bottom:6px">' + total + ' سجلاً موجود في هذا المتصفح فقط ولا يوجد على الخادم</div>' +
-      '<div style="font-size:.9rem;color:#33475b;margin-bottom:10px">' +
-        items.map(function (it) { return it.label + ': ' + it.rows.length; }).join(' — ') +
-        '. صدّرها قبل أي تنظيف للمتصفح. لن يُستورد منها شيء تلقائياً ولن يُحذف شيء.' +
-      '</div>' +
-      '<div style="display:flex;gap:8px;flex-wrap:wrap">' +
-        '<button id="localDataExport" class="btn btn-primary">تصدير البيانات</button>' +
-        '<button id="localDataLater" class="btn btn-secondary">لاحقاً</button>' +
-      '</div>';
-    document.body.appendChild(box);
-    document.getElementById('localDataExport').addEventListener('click', function () {
-      exportRows(items);
-      box.remove();
-    });
-    document.getElementById('localDataLater').addEventListener('click', function () { box.remove(); });
-  }
-
-  async function check () {
-    var found = [];
-    for (var i = 0; i < SOURCES.length; i++) {
-      var src = SOURCES[i];
-      var local = readRows(src.key);
-      if (!local.length) continue;
-      var srv = await serverRows(src.list);
-      var only = local;
-      if (srv) only = local.filter(function (loc) { return !srv.some(function (s) { return src.match(loc, s); }); });
-      if (only.length) found.push({ key: src.key, label: src.label, rows: only });
-    }
-    if (!found.length) return;
-    var ack = 0;
-    try { ack = Number(sessionStorage.getItem('emakLocalDataAck') || 0); } catch (e) {}
-    if (ack && ack >= totalCount(found)) return;   /* already exported this many */
-    show(found);
-  }
-
-  var tries = 0;
-  var t = setInterval(function () {
-    tries++;
-    var signedIn = false;
-    try { signedIn = !!(sessionStorage.getItem('emakToken') || localStorage.getItem('emakToken')); } catch (e) {}
-    if (signedIn) { clearInterval(t); setTimeout(function () { check(); }, 3000); }
-    if (tries > 40) clearInterval(t);
-  }, 500);
-})();
-
-</script>
-<script>
-/* v11.50 — one screen per job: merged screens become tabs inside the screen that
-   already owns the data. The removed routes are gone from the route table, so no
-   screen is reachable twice; each merged view is rendered here, inside its host,
-   and only when that view's own permission check passes. Nothing else changes:
-   the views, their data and their permissions are the same code as before. */
-(function () {
-  'use strict';
-  var E = window.EMAK;
-  if (!E || !E.Router) return;
-  var HOSTS = {
-    'machines':   [],
-    'it-tickets': [{ view: 'board',         label: 'nav.board' }],
-    'team-sla':   [{ view: 'reports',       label: 'nav.reports' }],
-    'profile':    [{ view: 'profileChanges',label: 'nav.profileChanges' }],
-    'new':        [{ view: 'itNew',         label: 'nav.itNew' },
-                   { view: 'suppliesNew',   label: 'nav.suppliesNew' }]
-  };
-  function t (k) { try { return E.i18n ? E.i18n.t(k) : k; } catch (e) { return k; } }
-  function route () {
-    return (location.hash || '').replace(/^#\/?/, '').split('?')[0] || 'home';
-  }
-  function allowed (v) {
-    try { return !(v && v.can) || !!v.can(); } catch (e) { return false; }
-  }
-  function openTab (main, host, spec) {
-    var box = main.querySelector('[data-host-panel]');
-    if (!box) { box = document.createElement('div'); box.setAttribute('data-host-panel', '1'); main.appendChild(box); }
-    box.innerHTML = '';
-    var v = E.views && E.views[spec.view];
-    if (!v || !v.render) { box.textContent = '—'; return; }
-    try { v.render(box); } catch (e) { box.textContent = '—'; }
-    Array.prototype.forEach.call(host.querySelectorAll('button'), function (b) {
-      b.className = 'btn btn-secondary';
-      if (b.getAttribute('data-view') === spec.view) b.className = 'btn btn-primary';
-    });
-    try { box.scrollIntoView({ block: 'start' }); } catch (e) {}
-  }
-  function inject () {
-    var r = route();
-    var specs = HOSTS[r];
-    if (!specs) return;
-    var main = document.querySelector('main');
-    if (!main || main.querySelector('[data-host-tabs]')) return;
-    var usable = specs.filter(function (s) { return allowed(E.views && E.views[s.view]); });
-    if (!usable.length) return;
-    var host = document.createElement('div');
-    host.setAttribute('data-host-tabs', '1');
-    host.style.cssText = 'display:flex;gap:8px;flex-wrap:wrap;margin:0 0 14px';
-    usable.forEach(function (s) {
-      var b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'btn btn-secondary';
-      b.setAttribute('data-view', s.view);
-      b.textContent = t(s.label);
-      b.addEventListener('click', function () { openTab(main, host, s); });
-      host.appendChild(b);
-    });
-    main.insertBefore(host, main.firstChild);
-  }
-  var orig = E.Router.handle;
-  if (typeof orig === 'function') {
-    E.Router.handle = function () {
-      var self = this, args = arguments;
-      var res = orig.apply(self, args);
-      if (res && typeof res.then === 'function') return res.then(function (v) { setTimeout(inject, 60); return v; });
-      setTimeout(inject, 60);
-      return res;
-    };
-  }
-})();
-
 </script>
 </body>
 </html>
