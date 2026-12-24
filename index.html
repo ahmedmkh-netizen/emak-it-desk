@@ -10,7 +10,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v11.51';
+  var BUILD = 'v11.52';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   function check () {
@@ -1755,11 +1755,11 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       'app.brand.sub':'نظم المعلومات',
       'nav.section.main':'مساحة العمل','nav.section.it':'تذاكر الدعم الفني','nav.section.pd':'خدمات الدعم','nav.section.team':'أدوات الفريق','nav.section.admin':'الإدارة',
       'nav.home':'لوحة المتابعة','nav.itTickets':'تذاكر IT','nav.itNew':'تذكرة جديدة','nav.chat':'المحادثات','nav.myTasks':'مهامي','nav.sla':'تقرير SLA الشهري','nav.weekly':'التقرير الأسبوعي','nav.solutions':'قاعدة الحلول','nav.board':'عرض بورد','nav.teamSla':'الفريق والمهل','nav.stock':'قطع الغيار والمخزون','nav.printerLife':'استبدال الطابعات','nav.vendors':'الموردون','nav.alerts':'التنبيهات','nav.projects':'المشاريع','nav.assetAudit':'مراجعة حصر الأصول','nav.display':'شاشة العرض','nav.iso':'نموذج ISO','nav.myDevices':'أجهزتي',
-      'nav.mine':'طلباتي','nav.newReq':'تذكرة جديدة','nav.machines':'الماكينات','nav.profileTab':'بياناتي',
+      'nav.mine':'طلباتي','nav.newReq':'تذكرة جديدة','nav.machines':'ماكينات التصوير','nav.profileTab':'بياناتي',
       'nav.teamDash':'لوحة الفريق','nav.locShort':'الإدارات',
-      'nav.tabMachines':'الماكينات','nav.tabSupport':'الدعم الفني','nav.tabRequests':'الطلبات','nav.tabPrinters':'الطابعات',
+      'nav.tabMachines':'ماكينات التصوير','nav.tabSupport':'الدعم الفني','nav.tabRequests':'الطلبات','nav.tabPrinters':'الطابعات',
       'nav.tabReadings':'قراءات العدادات','nav.tabPrintShort':'طباعة','nav.tabSupportShort':'دعم','nav.tabPrintFull':'ماكينات التصوير والطابعات','nav.tabSupportFull':'طلب دعم فني',
-      'nav.section.account':'الحساب','nav.section.supplies':'طلبات ماكينات التصوير والطابعات','nav.supplies':'سجل طلبات الماكينات','nav.suppliesNew':'طلب ماكينات جديد','nav.profileChanges':'طلبات تعديل البيانات','msg.denied':'غير مصرّح','msg.deniedBody':'هذه الشاشة غير متاحة لحسابك. يُرجى التواصل مع إدارة تقنية المعلومات للحصول على الصلاحية.',
+      'nav.section.account':'الحساب','nav.section.supplies':'طلبات ماكينات التصوير والطابعات','nav.supplies':'سجل طلبات ماكينات التصوير','nav.suppliesNew':'طلب ماكينات تصوير جديد','nav.profileChanges':'طلبات تعديل البيانات','msg.denied':'غير مصرّح','msg.deniedBody':'هذه الشاشة غير متاحة لحسابك. يُرجى التواصل مع إدارة تقنية المعلومات للحصول على الصلاحية.',
       'nav.requests':'سجل طلبات الطباعة','nav.printers':'سجل الأجهزة','nav.locations':'الإدارات / المشاريع','nav.approvals':'اعتماد التذاكر','nav.assignment':'إسناد التذاكر','assign.title':'إسناد التذاكر','assign.unassigned':'تذاكر غير مسندة','assign.workload':'حمل الفنيين','assign.openTickets':'تذكرة مفتوحة','assign.assign':'تعيين','it.employee':'الموظف','it.type':'النوع',
       'nav.accounts':'إدارة الحسابات','nav.audit':'سجل التدقيق','nav.settings':'الإعدادات','nav.reports':'التقارير',
       'nav.homeShort':'الرئيسية','nav.requestsShort':'طلبات الطباعة','nav.printersShort':'الأجهزة','nav.itShort':'تذاكر','nav.more':'المزيد',
@@ -1875,7 +1875,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       'dp.badPin':'الرمز غير صحيح',
       /* v11.22 — الماكينات: the request log, its columns, the new-request card and
          the maintenance log read from the dictionary. */
-      'mac.title':'سجل طلبات الماكينات','mac.new':'طلب ماكينات جديد','mac.files':'ملفات التذكرة',
+      'mac.title':'سجل طلبات ماكينات التصوير','mac.new':'طلب ماكينات تصوير جديد','mac.files':'ملفات التذكرة',
       'mac.employee':'الموظف','mac.kind':'نوع الطلب','mac.printer':'الطابعة','mac.loc':'الموقع',
       'mac.state':'الحالة','mac.date':'التاريخ','mac.updated':'آخر تحديث',
       'mac.empty':'لا توجد طلبات طباعة حتى الآن.',
@@ -1991,7 +1991,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       /* ---- notifications ---- */
       'notif.title':'الإشعارات','notif.clearAll':'حذف الكل','notif.markAll':'تعليم الكل كمقروء',
       'notif.markRead':'تعليم كمقروء','notif.markUnread':'تعليم كغير مقروء','notif.empty':'لا توجد إشعارات',
-      'notif.techApproved':'اعتماد طلب ماكينات','notif.techRejected':'رفض طلب ماكينات','notif.newTicket':'تذكرة جديدة','notif.ticketUpdate':'تحديث على تذكرتك','notif.newRequest':'طلب طباعة جديد',
+      'notif.techApproved':'اعتماد طلب ماكينات تصوير','notif.techRejected':'رفض طلب ماكينات تصوير','notif.newTicket':'تذكرة جديدة','notif.ticketUpdate':'تحديث على تذكرتك','notif.newRequest':'طلب طباعة جديد',
       'notif.reqApproved':'تم اعتماد طلب الطباعة الخاص بك','notif.reqRejected':'تم رفض طلب الطباعة الخاص بك','notif.reqDone':'تم إتمام طلب الطباعة الخاص بك',
       'notif.cleared':'تم حذف كل الإشعارات',
 
@@ -2005,7 +2005,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       'msg.error':'حدث خطأ','msg.confirm':'هل أنت متأكد؟',
       'msg.limitDaily':'وصلت للحد اليومي المسموح به',
       'msg.limitDailyMaintenance':'وصلت لحد بلاغات الصيانة اليومي — بلاغ واحد في اليوم',
-      'msg.vendorScope':'حسابك مخصص لطلبات الماكينات فقط','msg.limitMonthly':'وصلت للحد الشهري',
+      'msg.vendorScope':'حسابك مخصص لطلبات ماكينات التصوير فقط','msg.limitMonthly':'وصلت للحد الشهري',
       'msg.meterSaved':'تم حفظ القراءة','msg.meterLocked':'القراءة مقفلة مسبقاً',
       'msg.mapInvalid':'رابط الخريطة غير موثوق','msg.reasonRequired':'السبب إلزامي','msg.detailsRequired':'التفاصيل إلزامية للإتمام',
       'msg.syncOk':'تمت المزامنة','msg.syncFail':'فشلت المزامنة',
@@ -2056,11 +2056,11 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       'app.brand.sub':'IT Department',
       'nav.section.main':'Workspace','nav.section.it':'IT Support Tickets','nav.section.pd':'Support Services','nav.section.team':'Team tools','nav.section.admin':'Administration',
       'nav.home':'Overview','nav.itTickets':'IT Tickets','nav.itNew':'New Ticket','nav.chat':'Chats','nav.myTasks':'My Tasks','nav.sla':'Monthly SLA report','nav.weekly':'Weekly report','nav.solutions':'Solutions base','nav.board':'Board View','nav.teamSla':'Team & SLA','nav.stock':'Parts & Stock','nav.printerLife':'Printer Life','nav.vendors':'Vendors','nav.alerts':'Alerts','nav.projects':'Projects','nav.assetAudit':'Asset Audit','nav.display':'Display Board','nav.iso':'ISO Form','nav.myDevices':'My Devices','nav.section.account':'Account','it.today':"Today's tickets",'role.opt.consult':'Consultant',
-      'nav.mine':'My Requests','nav.newReq':'New Request','nav.machines':'Machines','nav.profileTab':'My Profile',
+      'nav.mine':'My Requests','nav.newReq':'New Request','nav.machines':'Copiers','nav.profileTab':'My Profile',
       'nav.teamDash':'Team Dashboard','nav.locShort':'Departments',
-      'nav.tabMachines':'Machines','nav.tabSupport':'IT Support','nav.tabRequests':'Requests','nav.tabPrinters':'Printers',
+      'nav.tabMachines':'Copiers','nav.tabSupport':'IT Support','nav.tabRequests':'Requests','nav.tabPrinters':'Printers',
       'nav.tabReadings':'Meter Readings','nav.tabPrintShort':'Printing','nav.tabSupportShort':'Support','nav.tabPrintFull':'Printers and copiers','nav.tabSupportFull':'IT support request',
-      'nav.section.supplies':'Copier & Printer Requests','nav.supplies':'Machine requests','nav.suppliesNew':'New machine request','nav.profileChanges':'Profile change requests','msg.denied':'Not allowed','msg.deniedBody':'This screen is not available for your account. Contact IT if you need access.',
+      'nav.section.supplies':'Copier & Printer Requests','nav.supplies':'Copier requests','nav.suppliesNew':'New copier request','nav.profileChanges':'Profile change requests','msg.denied':'Not allowed','msg.deniedBody':'This screen is not available for your account. Contact IT if you need access.',
       'nav.requests':'Requests','nav.printers':'Asset Register','nav.locations':'Departments / Projects','nav.approvals':'Approvals','nav.assignment':'Assign tickets','assign.title':'Assign tickets','assign.unassigned':'Unassigned tickets','assign.workload':'Technician workload','assign.openTickets':'open tickets','assign.assign':'Assign','it.employee':'Employee','it.type':'Type',
       'nav.accounts':'User Accounts','nav.audit':'Audit Trail','nav.settings':'Settings','nav.reports':'Reports',
       'nav.homeShort':'Home','nav.requestsShort':'Requests','nav.printersShort':'Assets','nav.itShort':'Tickets','nav.more':'More',
@@ -2161,7 +2161,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       'dp.title':'Display board','dp.sub':'A display board for daily follow-up.','dp.openTickets':'Open tickets',
       'dp.needRead':'Printers needing a reading','dp.inService':'Printers in service','dp.allTickets':'Total tickets',
       'dp.badPin':'The code is not correct',
-      'mac.title':'Machine requests log','mac.new':'New machine request','mac.files':'Ticket files',
+      'mac.title':'Copier requests log','mac.new':'New copier request','mac.files':'Ticket files',
       'mac.employee':'Employee','mac.kind':'Request type','mac.printer':'Printer','mac.loc':'Site',
       'mac.state':'Status','mac.date':'Date','mac.updated':'Last update',
       'mac.empty':'No print requests yet.',
