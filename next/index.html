@@ -14830,7 +14830,9 @@ table tbody tr:last-child td{border-bottom:none!important}
         row = await settingsRow();
       }
       if (!row || !row.Value) return {};
-      try { return JSON.parse(String(row.Value)); } catch (e) { return {}; }
+      var raw = String(row.Value);
+      var txt = raw.replace(/<[^>]*>/g, '').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+      try { return JSON.parse(txt); } catch (e) { return {}; }
     };
     E.API.settings.save = async function (value) {
       var body = JSON.stringify(value || {});
@@ -15011,7 +15013,7 @@ table tbody tr:last-child td{border-bottom:none!important}
   var E = window.EMAK;
   if (!E || !E.Router) return;
   var HOSTS = {
-    'machines':   [{ view: 'printerLife',   label: 'nav.printerLife' }],
+    'machines':   [],
     'it-tickets': [{ view: 'board',         label: 'nav.board' }],
     'team-sla':   [{ view: 'reports',       label: 'nav.reports' }],
     'profile':    [{ view: 'profileChanges',label: 'nav.profileChanges' }],
