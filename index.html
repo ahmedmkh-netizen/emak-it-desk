@@ -10,7 +10,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v11.55';
+  var BUILD = 'v11.57';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   function check () {
@@ -9484,7 +9484,118 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
     });
   }
 
+  /* v11.56 — the wall display. /#display runs on its own: no sign-in, no password,
+     no session to expire. The link carries a display key once (?display=KEY) and the
+     screen keeps it; the Worker's /display endpoint answers with aggregate numbers
+     only — no names, no employee numbers, no ticket text. Refresh is every minute. */
+  function startWallDisplayIfRequested () {
+    var q = String(location.search || '');
+    var m = q.match(/[?&]display=([^&]+)/);
+    var key = m ? decodeURIComponent(m[1]) : '';
+    if (key) { try { localStorage.setItem('emak_display_key', key); } catch (e) {} }
+    if (String(location.hash || '') !== '#display') return false;
+    var stored = key;
+    try { stored = stored || localStorage.getItem('emak_display_key') || ''; } catch (e) {}
+    if (!stored) return false;
+    wallDisplay(stored);
+    return true;
+  }
+
+  function wallDisplay (key) {
+    var api = window.EMAK_API || '';
+    document.title = 'شاشة المتابعة — EMAK IT Desk';
+    document.body.className = 'wall-display';
+    document.body.innerHTML =
+      '<div class="wall">' +
+        '<header class="wall-head"><div class="wall-brand"><span class="wall-dot"></span> EMAK IT Desk</div>' +
+          '<div class="wall-clock"><span id="wallTime">--:--</span><span id="wallDate"></span></div>' +
+          '<div class="wall-live">● مباشر</div></header>' +
+        '<section class="wall-cards" id="wallCards"></section>' +
+        '<section class="wall-cols" id="wallCols"></section>' +
+        '<footer class="wall-foot"><div class="wall-tick" id="wallTick">—</div>' +
+          '<div class="wall-note" id="wallNote"></div></footer>' +
+      '</div>';
+    var css = document.createElement('style');
+    css.textContent =
+      'body.wall-display{margin:0;background:#07101f;color:#e8eefc;font-family:system-ui,"Segoe UI",Tahoma,sans-serif;overflow:hidden}' +
+      '.wall{display:flex;flex-direction:column;height:100vh;padding:14px 18px;box-sizing:border-box;gap:12px}' +
+      '.wall-head{display:flex;justify-content:space-between;align-items:center}' +
+      '.wall-brand{font-size:22px;font-weight:800}' +
+      '.wall-dot{display:inline-block;width:11px;height:11px;border-radius:50%;background:#22c55e;box-shadow:0 0 12px #22c55e;margin-right:8px}' +
+      '.wall-clock{display:flex;gap:14px;align-items:baseline}' +
+      '#wallTime{font-size:30px;font-weight:800;font-variant-numeric:tabular-nums}' +
+      '#wallDate{font-size:14px;color:#8ea1c0}' +
+      '.wall-live{font-size:14px;color:#22c55e}' +
+      '.wall-cards{display:grid;grid-template-columns:repeat(7,1fr);gap:10px}' +
+      '.wcard{border-radius:12px;padding:8px 12px;display:flex;justify-content:space-between;align-items:center;color:#06101f;font-weight:800}' +
+      '.wcard .k{font-size:15px;opacity:.9}.wcard .v{font-size:30px;font-variant-numeric:tabular-nums}' +
+      '.wall-cols{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;flex:1;min-height:0}' +
+      '.wcol{background:#0e1a2e;border:1px solid #1b2a45;border-radius:12px;display:flex;flex-direction:column;min-height:0;overflow:hidden}' +
+      '.wcol h3{margin:0;padding:9px 12px;font-size:16px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #1b2a45;color:#dbe4f6}' +
+      '.wcol h3 b{font-size:18px}' +
+      '.wcol .vp{flex:1;overflow:hidden;position:relative}' +
+      '.wcol .track{position:absolute;left:0;right:0;top:0;animation:wallup linear infinite}' +
+      '@keyframes wallup{from{transform:translateY(0)}to{transform:translateY(-50%)}}' +
+      '.witem{background:#13223b;border-right:4px solid #2b6cb0;border-radius:8px;margin:7px 9px;padding:9px 11px;font-size:15px;line-height:1.35;color:#e2eaf9}' +
+      '.witem.u{border-right-color:#ef4444}.witem.i{border-right-color:#f59e0b}.witem.d{border-right-color:#22c55e}' +
+      '.wempty{color:#5c6b88;text-align:center;padding:18px;font-size:15px}' +
+      '.wall-foot{border-top:1px solid #1b2a45;padding-top:8px;display:flex;justify-content:space-between;gap:18px;font-size:14px;color:#8ea1c0}' +
+      '.wall-tick{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}' +
+      '.wall-note{white-space:nowrap}';
+    document.head.appendChild(css);
+    function two (n) { return (n < 10 ? '0' : '') + n; }
+    function tick () {
+      var d = new Date();
+      var t = document.getElementById('wallTime'), dt = document.getElementById('wallDate');
+      if (t) t.textContent = two(d.getHours()) + ':' + two(d.getMinutes()) + ':' + two(d.getSeconds());
+      if (dt) dt.textContent = d.toLocaleDateString('ar-EG', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    }
+    tick(); setInterval(tick, 1000);
+    var CARDS = [
+      ['مفتوحة', 'open', '#60a5fa'], ['جاري', 'progress', '#fbbf24'], ['مكتملة', 'done', '#34d399'],
+      ['بانتظار', 'pending', '#a78bfa'], ['عاجل', 'urgent', '#f87171'], ['مهم', 'important', '#fbbf24'], ['إجمالي', 'total', '#93c5fd']
+    ];
+    var COLS = [
+      ['بانتظار الموافقة', 'pending', ''], ['عاجل', 'urgent', 'u'], ['مهم', 'important', 'i'],
+      ['قيد التنفيذ', 'progress', ''], ['مكتمل', 'done', 'd']
+    ];
+    function render (d) {
+      var c = d.counts || {};
+      document.getElementById('wallCards').innerHTML = CARDS.map(function (x) {
+        return '<div class="wcard" style="background:' + x[2] + '"><span class="k">' + x[0] + '</span><span class="v">' + (c[x[1]] || 0) + '</span></div>';
+      }).join('');
+      var items = d.items || {};
+      document.getElementById('wallCols').innerHTML = COLS.map(function (col) {
+        var list = items[col[1]] || [];
+        var body = list.length
+          ? '<div class="track" style="animation-duration:' + Math.max(18, list.length * 7) + 's">' +
+              list.map(function (it) { return '<div class="witem ' + col[2] + '">' + String(it.t || '').replace(/[<>&]/g, '') + '</div>'; }).join('') +
+              list.map(function (it) { return '<div class="witem ' + col[2] + '">' + String(it.t || '').replace(/[<>&]/g, '') + '</div>'; }).join('') +
+            '</div>'
+          : '<div class="wempty">لا توجد عناصر</div>';
+        return '<div class="wcol"><h3><span>' + col[0] + '</span><b>' + list.length + '</b></h3><div class="vp">' + body + '</div></div>';
+      }).join('');
+      var tk = (d.ticker || []).map(function (x) { return x.type + ' — ' + x.status; }).join('   •   ');
+      document.getElementById('wallTick').textContent = tk || 'لا توجد طلبات مكتملة اليوم';
+      var n = document.getElementById('wallNote');
+      if (n) n.textContent = 'آخر تحديث ' + two(new Date().getHours()) + ':' + two(new Date().getMinutes()) + ' — بدون أسماء';
+    }
+    async function refresh () {
+      try {
+        var r = await fetch(api + '/display', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Display-Key': key }, body: '{}' });
+        var d = await r.json();
+        if (!d || !d.ok) throw new Error('failed');
+        render(d);
+      } catch (e) {
+        var n = document.getElementById('wallNote');
+        if (n) n.textContent = 'تعذر التحديث — تُعرض آخر أرقام معروفة';
+      }
+    }
+    refresh(); setInterval(refresh, 60000);
+  }
+
   function init () {
+    if (startWallDisplayIfRequested()) return;
     restorePreferences();
     setupDelegation();
     setupOfflineDetection();
