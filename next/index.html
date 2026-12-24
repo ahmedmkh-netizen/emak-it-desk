@@ -10,7 +10,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v11.93';
+  var BUILD = 'v11.94';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   function check () {
@@ -7964,7 +7964,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
             escapeHtml(t('req.reject')) + '</button>' +
           '<button class="ap-btn ap-btn-open" data-action="openRequestDetails" data-id="' + escapeHtml(r.id) + '">' +
             escapeHtml(t('a11y.open')) + '</button>' +
-        '</div>'; }
+        '</div>'; } }
     ];
 
     const table = EMAK.DataTable.create({
