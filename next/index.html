@@ -290,6 +290,29 @@ body.print-ticket .modal-footer .tk-actions,body.print-ticket .tk-note-add{displ
 .pd-hero-cta .btn-ghost:hover{background:rgba(255,255,255,.18)}
 body.dark-mode .pd-hero{background:linear-gradient(135deg,#0E1B2E 0%,#16305C 55%,#2158E4 100%)}
 
+/* ===== 24 Dec — his design layer (presentation only: no permissions, no wiring) ===== */
+:root{--pd-radius:14px;--pd-radius-sm:10px;--pd-radius-lg:18px}
+.card,.stat-card,.panel{border-radius:14px!important;border:1px solid var(--pd-border)!important;
+  box-shadow:0 2px 4px rgba(34,62,118,.04),0 5px 14px rgba(26,48,114,.03)!important;background:var(--pd-card)!important}
+.card-header{border-bottom:1px solid var(--pd-border)!important;padding:14px 18px!important;font-weight:700}
+.card-body{padding:16px 18px!important}
+.stat-card{border-radius:16px!important}
+.stat-value{font-weight:800;letter-spacing:-.2px}
+.btn{border-radius:10px!important;font-weight:600;transition:transform .12s ease,filter .12s ease,box-shadow .12s ease}
+.btn:active{transform:translateY(1px)}
+.btn-secondary{background:var(--it-field,#f6f8fc)!important;border:1px solid var(--pd-border)!important;color:var(--pd-text)!important}
+.btn-secondary:hover{background:var(--it-hover,#f1f5ff)!important}
+.form-control,input,select,textarea{border-radius:10px!important;border:1px solid var(--pd-border)!important;background:var(--it-field,#f6f8fc)!important}
+.form-control:focus,input:focus,select:focus,textarea:focus{background:#fff!important;border-color:var(--pd-accent)!important;box-shadow:0 0 0 3px var(--it-active,#eaf1ff)!important}
+.chip{border-radius:999px!important;border:1px solid var(--pd-border)!important;background:var(--it-field,#f6f8fc)!important;padding:6px 12px!important}
+.chip.active{background:var(--it-grad-active,#2158e4)!important;color:#fff!important;border-color:transparent!important}
+.badge{border-radius:999px!important;font-weight:700;padding:4px 10px!important}
+.table thead th,table thead th{background:var(--it-field,#f6f8fc)!important;color:var(--pd-muted)!important;font-weight:700}
+.modal-content,.modal{}.modal-header{background:var(--it-grad-banner,#2158e4)!important;color:#fff!important}
+body.dark-mode .form-control,body.dark-mode input,body.dark-mode select,body.dark-mode textarea{background:var(--it-field,#192943)!important;color:var(--it-text,#eef4ff)!important;border-color:var(--it-line,#283955)!important}
+body.dark-mode .card,body.dark-mode .stat-card{background:var(--it-paper,#142139)!important;border-color:var(--it-line,#283955)!important}
+body.dark-mode .btn-secondary{background:var(--it-hover,#1b304d)!important;color:var(--it-text)!important;border-color:var(--it-line)!important}
+
 /* ===== 24 Dec — his design layer: gradients and the state/service colours ===== */
 .btn-primary{background:var(--it-grad-btn,#2158e4)!important;border-color:transparent!important;box-shadow:0 2px 6px rgba(23,78,211,.25)}
 .btn-primary:hover{filter:brightness(1.05)}
