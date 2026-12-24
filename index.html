@@ -10,7 +10,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v11.60';
+  var BUILD = 'v11.61';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   function check () {
@@ -7907,7 +7907,22 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
     for (let i = 0; i < 12; i++) temporary += alphabet[random[i] % alphabet.length];
 
     try {
-      await EMAK.API.accounts.update(username, { password: temporary, temp: true });
+      /* v11.61 — the reset goes to the Worker's resetPassword action. The old call
+         went to accounts.update, which strips the password server-side, so the
+         button either did nothing or failed outright with «تعذر الحفظ». */
+      var enc = new TextEncoder();
+      var kk = await crypto.subtle.importKey('raw', enc.encode(temporary), 'PBKDF2', false, ['deriveBits']);
+      var bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: enc.encode('emak-itdesk|' + username), iterations: 120000 }, kk, 256);
+      var hexHash = Array.prototype.map.call(new Uint8Array(bits), function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
+      var authTok = '';
+      try { authTok = sessionStorage.getItem('emakToken') || ''; } catch (e) {}
+      var rr = await fetch(String(window.EMAK_API || '') + '/api', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + authTok },
+        body: JSON.stringify({ list: 'accounts', action: 'resetPassword', employeeId: username, passwordHash: hexHash })
+      });
+      var out = await rr.json().catch(function () { return {}; });
+      if (!out || !out.ok) throw new Error((out && out.error) || 'reset_failed');
       EMAK.Modal.open(
         '<div class="modal-header accent-warn">' +
           '<span class="modal-title">🔑 ' + escapeHtml(t('accounts.resetPw')) + '</span>' +
