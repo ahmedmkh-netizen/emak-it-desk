@@ -10,7 +10,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v11.65';
+  var BUILD = 'v11.66';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   function check () {
@@ -1980,7 +1980,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       'profile.currentPw':'كلمة المرور الحالية','profile.newPw':'كلمة المرور الجديدة','profile.confirmPw':'تأكيد كلمة المرور الجديدة',
       'role.admin':'مدير النظام','role.manager':'مدير','role.display':'شاشة العرض','role.it':'مسؤول نظم المعلومات','role.hq':'مستخدم الإدارة',
       'role.project':'مستخدم مشروع','role.vendor':'شركة الصيانة','role.user':'مستخدم','role.technician':'دعم فني',
-      'role.consult':'مستشار — قراءة وتعليق',
+      'role.consult':'مستشار — قراءة وتعليق','role.consultant':'مستشار — صلاحيات كاملة دون الحذف',
       'scope.all':'الكل','scope.project':'مشروع','scope.hq':'الإدارة','scope.vendor':'شركة الصيانة',
       'role.opt.consult':'مستشار — قراءة وتعليق',
 
@@ -2263,7 +2263,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       'profile.currentPw':'Current Password','profile.newPw':'New Password','profile.confirmPw':'Confirm New Password',
       'role.admin':'System Administrator','role.manager':'Manager','role.display':'Display screen','role.it':'IT Systems Officer','role.hq':'HQ User',
       'role.project':'Project User','role.vendor':'Service Vendor','role.user':'User','role.technician':'IT Technician',
-      'role.consult':'Consultant — read and comment',
+      'role.consult':'Consultant — read and comment','role.consultant':'Consultant — full permissions, no delete',
       'scope.all':'All','scope.project':'Project','scope.hq':'Administration','scope.vendor':'Maintenance company',
 
       /* ---- locations ---- */
@@ -3391,8 +3391,8 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
        account keeps its own label in the header and in the accounts screen. */
     const pdRoleRaw = user && user.pdRole;
     const roleRaw = user && user.role;
-    const pdRole = pdRoleRaw === 'manager' ? 'admin' : pdRoleRaw;
-    const role = roleRaw === 'manager' ? 'admin' : roleRaw;
+    const pdRole = (pdRoleRaw === 'manager' || pdRoleRaw === 'consultant') ? 'admin' : pdRoleRaw;
+    const role = (roleRaw === 'manager' || roleRaw === 'consultant') ? 'admin' : roleRaw;
     /* one role kind drives every menu and route decision */
     /* v9.102 — «technician» and «it» are one role: the account screen writes
        «technician» for «دعم فني», and it used to land as an employee because every
@@ -7632,7 +7632,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
 
   /* v9.83 - «consult» is a real role now: it can be created here and it reads
      everything while writing nothing but a note. */
-  const ROLES = ['admin', 'manager', 'it', 'hq', 'project', 'vendor', 'user', 'technician', 'consult', 'display'];
+  const ROLES = ['admin', 'manager', 'it', 'hq', 'project', 'vendor', 'user', 'technician', 'consult', 'consultant', 'display'];
   const SCOPES = ['', 'all', 'hq', 'project', 'vendor'];
 
   /* v9.105 — every write to the accounts list answers with the list itself, so the
