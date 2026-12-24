@@ -10,7 +10,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v11.70';
+  var BUILD = 'v11.72';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   function check () {
@@ -762,10 +762,20 @@ html[dir="rtl"] .drawer.show{animation-name:drawerInRtl}
 
 /* ---------- Offline banner ---------- */
 .offline-banner{position:fixed;inset-inline:0;top:0;z-index:2100;background:var(--pd-warn);color:#3d2c00;text-align:center;
-  font-size:.85rem;font-weight:700;padding:8px 12px;display:none}
-.offline-banner.show{display:block}
+  font-size:.85rem;font-weight:700;padding:8px 12px;display:none;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap}
+.offline-banner.show{display:flex}
+.offline-banner .net-retry{border:1px solid rgba(61,44,0,.45);background:rgba(255,255,255,.6);color:#3d2c00;
+  font:inherit;font-size:.8rem;font-weight:800;padding:3px 14px;border-radius:999px;cursor:pointer}
+.offline-banner .net-retry:hover{background:#fff}
+.offline-banner .net-retry[aria-busy="true"]{opacity:.6;cursor:progress}
+/* v11.72 — the notice a form carries while its content is unsent */
+.notsent{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;
+  background:rgba(196,138,0,.13);border:1px solid var(--pd-warn);border-radius:10px;
+  padding:10px 12px;margin:0 0 14px;font-size:.85rem;font-weight:700;color:var(--pd-text)}
+.notsent .btn{padding:5px 14px;font-size:.8rem;flex:0 0 auto}
 
 /* ---------- Bottom navigation (mobile only) ---------- */
+.net-down .topbar{box-shadow:inset 0 3px 0 var(--pd-warn)}
 .bottom-nav{display:none;position:fixed;inset-inline:0;bottom:0;z-index:95;background:var(--pd-card);
   border-top:1px solid var(--pd-border);padding:6px 4px calc(6px + env(safe-area-inset-bottom))}
 .bottom-nav .bn-item{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;border:none;
@@ -1386,7 +1396,11 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
 <svg xmlns="http://www.w3.org/2000/svg" style="display:none" aria-hidden="true"><symbol id="ic-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.5V20h13V9.5"/><path d="M9.5 20v-5.5h5V20"/></symbol><symbol id="ic-tickets" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h10M7 14h6"/></symbol><symbol id="ic-plus" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></symbol><symbol id="ic-chat" viewBox="0 0 24 24"><path d="M20 15a2 2 0 0 1-2 2H8l-4 3V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2z"/><path d="M8 9h8M8 12.5h5"/></symbol><symbol id="ic-devices" viewBox="0 0 24 24"><rect x="2.5" y="4" width="13" height="10" rx="1.5"/><path d="M2.5 17.5h13"/><rect x="17" y="8" width="4.5" height="12" rx="1"/></symbol><symbol id="ic-printer" viewBox="0 0 24 24"><path d="M7 8V4h10v4"/><rect x="4" y="8" width="16" height="7" rx="1.5"/><path d="M7 15h10v5H7z"/></symbol><symbol id="ic-pin" viewBox="0 0 24 24"><path d="M12 21s7-6.2 7-11a7 7 0 1 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/></symbol><symbol id="ic-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><path d="M16.5 6.2a3 3 0 0 1 0 5.6"/><path d="M18 20c0-2.2-.7-3.9-2-5"/></symbol><symbol id="ic-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M4.5 7.5l2 1.2M17.5 15.3l2 1.2M4.5 16.5l2-1.2M17.5 8.7l2-1.2"/></symbol><symbol id="ic-shield" viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.3-3 7.6-7 9-4-1.4-7-4.7-7-9V6z"/><path d="M9 12l2 2 4-4"/></symbol><symbol id="ic-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7.5V12l3 2"/></symbol><symbol id="ic-wrench" viewBox="0 0 24 24"><path d="M14.5 6.5a3.8 3.8 0 0 0 4.9 4.9L21 13l-8 8-2-2 1.6-1.6a3.8 3.8 0 0 1-4.9-4.9L12 8z"/></symbol><symbol id="ic-check" viewBox="0 0 24 24"><path d="M20 6.5 9.5 17 4 11.5"/></symbol><symbol id="ic-alert" viewBox="0 0 24 24"><path d="M12 3.5 21 20H3z"/><path d="M12 9.5v4.5M12 17h.01"/></symbol><symbol id="ic-help" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.4 2.3c-.6.3-.9.8-.9 1.5v.4"/><path d="M12 17h.01"/></symbol><symbol id="ic-chart" viewBox="0 0 24 24"><path d="M4 20h16"/><rect x="6" y="11" width="3" height="7" rx=".6"/><rect x="11" y="6" width="3" height="12" rx=".6"/><rect x="16" y="9" width="3" height="9" rx=".6"/></symbol><symbol id="ic-up" viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></symbol><symbol id="ic-board" viewBox="0 0 24 24"><rect x="3" y="4" width="5" height="16" rx="1.4"/><rect x="9.5" y="4" width="5" height="11" rx="1.4"/><rect x="16" y="4" width="5" height="14" rx="1.4"/></symbol><symbol id="ic-task" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2.4"/><path d="M8 12.2l2.6 2.6L16 9.4"/></symbol><symbol id="ic-stock" viewBox="0 0 24 24"><path d="M3.5 7.5 12 3.5l8.5 4v9L12 20.5 3.5 16.5z"/><path d="M3.5 7.5 12 11.5l8.5-4M12 11.5v9"/></symbol><symbol id="ic-life" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.6-5.9"/><path d="M20 4v4h-4"/><path d="M12 8v4l2.6 1.6"/></symbol><symbol id="ic-vendor" viewBox="0 0 24 24"><path d="M3 7h10v9H3z"/><path d="M13 10h4l3 3v3h-7z"/><circle cx="7" cy="18" r="1.8"/><circle cx="17" cy="18" r="1.8"/></symbol><symbol id="ic-project" viewBox="0 0 24 24"><path d="M3 7.5A1.5 1.5 0 0 1 4.5 6H9l2 2.5h8.5A1.5 1.5 0 0 1 21 10v8a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18z"/></symbol><symbol id="ic-audit" viewBox="0 0 24 24"><rect x="4" y="3.5" width="16" height="17" rx="2"/><path d="M8 9h8M8 12.5h8M8 16h5"/></symbol><symbol id="ic-display" viewBox="0 0 24 24"><rect x="3" y="4.5" width="18" height="12" rx="1.6"/><path d="M9 20h6M12 16.5V20"/></symbol></svg>
 
 <a class="skip-link" href="#mainContent" data-i18n="a11y.skip">تخطَّ إلى المحتوى الرئيسي</a>
-<div class="offline-banner" id="offlineBanner" role="status" data-i18n="msg.offline">انقطع الاتصال — يعمل النظام محلياً</div>
+<div class="offline-banner" id="offlineBanner" role="alert">
+  <span aria-hidden="true">⚠️</span>
+  <span data-i18n="msg.serverDown">السيرفر غير متاح — لم يُرسل الطلب</span>
+  <button type="button" class="net-retry" id="netRetry" data-i18n="msg.retrySend">إعادة المحاولة</button>
+</div>
 
 <!-- ============================================================
      LOGIN
@@ -2150,13 +2164,14 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       'msg.mapInvalid':'رابط الخريطة غير موثوق','msg.reasonRequired':'السبب إلزامي','msg.detailsRequired':'التفاصيل إلزامية للإتمام',
       'msg.syncOk':'تمت المزامنة','msg.syncFail':'فشلت المزامنة',
       'msg.tempPw':'يجب تغيير كلمة المرور المؤقتة قبل المتابعة',
-      'msg.offline':'انقطع الاتصال — يعمل النظام محلياً','msg.online':'عاد الاتصال',
+      'msg.offline':'انقطع الاتصال بالسيرفر — لم يُرسل الطلب','msg.online':'عاد الاتصال بالسيرفر',
       'msg.required':'هذا الحقل مطلوب','msg.invalidEmail':'بريد إلكتروني غير صحيح',
       'msg.pwShort':'كلمة المرور يجب أن تكون 10 أحرف على الأقل','msg.pwMismatch':'كلمتا المرور غير متطابقتين',
       'msg.usernameTaken':'اسم المستخدم مستخدم بالفعل','msg.pwMin8':'كلمة المرور يجب أن تكون 8 أحرف على الأقل',
       'msg.fileTooBig':'ملف كبير: {name}','msg.selectPrinter':'اختر طابعة','msg.qtyInvalid':'الكمية غير صحيحة',
       'msg.saveFailed':'تعذّر الحفظ — حاول مرة أخرى','msg.retrying':'إعادة المحاولة...',
-      'msg.offlineNow':'لا يوجد اتصال — سيتم الحفظ على الجهاز','msg.needReason':'اكتب سبب الرفض',
+      'msg.serverDown':'السيرفر غير متاح — لم يُرسل الطلب','msg.notSent':'لم يُرسل','msg.retrySend':'إعادة المحاولة',
+      'msg.offlineNow':'لا يوجد اتصال — لم يُرسل الطلب','msg.needReason':'اكتب سبب الرفض',
       'msg.ticketSaved':'تم إرسال التذكرة','msg.requestSaved':'تم إنشاء الطلب',
 
       /* ---- logout / support ---- */
@@ -2433,13 +2448,14 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       'msg.mapInvalid':'Untrusted map link','msg.reasonRequired':'Reason is required','msg.detailsRequired':'Details required to complete',
       'msg.syncOk':'Synced','msg.syncFail':'Sync failed',
       'msg.tempPw':'You must change the temporary password before continuing',
-      'msg.offline':'Offline — running locally','msg.online':'Back online',
+      'msg.offline':'Server unreachable — nothing was sent','msg.online':'Server reachable again',
       'msg.required':'This field is required','msg.invalidEmail':'Invalid email address',
       'msg.pwShort':'Password must be at least 10 characters','msg.pwMismatch':'Passwords do not match',
       'msg.usernameTaken':'Username already exists','msg.pwMin8':'Password must be at least 8 characters',
       'msg.fileTooBig':'File too large: {name}','msg.selectPrinter':'Select a printer','msg.qtyInvalid':'Invalid quantity',
       'msg.saveFailed':'Could not save — please retry','msg.retrying':'Retrying...',
-      'msg.offlineNow':'No connection — saving on this device','msg.needReason':'Enter a rejection reason',
+      'msg.serverDown':'Server unreachable — the request was not sent','msg.notSent':'Not sent','msg.retrySend':'Retry',
+      'msg.offlineNow':'No connection — the request was not sent','msg.needReason':'Enter a rejection reason',
       'msg.ticketSaved':'Ticket submitted','msg.requestSaved':'Request created',
 
       /* ---- logout / support ---- */
@@ -6193,7 +6209,8 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       EMAK.Modal.close();
       if (EMAK.state.route === 'it-tickets') await EMAK.Router.handle();
     } catch (error) {
-      EMAK.Toast.error(t('msg.saveFailed'));
+      if (EMAK.Net) { if (EMAK.Net.saveError(error) === 'down') EMAK.Net.notSent(); }
+      else EMAK.Toast.error(t('msg.saveFailed'));
     }
   }
 
@@ -6410,10 +6427,12 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
         message: ticket.id + ' — ' + ticket.employeeName,
         ticketId: ticket.id
       });
+      if (EMAK.Net) EMAK.Net.sentOk();
       EMAK.Toast.success(t('msg.ticketSaved'));
       EMAK.Router.navigate('it-tickets');
     } catch (error) {
-      EMAK.Toast.error(t('msg.saveFailed'));
+      if (EMAK.Net) { if (EMAK.Net.saveError(error) === 'down') EMAK.Net.notSent(); }
+      else EMAK.Toast.error(t('msg.saveFailed'));
       submitBtn.removeAttribute('aria-busy');
       submitBtn.disabled = false;
     }
@@ -7099,8 +7118,9 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       EMAK.Toast.success('تم تعديل الطلب');
       if (EMAK.state.route === 'requests') await EMAK.Router.handle();
     } catch (error) {
-      if (err) err.textContent = 'تعذر الحفظ — جرّب تاني';
-      EMAK.Toast.error(t('msg.saveFailed'));
+      if (err) err.textContent = (EMAK.Net && EMAK.Net.isNetError(error)) ? t('msg.serverDown') : 'تعذر الحفظ — جرّب تاني';
+      if (EMAK.Net) { if (EMAK.Net.saveError(error) === 'down') EMAK.Net.notSent(); }
+      else EMAK.Toast.error(t('msg.saveFailed'));
     }
   }
 
@@ -7364,11 +7384,38 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       EMAK.Notifications.notifyRoles(['admin', 'it'], {
         title: t('notif.newRequest'), message: request.id + ' — ' + request.code
       });
+      if (EMAK.Net) EMAK.Net.sentOk();
       EMAK.Modal.close();
       EMAK.Toast.success(t('msg.requestSaved'));
       await EMAK.Router.handle();
     } catch (error) {
-      EMAK.Toast.error(t('msg.saveFailed'));
+      /* v11.72 — an unreachable bridge is not a validation failure: the request
+         was not sent, the draft stays on screen, and the retry re-posts it. */
+      if (EMAK.Net) {
+        var retry = async function () {
+          /* the first attempt may have reached the server before the connection
+             dropped — check before posting a second one */
+          try {
+            var mine = await EMAK.API.requests.list();
+            var me = (EMAK.state.user && EMAK.state.user.username) || '';
+            var dup = (mine || []).filter(function (r) {
+              return String(r.createdBy) === String(me) && String(r.type) === String(type) &&
+                String(r.code) === String(printerId) && r.createdAt &&
+                (Date.now() - new Date(r.createdAt).getTime()) < 300000;
+            });
+            if (dup.length) {
+              EMAK.Net.sentOk(); EMAK.Modal.close();
+              EMAK.Toast.success(t('msg.requestSaved'));
+              await EMAK.Router.handle();
+              return;
+            }
+          } catch (check) { /* the list is unreachable too — fall through and re-post */ }
+          await submitNewRequest();
+        };
+        if (EMAK.Net.saveError(error, retry) === 'down') EMAK.Net.notSent(retry);
+      } else {
+        EMAK.Toast.error(t('msg.saveFailed'));
+      }
       if (button) { button.removeAttribute('aria-busy'); button.disabled = false; }
     }
   }
@@ -7607,6 +7654,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       await openPrinterCard(printerId);
     } catch (error) {
       if (error && error.code === 'conflict') EMAK.Toast.warning(t('msg.meterLocked'));
+      else if (EMAK.Net) EMAK.Net.saveError(error);
       else EMAK.Toast.error(t('msg.saveFailed'));
     }
   }
@@ -8034,6 +8082,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       if (window.__emakAccounts && window.__emakAccounts.show) window.__emakAccounts.show();
     } catch (error) {
       if (error && error.code === 'conflict') EMAK.Toast.error(t('msg.usernameTaken'));
+      else if (EMAK.Net) EMAK.Net.saveError(error);
       else EMAK.Toast.error(t('msg.saveFailed'));
       if (submit) { submit.removeAttribute('aria-busy'); submit.disabled = false; }
     }
@@ -9629,8 +9678,11 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
     const banner = qs('#offlineBanner');
     let warned = false;
     const paint = function (online) {
-      if (banner) banner.classList.toggle('show', !online);
-      if (!online && !warned) { warned = true; EMAK.Toast.warning(t('msg.offline')); }
+      /* v11.72 — one banner, one meaning: the bridge does not answer, so nothing
+         was sent. It is painted only after a real request has failed. */
+      if (EMAK.Net) EMAK.Net.setDown(!online);
+      else if (banner) banner.classList.toggle('show', !online);
+      if (!online && !warned) { warned = true; EMAK.Toast.warning(t('msg.serverDown')); }
       if (online) warned = false;
     };
     /* v9.105 — navigator.onLine reports "offline" in some sessions while every
@@ -10880,6 +10932,108 @@ table tbody tr:last-child td{border-bottom:none!important}
     return false;
   }
 
+  /* ================= v11.72 — the honest offline path ======================
+     A write that cannot reach the Worker is never queued and never saved on the
+     device: the screen says «السيرفر غير متاح — لم يُرسل الطلب», the draft stays
+     where it is, and one retry re-posts the same body. Nothing here touches the
+     data path — it only decides what the person is told. */
+  var netPending = null;
+
+  function netBannerEl () { return document.getElementById('offlineBanner'); }
+  function netIsDown () { var b = netBannerEl(); return !!(b && b.classList.contains('show')); }
+  function setNetDown (on) {
+    var b = netBannerEl();
+    if (b) b.classList.toggle('show', !!on);
+    try { document.body.classList.toggle('net-down', !!on); } catch (e) {}
+  }
+
+  function isNetError (error) {
+    if (!error) return false;
+    if (error.code === 'offline' || error.code === 'net_down' || error.code === 'network') return true;
+    if (typeof error.status === 'number' && error.status >= 500) return true;
+    return false;
+  }
+
+  function pingBridge () {
+    var btn = document.getElementById('netRetry');
+    if (btn) { btn.setAttribute('aria-busy', 'true'); btn.disabled = true; }
+    return fetch(base + '/version?b=' + BUILD, { method: 'POST', cache: 'no-store',
+        headers: { 'Content-Type': 'application/json' }, body: '{}' })
+      .then(function (r) { if (r && r.ok) setNetDown(false); return r && r.ok; })
+      .catch(function () { setNetDown(true); return false; })
+      .then(function (ok) { if (btn) { btn.removeAttribute('aria-busy'); btn.disabled = false; } return ok; });
+  }
+
+  /* one button, one job: re-run the unsent save if one is still on screen,
+     otherwise just check whether the bridge answers again. */
+  function retryPending () {
+    if (!netPending || typeof netPending.fn !== 'function') return pingBridge();
+    var job = netPending;
+    var btn = document.getElementById('netRetry');
+    if (btn) { btn.setAttribute('aria-busy', 'true'); btn.disabled = true; }
+    return Promise.resolve().then(function () { return job.fn(); })
+      .catch(function () {})
+      .then(function () { if (btn) { btn.removeAttribute('aria-busy'); btn.disabled = false; } });
+  }
+
+  /** Tell the person what actually happened. Returns 'down' for an unreachable
+   *  bridge (and remembers the retry), 'error' for a server-side refusal. */
+  function saveError (error, retry) {
+    if (isNetError(error)) {
+      setNetDown(true);
+      if (typeof retry === 'function') netPending = { fn: retry };
+      try { EMAK.Toast.error(EMAK.i18n.t('msg.serverDown')); } catch (e) {}
+      return 'down';
+    }
+    try { EMAK.Toast.error(EMAK.i18n.t('msg.saveFailed')); } catch (e) {}
+    return 'error';
+  }
+
+  /** The durable notice inside the open form: the content is still there, and
+   *  it is labelled as unsent. */
+  function notSent (retry) {
+    if (typeof retry === 'function') netPending = { fn: retry };
+    var body = document.querySelector('#modalBox .modal-body');
+    if (!body || document.getElementById('emakNotSent')) return;
+    var d = document.createElement('div');
+    d.id = 'emakNotSent'; d.className = 'notsent'; d.setAttribute('role', 'alert');
+    var sp = document.createElement('span');
+    sp.textContent = EMAK.i18n.t('msg.notSent') + ' — ' + EMAK.i18n.t('msg.serverDown');
+    d.appendChild(sp);
+    if (typeof retry === 'function') {
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'btn btn-primary';
+      b.textContent = EMAK.i18n.t('msg.retrySend');
+      b.addEventListener('click', function () {
+        if (b.getAttribute('aria-busy') === 'true') return;
+        b.setAttribute('aria-busy', 'true'); b.disabled = true;
+        Promise.resolve().then(function () { return retry(); }).catch(function () {})
+          .then(function () { b.removeAttribute('aria-busy'); b.disabled = false; });
+      });
+      d.appendChild(b);
+    }
+    body.insertBefore(d, body.firstChild);
+  }
+
+  function sentOk () {
+    var d = document.getElementById('emakNotSent');
+    if (d && d.parentNode) d.parentNode.removeChild(d);
+    netPending = null;
+    setNetDown(false);
+  }
+
+  EMAK.Net = { setDown: setNetDown, isDown: netIsDown, isNetError: isNetError,
+    saveError: saveError, notSent: notSent, sentOk: sentOk, retry: retryPending, ping: pingBridge };
+
+  (function wireNetRetry () {
+    function bind () {
+      var btn = document.getElementById('netRetry');
+      if (btn && !btn.__netBound) { btn.__netBound = true; btn.addEventListener('click', function () { retryPending(); }); }
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bind);
+    else bind();
+  })();
+
   async function apiWrite (list, action, id, fields) {
     if (refuseStateWrite(list, action, fields)) {
       var deny = new Error('not_allowed');
@@ -10889,19 +11043,31 @@ table tbody tr:last-child td{border-bottom:none!important}
     }
     var body = { list: list, action: action, fields: fields || {} };
     if (id != null && id !== '') body.id = String(id);
-    var res = await fetch(base + '/api?b=' + BUILD, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token() },
-      body: JSON.stringify(body)
-    });
+    var res;
+    try {
+      res = await fetch(base + '/api?b=' + BUILD, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token() },
+        body: JSON.stringify(body)
+      });
+    } catch (netFail) {
+      /* v11.72 — the Worker could not be reached at all. Say so; nothing is
+         stored locally and the caller decides whether to offer a retry. */
+      setNetDown(true);
+      var ne = new Error('offline');
+      ne.code = 'offline'; ne.status = 0;
+      throw ne;
+    }
     var j = null;
     try { j = await res.json(); } catch (e) { j = null; }
     if (!j || !j.ok) {
       var err = new Error((j && j.error) || ('http_' + res.status));
       err.code = (j && j.error) || ('http_' + res.status);
       err.status = res.status;
+      if (res.status >= 500) setNetDown(true);
       throw err;
     }
+    setNetDown(false);
     bust();
     return j;
   }
