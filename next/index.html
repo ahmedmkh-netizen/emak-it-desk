@@ -10,7 +10,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v11.64';
+  var BUILD = 'v11.65';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   function check () {
@@ -1899,7 +1899,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       'home.newReq':'تذكرة جديدة','home.printersBtn':'سجل الأجهزة',
       'home.recentRequests':'آخر 5 طلبات طباعة','home.recentTickets':'آخر 5 تذاكر','home.activity':'آخر الأنشطة',
       'home.chart.title':'توزيع التذاكر حسب النوع',
-      'stat.printers':'الأجهزة','stat.locations':'المواقع','stat.pending':'بانتظار الاعتماد','stat.working':'قيد التنفيذ',
+      'stat.printers':'الأجهزة','stat.locations':'الإدارات / المشاريع','stat.pending':'بانتظار الاعتماد','stat.working':'قيد التنفيذ',
       'stat.done':'مكتمل','stat.itTickets':'تذاكر IT',
       'dash.scope':'النطاق','dash.scope.all':'كل النطاق','dash.scope.mine':'موقعي فقط',
 
@@ -7480,7 +7480,9 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
     root.innerHTML =
       (window.emakDimTabs ? window.emakDimTabs('locations') : '') +
       '<div class="card"><div class="card-header">📍 ' + escapeHtml(t('nav.locations')) + '</div>' +
-        '<div class="card-body"><div id="locationsTable"></div></div></div>';
+        '<div class="card-body"><input id="locSearch" class="form-control" type="search" autocomplete="off" ' +
+          'placeholder="بحث في الإدارات / المشاريع" aria-label="بحث" style="max-width:380px;margin-bottom:10px">' +
+          '<div id="locationsTable"></div></div></div>';
 
     /* The register stores each machine's project as its NAME, while a location row
        is keyed by CODE — comparing the two directly is why every count read 0. */
@@ -7504,17 +7506,30 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       { key:'printers', label:t('locations.printers'), text: l => assetsAt(l), render: l => String(assetsAt(l)) }
     ];
 
-    const table = EMAK.DataTable.create({
-      id: 'locations',
-      columns: columns,
-      rows: visible,
-      pageSize: 10,
-      sortKey: 'id',
-      sortDir: 'asc',
-      exportName: 'locations',
-      empty: { icon: '📍', text: t('common.noData') }
-    });
-    table.mount(qs('#locationsTable'));
+    /* v11.65 — he asked for a search box inside this page: name, code or department. */
+    function draw (rows) {
+      const table = EMAK.DataTable.create({
+        id: 'locations',
+        columns: columns,
+        rows: rows,
+        pageSize: 10,
+        sortKey: 'id',
+        sortDir: 'asc',
+        exportName: 'locations',
+        empty: { icon: '📍', text: t('common.noData') }
+      });
+      table.mount(qs('#locationsTable'));
+    }
+    draw(visible);
+    var locSearch = qs('#locSearch');
+    if (locSearch) {
+      locSearch.addEventListener('input', function () {
+        var q = String(locSearch.value || '').trim().toLowerCase();
+        draw(!q ? visible : visible.filter(function (l) {
+          return [l.id, l.name, l.dept].some(function (v) { return String(v || '').toLowerCase().indexOf(q) >= 0; });
+        }));
+      });
+    }
   }
 
   EMAK.views = EMAK.views || {};
