@@ -15067,7 +15067,9 @@ table tbody tr:last-child td{border-bottom:none!important}
   })();
 
   var display = {
-    can: function () { return !!(P.canWorkOnTicket && P.canWorkOnTicket()) || !!(P.isHQ && P.isHQ()); },
+    /* v11.77 — the display account exists for the wall: it is the one screen it
+       may open, so the wall is open to it even though it may work on nothing. */
+    can: function () { return !!(window.emakIsDisplay && window.emakIsDisplay()) || !!(P.canWorkOnTicket && P.canWorkOnTicket()) || !!(P.isHQ && P.isHQ()); },
     render: async function (root) {
       var settings0 = {};
       try { settings0 = (await EMAK.API.settings.get()) || {}; } catch (e) { settings0 = {}; }
