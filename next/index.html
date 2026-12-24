@@ -10,7 +10,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v11.96';
+  var BUILD = 'v11.97';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   function check () {
@@ -5639,7 +5639,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       { key:'employeeName', label:t('it.employeeName'), width:'12%', text: r => r.employeeName || '' },
       { key:'serviceType', label:t('it.serviceType'), width:'11%', className:'tk-type', text: r => window.emakServiceTypeAr(r.serviceType),
         render: r => escapeHtml(window.emakServiceTypeAr(r.serviceType)) },
-      { key:'description', label:t('it.problem'), width:'30%', text: r => r.description || '',
+      { key:'description', label:t('it.problem'), width:'26%', text: r => r.description || '',
         render: r => '<span class="tk-desc">' + escapeHtml(r.description || '') + '</span>' },
       { key:'technician', label:t('it.technician'), width:'10%', text: r => r.assignedName || r.technicianName || t('it.unassigned'),
         render: r => escapeHtml(r.assignedName || r.technicianName || t('it.unassigned')) },
@@ -5654,8 +5654,8 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
               (pend ? ' title="بانتظار إجراء"' : '') + '>' +
               escapeHtml(window.emakReqStateAr(r)) + '</span></span>';
         } },
-      { key:'createdAt', label:t('printer.at'), width:'9%', className:'nowrap', text: r => r.createdAt, render: r => escapeHtml(fmtDateShort(r.createdAt)) },
-      { key:'actions', label:'', width:'112px', sortable:false, exportable:false, className:'tk-actions-col',
+      { key:'createdAt', label:t('printer.at'), width:'12%', className:'nowrap', text: r => r.createdAt, render: r => escapeHtml(fmtDateShort(r.createdAt)) },
+      { key:'actions', label:'', width:'96px', sortable:false, exportable:false, className:'tk-actions-col',
         render: r => '<div class="tk-actions">' +
           '<button class="tk-open" data-action="openItTicketDetails" data-id="' + escapeHtml(r.id) + '" aria-label="' +
             escapeHtml(t('a11y.open')) + '">' + escapeHtml(t('a11y.open')) + '</button>' +
@@ -15490,7 +15490,7 @@ html[dir="ltr"] .btn-lg{padding:0 9px 0 22px}
 
 /* v11.95 - approvals: the decision column must be visible without scrolling */
 #approvalsTable table.data{table-layout:fixed;width:100%}
-#approvalsTable table.data th:nth-child(1),#approvalsTable table.data td:nth-child(1){width:72px}
+#approvalsTable table.data th:nth-child(1),#approvalsTable table.data td:nth-child(1){width:100px}
 #approvalsTable table.data th:nth-child(2),#approvalsTable table.data td:nth-child(2){width:15%}
 #approvalsTable table.data th:nth-child(3),#approvalsTable table.data td:nth-child(3){width:11%}
 #approvalsTable table.data th:nth-child(4),#approvalsTable table.data td:nth-child(4){width:15%}
