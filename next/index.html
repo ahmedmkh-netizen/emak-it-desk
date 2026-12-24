@@ -10,7 +10,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v11.57';
+  var BUILD = 'v11.58';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   function check () {
@@ -1978,7 +1978,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       'settings.reset':'إعادة تعيين بيانات IT Desk',
       'profile.title':'حسابي','profile.changePw':'تغيير كلمة المرور',
       'profile.currentPw':'كلمة المرور الحالية','profile.newPw':'كلمة المرور الجديدة','profile.confirmPw':'تأكيد كلمة المرور الجديدة',
-      'role.admin':'مدير النظام','role.manager':'مدير','role.it':'مسؤول نظم المعلومات','role.hq':'مستخدم الإدارة',
+      'role.admin':'مدير النظام','role.manager':'مدير','role.display':'شاشة العرض','role.it':'مسؤول نظم المعلومات','role.hq':'مستخدم الإدارة',
       'role.project':'مستخدم مشروع','role.vendor':'شركة الصيانة','role.user':'مستخدم','role.technician':'دعم فني',
       'role.consult':'مستشار — قراءة وتعليق',
       'scope.all':'الكل','scope.project':'مشروع','scope.hq':'الإدارة','scope.vendor':'شركة الصيانة',
@@ -2261,7 +2261,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       'settings.reset':'Reset IT Desk data',
       'profile.title':'My Account','profile.changePw':'Change Password',
       'profile.currentPw':'Current Password','profile.newPw':'New Password','profile.confirmPw':'Confirm New Password',
-      'role.admin':'System Administrator','role.manager':'Manager','role.it':'IT Systems Officer','role.hq':'HQ User',
+      'role.admin':'System Administrator','role.manager':'Manager','role.display':'Display screen','role.it':'IT Systems Officer','role.hq':'HQ User',
       'role.project':'Project User','role.vendor':'Service Vendor','role.user':'User','role.technician':'IT Technician',
       'role.consult':'Consultant — read and comment',
       'scope.all':'All','scope.project':'Project','scope.hq':'Administration','scope.vendor':'Maintenance company',
@@ -7617,7 +7617,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
 
   /* v9.83 - «consult» is a real role now: it can be created here and it reads
      everything while writing nothing but a note. */
-  const ROLES = ['admin', 'manager', 'it', 'hq', 'project', 'vendor', 'user', 'technician', 'consult'];
+  const ROLES = ['admin', 'manager', 'it', 'hq', 'project', 'vendor', 'user', 'technician', 'consult', 'display'];
   const SCOPES = ['', 'all', 'hq', 'project', 'vendor'];
 
   /* v9.105 — every write to the accounts list answers with the list itself, so the
@@ -8571,6 +8571,14 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
 
   function enterApp () {
     if (!state.user) { EMAK.Toast.error('تعذر إكمال الدخول — جرّب تاني'); return; }
+    /* v11.57 — a «display» account has one screen and nothing else: the wall.
+       It signs in once, the session lasts a year, and the app shell never opens. */
+    if (String(state.user.pdRole || state.user.role || '').toLowerCase() === 'display') {
+      var dtok = '';
+      try { dtok = sessionStorage.getItem('emakToken') || ''; } catch (e) {}
+      wallDisplay('', dtok);
+      return;
+    }
     const login = qs('#loginScreen');
     const shell = qs('#appShell');
     if (login) login.style.display = 'none';
@@ -9501,7 +9509,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
     return true;
   }
 
-  function wallDisplay (key) {
+  function wallDisplay (key, token) {
     var api = window.EMAK_API || '';
     document.title = 'شاشة المتابعة — EMAK IT Desk';
     document.body.className = 'wall-display';
@@ -9582,7 +9590,9 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
     }
     async function refresh () {
       try {
-        var r = await fetch(api + '/display', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Display-Key': key }, body: '{}' });
+        var hdrs = { 'Content-Type': 'application/json' };
+        if (token) hdrs['Authorization'] = 'Bearer ' + token; else hdrs['X-Display-Key'] = key;
+        var r = await fetch(api + '/display', { method: 'POST', headers: hdrs, body: '{}' });
         var d = await r.json();
         if (!d || !d.ok) throw new Error('failed');
         render(d);
