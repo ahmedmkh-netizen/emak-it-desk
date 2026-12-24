@@ -10,7 +10,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v11.69';
+  var BUILD = 'v11.70';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   function check () {
@@ -113,12 +113,29 @@
 
 :root{
   /* --- brand / surface (v10.0 — reference palette) --- */
-  --pd-bg:#F5F7FB;--pd-card:#FFFFFF;--pd-text:#1C304B;
-  --pd-navy:#162549;--pd-muted:#63728C;
-  --pd-border:#E3E8F1;--pd-accent:#215DEA;--pd-accent-hover:#2158E4;
-  --pd-tint:#DFEEFF;--pd-tint-2:#E9F0FF;--pd-theme:#154ED4;
+  /* 24 Dec — his approved design tokens, taken exactly as he sent them. */
+  --pd-bg:#f5f7fc;--pd-card:#ffffff;--pd-text:#162549;
+  --pd-navy:#162549;--pd-muted:#63728c;
+  --pd-border:#e3e8f1;--pd-accent:#2158e4;--pd-accent-hover:#174ED3;
+  --pd-tint:#eaf1ff;--pd-tint-2:#e9f0ff;--pd-theme:#2158e4;
+  --it-brand:#2158e4;--it-bg:#f5f7fc;--it-paper:#ffffff;--it-text:#162549;
+  --it-dim:#63728c;--it-line:#e3e8f1;--it-field:#f6f8fc;--it-hover:#f1f5ff;--it-active:#eaf1ff;
+  --it-grad-btn:linear-gradient(135deg,#174ED3,#2168EA);
+  --it-grad-active:linear-gradient(135deg,#154CCF,#2769EE);
+  --it-grad-banner:linear-gradient(135deg,#1556DF,#1543BF 55%,#1037A0);
+  --it-grad-logo:linear-gradient(135deg,#368AFF,#143ED6);
+  --it-st-pending:#ce800c;--it-st-pending-bg:#fff3dc;
+  --it-st-new:#215dea;--it-st-new-bg:#e9f0ff;
+  --it-st-doing:#8054da;--it-st-doing-bg:#f1eaff;
+  --it-st-done:#0d9968;--it-st-done-bg:#e2f8ee;
+  --it-st-rejected:#c74d5a;--it-st-rejected-bg:#ffe6eb;
+  --it-sv-support:#215dea;--it-sv-support-bg:#e9f0ff;
+  --it-sv-email:#8850dd;--it-sv-email-bg:#f2ebff;
+  --it-sv-devices:#0a99a5;--it-sv-devices-bg:#ddf7f6;
+  --it-sv-printer:#4762b9;--it-sv-printer-bg:#eaeefe;
+  --it-sv-orange:#ee700b;--it-sv-orange-bg:#fff0de;
   --pd-sidebar-w:245px;--pd-topbar-h:64px;
-  --pd-radius:12px;--pd-shadow:0 1px 2px rgba(28,48,75,.06);
+  --pd-radius:12px;--pd-shadow:0 2px 4px rgba(34,62,118,.04),0 5px 14px rgba(26,48,114,.03);
   --ui-font:'Segoe UI',Tahoma,Arial,sans-serif;
 
   /* --- semantic status colours (unchanged values) --- */
@@ -273,10 +290,28 @@ body.print-ticket .modal-footer .tk-actions,body.print-ticket .tk-note-add{displ
 .pd-hero-cta .btn-ghost:hover{background:rgba(255,255,255,.18)}
 body.dark-mode .pd-hero{background:linear-gradient(135deg,#0E1B2E 0%,#16305C 55%,#2158E4 100%)}
 
+/* ===== 24 Dec — his design layer: gradients and the state/service colours ===== */
+.btn-primary{background:var(--it-grad-btn,#2158e4)!important;border-color:transparent!important;box-shadow:0 2px 6px rgba(23,78,211,.25)}
+.btn-primary:hover{filter:brightness(1.05)}
+.side-nav .nav-item.active,.nav-item.active,.sidebar .active{background:var(--it-grad-active,#2158e4)!important;color:#fff!important}
+.pd-logo,.logo-mark,.brand-logo,.side-logo{background:var(--it-grad-logo,#2158e4)!important}
+.hero,.pd-hero,.banner,.page-hero{background:var(--it-grad-banner,#2158e4)!important}
+.badge-pending,.badge-warn{background:var(--it-st-pending-bg,#fff3dc)!important;color:var(--it-st-pending,#ce800c)!important}
+.badge-new,.badge-info{background:var(--it-st-new-bg,#e9f0ff)!important;color:var(--it-st-new,#215dea)!important}
+.badge-doing,.badge-progress{background:var(--it-st-doing-bg,#f1eaff)!important;color:var(--it-st-doing,#8054da)!important}
+.badge-done,.badge-ok,.badge-approved{background:var(--it-st-done-bg,#e2f8ee)!important;color:var(--it-st-done,#0d9968)!important}
+.badge-rejected,.badge-danger{background:var(--it-st-rejected-bg,#ffe6eb)!important;color:var(--it-st-rejected,#c74d5a)!important}
+.card,.panel{background:var(--pd-card);border:1px solid var(--pd-border);border-radius:14px;box-shadow:var(--pd-shadow)}
+.card-header{background:transparent}
+
 /* ---------- dark theme (unchanged) ---------- */
 body.dark-mode{
-  --pd-bg:#0B1721;--pd-card:#142430;--pd-text:#EDF4F6;
-  --pd-border:#243544;--pd-accent:#FF7868;--pd-accent-hover:#FF8F82;
+  /* 24 Dec — his dark tokens, exactly as sent. */
+  --pd-bg:#0c1528;--pd-card:#142139;--pd-text:#eef4ff;
+  --pd-border:#283955;--pd-accent:#87b1ff;--pd-accent-hover:#a8c6ff;
+  --pd-muted:#acbcd5;--pd-navy:#eef4ff;
+  --it-brand:#87b1ff;--it-bg:#0c1528;--it-paper:#142139;--it-text:#eef4ff;
+  --it-dim:#acbcd5;--it-line:#283955;--it-field:#192943;--it-hover:#1b304d;--it-active:#203760;
   --pd-shadow:0 2px 8px rgba(0,0,0,.4);
   --pd-shadow-menu:0 12px 32px rgba(0,0,0,.5);
 }
