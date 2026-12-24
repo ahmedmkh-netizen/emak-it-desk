@@ -7393,6 +7393,8 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
          was not sent, the draft stays on screen, and the retry re-posts it. */
       if (EMAK.Net) {
         var retry = async function () {
+          /* the form was closed since: nothing left to re-send, just re-check */
+          if (!document.getElementById('newReqPrinter')) { if (EMAK.Net) return EMAK.Net.ping(); return; }
           /* the first attempt may have reached the server before the connection
              dropped — check before posting a second one */
           try {
@@ -10998,7 +11000,7 @@ table tbody tr:last-child td{border-bottom:none!important}
     var d = document.createElement('div');
     d.id = 'emakNotSent'; d.className = 'notsent'; d.setAttribute('role', 'alert');
     var sp = document.createElement('span');
-    sp.textContent = EMAK.i18n.t('msg.notSent') + ' — ' + EMAK.i18n.t('msg.serverDown');
+    sp.textContent = EMAK.i18n.t('msg.serverDown');
     d.appendChild(sp);
     if (typeof retry === 'function') {
       var b = document.createElement('button');
