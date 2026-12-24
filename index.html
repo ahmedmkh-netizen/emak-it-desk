@@ -290,6 +290,32 @@ body.print-ticket .modal-footer .tk-actions,body.print-ticket .tk-note-add{displ
 .pd-hero-cta .btn-ghost:hover{background:rgba(255,255,255,.18)}
 body.dark-mode .pd-hero{background:linear-gradient(135deg,#0E1B2E 0%,#16305C 55%,#2158E4 100%)}
 
+/* ===== 24 Dec — composition pass: the tile row and the header, his look ===== */
+.pd-quick-head h3{font-size:17px;font-weight:800;margin:0 0 10px;color:var(--pd-text)}
+.pd-quick-grid{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr))!important;gap:14px!important}
+.pd-qcard{position:relative;background:var(--pd-card)!important;border:1px solid var(--pd-border)!important;border-radius:16px!important;
+  padding:18px 16px 16px!important;display:flex!important;flex-direction:column!important;align-items:flex-start!important;gap:8px!important;
+  text-align:right!important;box-shadow:0 2px 4px rgba(34,62,118,.04),0 5px 14px rgba(26,48,114,.03)!important;
+  transition:transform .15s ease,box-shadow .15s ease,border-color .15s ease!important;cursor:pointer}
+.pd-qcard:hover{transform:translateY(-3px)!important;box-shadow:0 10px 26px rgba(26,48,114,.12)!important;border-color:var(--it-active,#eaf1ff)!important}
+.pd-qcard strong{font-size:15px!important;font-weight:800!important;color:var(--pd-text)!important}
+.pd-qsub{font-size:12.5px!important;color:var(--pd-muted)!important;line-height:1.5!important}
+.pd-qplus{position:absolute;inset-inline-start:14px;top:14px;width:24px;height:24px;border-radius:8px;display:inline-flex;align-items:center;justify-content:center;
+  background:var(--it-field,#f6f8fc);color:var(--pd-muted);font-size:14px;font-weight:700}
+.pd-qic{width:46px!important;height:46px!important;border-radius:14px!important;display:inline-flex!important;align-items:center!important;justify-content:center!important;font-size:21px!important}
+.pd-qic-a{background:var(--it-sv-orange-bg,#fff0de)!important;color:var(--it-sv-orange,#ee700b)!important}
+.pd-qic-b{background:var(--it-sv-email-bg,#f2ebff)!important;color:var(--it-sv-email,#8850dd)!important}
+.pd-qic-c{background:var(--it-sv-orange-bg,#fff0de)!important;color:#e8590c!important}
+.pd-qic-d{background:var(--it-sv-devices-bg,#ddf7f6)!important;color:var(--it-sv-devices,#0a99a5)!important}
+.pd-qic-e{background:var(--it-sv-support-bg,#e9f0ff)!important;color:var(--it-sv-support,#215dea)!important}
+/* the banner: same content, calmer composition */
+.pd-hero,section.pd-hero{border-radius:18px!important;padding:26px 28px!important;box-shadow:0 10px 30px rgba(21,67,191,.18)!important}
+.pd-hero h2,section.pd-hero h2{font-size:26px!important;letter-spacing:-.2px}
+/* header: a search field that reads like the design's */
+.topbar #globalSearch{min-width:320px!important;background:var(--it-field,#f6f8fc)!important;border-radius:12px!important;padding-inline-start:34px!important;
+  background-image:linear-gradient(transparent,transparent)!important}
+body.dark-mode .pd-qcard{background:var(--it-paper,#142139)!important;border-color:var(--it-line,#283955)!important}
+
 /* ===== 24 Dec — shell pass: spacing rhythm, tiles, header search, panel composition ===== */
 #mainContent,main{padding:22px clamp(16px,2.2vw,34px)!important}
 #mainContent>.card,main>.card{margin-bottom:18px}
