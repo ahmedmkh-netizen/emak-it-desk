@@ -10,7 +10,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v11.68';
+  var BUILD = 'v11.69';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   function check () {
@@ -4454,7 +4454,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
        nothing is worse than no screen; it comes back when it has a real list. */
                         'supplies':    { title:'nav.supplies',  section:'nav.section.supplies', view:'supplies',   perm:() => Permissions.roleKind() !== 'consult' && Permissions.canUseIt() },
     'supplies-new':{ title:'nav.suppliesNew', section:'nav.section.supplies', view:'suppliesNew', perm:() => Permissions.canUseIt() && Permissions.canCreateItTicket() },
-    'profile-changes': { title:'nav.profileChanges', section:'nav.section.admin', view:'profileChanges', perm:() => Permissions.roleKind() !== 'consult' && (Permissions.canUseAdmin() || Permissions.canUseIt()) },
+    'profile-changes': { title:'nav.profileChanges', section:'nav.section.admin', view:'profileChanges', perm:() => { const k = Permissions.roleKind(); return k === 'admin' || k === 'tech'; } },
             'locations':  { title:'nav.locations',  section:'nav.section.pd',    view:'locations',  perm:() => Permissions.roleKind() !== 'consult' && Permissions.canSeeRegisters() },
     'approvals':  { title:'nav.approvals',  section:'nav.section.pd',    view:'approvals',  perm:() => Permissions.canViewApprovals() },
     'assignment': { title:'nav.assignment', section:'nav.section.it', view:'assignment', perm:() => Permissions.canUseAssignment() },
