@@ -10,7 +10,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v11.86';
+  var BUILD = 'v11.87';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   function check () {
@@ -15492,11 +15492,17 @@ html[dir="ltr"] .btn-lg{padding:0 9px 0 22px}
               filter:'\u2699', upload:'\u2B06', download:'\u2B07', login:'\u2192', logout:'\u21A5', approve:'\u2713',
               accept:'\u2713', reject:'\u2715', open:'\u2197', view:'\uD83D\uDC41', details:'\uD83D\uDC41', restore:'\u267B',
               assign:'\uD83D\uDC64', note:'\uD83D\uDCDD', comment:'\uD83D\uDCAC', rating:'\u2B50', back:'\u21A9', next:'\u21AA' };
-  var EMOJI = /^[\u2190-\u2BFF\u2600-\u27BF\uFE0F\uD83C-\uD83E\uD800-\uDFFF]+\s*/;
+  var EMOJI = /^[^\p{L}\p{N}]+\s*/u;
   function iconFor(b) {
     var a = ((b.getAttribute('data-action') || '') + ' ' + (b.id || '') + ' ' + (b.getAttribute('data-bmode') || '')).toLowerCase();
     for (var k in MAP) { if (a.indexOf(k) >= 0) return MAP[k]; }
-    return null;
+    var r = (b.getAttribute('data-route') || '').toLowerCase();
+    if (r.indexOf('new') >= 0) return '\u2795';
+    if (r.indexOf('ticket') >= 0) return '\uD83C\uDFAB';
+    if (r.indexOf('board') >= 0) return '\uD83D\uDCCB';
+    if (r.indexOf('approv') >= 0) return '\u2713';
+    if (r.indexOf('display') >= 0) return '\uD83D\uDDA5';
+    return '\u203A';
   }
   function upgrade(b) {
     if (b.getAttribute('data-ico') === '1') return;
