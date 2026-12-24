@@ -10,7 +10,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v12.3';
+  var BUILD = 'v12.4';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   function check () {
@@ -15663,8 +15663,8 @@ table.data tbody td.nowrap,.table tbody td.nowrap{white-space:nowrap;text-overfl
 
 /* v12.3 - card alignment, action inside the card, compact filters on the phone */
 #itTicketsTable .tk-card{text-align:start;direction:rtl}
-#itTicketsTable .tk-title{text-align:start}
-#itTicketsTable .tk-meta{direction:rtl;text-align:start}
+#itTicketsTable .tk-title{text-align:right!important;direction:rtl}
+#itTicketsTable .tk-meta{direction:rtl;text-align:right!important}
 #itTicketsTable .tk-side{padding-inline-start:8px;min-width:0}
 #itTicketsTable .tk-open{max-width:100%}
 .tk-filters .tk-adv summary{display:none}
