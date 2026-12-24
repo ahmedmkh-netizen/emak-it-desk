@@ -794,7 +794,8 @@ html[dir="rtl"] .drawer.show{animation-name:drawerInRtl}
 /* v11.73 — the merged sidebar: one collapsible group for the registers */
 .nav-group{display:flex;flex-direction:column}
 .nav-group-toggle{width:100%!important;justify-content:flex-start!important;text-align:start}
-.nav-group-toggle .nav-caret{margin-inline-start:auto;font-size:15px;line-height:1;opacity:.65;transition:transform .15s ease}
+.nav-group-toggle{gap:8px!important}
+.nav-group-toggle .nav-caret{margin-inline-start:auto;font-size:12px;line-height:1;opacity:.65;transition:transform .15s ease;padding-inline-start:2px}
 .nav-group-toggle[aria-expanded="true"] .nav-caret{transform:rotate(-90deg)}
 .nav-sub{display:flex;flex-direction:column;gap:2px;margin:2px 14px 8px 0;padding-inline-start:10px;
   border-inline-start:2px solid var(--pd-border)}
@@ -802,7 +803,7 @@ html[dir="rtl"] .drawer.show{animation-name:drawerInRtl}
 .nav-sub .nav-item{padding:8px 10px!important;font-size:.94em!important;margin:0!important;gap:0!important}
 .nav-sub .nav-item .ic{display:none}
 .nav-sub .nav-item span{white-space:normal;line-height:1.35}
-.nav-group-toggle span:not(.nav-caret){white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.92em}
+.nav-group-toggle span:not(.nav-caret){white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:.88em;letter-spacing:0}
 .nav-group-toggle .ic,.nav-group-toggle .nav-caret{flex:0 0 auto}
 .sidebar.collapsed .nav-sub{display:none!important}
 .sidebar.collapsed .nav-caret{display:none}
