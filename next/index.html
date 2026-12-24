@@ -10,7 +10,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v12.0';
+  var BUILD = 'v12.1';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   function check () {
@@ -5720,22 +5720,37 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
         tile('✅', 'مكتملة', done, 'من إجمالي ' + all.length) +
       '</div>';
     }
-    function tkRender (host, rows, all) {
+    function tkRender (host, rows, all, page) {
       if (!host) return;
+      var per = 10, pg = page || 0, pages = Math.max(1, Math.ceil(rows.length / per));
+      if (pg > pages - 1) pg = pages - 1;
+      var shown = rows.slice(pg * per, pg * per + per);
+      var pager = pages > 1 ? '<div class="tk-pager">' +
+        '<button type="button" class="btn btn-sm btn-outline" data-tkpage="' + (pg - 1) + '"' + (pg === 0 ? ' disabled' : '') + '>السابق</button>' +
+        '<span>صفحة ' + (pg + 1) + ' من ' + pages + '</span>' +
+        '<button type="button" class="btn btn-sm btn-outline" data-tkpage="' + (pg + 1) + '"' + (pg >= pages - 1 ? ' disabled' : '') + '>التالي</button>' +
+      '</div>' : '';
       host.innerHTML = tkKpis(all) +
         '<div class="tk-bar"><span class="tk-count">' + rows.length + ' تذكرة معروضة</span>' +
           '<button type="button" class="btn btn-sm btn-outline" id="tkExportBtn">تصدير Excel</button></div>' +
-        '<div class="tk-list">' + (rows.length ? rows.map(tkCard).join('') :
-          '<div class="tk-empty">' + escapeHtml(t('common.noData')) + '</div>') + '</div>';
+        '<div class="tk-list">' + (shown.length ? shown.map(tkCard).join('') :
+          '<div class="tk-empty">' + escapeHtml(t('common.noData')) + '</div>') + '</div>' + pager;
     }
     const table = {
-      _rows: visible, _all: visible, _host: null,
-      setRows: function (rows) { this._rows = rows; tkRender(this._host, rows, this._all); },
+      _rows: visible, _all: visible, _host: null, _page: 0,
+      setRows: function (rows) { this._rows = rows; this._page = 0; tkRender(this._host, rows, this._all, 0); },
       mount: function (el) {
         var self = this;
         this._host = el;
-        tkRender(el, this._rows, this._all);
+        tkRender(el, this._rows, this._all, 0);
         el.addEventListener('click', function (ev) {
+          var pgb = ev.target && ev.target.closest ? ev.target.closest('[data-tkpage]') : null;
+          if (pgb) {
+            ev.preventDefault(); ev.stopPropagation();
+            self._page = Math.max(0, Number(pgb.getAttribute('data-tkpage')) || 0);
+            tkRender(self._host, self._rows, self._all, self._page);
+            return;
+          }
           var b = ev.target && ev.target.closest ? ev.target.closest('#tkExportBtn') : null;
           if (!b) return;
           ev.preventDefault(); ev.stopPropagation();
@@ -15644,6 +15659,8 @@ table.data tbody td.nowrap,.table tbody td.nowrap{white-space:nowrap;text-overfl
 #itTicketsTable .tk-open{display:inline-flex;align-items:center;gap:9px;height:44px;padding:0 18px 0 8px;border-radius:999px;background:#101E3C;color:#fff;border:0;font:inherit;font-weight:700;font-size:13.5px;cursor:pointer;white-space:nowrap;box-shadow:0 8px 18px rgba(16,30,64,.18)}
 #itTicketsTable .tk-open .disc{width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.16);display:grid;place-items:center;font-size:12px}
 #itTicketsTable .tk-empty{padding:34px;text-align:center;color:#68738C}
+#itTicketsTable .tk-pager{display:flex;align-items:center;justify-content:center;gap:12px;margin:14px 0 4px;color:#68738C;font-size:12.5px}
+
 @media(max-width:900px){#itTicketsTable .tk-kpis{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:560px){
   #itTicketsTable .tk-card{grid-template-columns:1fr;padding:14px}
