@@ -14831,7 +14831,10 @@ table tbody tr:last-child td{border-bottom:none!important}
       }
       if (!row || !row.Value) return {};
       var raw = String(row.Value);
-      var txt = raw.replace(/<[^>]*>/g, '').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+      var txt = raw.replace(/<[^>]*>/g, '')
+        .replace(/&#(\d+);/g, function (m, d) { return String.fromCharCode(Number(d)); })
+        .replace(/&quot;/g, '"').replace(/&#39;/g, "'")
+        .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
       try { return JSON.parse(txt); } catch (e) { return {}; }
     };
     E.API.settings.save = async function (value) {
