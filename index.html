@@ -10,7 +10,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v11.79';
+  var BUILD = 'v11.81';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   function check () {
@@ -660,6 +660,15 @@ mark.hl{background:#ffe58a;color:inherit;border-radius:3px;padding:0 1px}
 .modal-header.accent-warn{background:linear-gradient(135deg,#f39c12,#e67e22);color:#fff}
 .modal-header.accent-info{background:linear-gradient(135deg,#162A3B,var(--pd-accent));color:#fff}
 .modal-header.accent-danger .icon-btn,.modal-header.accent-warn .icon-btn,.modal-header.accent-info .icon-btn{background:transparent;border-color:rgba(255,255,255,.4);color:#fff}
+/* v11.81 — the close X on a coloured modal header was a pale box with a faint ✕.
+   Solid white glyph, a clear ring, and a 44px target (48 on a phone). */
+.modal-header .icon-btn{background:rgba(255,255,255,.18)!important;border:1.5px solid rgba(255,255,255,.9)!important;color:#fff!important;width:44px;height:44px;min-width:44px;min-height:44px;border-radius:12px;font-size:1.2rem;font-weight:800;line-height:1;display:inline-flex;align-items:center;justify-content:center;padding:0}
+.modal-header .icon-btn:hover,.modal-header .icon-btn:focus-visible{background:rgba(255,255,255,.34)!important;border-color:#fff!important}
+.modal-header .icon-btn:focus-visible{outline:3px solid #fff;outline-offset:2px}
+@media (max-width:520px){.modal-header .icon-btn{width:48px;height:48px;min-width:48px;min-height:48px;font-size:1.35rem}}
+/* v11.81 — the ticket type label now carries its English name, so the cell wraps
+   instead of being cut with an ellipsis */
+.table tbody td.tk-type,.table thead th.tk-type{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;max-width:none!important;min-width:12ch;line-height:1.55}
 
 /* ---------- Toast ---------- */
 .toast-container{position:fixed;top:80px;inset-inline-end:20px;z-index:2000;display:flex;flex-direction:column;gap:10px}
@@ -2095,7 +2104,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       'it.rating':'تقييم الخدمة','it.of5':'من 5','it.rated':'سجّلت',
       'it.ratePrompt':'قيّم الخدمة من 1 إلى 5','it.stepCreated':'أُنشئت التذكرة',
       'svc.toner':'حبر وتونر','svc.drum':'درم','svc.fuser':'سخان','svc.maint':'صيانة',
-      'svc.labels':'استيكرات','svc.parts':'قطع غيار','svc.computer':'حاسب مكتبي','svc.laptop':'حاسب محمول',
+      'svc.labels':'استيكرات','svc.parts':'قطع غيار','svc.computer':'حاسب مكتبي "ديسك توب"','svc.laptop':'حاسب محمول "لابتوب"',
       'svc.printer':'طابعة','svc.network':'شبكة','svc.software':'برمجيات','svc.other':'أخرى',
       'bd.dragHint':'اسحب التذكرة إلى عمود آخر لتغيير حالتها؛ يُكتب التغيير نفسه الذي تكتبه نافذة التذكرة.',
       'bd.emptyCol':'لا توجد تذاكر','bd.moved':'تم تحديث حالة التذكرة','bd.moveFail':'تعذر تحديث الحالة. يُرجى المحاولة مرة أخرى.',
@@ -2118,7 +2127,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       'status.pending':'بانتظار الاعتماد','status.approved':'معتمد','status.rejected':'مرفوض','status.working':'قيد التنفيذ','status.done':'مكتمل',
       'status.new':'جديد','status.inprogress':'قيد التنفيذ','status.completed':'مكتمل','status.clarify':'تحت التوضيح',
       'priority.low':'منخفض','priority.medium':'متوسط','priority.high':'عاجل',
-      'req.type.toner':'أحبار','req.type.computer':'حاسب مكتبي','req.type.laptop':'حاسب محمول','req.type.printer':'طابعة','req.type.network':'شبكة / إنترنت','req.type.email':'بريد إلكتروني','req.type.software':'برمجيات','req.type.other':'أخرى','req.type.parts':'قطع غيار','req.type.maintenance':'بلاغ صيانة',
+      'req.type.toner':'أحبار','req.type.computer':'حاسب مكتبي "ديسك توب"','req.type.laptop':'حاسب محمول "لابتوب"','req.type.printer':'طابعة','req.type.network':'شبكة / إنترنت','req.type.email':'بريد إلكتروني','req.type.software':'برمجيات','req.type.other':'أخرى','req.type.parts':'قطع غيار','req.type.maintenance':'بلاغ صيانة',
 
       /* ---- requests ---- */
       'req.create':'طلب طباعة جديد','req.details':'تفاصيل طلب الطباعة','req.timeline':'سجل الأحداث',
@@ -5181,7 +5190,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
         return '<tr class="' + window.emakTone(tk.serverStatus || tk.status) + '" data-action="openItTicketDetails" data-id="' + escapeHtml(tk.id) + '" tabindex="0">' +
           '<td class="mono ltr">' + escapeHtml(tk.id) + '</td>' +
           '<td>' + escapeHtml(tk.employeeName || '—') + '</td>' +
-          '<td>' + escapeHtml(window.emakServiceTypeAr(tk.serviceType) || '—') + '</td>' +
+          '<td class="tk-type">' + escapeHtml(window.emakServiceTypeAr(tk.serviceType) || '—') + '</td>' +
           '<td><span class="badge badge-' + escapeHtml(key) + '">' + escapeHtml(window.emakReqStateAr(tk)) + '</span></td>' +
         '</tr>';
       }).join('') + '</tbody></table></div>';
@@ -5626,7 +5635,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
     const columns = [
       { key:'id', label:t('it.colNo'), className:'mono ltr nowrap', width:'9%', text: r => r.id },
       { key:'employeeName', label:t('it.employeeName'), width:'14%', text: r => r.employeeName || '' },
-      { key:'serviceType', label:t('it.serviceType'), width:'11%', text: r => window.emakServiceTypeAr(r.serviceType),
+      { key:'serviceType', label:t('it.serviceType'), width:'14%', className:'tk-type', text: r => window.emakServiceTypeAr(r.serviceType),
         render: r => escapeHtml(window.emakServiceTypeAr(r.serviceType)) },
       { key:'description', label:t('it.problem'), width:'26%', text: r => r.description || '',
         render: r => '<span class="tk-desc">' + escapeHtml(r.description || '') + '</span>' },
@@ -10791,7 +10800,7 @@ table tbody tr:last-child td{border-bottom:none!important}
     var k = String(v || '').trim().toLowerCase();
     var M = {
       toner: 'حبر / تونر', drum: 'درم', fuser: 'سخان', maint: 'صيانة', maintenance: 'صيانة',
-      labels: 'استيكرات', parts: 'قطع غيار', computer: 'حاسب مكتبي', laptop: 'حاسب محمول',
+      labels: 'استيكرات', parts: 'قطع غيار', computer: 'حاسب مكتبي "ديسك توب"', laptop: 'حاسب محمول "لابتوب"',
       printer: 'طابعة', network: 'شبكة', software: 'برمجيات', other: 'أخرى'
     };
     /* v11.21 — the twelve types come from the dictionary, same as the state chips */
@@ -11346,9 +11355,9 @@ table tbody tr:last-child td{border-bottom:none!important}
   if (!window.EMAK || !EMAK.views) return;
 
   var TYPES = [
-    { v: 'computer', ar: 'حاسب مكتبي', en: 'Computer',
+    { v: 'computer', ar: 'حاسب مكتبي "ديسك توب"', en: 'Computer',
       dev: ['Desktop', 'Monitor', 'Accessories', 'Other'] },
-    { v: 'laptop', ar: 'حاسب محمول', en: 'Laptop', dev: ['Laptop'] },
+    { v: 'laptop', ar: 'حاسب محمول "لابتوب"', en: 'Laptop', dev: ['Laptop'] },
     { v: 'printer', ar: 'طابعة', en: 'Printer', dev: ['Printer', 'Copier', 'Plotter'] },
     { v: 'network', ar: 'شبكة / إنترنت', en: 'Network / Internet',
       dev: ['Router', 'Switch', 'Access Point', 'Repeater', 'Firewall', 'NAS', 'Server'] },
@@ -11814,7 +11823,7 @@ table tbody tr:last-child td{border-bottom:none!important}
       host.innerHTML = '<table class="data" style="width:100%"><thead><tr><th>#</th><th>النوع</th><th>المشكلة</th><th>الموقع</th><th>الفني</th><th>التاريخ</th><th>الحل</th></tr></thead><tbody>' +
         hits.map(function (tk) {
           return '<tr><td><button type="button" class="btn btn-sm btn-secondary" data-action="openItTicketDetails" data-id="' + __escH(tk.id) + '">' + __escH(tk.id) + '</button></td>' +
-            '<td>' + __escH(window.emakServiceTypeAr(tk.serviceType) || '—') + '</td>' +
+            '<td class="tk-type">' + __escH(window.emakServiceTypeAr(tk.serviceType) || '—') + '</td>' +
             '<td>' + __escH(String(tk.description || '').slice(0, 90)) + '</td>' +
             '<td>' + __escH(tk.locationName || '—') + '</td>' +
             '<td>' + __escH(tk.assignedName || tk.technicianName || '—') + '</td>' +
