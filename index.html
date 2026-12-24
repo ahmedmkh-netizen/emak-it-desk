@@ -10,7 +10,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v11.46';
+  var BUILD = 'v11.55';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   function check () {
@@ -1784,7 +1784,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       'tk.col.due':'الاستحقاق','tk.col.tags':'الوسوم',
       'tk.off':'مخزن المهام غير مفعّل بعد','tk.offSub':'الشاشة وصلاحياتها جاهزة، ويُفعّل المخزن مع تحديث قاعدة البيانات القادم. لا تُعرض أرقام غير حقيقية.',
       'tk.none':'لا توجد مهام بعد','tk.noneSub':'أنشئ مهمة لتبدأ متابعتها هنا.','tk.noneFilter':'لا توجد مهام مطابقة لهذا الفلتر.',
-      'tk.new':'مهمة جديدة','tk.edit':'تعديل مهمة','tk.f.title':'عنوان المهمة *','tk.f.assignee':'المسؤول',
+      'tk.new':'مهمة جديدة','tk.edit':'تعديل مهمة','tk.f.title':'عنوان المهمة *','tk.f.assignee':'المسؤول','tk.assigneeHint':'يظهر هنا موظفو نظم المعلومات فقط — {n} حسابًا، والمدير من بينهم.',
       'tk.f.assigneePh':'اسم الموظف أو رقمه','tk.f.prio':'الأولوية','tk.f.due':'تاريخ الاستحقاق',
       'tk.f.state':'الحالة','tk.f.notes':'ملاحظات','tk.f.tags':'الوسوم','tk.f.tagsPh':'مثال: طابعات، صيانة',
       'tk.cancel':'إلغاء','tk.save':'حفظ','tk.add':'إضافة',
@@ -1978,7 +1978,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       'settings.reset':'إعادة تعيين بيانات IT Desk',
       'profile.title':'حسابي','profile.changePw':'تغيير كلمة المرور',
       'profile.currentPw':'كلمة المرور الحالية','profile.newPw':'كلمة المرور الجديدة','profile.confirmPw':'تأكيد كلمة المرور الجديدة',
-      'role.admin':'مدير النظام','role.it':'مسؤول نظم المعلومات','role.hq':'مستخدم الإدارة',
+      'role.admin':'مدير النظام','role.manager':'مدير','role.it':'مسؤول نظم المعلومات','role.hq':'مستخدم الإدارة',
       'role.project':'مستخدم مشروع','role.vendor':'شركة الصيانة','role.user':'مستخدم','role.technician':'دعم فني',
       'role.consult':'مستشار — قراءة وتعليق',
       'scope.all':'الكل','scope.project':'مشروع','scope.hq':'الإدارة','scope.vendor':'شركة الصيانة',
@@ -2083,7 +2083,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       'tk.col.due':'Due','tk.col.tags':'Tags',
       'tk.off':'The task store is not enabled yet','tk.offSub':'The screen and its permissions are ready; the store opens with the next database update. No numbers are shown that are not real.',
       'tk.none':'No tasks yet','tk.noneSub':'Create a task to start tracking it here.','tk.noneFilter':'No tasks match this filter.',
-      'tk.new':'New task','tk.edit':'Edit task','tk.f.title':'Task title *','tk.f.assignee':'Assignee',
+      'tk.new':'New task','tk.edit':'Edit task','tk.f.title':'Task title *','tk.f.assignee':'Assignee','tk.assigneeHint':'Only IT department staff are listed — {n} accounts, the manager among them.',
       'tk.f.assigneePh':'Employee name or number','tk.f.prio':'Priority','tk.f.due':'Due date',
       'tk.f.state':'Status','tk.f.notes':'Notes','tk.f.tags':'Tags','tk.f.tagsPh':'e.g. printers, maintenance',
       'tk.cancel':'Cancel','tk.save':'Save','tk.add':'Add',
@@ -2261,7 +2261,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       'settings.reset':'Reset IT Desk data',
       'profile.title':'My Account','profile.changePw':'Change Password',
       'profile.currentPw':'Current Password','profile.newPw':'New Password','profile.confirmPw':'Confirm New Password',
-      'role.admin':'System Administrator','role.it':'IT Systems Officer','role.hq':'HQ User',
+      'role.admin':'System Administrator','role.manager':'Manager','role.it':'IT Systems Officer','role.hq':'HQ User',
       'role.project':'Project User','role.vendor':'Service Vendor','role.user':'User','role.technician':'IT Technician',
       'role.consult':'Consultant — read and comment',
       'scope.all':'All','scope.project':'Project','scope.hq':'Administration','scope.vendor':'Maintenance company',
@@ -3385,8 +3385,14 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
   function build () {
     if (cache) return cache;
     const user = EMAK.state.user;
-    const pdRole = user && user.pdRole;
-    const role = user && user.role;
+    /* v11.53 — «مدير» is a real role: full access, its own key, distinct from
+       admin and from hq. It is normalised here so every downstream check below
+       (and every route perm) treats it exactly like the administrator, while the
+       account keeps its own label in the header and in the accounts screen. */
+    const pdRoleRaw = user && user.pdRole;
+    const roleRaw = user && user.role;
+    const pdRole = pdRoleRaw === 'manager' ? 'admin' : pdRoleRaw;
+    const role = roleRaw === 'manager' ? 'admin' : roleRaw;
     /* one role kind drives every menu and route decision */
     /* v9.102 — «technician» and «it» are one role: the account screen writes
        «technician» for «دعم فني», and it used to land as an employee because every
@@ -7611,7 +7617,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
 
   /* v9.83 - «consult» is a real role now: it can be created here and it reads
      everything while writing nothing but a note. */
-  const ROLES = ['admin', 'it', 'hq', 'project', 'vendor', 'user', 'technician', 'consult'];
+  const ROLES = ['admin', 'manager', 'it', 'hq', 'project', 'vendor', 'user', 'technician', 'consult'];
   const SCOPES = ['', 'all', 'hq', 'project', 'vendor'];
 
   /* v9.105 — every write to the accounts list answers with the list itself, so the
@@ -13582,7 +13588,9 @@ table tbody tr:last-child td{border-bottom:none!important}
         '<div class="form-group"><label for="tfTitle">' + esc(tr('tk.f.title')) + '</label>' +
           '<input class="form-control" id="tfTitle" maxlength="160" value="' + esc(val('title')) + '"' + ro + '></div>' +
         '<div class="form-group"><label for="tfAssignee">' + esc(tr('tk.f.assignee')) + '</label>' +
-          '<input class="form-control" id="tfAssignee" maxlength="120" value="' + esc(val('assignee')) + '" placeholder="' + esc(tr('tk.f.assigneePh')) + '"' + ro + '></div>' +
+          '<input class="form-control" id="tfAssignee" list="tfAssigneeList" autocomplete="off" maxlength="120" value="' + esc(val('assignee')) + '" placeholder="' + esc(tr('tk.f.assigneePh')) + '"' + ro + '>' +
+          '<datalist id="tfAssigneeList"></datalist>' +
+          '<div class="form-hint" id="tfAssigneeHint" style="font-size:12px;color:var(--pd-muted);margin-top:4px"></div></div>' +
         '<div class="form-group"><label for="tfPriority">' + esc(tr('tk.f.prio')) + '</label>' +
           '<select class="form-control" id="tfPriority"' + ro + '>' + opts(TASK_PRIOS, val('priority', 'عادي')) + '</select></div>' +
         '<div class="form-group"><label for="tfDue">' + esc(tr('tk.f.due')) + '</label>' +
@@ -13602,12 +13610,55 @@ table tbody tr:last-child td{border-bottom:none!important}
     return body;
   }
 
+  /* v11.53 — «المسؤول» on a task is the department's own staff: IT, technicians,
+     the manager and the administrator. The 702 project accounts, the vendor and
+     the consultant are not assignees. The list is searchable: typing in the field
+     filters it by name or employee number. */
+  /* v11.53 — AssignedTo stores the employee number, which is what the Worker
+     compares against the session (meOf) and what the screen's own taskOwn test
+     compares against myEmpId(). A name typed by hand is resolved here, so a task
+     assigned from this form always lands on the assignee's own screen. */
+  function taskAssigneeId (raw) {
+    var v = String(raw || '').trim();
+    if (!v) return '';
+    var dl = document.getElementById('tfAssigneeList');
+    if (dl) {
+      var list = [].slice.call(dl.options);
+      for (var i = 0; i < list.length; i++) {
+        var o = list[i];
+        var nm = String(o.textContent || '').split(' — ')[0].trim();
+        if (o.value === v || String(o.textContent || '').trim() === v || nm === v) return o.value;
+      }
+    }
+    return v;
+  }
+
+  async function fillTaskAssigneeList () {
+    var dl = document.getElementById('tfAssigneeList');
+    if (!dl) return;
+    var hint = document.getElementById('tfAssigneeHint');
+    try {
+      var list = await EMAK.API.accounts.list();
+      var staff = (list || []).filter(function (a) {
+        var r = String(a && a.role || '').toLowerCase();
+        return r === 'it' || r === 'technician' || r === 'manager' || r === 'admin';
+      });
+      staff.sort(function (a, b) { return String(a.name || '').localeCompare(String(b.name || ''), 'ar'); });
+      dl.innerHTML = staff.map(function (a) {
+        var label = (a.name || a.employeeId || '') + ' — ' + (a.employeeId || '') + (String(a.role || '').toLowerCase() === 'manager' ? ' (' + tr('role.manager') + ')' : '');
+        return '<option value="' + esc(a.employeeId || '') + '">' + esc(label) + '</option>';
+      }).join('');
+      if (hint) hint.textContent = String(tr('tk.assigneeHint') || '').replace('{n}', String(staff.length));
+    } catch (e) { if (hint) hint.textContent = ''; }
+  }
+
   function taskFormOpen (root, row) {
     if (!canWriteTasks() && !taskOwn(row)) {
       EMAK.Toast.warning(tr('tk.noPerm'));
       return;
     }
     EMAK.Modal.open(taskFormHtml(row), { size: 'lg' });
+    fillTaskAssigneeList();
     var btn = document.getElementById('tfSave');
     if (!btn) return;
     btn.addEventListener('click', async function () {
@@ -13631,7 +13682,7 @@ table tbody tr:last-child td{border-bottom:none!important}
         if (due && isNaN(new Date(due).getTime())) { fail(tr('tk.errDue')); return; }
         fields = {
           Title: title,
-          AssignedTo: g('tfAssignee').trim(),
+          AssignedTo: taskAssigneeId(g('tfAssignee').trim()),
           Priority: g('tfPriority'),
           DueDate: due,
           Status: g('tfState'),
