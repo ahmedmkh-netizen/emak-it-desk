@@ -10,7 +10,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v11.98';
+  var BUILD = 'v12.2';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   function check () {
@@ -5668,25 +5668,111 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
     if (Permissions.canViewAllIt()) {
       window.__emakVendorTrail = await loadVendorTrail();
     }
-    const table = EMAK.DataTable.create({
-      id: 'it-tickets',
-      columns: columns,
-      rows: visible,
-      pageSize: 10,
-      sortKey: 'createdAt',
-      sortDir: 'desc',
-      exportName: 'it_tickets',
-      rowClass: () => '',   /* v10.3 - status colour lives in the chip, never the row */
-      rowId: r => r.id,
-      onRowClick: row => openTicketDetails(row.id),
-      empty: {
-        icon: '📭',
-        text: t('common.noData'),
-        hint: t('common.noResults'),
-        actionLabel: Permissions.canCreateItTicket() ? t('it.new') : '',
-        action: () => EMAK.Router.navigate('it-new')
+    /* v12.0 - direction B: every ticket as a card, every field printed in full.
+       No truncation, no ellipsis, no field behind a click. The filters above keep
+       calling table.setRows(), so this is a drop-in renderer, not a new screen. */
+    function tkCard (r) {
+      var pk = EMAK.rules.priorityKey(r.priority);
+      var stKey = window.emakReqStateKey ? window.emakReqStateKey(r) : 'pending';
+      var tone = { pending: 's-new', approved: 's-appr', working: 's-work', inprogress: 's-work',
+                   done: 's-done', completed: 's-done', rejected: 's-rej' }[stKey] || 's-new';
+      var chip = { pending: 'new', approved: 'appr', working: 'work', inprogress: 'work',
+                   done: 'done', completed: 'done', rejected: 'rej' }[stKey] || 'new';
+      var assigned = !!(r.assignedName || r.technicianName);
+      return '<article class="tk-card ' + tone + '" data-action="openItTicketDetails" data-id="' + escapeHtml(r.id) + '" tabindex="0" role="button">' +
+        '<div class="tk-body">' +
+          '<div class="tk-head">' +
+            '<span class="tk-num">تذكرة #' + escapeHtml(String(r.id)) + '</span>' +
+            '<span class="chip chip-' + chip + '">' + escapeHtml(window.emakReqStateAr(r)) + '</span>' +
+            '<span class="tk-pri tk-pri-' + pk + '"><i aria-hidden="true"></i>' + escapeHtml(t('priority.' + pk)) + '</span>' +
+          '</div>' +
+          '<h3 class="tk-title">' + escapeHtml(r.description || r.title || '—') + '</h3>' +
+          '<dl class="tk-meta">' +
+            '<div><dt>مقدّم الطلب</dt><dd>' + escapeHtml(r.employeeName || r.createdBy || '—') + '</dd></div>' +
+            '<div><dt>نوع الخدمة</dt><dd>' + escapeHtml(window.emakServiceTypeAr(r.serviceType) || '—') + '</dd></div>' +
+            '<div><dt>الفني المسؤول</dt><dd>' + escapeHtml(assigned ? (r.assignedName || r.technicianName) : t('it.unassigned')) + '</dd></div>' +
+            '<div><dt>الموقع</dt><dd>' + escapeHtml(r.locationName || r.department || '—') + '</dd></div>' +
+            '<div><dt>تاريخ الفتح</dt><dd class="num">' + escapeHtml(fmtDateShort(r.createdAt)) + '</dd></div>' +
+          '</dl>' +
+        '</div>' +
+        '<div class="tk-side">' +
+          '<button class="tk-open" data-action="openItTicketDetails" data-id="' + escapeHtml(r.id) + '">' +
+            '<span class="disc" aria-hidden="true">↗</span> فتح التذكرة</button>' +
+        '</div>' +
+      '</article>';
+    }
+    function tkKpis (all) {
+      var open = all.filter(function (r) { var k = window.emakReqStateKey ? window.emakReqStateKey(r) : ''; return k !== 'done' && k !== 'completed' && k !== 'rejected'; }).length;
+      var waitAssign = all.filter(function (r) {
+        var k = window.emakReqStateKey ? window.emakReqStateKey(r) : '';
+        return k === 'pending' && !(r.assignedName || r.technicianName);
+      }).length;
+      var working = all.filter(function (r) { var k = window.emakReqStateKey ? window.emakReqStateKey(r) : ''; return k === 'working' || k === 'inprogress'; }).length;
+      var done = all.filter(function (r) { var k = window.emakReqStateKey ? window.emakReqStateKey(r) : ''; return k === 'done' || k === 'completed'; }).length;
+      function tile (icon, label, value, sub) {
+        return '<div class="tk-kpi"><div class="tk-kpi-top"><span class="disc" aria-hidden="true">' + icon + '</span>' + label + '</div>' +
+          '<b>' + value + '</b><span>' + sub + '</span></div>';
       }
-    });
+      return '<div class="tk-kpis">' +
+        tile('🗂', 'مفتوحة', open, 'لم تُغلق بعد') +
+        tile('✍️', 'بانتظار الإسناد', waitAssign, 'تحتاج إسنادًا أولًا') +
+        tile('⚙️', 'قيد التنفيذ', working, 'لدى الفريق') +
+        tile('✅', 'مكتملة', done, 'من إجمالي ' + all.length) +
+      '</div>';
+    }
+    function tkRender (host, rows, all, page) {
+      if (!host) return;
+      rows = rows.slice().sort(function (a, b) { return new Date(b.createdAt || 0) - new Date(a.createdAt || 0); });
+      var per = 10, pg = page || 0, pages = Math.max(1, Math.ceil(rows.length / per));
+      if (pg > pages - 1) pg = pages - 1;
+      var shown = rows.slice(pg * per, pg * per + per);
+      var pager = pages > 1 ? '<div class="tk-pager">' +
+        '<button type="button" class="btn btn-sm btn-outline" data-tkpage="' + (pg - 1) + '"' + (pg === 0 ? ' disabled' : '') + '>السابق</button>' +
+        '<span>صفحة ' + (pg + 1) + ' من ' + pages + '</span>' +
+        '<button type="button" class="btn btn-sm btn-outline" data-tkpage="' + (pg + 1) + '"' + (pg >= pages - 1 ? ' disabled' : '') + '>التالي</button>' +
+      '</div>' : '';
+      host.innerHTML = tkKpis(all) +
+        '<div class="tk-bar"><span class="tk-count">' + rows.length + ' تذكرة معروضة</span>' +
+          '<button type="button" class="btn btn-sm btn-outline" id="tkExportBtn">تصدير Excel</button></div>' +
+        '<div class="tk-list">' + (shown.length ? shown.map(tkCard).join('') :
+          '<div class="tk-empty">' + escapeHtml(t('common.noData')) + '</div>') + '</div>' + pager;
+    }
+    const table = {
+      _rows: visible, _all: visible, _host: null, _page: 0,
+      setRows: function (rows) { this._rows = rows; this._page = 0; tkRender(this._host, rows, this._all, 0); },
+      mount: function (el) {
+        var self = this;
+        this._host = el;
+        tkRender(el, this._rows, this._all, 0);
+        el.addEventListener('click', function (ev) {
+          var pgb = ev.target && ev.target.closest ? ev.target.closest('[data-tkpage]') : null;
+          if (pgb) {
+            ev.preventDefault(); ev.stopPropagation();
+            self._page = Math.max(0, Number(pgb.getAttribute('data-tkpage')) || 0);
+            tkRender(self._host, self._rows, self._all, self._page);
+            return;
+          }
+          var b = ev.target && ev.target.closest ? ev.target.closest('#tkExportBtn') : null;
+          if (!b) return;
+          ev.preventDefault(); ev.stopPropagation();
+          var cols = ['الرقم', 'مقدّم الطلب', 'نوع الخدمة', 'المشكلة', 'الفني المسؤول', 'الموقع', 'الأولوية', 'الحالة', 'تاريخ الفتح'];
+          var lines = [cols.join(',')];
+          self._rows.forEach(function (r) {
+            var pk = EMAK.rules.priorityKey(r.priority);
+            var cells = [r.id, r.employeeName || r.createdBy || '', window.emakServiceTypeAr(r.serviceType) || '',
+              r.description || '', (r.assignedName || r.technicianName || t('it.unassigned')),
+              r.locationName || r.department || '', t('priority.' + pk), window.emakReqStateAr(r), fmtDateShort(r.createdAt)];
+            lines.push(cells.map(function (v) { return '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"'; }).join(','));
+          });
+          var blob = new Blob(['\ufeff' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+          var a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = 'it_tickets_' + new Date().toISOString().slice(0, 10) + '.csv';
+          document.body.appendChild(a); a.click(); document.body.removeChild(a);
+          if (EMAK.Toast && EMAK.Toast.success) EMAK.Toast.success(t('common.export') + ' ✓');
+        });
+      }
+    };
     table.mount(qs('#itTicketsTable'));
     (function populateTicketFilters () {
       var ts = qs('#itTypeFilter'), tech = qs('#itTechFilter');
@@ -15500,7 +15586,7 @@ html[dir="ltr"] .btn-lg{padding:0 9px 0 22px}
 #approvalsTable table.data th:nth-child(8),#approvalsTable table.data td:nth-child(8){width:232px}
 #approvalsTable .table-wrap{overflow-x:hidden}
 #approvalsTable .ap-need{font-size:11.5px;padding:0 8px}
-#approvalsTable .ap-reason{max-width:100%;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#approvalsTable .ap-reason{max-width:100%;display:block;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
 #approvalsTable .table td,#approvalsTable .table th{padding:10px 8px;font-size:13px;word-break:break-word}
 #approvalsTable .ap-actions{justify-content:flex-start}
 #approvalsTable .table td:first-child{white-space:nowrap}
@@ -15537,6 +15623,53 @@ table.data tbody td.nowrap,.table tbody td.nowrap{white-space:nowrap;text-overfl
 .sidebar .nav-sub .nav-item .ic{width:26px;height:26px;padding:6px;border-radius:8px}
 .sidebar.collapsed .nav-item .ic{width:32px;height:32px;padding:7px}
 @media(max-width:520px){.sidebar .nav-item{min-height:48px}.sidebar .nav-item .ic{width:32px;height:32px;padding:7px}}
+
+/* v12.0 - tickets as cards (direction B): every field in full, nothing truncated */
+#itTicketsTable .tk-kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:4px 0 16px}
+#itTicketsTable .tk-kpi{background:#fff;border:1px solid #E6EBF3;border-radius:16px;padding:14px 16px;box-shadow:0 8px 24px rgba(16,30,64,.05)}
+#itTicketsTable .tk-kpi-top{display:flex;align-items:center;gap:8px;color:#68738C;font-size:12.5px;font-weight:600}
+#itTicketsTable .tk-kpi-top .disc{width:26px;height:26px;border-radius:9px;background:#E8EEFE;display:grid;place-items:center;font-size:12px}
+#itTicketsTable .tk-kpi b{display:block;font-size:26px;line-height:1.2;margin-top:8px;color:#101E3C;letter-spacing:-.5px}
+#itTicketsTable .tk-kpi span{color:#9AA4B8;font-size:11.5px}
+#itTicketsTable .tk-bar{display:flex;align-items:center;gap:10px;margin:0 0 10px}
+#itTicketsTable .tk-count{color:#68738C;font-size:12.5px}
+#itTicketsTable .tk-bar .btn{margin-inline-start:auto}
+#itTicketsTable .tk-list{display:flex;flex-direction:column;gap:10px}
+#itTicketsTable .tk-card{display:grid;grid-template-columns:1fr auto;gap:16px;background:#fff;border:1px solid #E6EBF3;border-radius:16px;padding:16px 18px;position:relative;overflow:hidden;box-shadow:0 8px 24px rgba(16,30,64,.05);cursor:pointer}
+#itTicketsTable .tk-card::before{content:"";position:absolute;inset-inline-start:0;top:0;bottom:0;width:5px;background:#E6EBF3}
+#itTicketsTable .tk-card.s-new::before{background:#2B62F0}
+#itTicketsTable .tk-card.s-appr::before{background:#E0A200}
+#itTicketsTable .tk-card.s-work::before{background:#101E3C}
+#itTicketsTable .tk-card.s-done::before{background:#0E7A45}
+#itTicketsTable .tk-card.s-rej::before{background:#C2455A}
+#itTicketsTable .tk-card:hover{box-shadow:0 12px 30px rgba(16,30,64,.10)}
+#itTicketsTable .tk-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+#itTicketsTable .tk-num{font-size:12px;color:#9AA4B8;font-variant-numeric:tabular-nums}
+#itTicketsTable .chip{display:inline-flex;align-items:center;height:26px;padding:0 11px;border-radius:999px;font-size:12px;font-weight:700;white-space:nowrap}
+#itTicketsTable .chip-new{background:#E9EFFF;color:#1B49C4}
+#itTicketsTable .chip-appr{background:#FFF4E0;color:#8A5300}
+#itTicketsTable .chip-work{background:#EDF0F6;color:#101E3C}
+#itTicketsTable .chip-done{background:#E7F6ED;color:#0E7A45}
+#itTicketsTable .chip-rej{background:#FCEDEF;color:#A52634}
+#itTicketsTable .tk-title{margin:0 0 10px;font-size:16.5px;font-weight:700;line-height:1.55;color:#101E3C;letter-spacing:-.1px;white-space:normal;overflow:visible;text-overflow:clip}
+#itTicketsTable .tk-meta{display:flex;flex-wrap:wrap;gap:8px 22px;margin:0}
+#itTicketsTable .tk-meta div{display:flex;align-items:baseline;gap:6px;min-width:0}
+#itTicketsTable .tk-meta dt{color:#9AA4B8;font-size:11.5px;font-weight:600;white-space:nowrap}
+#itTicketsTable .tk-meta dd{margin:0;color:#101E3C;font-size:13px;font-weight:600;white-space:normal;overflow:visible;text-overflow:clip;word-break:break-word}
+#itTicketsTable .tk-side{display:flex;align-items:center}
+#itTicketsTable .tk-open{display:inline-flex;align-items:center;gap:9px;height:44px;padding:0 18px 0 8px;border-radius:999px;background:#101E3C;color:#fff;border:0;font:inherit;font-weight:700;font-size:13.5px;cursor:pointer;white-space:nowrap;box-shadow:0 8px 18px rgba(16,30,64,.18)}
+#itTicketsTable .tk-open .disc{width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.16);display:grid;place-items:center;font-size:12px}
+#itTicketsTable .tk-empty{padding:34px;text-align:center;color:#68738C}
+#itTicketsTable .tk-pager{display:flex;align-items:center;justify-content:center;gap:12px;margin:14px 0 4px;color:#68738C;font-size:12.5px}
+
+@media(max-width:900px){#itTicketsTable .tk-kpis{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){
+  #itTicketsTable .tk-card{grid-template-columns:1fr;padding:14px}
+  #itTicketsTable .tk-side{justify-content:stretch}
+  #itTicketsTable .tk-open{width:100%;justify-content:center}
+  #itTicketsTable .tk-title{font-size:15px}
+  #itTicketsTable .tk-meta{gap:6px 16px}
+}
 </style>
 
 <script>
