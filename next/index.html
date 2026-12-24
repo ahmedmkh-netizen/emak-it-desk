@@ -10,7 +10,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v11.95';
+  var BUILD = 'v11.96';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   function check () {
@@ -15489,7 +15489,14 @@ html[dir="ltr"] .btn-lg{padding:0 9px 0 22px}
 @media(max-width:520px){.btn{--btn-h:40px;font-size:13px}.btn-sm{--btn-h:38px}.ap-actions{gap:8px}}
 
 /* v11.95 - approvals: the decision column must be visible without scrolling */
-#approvalsTable .table{table-layout:fixed;width:100%}
+#approvalsTable table.data{table-layout:fixed;width:100%}
+#approvalsTable table.data th:nth-child(1),#approvalsTable table.data td:nth-child(1){width:72px}
+#approvalsTable table.data th:nth-child(2),#approvalsTable table.data td:nth-child(2){width:15%}
+#approvalsTable table.data th:nth-child(3),#approvalsTable table.data td:nth-child(3){width:11%}
+#approvalsTable table.data th:nth-child(4),#approvalsTable table.data td:nth-child(4){width:15%}
+#approvalsTable table.data th:nth-child(5),#approvalsTable table.data td:nth-child(5){width:12%}
+#approvalsTable table.data th:nth-child(7),#approvalsTable table.data td:nth-child(7){width:84px}
+#approvalsTable table.data th:nth-child(8),#approvalsTable table.data td:nth-child(8){width:210px}
 #approvalsTable .ap-reason{max-width:100%;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #approvalsTable .table td,#approvalsTable .table th{padding:10px 8px;font-size:13px;word-break:break-word}
 #approvalsTable .ap-actions{justify-content:flex-start}
