@@ -4666,7 +4666,8 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
      devices, no tasks, no own-requests list. The Worker refuses it too. */
   function isDisplayRole () {
     const u = (window.EMAK && EMAK.state && EMAK.state.user) || {};
-    return String(u.role || u.pdRole || '').toLowerCase() === 'display';
+    /* the session carries role 'user' with pdRole 'display', so check both */
+    return String(u.pdRole || '').toLowerCase() === 'display' || String(u.role || '').toLowerCase() === 'display';
   }
   window.emakIsDisplay = isDisplayRole;
 
