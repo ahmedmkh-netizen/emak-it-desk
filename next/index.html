@@ -10,7 +10,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v11.77';
+  var BUILD = 'v11.78';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   function check () {
@@ -6315,6 +6315,27 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
 
     try {
       await EMAK.API.tickets.update(id, patch);
+      /* v11.78 — a real history. Every status or assignee change and every note is
+         written to the audit list, so the ticket can say what happened, when, and
+         by whom — not only what its current state is. */
+      try {
+        var bits = [];
+        if (patch.status) bits.push('الحالة: ' + ticket.status + ' ← ' + patch.status);
+        if (patch.technician) bits.push('إسناد إلى: ' + (patch.technicianName || patch.technician));
+        if (note) bits.push('ملاحظة: ' + note.slice(0, 160));
+        if (bits.length && window.emakApiWrite) {
+          await window.emakApiWrite('audit', 'create', null, {
+            Title: 'ticket ' + ticket.id + ' update',
+            Action: patch.status ? 'ticket.status' : (patch.technician ? 'ticket.assign' : 'ticket.note'),
+            RefId: String(ticket.id),
+            Details: bits.join(' · '),
+            Source: 'tickets',
+            User: (EMAK.state.user && EMAK.state.user.name) || '',
+            EmployeeId: (EMAK.state.user && (EMAK.state.user.employeeId || EMAK.state.user.username)) || '',
+            Time: new Date().toISOString()
+          });
+        }
+      } catch (eAudit) { /* the ticket is saved; the history line is best effort */ }
       EMAK.Notifications.create({
         userId: ticket.createdBy,
         title: t('notif.ticketUpdate'),
@@ -11208,6 +11229,8 @@ table tbody tr:last-child td{border-bottom:none!important}
       var err = new Error((j && j.error) || ('http_' + res.status));
       err.code = (j && j.error) || ('http_' + res.status);
       err.status = res.status;
+      /* v11.78 — the Worker says which counter columns a machine needs */
+      if (j && j.missing) err.missing = j.missing;
       if (res.status >= 500) setNetDown(true);
       throw err;
     }
@@ -13147,10 +13170,28 @@ table tbody tr:last-child td{border-bottom:none!important}
                Worker refused as bad_request, so every request saved without its
                reading and the employee was told to phone IT. */
             var readDate = new Date().toISOString().slice(0, 10);
-            var mFields = { PrinterId: code, ReadingDate: readDate };
-            if (reading != null) mFields.bw = Number(reading);
-            if (readingColor != null) mFields.color = Number(readingColor);
-            await window.emakApiWrite('meterReads', 'create', null, mFields);
+            /* v11.78 — the counter columns belong to the machine (a mono copier wants
+               Mono, a colour one Mono and Color). The Worker names what is missing,
+               so the second attempt carries exactly the readings the person typed. */
+            var monoV = reading != null ? Number(reading) : (readingColor != null ? Number(readingColor) : null);
+            var colV = readingColor != null ? Number(readingColor) : null;
+            var mBase = { PrinterId: code, ReadingDate: readDate };
+            var mFields = Object.assign({}, mBase);
+            if (monoV != null) mFields.Mono = monoV;
+            if (colV != null) mFields.Color = colV;
+            try {
+              await window.emakApiWrite('meterReads', 'create', null, mFields);
+            } catch (eMeter) {
+              var miss = (eMeter && eMeter.missing) || [];
+              if (eMeter && eMeter.code === 'incomplete_counters' && miss.length) {
+                var mRetry = Object.assign({}, mBase);
+                miss.forEach(function (k) {
+                  if (/mono|bw/i.test(k) && monoV != null) mRetry[k] = monoV;
+                  else if (/colou?r/i.test(k) && colV != null) mRetry[k] = colV;
+                });
+                await window.emakApiWrite('meterReads', 'create', null, mRetry);
+              } else { throw eMeter; }
+            }
           } catch (e2) {
             /* say what actually happened and where to put it right — no phone call */
             EMAK.Toast.error('اتسجل الطلب، لكن قراءة العداد لم تُحفظ. سجّلها من: ماكينات التصوير ← قراءات العدادات.');
