@@ -10,7 +10,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v11.77';
+  var BUILD = 'v11.76';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   function check () {
@@ -4662,17 +4662,9 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
   let currentRoute = null;
 
   /** Route table. `section` drives the breadcrumb root. */
-  /* v11.77 — the wall display account is confined to the wall: no profile, no
-     devices, no tasks, no own-requests list. The Worker refuses it too. */
-  function isDisplayRole () {
-    const u = (window.EMAK && EMAK.state && EMAK.state.user) || {};
-    return String(u.role || u.pdRole || '').toLowerCase() === 'display';
-  }
-  window.emakIsDisplay = isDisplayRole;
-
   const routes = {
     'home':       { title:'nav.home',       section:'nav.section.main',  view:'home',       perm:() => Permissions.canSeeTeamDash() },
-    'my-devices': { title:'nav.myDevices',  section:'nav.section.main',  view:'myDevices',  perm:() => !isDisplayRole() && !(Permissions.isVendor && Permissions.isVendor()) },
+    'my-devices': { title:'nav.myDevices',  section:'nav.section.main',  view:'myDevices',  perm:() => !(Permissions.isVendor && Permissions.isVendor()) },
     'it-tickets': { title:'nav.itTickets',  section:'nav.section.it',    view:'itTickets',  perm:() => Permissions.canUseIt() },
     'it-new':     { title:'nav.itNew',      section:'nav.section.it',    view:'itNew',      perm:() => Permissions.canUseIt() && Permissions.canCreateItTicket() },
     /* v9.105 - hidden: the chat wrote to browser storage only, so no message
@@ -4688,7 +4680,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
     'audit':      { title:'nav.audit',      section:'nav.section.admin', view:'audit',      perm:() => Permissions.canUseAdmin() },
     /* v9.96 — «التقارير»: management only; the consult reads everything, so he reads the numbers too. */
     /* v10.4 phase 1 */
-    'my-tasks':   { title:'nav.myTasks',    section:'nav.section.main',  view:'myTasks',    perm:() => !isDisplayRole() && (EMAK.views && EMAK.views.myTasks ? EMAK.views.myTasks.can() : false) },
+    'my-tasks':   { title:'nav.myTasks',    section:'nav.section.main',  view:'myTasks',    perm:() => EMAK.views && EMAK.views.myTasks ? EMAK.views.myTasks.can() : false },
     'board':      { title:'nav.board',      section:'nav.section.it',    view:'board',      perm:() => Permissions.roleKind() !== 'consult' && EMAK.views && EMAK.views.board ? EMAK.views.board.can() : false },
     'team-sla':   { title:'nav.teamSla',    section:'nav.section.pd',    view:'teamSla',    perm:() => EMAK.views && EMAK.views.teamSla ? EMAK.views.teamSla.can() : false },
     /* v10.7 phase 2 */
@@ -4703,9 +4695,9 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
     'display':    { title:'nav.display',    section:'nav.section.main',  view:'display',    perm:() => EMAK.views && EMAK.views.display ? EMAK.views.display.can() : false },
     'reports':    { title:'nav.reports',    section:'nav.section.admin', view:'reports',    perm:() => Permissions.canUseAdmin() || Permissions.roleKind() === 'consult' },
     'settings':   { title:'nav.settings',   section:'nav.section.admin', view:'settings',   perm:() => Permissions.canUseAdmin() },
-    'profile':    { title:'profile.title',  section:null,                view:'profile',    perm:() => !isDisplayRole() },
+    'profile':    { title:'profile.title',  section:null,                view:'profile',    perm:() => true },
     /* v9.44 — the three new destinations; every old route above still resolves */
-    'mine':       { title:'nav.mine',      section:null, view:'mine',      perm:() => !isDisplayRole() && Permissions.roleKind() !== 'consult' },
+    'mine':       { title:'nav.mine',      section:null, view:'mine',      perm:() => Permissions.roleKind() !== 'consult' && true },
     'new':        { title:'nav.newReq',    section:null, view:'newReq',    perm:() => Permissions.canUseIt() && Permissions.canCreateItTicket() },
     'machines':   { title:'nav.machines',  section:null, view:'machines',  perm:() => Permissions.canWorkOnTicket() }
   };
@@ -4936,10 +4928,6 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
   }
 
   function groups () {
-    /* v11.77 — a display account gets one destination */
-    if (window.emakIsDisplay && window.emakIsDisplay()) {
-      return [['display']].map(function (g) { return g.filter(openable); }).filter(function (g) { return g.length; });
-    }
     const raw = NAV[roleKey()] || NAV.employee;
     return raw.map(function (g) { return g.filter(openable); }).filter(function (g) { return g.length; });
   }
@@ -15067,9 +15055,7 @@ table tbody tr:last-child td{border-bottom:none!important}
   })();
 
   var display = {
-    /* v11.77 — the display account exists for the wall: it is the one screen it
-       may open, so the wall is open to it even though it may work on nothing. */
-    can: function () { return !!(window.emakIsDisplay && window.emakIsDisplay()) || !!(P.canWorkOnTicket && P.canWorkOnTicket()) || !!(P.isHQ && P.isHQ()); },
+    can: function () { return !!(P.canWorkOnTicket && P.canWorkOnTicket()) || !!(P.isHQ && P.isHQ()); },
     render: async function (root) {
       var settings0 = {};
       try { settings0 = (await EMAK.API.settings.get()) || {}; } catch (e) { settings0 = {}; }
