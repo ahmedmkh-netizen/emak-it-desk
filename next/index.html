@@ -10,7 +10,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v11.85';
+  var BUILD = 'v11.86';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   function check () {
@@ -15486,28 +15486,31 @@ html[dir="ltr"] .btn-lg{padding:0 9px 0 22px}
 /* v11.84 - upgrade every existing button to the pill + icon-disc component.
    Presentation only: no handler, no permission and no data path changes. */
 (function () {
-  var MAP = { save:'\uD83D\uDCBE', add:'\u2795', create:'\u2795', export:'\u2B07', columns:'\u25A6', approve:'\u2713',
-              reject:'\u2715', open:'\u2197', delete:'\uD83D\uDDD1', remove:'\uD83D\uDDD1', edit:'\u270F', refresh:'\u21BB',
-              close:'\u2715', send:'\uD83D\uDCE4', print:'\uD83D\uDDA8', filter:'\u2699', copy:'\u29C9', login:'\u2192',
-              logout:'\u2192', upload:'\u2B06', download:'\u2B07', search:'\uD83D\uDD0D' };
+  var MAP = { save:'\uD83D\uDCBE', submit:'\u2713', add:'\u2795', create:'\u2795', new:'\u2795', export:'\u2B07', excel:'\u2B07',
+              columns:'\u25A6', print:'\uD83D\uDDA8', refresh:'\u21BB', sync:'\u21BB', close:'\u2715', cancel:'\u2715',
+              send:'\uD83D\uDCE4', edit:'\u270F', delete:'\uD83D\uDDD1', remove:'\uD83D\uDDD1', search:'\uD83D\uDD0D',
+              filter:'\u2699', upload:'\u2B06', download:'\u2B07', login:'\u2192', logout:'\u21A5', approve:'\u2713',
+              accept:'\u2713', reject:'\u2715', open:'\u2197', view:'\uD83D\uDC41', details:'\uD83D\uDC41', restore:'\u267B',
+              assign:'\uD83D\uDC64', note:'\uD83D\uDCDD', comment:'\uD83D\uDCAC', rating:'\u2B50', back:'\u21A9', next:'\u21AA' };
   var EMOJI = /^[\u2190-\u2BFF\u2600-\u27BF\uFE0F\uD83C-\uD83E\uD800-\uDFFF]+\s*/;
+  function iconFor(b) {
+    var a = ((b.getAttribute('data-action') || '') + ' ' + (b.id || '') + ' ' + (b.getAttribute('data-bmode') || '')).toLowerCase();
+    for (var k in MAP) { if (a.indexOf(k) >= 0) return MAP[k]; }
+    return null;
+  }
   function upgrade(b) {
     if (b.getAttribute('data-ico') === '1') return;
     b.setAttribute('data-ico', '1');
-    var first = b.firstChild, ico = null;
+    var ico = null, first = b.firstChild;
     if (first && first.nodeType === 3) {
       var m = String(first.nodeValue).match(EMOJI);
       if (m && m[0]) { ico = m[0].replace(/\s+$/, ''); first.nodeValue = String(first.nodeValue).slice(m[0].length); }
-      else {
-        var a = (b.getAttribute('data-action') || b.id || '').toLowerCase();
-        for (var k in MAP) { if (a.indexOf(k) >= 0) { ico = MAP[k]; break; } }
-      }
-      if (ico) {
-        var sp = document.createElement('span');
-        sp.className = 'btn-ico'; sp.setAttribute('aria-hidden', 'true'); sp.textContent = ico;
-        b.insertBefore(sp, b.firstChild);
-      }
     }
+    if (!ico) ico = iconFor(b);
+    if (!ico) return;
+    var sp = document.createElement('span');
+    sp.className = 'btn-ico'; sp.setAttribute('aria-hidden', 'true'); sp.textContent = ico;
+    b.insertBefore(sp, b.firstChild);
   }
   function scan(root) {
     if (!root || !root.querySelectorAll) return;
