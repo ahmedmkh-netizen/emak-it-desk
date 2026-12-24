@@ -10,7 +10,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v11.94';
+  var BUILD = 'v11.95';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   function check () {
@@ -7941,7 +7941,8 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       { key:'id', label:'#', className:'mono ltr', text: r => r.id,
         render: r => '<div style="display:flex;flex-direction:column;align-items:flex-start;gap:6px">' +
           '<span class="mono ltr">' + escapeHtml(r.id) + '</span>' +
-          '<span class="ap-need">بانتظار إجراء</span></div>' },
+          '<span class="ap-need' + ((r.assignedTo || r.assignedName || r.technicianName) ? '' : ' ap-need-assign') + '">' +
+            ((r.assignedTo || r.assignedName || r.technicianName) ? 'بانتظار الاعتماد' : 'بانتظار الإسناد') + '</span></div>' },
       { key:'requester', label:'مقدّم الطلب', text: r => r.employeeName || r.requester || '',
         render: r => escapeHtml(r.employeeName || r.requester || '—') },
       { key:'type', label:'نوع الطلب', text: r => t('req.type.' + r.type),
@@ -15486,6 +15487,14 @@ html[dir="ltr"] .btn-lg{padding:0 9px 0 22px}
 .ap-btn-open:hover{background:#F6F8FC;border-color:var(--pd-accent);color:var(--pd-accent)}
 .ap-btn-open .btn-ico{background:#EEF2F8;color:#1B2A4A}
 @media(max-width:520px){.btn{--btn-h:40px;font-size:13px}.btn-sm{--btn-h:38px}.ap-actions{gap:8px}}
+
+/* v11.95 - approvals: the decision column must be visible without scrolling */
+#approvalsTable .table{table-layout:fixed;width:100%}
+#approvalsTable .ap-reason{max-width:100%;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#approvalsTable .table td,#approvalsTable .table th{padding:10px 8px;font-size:13px;word-break:break-word}
+#approvalsTable .ap-actions{justify-content:flex-start}
+#approvalsTable .table td:first-child{white-space:nowrap}
+
 
 /* v11.91 - status as an accent, not a wash: neutral rows, thin leading edge, light divider */
 table.data tr.row-need>td,.table tr.row-need>td,
