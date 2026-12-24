@@ -10,7 +10,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v11.74';
+  var BUILD = 'v11.75';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   function check () {
@@ -3588,6 +3588,14 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
 
   function invalidate () { cache = null; }
 
+  /* the raw role, before «consultant» is normalised to admin */
+  function isConsultantRole () {
+    var u = (window.EMAK && EMAK.state && EMAK.state.user) || {};
+    var r = String(u.pdRole || u.role || '').toLowerCase();
+    return r === 'consultant';
+  }
+  window.emakIsConsultant = isConsultantRole;
+
   function build () {
     if (cache) return cache;
     const user = EMAK.state.user;
@@ -3643,7 +3651,9 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       canWorkOnTicket: roleKind !== 'employee',
       canAssignTicket: roleKind === 'admin',
       canHideTicket: roleKind === 'admin',
-      canDeleteTicket: roleKind === 'admin',
+      /* v11.75 — delete is refused for the consultant at the Worker, so the page
+         must not offer it */
+      canDeleteTicket: roleKind === 'admin' && !isConsultantRole(),
       canComment: true
     };
     /* v9.81 - «مستشار»: every screen and every record, and exactly one write — a
@@ -10563,8 +10573,11 @@ table tbody tr:last-child td{border-bottom:none!important}
     var pd = String(u.pdRole || u.role || '').toLowerCase();
     var rk = String(u.role || '').toLowerCase();
     if (pd === 'vendor' || rk === 'vendor' || String(u.scope || '').toLowerCase() === 'printer-support') return false;
-    if (pd === 'admin' || pd === 'it' || pd === 'hq') return false;
-    if (rk === 'admin' || rk === 'it' || rk === 'technician') return false;
+    /* v11.75 — «مستشار بصلاحيات كاملة دون الحذف» is an administrator everywhere
+       else in the page, but this gate read the raw role and refused him the
+       admin lists, so إدارة الحسابات وسجل التدقيق والإعدادات opened empty. */
+    if (pd === 'admin' || pd === 'it' || pd === 'hq' || pd === 'consultant' || pd === 'manager') return false;
+    if (rk === 'admin' || rk === 'it' || rk === 'technician' || rk === 'consultant' || rk === 'manager') return false;
     return true;
   }
   function mayReadList (list) {
