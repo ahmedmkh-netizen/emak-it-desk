@@ -10,7 +10,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v11.75';
+  var BUILD = 'v11.76';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   function check () {
@@ -13128,24 +13128,19 @@ table tbody tr:last-child td{border-bottom:none!important}
         var ticketId = created && created.id ? String(created.id) : '';
         if (reading != null || readingColor != null) {
           try {
-            if (reading != null) {
-              await window.emakApiWrite('meterReads', 'create', null, {
-                Title: code + ' - bw - ' + stamp,
-                PrinterCode: code,
-                Value: reading,
-                ReadAt: new Date().toISOString()
-              });
-            }
-            if (readingColor != null) {
-              await window.emakApiWrite('meterReads', 'create', null, {
-                Title: code + ' - color - ' + stamp,
-                PrinterCode: code,
-                Value: readingColor,
-                ReadAt: new Date().toISOString()
-              });
-            }
+            /* v11.76 — the Worker takes one reading per machine per period, keyed
+               by PrinterId + ReadingDate with the counter columns the machine
+               declares. The old call sent Title/PrinterCode/Value, which the
+               Worker refused as bad_request, so every request saved without its
+               reading and the employee was told to phone IT. */
+            var readDate = new Date().toISOString().slice(0, 10);
+            var mFields = { PrinterId: code, ReadingDate: readDate };
+            if (reading != null) mFields.bw = Number(reading);
+            if (readingColor != null) mFields.color = Number(readingColor);
+            await window.emakApiWrite('meterReads', 'create', null, mFields);
           } catch (e2) {
-            EMAK.Toast.error('اتسجل الطلب لكن قراءة العداد لم تُحفظ — كلّم الـIT.');
+            /* say what actually happened and where to put it right — no phone call */
+            EMAK.Toast.error('اتسجل الطلب، لكن قراءة العداد لم تُحفظ. سجّلها من: ماكينات التصوير ← قراءات العدادات.');
           }
         }
         EMAK.Toast.success('تم إرسال الطلب');
