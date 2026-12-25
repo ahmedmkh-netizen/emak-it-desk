@@ -15262,21 +15262,24 @@ table tbody tr:last-child td{border-bottom:none!important}
                  kpi(threshold.filter(function (r) { return r.state.key === 'near'; }).length, tr('al.near'), '⏳', 'd');
 
       /* v12.22 — the two alert lists read as cards, not as squeezed tables */
-      var acols = [
-        { key:'code', label:tr('al.machine'), render:function (r) { return '<span class="mono ltr">' + esc(r.code) + '</span>'; } },
-        { key:'model', label:tr('al.model'), render:function (r) { return esc(r.model || '—'); } },
-        { key:'lastRead', label:tr('al.lastRead'), render:function (r) { return (r.latest && r.latest.value !== null) ? esc(String(r.latest.value)) : '—'; } },
-        { key:'threshold', label:tr('al.threshold'), render:function (r) { return r.threshold ? esc(String(r.threshold)) : '<span style="color:var(--pd-muted)">' + esc(tr('al.noThreshold')) + '</span>'; } },
-        { key:'margin', label:tr('al.margin'), render:function (r) { return r.state.margin === null ? '—' : esc(String(r.state.margin)); } },
-        { key:'state', label:tr('al.state'), render:function (r) {
-            var miss = r.periodKey === 'missing';
-            var tone = miss ? 'need' : (r.state.key === 'over' ? 'over' : (r.state.key === 'near' ? 'warn' : 'done'));
-            return '<span class="badge badge-' + tone + '">' + esc(miss ? tr('al.needRead') : r.state.label) + '</span>';
-          } }
-      ];
-      var acard = EMAK.cards.from(acols, { title:'code', badge:['state'] });
-      function cards (list) {
-        return '<div class="dt-cards" data-cards="alerts">' + list.map(function (r) { return acard(r, acols); }).join('') + '</div>';
+      function alertCols () {
+        return [
+          { key:'code', label:tr('al.machine'), text:function (r) { return r.code; }, render:function (r) { return '<span class="mono ltr">' + esc(r.code) + '</span>'; } },
+          { key:'model', label:tr('al.model'), text:function (r) { return r.model || ''; }, render:function (r) { return esc(r.model || '—'); } },
+          { key:'lastRead', label:tr('al.lastRead'), text:function (r) { return (r.latest && r.latest.value !== null) ? r.latest.value : ''; },
+            render:function (r) { return (r.latest && r.latest.value !== null) ? esc(String(r.latest.value)) : '—'; } },
+          { key:'threshold', label:tr('al.threshold'), text:function (r) { return r.threshold || ''; },
+            render:function (r) { return r.threshold ? esc(String(r.threshold)) : '<span style="color:var(--pd-muted)">' + esc(tr('al.noThreshold')) + '</span>'; } },
+          { key:'margin', label:tr('al.margin'), text:function (r) { return r.state.margin === null ? '' : r.state.margin; },
+            render:function (r) { return r.state.margin === null ? '—' : esc(String(r.state.margin)); } },
+          { key:'state', label:tr('al.state'),
+            text:function (r) { return r.periodKey === 'missing' ? tr('al.needRead') : r.state.label; },
+            render:function (r) {
+              var miss = r.periodKey === 'missing';
+              var tone = miss ? 'need' : (r.state.key === 'over' ? 'over' : (r.state.key === 'near' ? 'warn' : (r.state.key === 'ok' ? 'done' : 'warn')));
+              return '<span class="badge badge-' + tone + '">' + esc(miss ? tr('al.needRead') : r.state.label) + '</span>';
+            } }
+        ];
       }
 
       var parts = '';
@@ -15286,12 +15289,28 @@ table tbody tr:last-child td{border-bottom:none!important}
           esc(tr('al.readBefore')) +
         '</div>';
       }
-      parts += '<h3 style="margin:0 0 8px;font-size:1rem">' + esc(tr('al.periodReads')) + ' (' + esc(periodLabel(open)) + ')</h3>' +
-        (missing.length ? cards(missing) : emptyBox('✅', tr('al.allRead'), tr('al.allReadSub')));
-      parts += '<h3 style="margin:18px 0 8px;font-size:1rem">' + esc(tr('al.limits')) + '</h3>' +
-        (threshold.length ? cards(threshold) : emptyBox('✅', tr('al.noneNear'), tr('al.noneNearSub')));
+      parts += '<h3 style="margin:0 0 10px;font-size:1rem">' + esc(tr('al.periodReads')) + ' (' + esc(periodLabel(open)) + ')</h3><div id="alertsReads"></div>';
+      parts += '<h3 style="margin:22px 0 10px;font-size:1rem">' + esc(tr('al.limits')) + '</h3><div id="alertsLimits"></div>';
 
       root.innerHTML = shell(tr('al.title'), kpis, parts, tr('al.sub'));
+
+      /* v12.22 — the list can run to 158 machines, and 158 cards on one page is
+         unreadable. Each list pages at 20 with the same toolbar, sorting and
+         export as every other register; nothing is hidden, only paged. */
+      function mountAlerts (id, list, icon, emptyTitle, emptySub) {
+        var hostEl = root.querySelector('#' + id);
+        if (!hostEl) return;
+        if (!list.length) { hostEl.innerHTML = emptyBox(icon, emptyTitle, emptySub); return; }
+        var cols = alertCols();
+        EMAK.DataTable.create({
+          id: id, columns: cols, rows: list,
+          card: EMAK.cards.from(cols, { title:'code', badge:['state'] }),
+          pageSize: 20, sortKey: 'code', sortDir: 'asc', exportName: id,
+          empty: { icon: icon, text: emptyTitle }
+        }).mount(hostEl);
+      }
+      mountAlerts('alertsReads', missing, '✅', tr('al.allRead'), tr('al.allReadSub'));
+      mountAlerts('alertsLimits', threshold, '✅', tr('al.noneNear'), tr('al.noneNearSub'));
     }
   };
 
