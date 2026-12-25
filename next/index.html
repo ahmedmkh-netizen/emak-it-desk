@@ -10,7 +10,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v12.26';
+  var BUILD = 'v12.27';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   function check () {
@@ -6472,6 +6472,13 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       patch.technicianName = picked ? picked.name : '';
     }
     if (note) patch.notes = (ticket.notes || []).concat([{ text:note, by:EMAK.state.user.name, time:new Date().toISOString() }]);
+    /* v12.27 — closing from this screen now stamps the closing date, the same way the
+       «إكمال» action does. Without it a closed ticket carried no date, so the report's
+       closed count and its average had nothing to work from. */
+    if (patch.status && ['مكتمل', 'done', 'completed'].indexOf(String(patch.status)) !== -1) {
+      patch.completedAt = new Date().toISOString();
+      patch.completedBy = (EMAK.state.user && (EMAK.state.user.employeeId || EMAK.state.user.username)) || '';
+    }
 
     if (!Object.keys(patch).length) { EMAK.Modal.close(); return; }
 
@@ -6482,9 +6489,17 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
          notification saying the ticket was updated, while the record stayed as it was.
          The status is read back before anything is announced. */
       if (patch.status) {
+        /* v12.27 — the list answers from a short-lived cache, so an immediate read can
+           still show the old value. Compare against what the record was before the
+           write, and give the cache one more moment before saying it failed. */
+        var beforeStatus = String(ticket.serverStatus || ticket.status || '');
+        function moved (row) { return row && String(row.serverStatus || row.status || '') !== beforeStatus; }
         var after = (await EMAK.API.tickets.list()).find(function (x) { return x.id === id; });
-        var wanted = STATUS_TO_SERVER[patch.status] || patch.status;
-        if (after && String(after.serverStatus || after.status) !== String(wanted)) {
+        if (!moved(after)) {
+          await new Promise(function (r) { setTimeout(r, 900); });
+          after = (await EMAK.API.tickets.list()).find(function (x) { return x.id === id; });
+        }
+        if (!moved(after)) {
           EMAK.Toast.error(t('msg.saveFailed'));
           return;
         }
