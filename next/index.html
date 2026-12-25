@@ -15921,6 +15921,10 @@ table.data tbody td.nowrap,.table tbody td.nowrap{white-space:nowrap;text-overfl
 
 /* v12.19 - register screens as cards, same language as the approvals queue */
 .dc-card{cursor:pointer;padding:13px 16px;gap:8px}
+/* registers read better two-up on a wide screen; the approvals queue keeps one
+   column because its reason line needs the full width */
+@media(min-width:1100px){.dt-cards:not([data-cards="approvals"]){display:grid;grid-template-columns:1fr 1fr;gap:12px;align-items:start}}
+@media(max-width:1099px){.dt-cards{display:flex;flex-direction:column}}
 .dc-card .ap-card-meta{gap:6px 20px}
 .dc-card .ap-card-meta .ap-m{flex-direction:row;align-items:baseline;gap:7px}
 .dc-title{font-size:17px}
