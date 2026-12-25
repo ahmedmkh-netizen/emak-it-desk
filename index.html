@@ -10,7 +10,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v12.8';
+  var BUILD = 'v12.9';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   function check () {
@@ -10047,7 +10047,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       '.wcard .k{font-size:21px;font-weight:700;color:#cfdcf2}' +
       '.wcard .v{font-size:48px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--c);line-height:1}' +
       '.wall-cols{display:flex;gap:14px;flex:1;min-height:0;align-items:stretch}' +
-      '.wcol{background:#0b1526;border:1px solid #1a2a45;border-radius:20px;display:flex;flex-direction:column;min-height:0;min-width:0;overflow:hidden;flex:1 1 0}' +
+      '.wcol{background:#0b1526;border:1px solid #1a2a45;border-radius:20px;display:flex;flex-direction:column;min-height:0;min-width:230px;overflow:hidden;flex:1 1 0}' +
       '.wcol h3{margin:0;padding:13px 18px;font-size:23px;font-weight:800;display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid #1a2a45;color:#e6eefc;white-space:nowrap}' +
       '.wcol h3 b{font-size:18px;font-weight:800;color:#0b1526;background:#93c5fd;border-radius:999px;padding:2px 13px;min-width:34px;text-align:center}' +
       '.wcol .vp{flex:1;overflow:hidden;position:relative;padding:2px 0}' +
@@ -10115,6 +10115,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       var need = track.scrollHeight, have = vp.clientHeight;
       if (need > have + 4 && count > 1) {
         var dur = Math.max(16, Math.round(count * 7));
+        track.innerHTML = track.innerHTML + track.innerHTML;
         track.style.animation = 'wallup ' + dur + 's linear infinite';
       }
     }
@@ -10128,8 +10129,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       host.innerHTML = COLS.map(function (col) {
         var list = items[col[1]] || [];
         var body = list.length
-          ? '<div class="track">' + list.map(function (it) { return wallCard(it, col[2]); }).join('') +
-              list.map(function (it) { return wallCard(it, col[2]); }).join('') + '</div>'
+          ? '<div class="track">' + list.map(function (it) { return wallCard(it, col[2]); }).join('') + '</div>'
           : '<div class="wempty">لا توجد عناصر</div>';
         return '<div class="wcol" data-col="' + col[1] + '"><h3><span>' + col[0] + '</span><b>' + list.length + '</b></h3>' +
           '<div class="vp">' + body + '</div></div>';
