@@ -10,7 +10,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v12.23';
+  var BUILD = 'v12.24';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   function check () {
@@ -8916,9 +8916,22 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
         '</div></div>' +
       '<div id="repSendBox"></div>';
 
+    /* v12.24 — a ticket is closed because its status says so, not because it carries
+       a closing date: counting only by date made a week with six completed tickets
+       read «0 مغلقة». A dated close still decides which period it belongs to; an
+       undated close (rows from before the date was stored) falls back to the period
+       the ticket was opened in, and is never given an invented date. */
+    function reportIsClosed (tk) {
+      return ['مكتمل', 'done', 'completed'].indexOf(String(tk.status || '')) !== -1;
+    }
     function rowsFor (p) {
       const recv = tickets.filter(tk => { const d = new Date(tk.createdAt); return !isNaN(d) && d >= p.start && d < p.end; });
-      const done = tickets.filter(tk => { const c = reportClosedAt(tk); if (!c) return false; const d = new Date(c); return !isNaN(d) && d >= p.start && d < p.end; });
+      const done = tickets.filter(tk => {
+        if (!reportIsClosed(tk)) return false;
+        const c = reportClosedAt(tk);
+        if (c) { const d = new Date(c); return !isNaN(d) && d >= p.start && d < p.end; }
+        const d0 = new Date(tk.createdAt); return !isNaN(d0) && d0 >= p.start && d0 < p.end;
+      });
       return { recv: recv, done: done };
     }
 
@@ -8947,9 +8960,10 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
         const r = byTech[name] || (byTech[name] = { name: name, open: 0, closed: 0, sum: 0, n: 0 });
         r.open++;
         const c = reportClosedAt(tk);
+        /* closed is a status fact; the average only uses rows that carry a real date */
+        if (reportIsClosed(tk)) r.closed++;
         if (c) {
           const ms = new Date(c).getTime() - new Date(tk.createdAt).getTime();
-          r.closed++;
           if (ms > 0) { r.sum += ms; r.n++; }
         }
       });
@@ -11304,7 +11318,11 @@ table tbody tr:last-child td{border-bottom:none!important}
       ackAt: r.AckAt || null,
       rating: (r.Rating == null || r.Rating === '' ? 0 : Number(r.Rating)),
       ratedAt: r.RatedAt || null,
-      ratedBy: String(r.RatedBy || '')
+      ratedBy: String(r.RatedBy || ''),
+      /* v12.24 — the closing date was written when a ticket was completed but never
+         mapped back, so every report saw a finished ticket with no closing date. */
+      completedAt: r.CompletedAt || r.CompletedAtUtc || null,
+      completedBy: String(r.CompletedBy || '')
     };
   }
   window.emakMapRequest = mapRequest;
