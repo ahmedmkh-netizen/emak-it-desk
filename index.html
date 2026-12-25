@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en" dir="ltr">
 <head>
+<meta charset="utf-8">
 <link rel="manifest" href="./manifest.json">
 <meta name="theme-color" content="#154ED4">
 <link rel="apple-touch-icon" href="./pwa/icon-192.png">
@@ -10,10 +11,16 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v12.37';
+  var BUILD = 'v12.38';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
-  function check () {
+  /* v12.38 - do not hit version.json on every focus change, and only ever touch
+     this app's own service worker and caches. */
+  var LAST = 0, MIN_GAP = 60000;
+  function check (force) {
+    var now = Date.now();
+    if (!force && now - LAST < MIN_GAP) return;
+    LAST = now;
     try {
       fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
         .then(function (r) { return r.ok ? r.json() : null; })
@@ -21,6 +28,15 @@
           if (!j || !j.build) return;
           if (j.build === BUILD) {
             try { sessionStorage.removeItem(KEY); } catch (e) {}
+            /* v12.38 - drop the ?v= marker once we are on the current build, so the
+               next build is still detected instead of being ignored forever. */
+            try {
+              if (/[?&]v=/.test(location.search)) {
+                var cu = new URL(location.href);
+                cu.searchParams.delete('v');
+                history.replaceState(null, '', cu.toString());
+              }
+            } catch (e) {}
             return;
           }
           /* never reload twice for the same mismatch, and never when we already
@@ -36,10 +52,16 @@
              fetches the new page instead of the copy that is already stale. */
           try {
             if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) {
-              navigator.serviceWorker.getRegistrations().then(function (rs) { rs.forEach(function (r) { try { r.unregister(); } catch (e) {} }); }).catch(function () {});
+              navigator.serviceWorker.getRegistrations().then(function (rs) {
+                rs.forEach(function (r) {
+                  try { if (/\/sw\.js(\?|$)/.test(String(r.scriptURL || ''))) r.unregister(); } catch (e) {}
+                });
+              }).catch(function () {});
             }
             if (window.caches && caches.keys) {
-              caches.keys().then(function (ks) { ks.forEach(function (k) { try { caches.delete(k); } catch (e) {} }); }).catch(function () {});
+              caches.keys().then(function (ks) {
+                ks.forEach(function (k) { try { if (String(k).indexOf('emak') === 0) caches.delete(k); } catch (e) {} });
+              }).catch(function () {});
             }
           } catch (e) {}
           var u = new URL(location.href);
@@ -49,9 +71,9 @@
         .catch(function () {});
     } catch (e) {}
   }
-  check();
   document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') check(); });
-  window.addEventListener('focus', check);
+  window.addEventListener('focus', function () { check(); });
+  check(true);
 })();
 </script>
 
@@ -91,15 +113,19 @@
 })();
 </script>
 
-<meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
-<meta name="theme-color" content="#162A3B">
 <!--
-  Defence in depth: the app is fully offline. It loads no remote script, style,
-  image or font, and it cannot send anything anywhere (connect-src 'none').
-  If a value ever slipped through unescaped, there is no channel left to
-  exfiltrate the local data through.
+  Defence in depth, stated as it actually is: the page loads no remote script,
+  style, image or font (all inline, all same-origin), and the only outbound
+  connections allowed are the ones the app genuinely needs - the data Worker at
+  broken-snowflake-1d26.ahmedmkh.workers.dev, plus login.microsoftonline.com and
+  graph.microsoft.com for the sign-in frame. Everything else is refused by the
+  policy on the next line.
+  Not settable from a meta tag: frame-ancestors and X-Frame-Options. A meta CSP
+  ignores frame-ancestors, so clickjacking protection has to come from a real
+  HTTP header at the edge (GitHub Pages cannot send custom headers; put the site
+  behind Cloudflare if that header is wanted).
 -->
 <meta http-equiv="Content-Security-Policy" content="default-src 'self' blob:; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; connect-src 'self' https://broken-snowflake-1d26.ahmedmkh.workers.dev https://login.microsoftonline.com https://graph.microsoft.com; object-src 'none'; frame-src https://login.microsoftonline.com; media-src 'none'; base-uri 'none'; form-action 'none'">
 <title>EMAK IT Desk</title>
@@ -197,6 +223,18 @@
 .pd-board{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;align-items:start;overflow-x:auto}
 @media(max-width:1100px){.pd-board{grid-template-columns:repeat(5,minmax(220px,1fr))}}
 .pd-bcol{background:#F7F9FC;border:1px solid var(--pd-border);border-radius:14px;padding:10px;min-height:120px}
+body.dark-mode .pd-bcol{background:#101B2E;border-color:#22314D}
+body.dark-mode .pd-bcol header span{background:#1A2740;color:#C9D6EA}
+/* v12.38 - the board's own cards and the tab chips kept their light surfaces in
+   dark mode, so a priority card was light text on a light card. */
+body.dark-mode .pd-bcard{background:#16223A;border-color:#283955;color:#E6EEF9}
+body.dark-mode .pd-bcard.pri-urgent{background:#2A1B22;border-color:#4A2A33}
+body.dark-mode .pd-bcard.pri-high{background:#2A2418;border-color:#4A3D24}
+body.dark-mode .pd-bcard.pri-medium{background:#16223A;border-color:#283955}
+body.dark-mode .pd-bcard.pri-low{background:#16251F;border-color:#26473A}
+body.dark-mode .pd-bcard-h{color:#AFC0D8}
+body.dark-mode .chip{background:#16223A!important;color:#D6E2F5!important;border-color:#283955!important}
+body.dark-mode .chip.active{background:#2158e4!important;color:#fff!important;border-color:transparent!important}
 .pd-bcol.pd-over{background:var(--pd-tint-2);border-color:var(--pd-accent)}
 .pd-bcol header{display:flex;align-items:center;justify-content:space-between;font-weight:700;font-size:14px;margin-bottom:8px}
 .pd-bcol header span{background:#EEF1F6;color:var(--pd-muted);border-radius:999px;padding:1px 8px;font-size:12px}
@@ -264,7 +302,7 @@ body.print-ticket .modal-footer .tk-actions,body.print-ticket .tk-note-add{displ
 .table tbody tr{height:64px}
 .table tbody td{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:0}
 .table tbody td:nth-child(2){max-width:18ch}
-.table tbody td .tk-desc{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.4;max-height:2.8em}
+.table tbody td .tk-desc{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.4;max-height:2.8em}
 .table td .mono.ltr{white-space:nowrap;vertical-align:middle}
 .table td .tk-longnum{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:inline-block;max-width:18ch}
 .table td .tk-note,.table td a{overflow-wrap:anywhere}
@@ -339,7 +377,7 @@ body.dark-mode .filters .form-control,body.dark-mode .filters select{background:
 .pd-hero,section.pd-hero{border-radius:18px!important;padding:26px 28px!important;box-shadow:0 10px 30px rgba(21,67,191,.18)!important}
 .pd-hero h2,section.pd-hero h2{font-size:26px!important;letter-spacing:-.2px}
 /* header: a search field that reads like the design's */
-.topbar #globalSearch{min-width:320px!important;background:var(--it-field,#f6f8fc)!important;border-radius:12px!important;padding-inline-start:34px!important;
+.topbar #globalSearch{background:var(--it-field,#f6f8fc)!important;border-radius:12px!important;padding-inline-start:34px!important;
   background-image:linear-gradient(transparent,transparent)!important}
 body.dark-mode .pd-qcard{background:var(--it-paper,#142139)!important;border-color:var(--it-line,#283955)!important}
 
@@ -493,7 +531,6 @@ img{max-width:100%}
 
 /* ---------- Buttons ---------- */
 .btn{padding:12px 20px;border-radius:10px;border:none;font-weight:600;cursor:pointer;font-family:inherit;font-size:1rem;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:all .2s;position:relative}
-.btn:active{transform:scale(.97)}
 .btn-primary{background:var(--pd-accent);color:#fff}
 .btn-primary:hover{background:var(--pd-accent-hover)}
 .btn-primary:disabled{opacity:.5;cursor:not-allowed}
@@ -604,6 +641,7 @@ table.data th[aria-sort="descending"]::after{content:' ▼';opacity:1}
 .badge-completed{background:#D4EDDA;color:#155724}
 .filters{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px;align-items:center}
 mark.hl{background:#ffe58a;color:inherit;border-radius:3px;padding:0 1px}
+body.dark-mode mark.hl{background:#7A5B00;color:#FFF7DC}
 .chip-n{display:inline-block;margin-inline-start:6px;padding:0 6px;border-radius:9px;background:rgba(0,0,0,.08);font-size:11px;font-weight:600}
 .search-box{position:relative;flex:1;min-width:200px}
 .search-box input{padding-inline-start:38px}
@@ -641,19 +679,19 @@ mark.hl{background:#ffe58a;color:inherit;border-radius:3px;padding:0 1px}
 .tk-actions .btn-secondary:hover{background:#F6F6F8;border-color:#C9C9D1}
 .tk-actions .btn-primary{background:#16293D;border:1.5px solid #16293D;color:#fff}
 .tk-actions .btn-primary:hover{background:#0F1E2E;border-color:#0F1E2E}
-[data-theme="dark"] .tk-actions .btn-primary{background:#1E4A6B;border-color:#1E4A6B}
+body.dark-mode .tk-actions .btn-primary{background:#1E4A6B;border-color:#1E4A6B}
 .tk-actions .btn-danger{background:#fff;border:1.5px solid #E74C3C;color:#C0392B}
 .tk-actions .btn-danger:hover{background:#FDECEA}
 .tk-badge{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 6px;border-radius:999px;background:#C00000;color:#fff;font-size:.72rem;font-weight:700;line-height:1}
 .tk-note-add{height:44px;min-width:104px;border-radius:11px;padding:0 16px;gap:8px;font-size:.95rem;font-weight:700;flex:0 0 auto}
 @media (max-width:640px){.tk-actions{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:430px){.tk-actions{grid-template-columns:minmax(0,1fr)}}
-[data-theme="dark"] .tk-actions .btn-secondary{background:transparent}
-[data-theme="dark"] .tk-actions .btn-danger{background:transparent}
+body.dark-mode .tk-actions .btn-secondary{background:transparent}
+body.dark-mode .tk-actions .btn-danger{background:transparent}
 /* v9.85b: force navy primary in the ticket action bar (later portal rules were winning) */
 .tk-actions .btn-primary{background:#16293D!important;background-image:none!important;border:1.5px solid #16293D!important;color:#fff!important}
 .tk-actions .btn-primary:hover{background:#0F1E2E!important;border-color:#0F1E2E!important}
-[data-theme="dark"] .tk-actions .btn-primary{background:#1E4A6B!important;border-color:#1E4A6B!important}
+body.dark-mode .tk-actions .btn-primary{background:#1E4A6B!important;border-color:#1E4A6B!important}
 /* additive: wide variant for detail views */
 .modal.modal-lg{max-width:760px}
 .modal-header .modal-title{display:flex;align-items:center;gap:8px}
@@ -898,6 +936,8 @@ body.dark-mode .card-body>p:first-child,body.dark-mode .card-body>.form-hint{bac
 /* ============================== App shell ============================== */
 .app-shell{display:none;min-height:100vh}
 .app-shell.show{display:grid;grid-template-columns:var(--pd-sidebar-w) 1fr}
+/* v12.38 - a collapsed rail is 64px wide, so the column must shrink with it */
+.app-shell.show:has(.sidebar.collapsed){grid-template-columns:64px 1fr}
 .sidebar{background:var(--pd-card);border-inline-end:1px solid var(--pd-border);padding:20px 12px;display:flex;flex-direction:column;gap:4px;position:sticky;top:0;height:100vh;overflow-y:auto;transition:width .25s}
 .sidebar.collapsed{width:64px;padding:20px 6px}
 .sidebar.collapsed .sidebar-brand div,.sidebar.collapsed .nav-item span:not(.badge):not(.nav-icon),.sidebar.collapsed .nav-section,.sidebar.collapsed .user-chip-info{display:none}
@@ -936,7 +976,7 @@ body.dark-mode .card-body>p:first-child,body.dark-mode .card-body>.form-hint{bac
 .nav-item .badge{margin-inline-start:auto;background:var(--pd-accent);color:#fff;padding:2px 8px;border-radius:20px;font-size:.7rem;font-weight:700}
 .nav-item.active .badge{background:rgba(255,255,255,.25)}
 /* tooltips only while the sidebar is collapsed, so they never cover a label */
-.sidebar.collapsed .nav-item[data-tip]:hover::after{content:attr(data-tip);position:absolute;inset-inline-start:calc(100% + 8px);top:50%;transform:translateY(-50%);
+.sidebar.collapsed .nav-item[data-tip]:hover::after,.sidebar.collapsed .nav-item[data-tip]:focus-visible::after{content:attr(data-tip);position:absolute;inset-inline-start:calc(100% + 8px);top:50%;transform:translateY(-50%);
   background:var(--pd-text);color:var(--pd-card);padding:6px 10px;border-radius:6px;font-size:.75rem;white-space:nowrap;z-index:1300;pointer-events:none}
 .nav-section{font-size:.7rem;text-transform:uppercase;letter-spacing:.5px;opacity:.55;padding:12px 14px 6px;font-weight:700;display:flex;align-items:center;gap:8px}
 /* additive: a colour dot per section (uses the existing palette) */
@@ -1327,9 +1367,9 @@ table.data tbody tr:hover>td{background:rgba(31,95,168,.06)}
 .form-block>h3{margin:0 0 14px;font-size:.95rem;font-weight:800;color:var(--pd-head);display:flex;align-items:center;gap:8px}
 .form-block>h3::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--pd-accent)}
 .empty-state h4{font-weight:800}
-[data-theme="dark"] .card-header{background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.01))}
-[data-theme="dark"] .stat-card{background:rgba(255,255,255,.03)}
-[data-theme="dark"] .form-block{background:rgba(255,255,255,.02)}
+body.dark-mode .card-header{background:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,.01))}
+body.dark-mode .stat-card{background:rgba(255,255,255,.03)}
+body.dark-mode .form-block{background:rgba(255,255,255,.02)}
 @media (max-width:640px){
   .card-header{font-size:1rem;padding:13px 14px}
   .card-body{padding:14px}
@@ -1344,10 +1384,10 @@ table.data tr.row-work>td,.table tr.row-work>td{background:#FFF8E1}
 table.data tr.row-done>td,.table tr.row-done>td{background:#E9F6EC}
 table.data tr.row-rej>td,.table tr.row-rej>td{background:#ECEFF1}
 .act-pill{display:inline-block;font-size:.66rem;font-weight:800;padding:2px 7px;border-radius:999px;background:#F6C6C0;color:#7A1F16;white-space:normal;line-height:1.5;max-width:100%;word-break:break-word}
-[data-theme="dark"] table.data tr.row-need>td{background:rgba(198,40,40,.22)}
-[data-theme="dark"] table.data tr.row-work>td{background:rgba(230,167,0,.18)}
-[data-theme="dark"] table.data tr.row-done>td{background:rgba(46,125,50,.20)}
-[data-theme="dark"] table.data tr.row-rej>td{background:rgba(120,144,156,.18)}
+body.dark-mode table.data tr.row-need>td{background:rgba(198,40,40,.22)}
+body.dark-mode table.data tr.row-work>td{background:rgba(230,167,0,.18)}
+body.dark-mode table.data tr.row-done>td{background:rgba(46,125,50,.20)}
+body.dark-mode table.data tr.row-rej>td{background:rgba(120,144,156,.18)}
 @media (max-width:767px){
   #itTicketsTable table,#itTicketsTable thead,#itTicketsTable tbody,#itTicketsTable tr,#itTicketsTable td{display:block;width:100%}
   #itTicketsTable thead{display:none}
@@ -1397,7 +1437,7 @@ table.data tr.row-rej>td,.table tr.row-rej>td{background:#ECEFF1}
 #itTicketsTable table{table-layout:fixed;width:100%;min-width:0}
 #itTicketsTable th,#itTicketsTable td{overflow:hidden;text-overflow:ellipsis;padding-inline:6px;font-size:.84rem}
 #itTicketsTable th{white-space:nowrap}
-#itTicketsTable .tk-desc{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:normal;max-width:100%;line-height:1.6}
+#itTicketsTable .tk-desc{display:-webkit-box;-webkit-line-clamp:2;line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:normal;max-width:100%;line-height:1.6}
 #itTicketsTable .badge{white-space:nowrap;display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;vertical-align:middle}
 #itTicketsTable .table-wrap,#itTicketsTable .dt-scroll,#itTicketsTable [class*="scroll"]{overflow-x:hidden}
 #itTicketsTable td button{white-space:nowrap}
@@ -1442,11 +1482,11 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
 .notes-band #tkCommentsList{background:transparent;border:0;padding:0;margin-top:0}
 .notes-band .tk-note-tag--internal{background:#EDE7FE;color:#4C1D95;border-color:#C4B5FD}
 .notes-band .form-control{background:#fff}
-[data-theme="dark"] .notes-band{background:rgba(109,40,217,.16);border-color:rgba(167,139,250,.45);border-right-color:#A78BFA}
-[data-theme="dark"] .notes-band-head{color:#DDD6FE}
-[data-theme="dark"] .notes-band .tk-note{background:rgba(15,23,42,.55);border-right-color:#A78BFA}
-[data-theme="dark"] .notes-band .form-control{background:rgba(15,23,42,.6);color:#E2E8F0}
-[data-theme="dark"] .notes-band .tk-note-body{color:#E2E8F0}
+body.dark-mode .notes-band{background:rgba(109,40,217,.16);border-color:rgba(167,139,250,.45);border-right-color:#A78BFA}
+body.dark-mode .notes-band-head{color:#DDD6FE}
+body.dark-mode .notes-band .tk-note{background:rgba(15,23,42,.55);border-right-color:#A78BFA}
+body.dark-mode .notes-band .form-control{background:rgba(15,23,42,.6);color:#E2E8F0}
+body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
 </style>
 </head>
 <body>
@@ -16121,8 +16161,8 @@ html[dir="ltr"] .btn-lg{padding:0 9px 0 22px}
 table.data tr.row-need>td,.table tr.row-need>td,
 table.data tr.row-work>td,.table tr.row-work>td,
 table.data tr.row-done>td,.table tr.row-done>td,
-[data-theme="dark"] table.data tr.row-need>td,[data-theme="dark"] table.data tr.row-work>td,[data-theme="dark"] table.data tr.row-done>td,
-[data-theme="dark"] .table tr.row-need>td,[data-theme="dark"] .table tr.row-work>td,[data-theme="dark"] .table tr.row-done>td{background:transparent}
+body.dark-mode table.data tr.row-need>td,body.dark-mode table.data tr.row-work>td,body.dark-mode table.data tr.row-done>td,
+body.dark-mode .table tr.row-need>td,body.dark-mode .table tr.row-work>td,body.dark-mode .table tr.row-done>td{background:transparent}
 table.data tbody tr>td,.table tbody tr>td{border-bottom:1px solid #EDF0F5}
 table.data tr.row-need>td:first-child,.table tr.row-need>td:first-child{border-inline-start:4px solid #B42334}
 table.data tr.row-work>td:first-child,.table tr.row-work>td:first-child{border-inline-start:4px solid #C98A00}
