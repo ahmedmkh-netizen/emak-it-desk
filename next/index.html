@@ -10,7 +10,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v12.29';
+  var BUILD = 'v12.30';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   function check () {
@@ -1782,6 +1782,42 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
   EMAK.isTestTicket = function (r) {
     try { return !!r && CONFIG.testTicketIds.indexOf(String(r.id)) !== -1; } catch (e) { return false; }
   };
+  /* v12.30 — a person's name in Latin letters. The stored English name wins when the
+     record has one, then a curated entry in CONFIG.names, then a deterministic
+     transliteration so no name is ever left as a blank or as Arabic inside an English
+     screen. Display only: nothing is written back. */
+  var TRANSLIT = {
+    'ا':'a','أ':'a','إ':'e','آ':'a','ب':'b','ت':'t','ث':'th','ج':'g','ح':'h','خ':'kh',
+    'د':'d','ذ':'z','ر':'r','ز':'z','س':'s','ش':'sh','ص':'s','ض':'d','ط':'t','ظ':'z',
+    'ع':'','غ':'gh','ف':'f','ق':'q','ك':'k','ل':'l','م':'m','ن':'n','ه':'h','و':'w',
+    'ي':'y','ى':'a','ة':'a','ء':'','ئ':'','ؤ':'','پ':'p','چ':'tch','ڤ':'v'
+  };
+  EMAK.translit = function (v) {
+    var s0 = String(v == null ? '' : v).replace(/[\u064B-\u0652\u0670\u0640\u200c-\u200f]/g, '');
+    if (!s0) return '';
+    var out = '';
+    for (var i = 0; i < s0.length; i++) {
+      var ch = s0[i];
+      if (TRANSLIT.hasOwnProperty(ch)) { out += TRANSLIT[ch]; continue; }
+      out += ch;
+    }
+    out = out.replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, '');
+    return out.split(' ').map(function (w) {
+      if (!w) return w;
+      return w.charAt(0).toUpperCase() + w.slice(1).toLowerCase();
+    }).join(' ');
+  };
+  EMAK.personName = function (name, nameEn) {
+    try {
+      if (((EMAK.state && EMAK.state.lang) || 'ar') !== 'en') return name || nameEn || '';
+      if (nameEn && String(nameEn).trim()) return String(nameEn).trim();
+      var s0 = String(name == null ? '' : name).trim();
+      if (!s0) return '';
+      if (CONFIG.names[s0]) return CONFIG.names[s0];
+      return EMAK.translit(s0);
+    } catch (e) { return name || nameEn || ''; }
+  };
+  window.emakPerson = function (name, nameEn) { return EMAK.personName(name, nameEn); };
   /* display-only translation of a stored Arabic value */
   EMAK.dataName = function (v) {
     try {
@@ -5790,9 +5826,9 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
           '</div>' +
           '<h3 class="tk-title">' + escapeHtml(r.description || r.title || '—') + '</h3>' +
           '<dl class="tk-meta">' +
-            '<div><dt>مقدّم الطلب</dt><dd>' + escapeHtml(r.employeeName || r.createdBy || '—') + '</dd></div>' +
+            '<div><dt>مقدّم الطلب</dt><dd>' + escapeHtml(window.emakPerson ? (window.emakPerson(r.employeeName || r.createdBy) || '—') : (r.employeeName || r.createdBy || '—')) + '</dd></div>' +
             '<div><dt>نوع الخدمة</dt><dd>' + escapeHtml(window.emakServiceTypeAr(r.serviceType) || '—') + '</dd></div>' +
-            '<div><dt>الفني المسؤول</dt><dd>' + escapeHtml(assigned ? (r.assignedName || r.technicianName) : t('it.unassigned')) + '</dd></div>' +
+            '<div><dt>الفني المسؤول</dt><dd>' + escapeHtml(assigned ? (window.emakPerson ? window.emakPerson(r.assignedName || r.technicianName) : (r.assignedName || r.technicianName)) : t('it.unassigned')) + '</dd></div>' +
             '<div><dt>' + escapeHtml(t('lbl.location')) + '</dt><dd>' + escapeHtml(window.EMAK.dataName ? window.EMAK.dataName(r.locationName || r.department) : (r.locationName || r.department || '—')) + '</dd></div>' +
             '<div><dt>تاريخ الفتح</dt><dd class="num">' + escapeHtml(fmtDateShort(r.createdAt)) + '</dd></div>' +
           '</dl>' +
@@ -8080,7 +8116,8 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
     const hasDept = visible.some(l => !!(l.dept && String(l.dept).trim()));
     const columns = [
       { key:'id', label:'الكود', className:'mono ltr', text: l => l.id },
-      { key:'name', label:t('locations.name'), text: l => l.name },
+      { key:'name', label:t('locations.name'), text: l => l.name,
+        render: l => escapeHtml(EMAK.dataName ? EMAK.dataName(l.name) : l.name) },
       { key:'type', label:t('locations.type'), text: l => t('locations.' + l.type),
         render: l => escapeHtml(t('locations.' + l.type)) },
       ...(hasDept ? [{ key:'dept', label:t('locations.dept'), text: l => l.dept || '—', render: l => escapeHtml(l.dept || '—') }] : []),
@@ -8304,7 +8341,8 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       '</div>';
 
     const columns = [
-      { key:'name', label:t('accounts.name'), text: a => a.name, render: a => escapeHtml(a.name) },
+      { key:'name', label:t('accounts.name'), text: a => a.name,
+        render: a => escapeHtml(window.emakPerson ? (window.emakPerson(a.name, a.nameEN) || a.name) : a.name) },
       { key:'username', label:t('accounts.username'), className:'mono ltr', text: a => a.username },
       { key:'mobile', label:t('it.mobile'), className:'mono ltr', text: a => a.mobile || '—',
         render: a => a.mobile ? '<span class="mono ltr">' + escapeHtml(a.mobile) + '</span>' : '—' },
@@ -14967,14 +15005,14 @@ table tbody tr:last-child td{border-bottom:none!important}
         }, 0) / closed.length) : null;
         return { open: open, overdue: overdue, avg: avg, total: mine.length };
       }
-      var all = techs.map(function (a) { return { name: a.name || a.username, user: a.username, s: stat(a.username) }; });
+      var all = techs.map(function (a) { return { name: (window.emakPerson ? window.emakPerson(a.name || a.username, a.nameEN) : (a.name || a.username)), user: a.username, s: stat(a.username) }; });
       var unassigned = rows.filter(function (r) { return !r.assignedTo && ['مكتمل', 'مرفوض'].indexOf(String(r.status)) < 0; }).length;
       var overdueAll = all.reduce(function (n, t) { return n + t.s.overdue; }, 0);
       var kpis = kpi(all.length, tr('tm.techs'), '👥', 'a') + kpi(unassigned, tr('tm.unassigned'), '📥', 'd') +
                  kpi(overdueAll, tr('tm.overdue'), '⏰', 'c') + kpi(SLA + ' ' + tr('tm.days'), tr('tm.target'), '🎯', 'e');
       /* v12.22 — الفريق والمهل as cards */
       var tcols = [
-        { key:'name', label:tr('tm.tech'), render:function (t) { return esc(t.name); } },
+        { key:'name', label:tr('tm.tech'), render:function (t) { return esc(window.emakPerson ? (window.emakPerson(t.name) || t.name) : t.name); } },
         { key:'open', label:tr('tm.open'), render:function (t) { return esc(String(t.s.open)); } },
         { key:'late', label:tr('tm.late'), render:function (t) { return esc(String(t.s.overdue)); } },
         { key:'avg', label:tr('tm.avg'), render:function (t) { return t.s.avg === null ? '—' : esc(t.s.avg + ' ' + tr('tm.days')); } },
@@ -15703,7 +15741,7 @@ table tbody tr:last-child td{border-bottom:none!important}
            machine record; it is empty on every machine today, so the screen says so
            instead of showing a zero as if it were an answer. */
         var machines = printers.filter(function (p) { return String(p.vendorAccount || '') === String(a.username); });
-        return { name: a.name || a.username, user: a.username, active: a.active !== false, approved: approved, done: done, total: mine.length, machines: machines.length };
+        return { name: (window.emakPerson ? window.emakPerson(a.name || a.username, a.nameEN) : (a.name || a.username)), user: a.username, active: a.active !== false, approved: approved, done: done, total: mine.length, machines: machines.length };
       });
       var kpis = kpi(rows.length, tr('vn.count'), '🏢', 'a') +
                  kpi(rows.reduce(function (n, r) { return n + r.approved; }, 0), tr('vn.approved'), '👍', 'd') +
@@ -15711,7 +15749,7 @@ table tbody tr:last-child td{border-bottom:none!important}
                  kpi(rows.filter(function (r) { return r.active; }).length, tr('vn.active'), '🔑', 'e');
       /* v12.22 — الموردون as cards, same language as the other registers */
       var vcols = [
-        { key:'name', label:tr('vn.vendor'), render:function (r) { return esc(r.name); } },
+        { key:'name', label:tr('vn.vendor'), render:function (r) { return esc(window.emakPerson ? (window.emakPerson(r.name) || r.name) : r.name); } },
         { key:'user', label:tr('vn.account'), render:function (r) { return '<span class="mono ltr">' + esc(r.user) + '</span>'; } },
         { key:'machines', label:tr('vn.printers'), render:function (r) { return r.machines ? esc(String(r.machines)) : '<span style="color:var(--pd-muted)">' + esc(tr('vn.noPrinters')) + '</span>'; } },
         { key:'approved', label:tr('vn.approvedCol'), render:function (r) { return esc(String(r.approved)); } },
