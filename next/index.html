@@ -16223,7 +16223,7 @@ table.data tbody td.nowrap,.table tbody td.nowrap{white-space:nowrap;text-overfl
    dark mode redefines as a light text colour, so it went pale; the top bar was
    forced white with light text on top of it. Both keep navy now, and the card
    surfaces keep their contrast. */
-body.dark-mode .sidebar{background:linear-gradient(180deg,#0A1526 0%,#12233D 45%,#0A1526 100%)!important}
+body.dark-mode .sidebar,body.dark-mode #sidebar,body.dark-mode .app-sidebar{background:linear-gradient(180deg,#0A1526 0%,#12233D 45%,#0A1526 100%)!important}
 body.dark-mode .sidebar .nav-item{color:#C9D6EE!important}
 body.dark-mode .sidebar .nav-item:hover{background:#1B3049!important;color:#FFFFFF!important}
 body.dark-mode .sidebar .nav-section{color:#8FA6C6!important}
@@ -16248,8 +16248,8 @@ body.dark-mode *{scrollbar-color:#3C5680 transparent}
 ::-webkit-scrollbar-thumb:hover{background:#6E88AE}
 ::-webkit-scrollbar-track{background:transparent}
 body.dark-mode ::-webkit-scrollbar-thumb{background:#3C5680}
-.sidebar{scrollbar-width:none}
-.sidebar::-webkit-scrollbar{width:0;height:0}
+.sidebar,#sidebar,.app-sidebar{scrollbar-width:none}
+.sidebar::-webkit-scrollbar,#sidebar::-webkit-scrollbar{width:0;height:0}
 </style>
 
 <script>
