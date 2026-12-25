@@ -10,7 +10,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v12.9';
+  var BUILD = 'v12.10';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   function check () {
@@ -13707,13 +13707,31 @@ table tbody tr:last-child td{border-bottom:none!important}
     ]);
   } };
 
-  /* طلب جديد — one destination, two forms: طباعة and دعم */
-  EMAK.views.newReq = { render: function (root) {
-    mountTabs(root, [
-      { label: 'nav.tabPrintFull', view: 'suppliesNew', icon: 'ic-printer' },
-      { label: 'nav.tabSupportFull', view: 'itNew', icon: 'ic-devices' }
-    ]);
-  } };
+  /* طلب جديد — one destination, two forms: طباعة and دعم.
+     v12.10 — the two old routes #it-new and #supplies-new were separate pages that
+     rendered exactly these two tabs, so they now open this same page on their own
+     tab. Their routes and permissions are unchanged; only the duplicate page is gone. */
+  (function () {
+    var origPrint = EMAK.views.suppliesNew && EMAK.views.suppliesNew.render;
+    var origSupport = EMAK.views.itNew && EMAK.views.itNew.render;
+    var forward = null;
+    EMAK.views.newReq = { render: function (root, params) {
+      forward = params || null;
+      mountTabs(root, [
+        { label: 'nav.tabPrintFull', icon: 'ic-printer', render: function (body) { return origPrint(body, forward); } },
+        { label: 'nav.tabSupportFull', icon: 'ic-devices', render: function (body) { return origSupport(body, forward); } }
+      ], params && params.tab);
+    } };
+    function withTab (tab) {
+      return { render: function (root, params) {
+        var p = {}; for (var k in (params || {})) if (Object.prototype.hasOwnProperty.call(params, k)) p[k] = params[k];
+        p.tab = tab;
+        return EMAK.views.newReq.render(root, p);
+      } };
+    }
+    EMAK.views.suppliesNew = withTab(0);
+    EMAK.views.itNew = withTab(1);
+  })();
 
   /* الماكينات — الطلبات / الطابعات / قراءات العدادات */
   /* v9.99 — سجل الصيانة الدورية: آخر صيانة لكل جهاز من تذاكر الصيانة
