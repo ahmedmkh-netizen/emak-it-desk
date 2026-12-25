@@ -10,7 +10,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v12.6';
+  var BUILD = 'v12.8';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   function check () {
@@ -10018,42 +10018,67 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
     document.body.className = 'wall-display';
     document.body.innerHTML =
       '<div class="wall">' +
-        '<header class="wall-head"><div class="wall-brand"><span class="wall-dot"></span> EMAK IT Desk</div>' +
-          '<div class="wall-clock"><span id="wallTime">--:--</span><span id="wallDate"></span></div>' +
-          '<div class="wall-live">● مباشر</div></header>' +
+        '<header class="wall-head">' +
+          '<div class="wall-brand"><span class="wall-dot"></span> EMAK IT Desk — شاشة المتابعة</div>' +
+          '<div class="wall-clock"><span id="wallTime">--:--:--</span><span id="wallDate"></span></div>' +
+          '<div class="wall-live">● مباشر</div>' +
+        '</header>' +
         '<section class="wall-cards" id="wallCards"></section>' +
         '<section class="wall-cols" id="wallCols"></section>' +
         '<footer class="wall-foot"><div class="wall-tick" id="wallTick">—</div>' +
           '<div class="wall-note" id="wallNote"></div></footer>' +
       '</div>';
     var css = document.createElement('style');
+    css.id = 'wall-style-v128';
     css.textContent =
       'body.wall-display{margin:0;background:#07101f;color:#e8eefc;font-family:system-ui,"Segoe UI",Tahoma,sans-serif;overflow:hidden}' +
-      '.wall{display:flex;flex-direction:column;height:100vh;padding:14px 18px;box-sizing:border-box;gap:12px}' +
-      '.wall-head{display:flex;justify-content:space-between;align-items:center}' +
-      '.wall-brand{font-size:22px;font-weight:800}' +
-      '.wall-dot{display:inline-block;width:11px;height:11px;border-radius:50%;background:#22c55e;box-shadow:0 0 12px #22c55e;margin-right:8px}' +
-      '.wall-clock{display:flex;gap:14px;align-items:baseline}' +
-      '#wallTime{font-size:30px;font-weight:800;font-variant-numeric:tabular-nums}' +
-      '#wallDate{font-size:14px;color:#8ea1c0}' +
-      '.wall-live{font-size:14px;color:#22c55e}' +
-      '.wall-cards{display:grid;grid-template-columns:repeat(7,1fr);gap:10px}' +
-      '.wcard{border-radius:12px;padding:8px 12px;display:flex;justify-content:space-between;align-items:center;color:#06101f;font-weight:800}' +
-      '.wcard .k{font-size:15px;opacity:.9}.wcard .v{font-size:30px;font-variant-numeric:tabular-nums}' +
-      '.wall-cols{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;flex:1;min-height:0}' +
-      '.wcol{background:#0e1a2e;border:1px solid #1b2a45;border-radius:12px;display:flex;flex-direction:column;min-height:0;overflow:hidden}' +
-      '.wcol h3{margin:0;padding:9px 12px;font-size:16px;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid #1b2a45;color:#dbe4f6}' +
-      '.wcol h3 b{font-size:18px}' +
-      '.wcol .vp{flex:1;overflow:hidden;position:relative}' +
-      '.wcol .track{position:absolute;left:0;right:0;top:0;animation:wallup linear infinite}' +
+      'body.wall-display #pwaInstall{display:none!important}' +
+      '.wall{display:flex;flex-direction:column;height:100vh;padding:22px 30px 16px;box-sizing:border-box;gap:16px}' +
+      '.wall-head{display:flex;justify-content:space-between;align-items:center;gap:20px}' +
+      '.wall-brand{font-size:30px;font-weight:800;display:flex;align-items:center;gap:12px}' +
+      '.wall-dot{display:inline-block;width:15px;height:15px;border-radius:50%;background:#22c55e;box-shadow:0 0 16px #22c55e}' +
+      '.wall-clock{display:flex;gap:18px;align-items:baseline}' +
+      '#wallTime{font-size:58px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:1px}' +
+      '#wallDate{font-size:20px;color:#93a6c6}' +
+      '.wall-live{font-size:19px;font-weight:700;color:#22c55e;background:rgba(34,197,94,.12);border:1px solid rgba(34,197,94,.35);padding:8px 18px;border-radius:999px;white-space:nowrap}' +
+      '.wall-cards{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}' +
+      '.wcard{background:#0e1a2e;border:1px solid #1e3050;border-radius:20px;padding:16px 20px;display:flex;align-items:center;justify-content:space-between;position:relative;overflow:hidden;color:#e8eefc}' +
+      '.wcard:before{content:"";position:absolute;inset-inline-start:0;top:0;bottom:0;width:7px;background:var(--c)}' +
+      '.wcard .k{font-size:21px;font-weight:700;color:#cfdcf2}' +
+      '.wcard .v{font-size:48px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--c);line-height:1}' +
+      '.wall-cols{display:flex;gap:14px;flex:1;min-height:0;align-items:stretch}' +
+      '.wcol{background:#0b1526;border:1px solid #1a2a45;border-radius:20px;display:flex;flex-direction:column;min-height:0;min-width:0;overflow:hidden;flex:1 1 0}' +
+      '.wcol h3{margin:0;padding:13px 18px;font-size:23px;font-weight:800;display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid #1a2a45;color:#e6eefc;white-space:nowrap}' +
+      '.wcol h3 b{font-size:18px;font-weight:800;color:#0b1526;background:#93c5fd;border-radius:999px;padding:2px 13px;min-width:34px;text-align:center}' +
+      '.wcol .vp{flex:1;overflow:hidden;position:relative;padding:2px 0}' +
+      '.wcol .track{position:absolute;left:0;right:0;top:0}' +
       '@keyframes wallup{from{transform:translateY(0)}to{transform:translateY(-50%)}}' +
-      '.witem{background:#13223b;border-right:4px solid #2b6cb0;border-radius:8px;margin:7px 9px;padding:9px 11px;font-size:15px;line-height:1.35;color:#e2eaf9}' +
-      '.witem.u{border-right-color:#ef4444}.witem.i{border-right-color:#f59e0b}.witem.d{border-right-color:#22c55e}' +
-      '.wempty{color:#5c6b88;text-align:center;padding:18px;font-size:15px}' +
-      '.witem .wname{display:block;margin-top:4px;font-size:12.5px;color:#8ea1c0;font-weight:600}' +
-      '.wall-foot{border-top:1px solid #1b2a45;padding-top:8px;display:flex;justify-content:space-between;gap:18px;font-size:14px;color:#8ea1c0}' +
-      '.wall-tick{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}' +
-      '.wall-note{white-space:nowrap}';
+      '.witem{background:#13223b;border:1px solid #1e3050;border-inline-start:7px solid #2b6cb0;border-radius:14px;margin:10px 12px;padding:13px 15px;font-size:22px;line-height:1.35;color:#eef4ff;font-weight:600;word-break:break-word}' +
+      '.witem.u{border-inline-start-color:#ef4444}.witem.i{border-inline-start-color:#f59e0b}.witem.d{border-inline-start-color:#22c55e}.witem.p{border-inline-start-color:#60a5fa}' +
+      '.witem .wname{display:block;margin-top:8px;font-size:17px;color:#9fb2d1;font-weight:600}' +
+      '.wempty{color:#8294b3;text-align:center;padding:26px 12px;font-size:19px}' +
+      '.wall-foot{border-top:1px solid #1a2a45;padding-top:12px;display:flex;justify-content:space-between;gap:20px;font-size:18px;color:#8ea1c0;align-items:center}' +
+      '.wall-tick{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}' +
+      '.wall-note{white-space:nowrap}' +
+      '@media(max-width:1200px){.wall-brand{font-size:24px}#wallTime{font-size:44px}.wcard .v{font-size:38px}.witem{font-size:19px}}' +
+      '@media(max-width:900px){.wall-cards{grid-template-columns:repeat(3,1fr)}.wall-cols{flex-wrap:wrap}}' +
+      '@media(max-width:640px){' +
+        'body.wall-display{overflow:auto}' +
+        '.wall{height:auto;min-height:100vh;padding:14px 14px 22px;gap:12px}' +
+        '.wall-head{flex-wrap:wrap;gap:10px}' +
+        '.wall-brand{font-size:20px}' +
+        '#wallTime{font-size:36px}#wallDate{font-size:15px}.wall-live{font-size:15px;padding:6px 14px}' +
+        '.wall-cards{grid-template-columns:repeat(2,1fr);gap:10px}' +
+        '.wcard{padding:12px 14px;border-radius:16px}.wcard .k{font-size:16px}.wcard .v{font-size:34px}' +
+        '.wall-cols{flex-direction:column;gap:12px}' +
+        '.wcol{flex:none!important;width:100%}' +
+        '.wcol h3{font-size:19px;padding:12px 14px}' +
+        '.wcol .vp{position:static;overflow:visible}' +
+        '.wcol .track{position:static;animation:none!important}' +
+        '.witem{font-size:17px;margin:8px 10px;padding:11px 12px}.witem .wname{font-size:14px}' +
+        '.wempty{font-size:16px;padding:18px 10px}' +
+        '.wall-foot{font-size:14px;flex-wrap:wrap}.wall-tick{white-space:normal;text-overflow:clip}' +
+      '}';
     document.head.appendChild(css);
     function two (n) { return (n < 10 ? '0' : '') + n; }
     function tick () {
@@ -10063,44 +10088,62 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       if (dt) dt.textContent = d.toLocaleDateString('ar-EG', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
     }
     tick(); setInterval(tick, 1000);
+    /* Five tiles, as he chose. Urgent and important live in the column headers,
+       so they are not repeated here. */
     var CARDS = [
-      ['مفتوحة', 'open', '#60a5fa'], ['جاري', 'progress', '#fbbf24'], ['مكتملة', 'done', '#34d399'],
-      ['بانتظار', 'pending', '#a78bfa'], ['عاجل', 'urgent', '#f87171'], ['مهم', 'important', '#fbbf24'], ['إجمالي', 'total', '#93c5fd']
+      ['مفتوحة', 'open', '#60a5fa'], ['جاري العمل', 'progress', '#fbbf24'],
+      ['بانتظار الإسناد', 'pending', '#a78bfa'], ['مكتملة', 'done', '#34d399'],
+      ['إجمالي اليوم', 'total', '#93c5fd']
     ];
-    /* His order, first list of the display work: priority columns, then completed,
-       then in progress. «بانتظار الموافقة» is off the wall. */
+    /* His order: priority columns first, then completed, then mine. */
     var COLS = [
       ['عاجل', 'urgent', 'u'], ['مهم', 'important', 'i'], ['عادية', 'normal', ''],
-      ['مكتمل', 'done', 'd'], ['عندي', 'progress', '']
+      ['مكتمل', 'done', 'd'], ['عندي', 'progress', 'p']
     ];
-    /* A card carries the title, and the assignee's short name under it when the
-       server sends one (it does now: he asked for the names to show). */
     function wallCard (it, cls) {
       var t = String(it.t || '').replace(/[<>&]/g, '');
       var n = String(it.n || '').replace(/[<>&]/g, '');
       return '<div class="witem ' + cls + '">' + t + (n ? '<span class="wname">' + n + '</span>' : '') + '</div>';
     }
+    function fitColumn (col, track, count) {
+      /* A quiet column gets a narrow share of the width, a busy one a wide share,
+         so an empty priority never leaves half the wall blank. */
+      if (window.innerWidth > 640) col.style.flex = Math.max(1, count) + ' 1 0';
+      var vp = track.parentNode;
+      if (window.innerWidth <= 640) { track.style.animation = 'none'; return; }
+      track.style.animation = 'none';
+      var need = track.scrollHeight, have = vp.clientHeight;
+      if (need > have + 4 && count > 1) {
+        var dur = Math.max(16, Math.round(count * 7));
+        track.style.animation = 'wallup ' + dur + 's linear infinite';
+      }
+    }
     function render (d) {
       var c = d.counts || {};
       document.getElementById('wallCards').innerHTML = CARDS.map(function (x) {
-        return '<div class="wcard" style="background:' + x[2] + '"><span class="k">' + x[0] + '</span><span class="v">' + (c[x[1]] || 0) + '</span></div>';
+        return '<div class="wcard" style="--c:' + x[2] + '"><span class="k">' + x[0] + '</span><span class="v">' + (c[x[1]] || 0) + '</span></div>';
       }).join('');
       var items = d.items || {};
-      document.getElementById('wallCols').innerHTML = COLS.map(function (col) {
+      var host = document.getElementById('wallCols');
+      host.innerHTML = COLS.map(function (col) {
         var list = items[col[1]] || [];
         var body = list.length
-          ? '<div class="track" style="animation-duration:' + Math.max(18, list.length * 7) + 's">' +
-              list.map(function (it) { return wallCard(it, col[2]); }).join('') +
-              list.map(function (it) { return wallCard(it, col[2]); }).join('') +
-            '</div>'
+          ? '<div class="track">' + list.map(function (it) { return wallCard(it, col[2]); }).join('') +
+              list.map(function (it) { return wallCard(it, col[2]); }).join('') + '</div>'
           : '<div class="wempty">لا توجد عناصر</div>';
-        return '<div class="wcol"><h3><span>' + col[0] + '</span><b>' + list.length + '</b></h3><div class="vp">' + body + '</div></div>';
+        return '<div class="wcol" data-col="' + col[1] + '"><h3><span>' + col[0] + '</span><b>' + list.length + '</b></h3>' +
+          '<div class="vp">' + body + '</div></div>';
       }).join('');
+      Array.prototype.forEach.call(host.querySelectorAll('.wcol'), function (col) {
+        var tr = col.querySelector('.track');
+        if (tr) fitColumn(col, tr, (items[col.getAttribute('data-col')] || []).length);
+      });
       var tk = (d.ticker || []).map(function (x) { return x.type + ' — ' + x.status; }).join('   •   ');
       document.getElementById('wallTick').textContent = tk || 'لا توجد طلبات مكتملة اليوم';
       var n = document.getElementById('wallNote');
       if (n) n.textContent = 'آخر تحديث ' + two(new Date().getHours()) + ':' + two(new Date().getMinutes());
     }
+    window.emakWallRender = render;
     async function refresh () {
       try {
         var hdrs = { 'Content-Type': 'application/json' };
@@ -15682,8 +15725,8 @@ table.data tbody td.nowrap,.table tbody td.nowrap{white-space:nowrap;text-overfl
   .tk-chips::-webkit-scrollbar{display:none}
   .tk-chips .chip{margin:0}
   .tk-filters .tk-adv{order:1;flex:0 0 auto}
-  .tk-filters .tk-adv-sum{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 14px;border-radius:999px;border:1px solid var(--pd-border);background:#fff;font-size:12.5px;font-weight:700;color:var(--pd-text);white-space:nowrap;cursor:pointer;list-style:none}
-  .tk-filters .tk-adv-sum::-webkit-details-marker{display:none}
+  .tk-filters .tk-adv summary.tk-adv-sum{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 14px;border-radius:999px;border:1px solid var(--pd-border);background:#fff;font-size:12.5px;font-weight:700;color:var(--pd-text);white-space:nowrap;cursor:pointer;list-style:none}
+  .tk-filters .tk-adv summary.tk-adv-sum::-webkit-details-marker{display:none}
   .tk-filters .tk-adv-body{display:none}
   .tk-filters .tk-adv[open]{flex:1 0 100%;order:100}
   .tk-filters .tk-adv[open] .tk-adv-body{display:flex;flex-wrap:wrap;gap:8px;width:100%}
