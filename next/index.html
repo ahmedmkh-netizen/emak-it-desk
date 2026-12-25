@@ -10,7 +10,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v12.34';
+  var BUILD = 'v12.35';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   function check () {
@@ -2126,6 +2126,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       'au.act.vendorStart':'المورد بدأ التنفيذ','au.act.vendorDone':'المورد أنهى الطلب',
       'au.act.mailSent':'إرسال بريد','au.act.mailPrime':'بريد إلى شركة برايم','au.act.mailRefused':'منع إرسال بريد',
       'au.act.statusChange':'تغيير حالة تذكرة',
+      'au.act.assign':'إسناد تذكرة','au.act.note':'إضافة ملاحظة',
       'act.reqNew':'طلب {type}','act.machine':' — ماكينة {code}','act.reqStatus':'الطلب {id} بقى {status}',
       /* v11.26 — سجل التدقيق and التقارير, and the profile's mobile label */
       'au.filter':'نوع الأحداث','au.work':'أحداث العمل (بدون الدخول)','au.vendor':'إجراءات المورد فقط',
@@ -2630,9 +2631,10 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       'a11y.sortBy':'Sort by','a11y.currentPage':'Current page',
       'time.now':'just now','time.minutes':'{n} min ago','time.hours':'{n} h ago',
       'chart.total':'Total','chart.requests':'requests',
-      /* ---- v12.34 batch 3: audit actions and activity lines ---- */
+      /* ---- v12.35 batch 3: audit actions and activity lines ---- */
       'au.act.mailSent':'Email sent','au.act.mailPrime':'Email to Prime','au.act.mailRefused':'Email blocked',
       'au.act.statusChange':'Ticket status changed',
+      'au.act.assign':'Ticket assigned','au.act.note':'Note added',
       'act.reqNew':'{type} request','act.machine':' — machine {code}',
       'act.reqStatus':'Request {id} is now {status}'
     }
@@ -5352,21 +5354,47 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
     /* v12.21 - the mail guard and the status changer logged English codes, so the
        audit screen showed «mail.sent» and «ticket.status» on the chrome. */
     'mail.sent': 'إرسال بريد', 'mail.prime': 'بريد إلى شركة برايم',
-    'mail.refused': 'منع إرسال بريد', 'ticket.status': 'تغيير حالة تذكرة' };
+    'mail.refused': 'منع إرسال بريد', 'ticket.status': 'تغيير حالة تذكرة',
+    /* v12.35 — these two were reaching the audit cards as raw codes */
+    'ticket.assign': 'إسناد تذكرة', 'ticket.note': 'إضافة ملاحظة' };
   /* v11.27 - the stored action is data; the word shown is a display label, so it
      follows the screen's language. Unknown actions fall back to the stored word. */
   var AUDIT_KEY = { 'LOGIN': 'au.act.login', 'LOGOUT': 'au.act.logout', 'TICKET_VIEW': 'au.act.view',
     'TICKET_CREATE': 'au.act.create', 'TICKET_UPDATE': 'au.act.update',
     'vendor-start': 'au.act.vendorStart', 'vendor-done': 'au.act.vendorDone',
-    /* v12.34 — these four were reaching the chrome as Arabic in English mode */
+    /* v12.35 — these four were reaching the chrome as Arabic in English mode */
     'mail.sent': 'au.act.mailSent', 'mail.prime': 'au.act.mailPrime',
-    'mail.refused': 'au.act.mailRefused', 'ticket.status': 'au.act.statusChange' };
+    'mail.refused': 'au.act.mailRefused', 'ticket.status': 'au.act.statusChange',
+    'ticket.assign': 'au.act.assign', 'ticket.note': 'au.act.note' };
   function auditLabel (a) {
     var k = AUDIT_KEY[String(a || '')];
     if (k) { try { var lab = t(k); if (lab && lab !== k) return lab; } catch (err) {} }
     return AUDIT_AR[a] || a;
   }
   window.emakAuditLabel = auditLabel;
+  /* v12.35 — an audit detail line is stored Arabic ("الحالة: جديد ← مكتمل",
+     "إسناد إلى: …"). The record keeps its stored text; this only decides what the
+     English screen prints, so nothing is written back. */
+  EMAK.auditDetails = function (v) {
+    try {
+      var s0 = String(v == null ? '' : v);
+      if (!s0) return v;
+      if (((EMAK.state && EMAK.state.lang) || 'ar') !== 'en') return v;
+      var ST = { 'جديد':'New', 'معتمد':'Approved', 'قيد التنفيذ':'In progress', 'مكتمل':'Completed', 'مرفوض':'Rejected' };
+      var out = s0.replace(/الحالة:\s*([^←·]+?)\s*←\s*([^·]+)/g, function (_, a, b) {
+        var x = ST[a.trim()] || a.trim(), y = ST[b.trim()] || b.trim();
+        return 'Status: ' + x + ' ← ' + y;
+      });
+      out = out.replace(/إسناد إلى:\s*([^·]+)/g, function (_, a) {
+        var nm = a.trim();
+        return 'Assigned to: ' + ((EMAK.personName && EMAK.personName(nm)) || nm);
+      });
+      out = out.replace(/ملاحظة:/g, 'Note:');
+      if (/^عرض التذكرة$/.test(out.trim())) out = 'Ticket viewed';
+      return out;
+    } catch (e) { return v; }
+  };
+  window.emakAuditDetails = function (v) { return EMAK.auditDetails(v); };
   var REQ_ST_AR = { pending: 'جديد', approved: 'معتمد', working: 'قيد التنفيذ', done: 'مكتمل', rejected: 'مرفوض' };
   function buildActivity (audit, requests) {
     var out = [];
@@ -8667,8 +8695,9 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       /* v12.22 — the system account is a fixed value, not a person: on the Arabic
          screen it reads «النظام». Every other stored username prints as stored. */
       { key:'user', label:t('au.user'), text: e => e.user,
-        render: e => { const u = String(e.user == null ? '' : e.user); return escapeHtml(/^system$/i.test(u) ? t('au.systemUser') : (u || '—')); } },
-      { key:'details', label:t('au.details'), text: e => e.details || '', render: e => escapeHtml(e.details || '—') }
+        render: e => { const u = String(e.user == null ? '' : e.user); return escapeHtml(/^system$/i.test(u) ? t('au.systemUser') : ((window.EMAK && EMAK.personName && EMAK.personName(u)) || u || '—')); } },
+      { key:'details', label:t('au.details'), text: e => e.details || '',
+        render: e => escapeHtml((window.EMAK && EMAK.auditDetails ? EMAK.auditDetails(e.details) : e.details) || '—') }
     ];
 
     const table = EMAK.DataTable.create({
@@ -16230,7 +16259,7 @@ table.data tbody td.nowrap,.table tbody td.nowrap{white-space:nowrap;text-overfl
 .dc-card .btn-icon{width:38px;height:38px;font-size:16px}
 @media(max-width:640px){.dc-title{font-size:16px}.dc-card .ap-card-meta{font-size:14px}}
 
-/* v12.34 — dark mode on the shell. The rail painted its gradient from a token that
+/* v12.35 — dark mode on the shell. The rail painted its gradient from a token that
    dark mode redefines as a light text colour, so it went pale; the top bar was
    forced white with light text on top of it. Both keep navy now, and the card
    surfaces keep their contrast. */
@@ -16249,7 +16278,7 @@ body.dark-mode .table-wrap,body.dark-mode .table-container{background:#152444!im
 body.dark-mode .card,body.dark-mode .card-body{background:#152444!important;border-color:#23365C!important}
 body.dark-mode .btn-secondary,body.dark-mode .btn-outline{background:#1D2F52!important;color:#DCE6FB!important;border-color:#2C4270!important}
 
-/* v12.34 — one scrollbar, thin and themed, in both directions. The nav rail scrolls
+/* v12.35 — one scrollbar, thin and themed, in both directions. The nav rail scrolls
    without painting a bar of its own, so no bar ever sits between the rail and the
    page in either language. */
 *{scrollbar-width:thin;scrollbar-color:#8FA6C6 transparent}
