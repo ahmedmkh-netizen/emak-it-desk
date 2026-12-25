@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ar" dir="rtl">
+<html lang="en" dir="ltr">
 <head>
 <link rel="manifest" href="./manifest.json">
 <meta name="theme-color" content="#154ED4">
@@ -10,7 +10,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v12.27';
+  var BUILD = 'v12.28';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   function check () {
@@ -1758,7 +1758,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
 
   /** Live application state (replaces the old single mutable APP object). */
   EMAK.state = {
-    lang: 'ar',
+    lang: 'en',
     dark: false,
     highContrast: false,
     user: null,
@@ -10080,7 +10080,9 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
 
   function restorePreferences () {
     try {
-      state.lang = localStorage.getItem(EMAK.KEYS.lang) || 'ar';
+      /* v12.28 — the portal opens in English; Arabic stays one tap away on the same
+         switch, and a person's own choice is remembered in this browser. */
+      state.lang = localStorage.getItem(EMAK.KEYS.lang) || 'en';
       state.dark = localStorage.getItem(EMAK.KEYS.dark) === '1';
       state.highContrast = localStorage.getItem(EMAK.KEYS.contrast) === '1';
       state.dashScope = localStorage.getItem(EMAK.KEYS.scope) || 'all';
