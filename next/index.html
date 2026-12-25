@@ -10,7 +10,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v12.35';
+  var BUILD = 'v12.36';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   function check () {
@@ -2128,6 +2128,15 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       'au.act.statusChange':'تغيير حالة تذكرة',
       'au.act.assign':'إسناد تذكرة','au.act.note':'إضافة ملاحظة',
       'act.reqNew':'طلب {type}','act.machine':' — ماكينة {code}','act.reqStatus':'الطلب {id} بقى {status}',
+      'home.kpi.total':'إجمالي التذاكر','home.kpi.totalSub':'كل التذاكر',
+      'home.kpi.pending':'بانتظار الاعتماد','home.kpi.pendingSub':'لم تُسند بعد',
+      'home.kpi.working':'قيد التنفيذ','home.kpi.workingSub':'مع الفنيين',
+      'home.kpi.done':'مكتملة','home.kpi.doneSub':'تم حلها',
+      'home.kpi.late':'متأخرة','home.kpi.lateSub':'أكثر من 3 أيام',
+      'home.kpi.assets':'الأجهزة المسجلة','home.kpi.assetsSub':'سجل الأصول',
+      'home.alert.title':'⏰ تنبيهات تحتاج متابعة','home.alert.stale':'مفتوحة أكثر من ٤٨ ساعة',
+      'home.alert.unowned':'بلا فني منذ أكثر من ساعة','home.alert.more':'و{n} غيرها',
+      'time.agoHours':'منذ {n} ساعة','time.agoDays':'منذ {n} أيام','time.agoDay':'منذ يوم',
       /* v11.26 — سجل التدقيق and التقارير, and the profile's mobile label */
       'au.filter':'نوع الأحداث','au.work':'أحداث العمل (بدون الدخول)','au.vendor':'إجراءات المورد فقط',
       'au.login':'الدخول والخروج فقط','au.all':'كل الأحداث','au.time':'التاريخ والوقت','au.action':'الحدث',
@@ -2631,12 +2640,22 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       'a11y.sortBy':'Sort by','a11y.currentPage':'Current page',
       'time.now':'just now','time.minutes':'{n} min ago','time.hours':'{n} h ago',
       'chart.total':'Total','chart.requests':'requests',
-      /* ---- v12.35 batch 3: audit actions and activity lines ---- */
+      /* ---- v12.36 batch 3: audit actions and activity lines ---- */
       'au.act.mailSent':'Email sent','au.act.mailPrime':'Email to Prime','au.act.mailRefused':'Email blocked',
       'au.act.statusChange':'Ticket status changed',
       'au.act.assign':'Ticket assigned','au.act.note':'Note added',
       'act.reqNew':'{type} request','act.machine':' — machine {code}',
-      'act.reqStatus':'Request {id} is now {status}'
+      'act.reqStatus':'Request {id} is now {status}',
+      /* ---- v12.36 batch 4: the home dashboard's KPI tiles and alert panel ---- */
+      'home.kpi.total':'Total tickets','home.kpi.totalSub':'All tickets',
+      'home.kpi.pending':'Pending approval','home.kpi.pendingSub':'Not assigned yet',
+      'home.kpi.working':'In progress','home.kpi.workingSub':'With technicians',
+      'home.kpi.done':'Completed','home.kpi.doneSub':'Resolved',
+      'home.kpi.late':'Overdue','home.kpi.lateSub':'More than 3 days',
+      'home.kpi.assets':'Registered devices','home.kpi.assetsSub':'Asset register',
+      'home.alert.title':'⏰ Alerts that need follow-up',
+      'home.alert.stale':'Open more than 48 hours','home.alert.unowned':'Unassigned for more than an hour',
+      'home.alert.more':'and {n} more','time.agoHours':'{n} h ago','time.agoDays':'{n} days ago','time.agoDay':'1 day ago'
     }
   };
 
@@ -5355,14 +5374,14 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
        audit screen showed «mail.sent» and «ticket.status» on the chrome. */
     'mail.sent': 'إرسال بريد', 'mail.prime': 'بريد إلى شركة برايم',
     'mail.refused': 'منع إرسال بريد', 'ticket.status': 'تغيير حالة تذكرة',
-    /* v12.35 — these two were reaching the audit cards as raw codes */
+    /* v12.36 — these two were reaching the audit cards as raw codes */
     'ticket.assign': 'إسناد تذكرة', 'ticket.note': 'إضافة ملاحظة' };
   /* v11.27 - the stored action is data; the word shown is a display label, so it
      follows the screen's language. Unknown actions fall back to the stored word. */
   var AUDIT_KEY = { 'LOGIN': 'au.act.login', 'LOGOUT': 'au.act.logout', 'TICKET_VIEW': 'au.act.view',
     'TICKET_CREATE': 'au.act.create', 'TICKET_UPDATE': 'au.act.update',
     'vendor-start': 'au.act.vendorStart', 'vendor-done': 'au.act.vendorDone',
-    /* v12.35 — these four were reaching the chrome as Arabic in English mode */
+    /* v12.36 — these four were reaching the chrome as Arabic in English mode */
     'mail.sent': 'au.act.mailSent', 'mail.prime': 'au.act.mailPrime',
     'mail.refused': 'au.act.mailRefused', 'ticket.status': 'au.act.statusChange',
     'ticket.assign': 'au.act.assign', 'ticket.note': 'au.act.note' };
@@ -5372,7 +5391,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
     return AUDIT_AR[a] || a;
   }
   window.emakAuditLabel = auditLabel;
-  /* v12.35 — an audit detail line is stored Arabic ("الحالة: جديد ← مكتمل",
+  /* v12.36 — an audit detail line is stored Arabic ("الحالة: جديد ← مكتمل",
      "إسناد إلى: …"). The record keeps its stored text; this only decides what the
      English screen prints, so nothing is written back. */
   EMAK.auditDetails = function (v) {
@@ -12661,9 +12680,9 @@ table tbody tr:last-child td{border-bottom:none!important}
     function ageMs (r) { var d = new Date(r.createdAt || 0); return d && !isNaN(d) ? (Date.now() - d.getTime()) : 0; }
     function ageAr (ms) {
       var h = Math.floor(ms / 3600000);
-      if (h < 24) return 'منذ ' + h + ' ساعة';
+      if (h < 24) return t('time.agoHours', { n: h });
       var d = Math.floor(h / 24);
-      return 'منذ ' + d + (d === 1 ? ' يوم' : ' أيام');
+      return d === 1 ? t('time.agoDay') : t('time.agoDays', { n: d });
     }
     function hasTech (r) { return !!(String(r.assignedName || r.technicianName || r.assignedTo || r.technician || '').trim()); }
     var openRows = rows.filter(isOpen);
@@ -12672,29 +12691,29 @@ table tbody tr:last-child td{border-bottom:none!important}
     function alertList (list) {
       return list.slice(0, 5).map(function (r) {
         return '<li><a href="#it-tickets" style="color:inherit"><strong>' + escHtml(String(r.id || '')) + '</strong> — ' +
-          escHtml(String(r.employeeName || r.createdByName || r.locationName || '')) +
+          escHtml((window.EMAK && EMAK.personName ? EMAK.personName(r.employeeName || r.createdByName || '') : '') || String(r.employeeName || r.createdByName || r.locationName || '')) +
           ' <span style="opacity:.75">(' + ageAr(ageMs(r)) + ')</span></a></li>';
-      }).join('') + (list.length > 5 ? '<li style="opacity:.75">و' + (list.length - 5) + ' غيرها</li>' : '');
+      }).join('') + (list.length > 5 ? '<li style="opacity:.75">' + t('home.alert.more', { n: list.length - 5 }) + '</li>' : '');
     }
     var alerts = '';
     if (stale.length || unowned.length) {
       alerts = '<div class="v7-alerts" style="margin:14px 0;border:1px solid #F0C36D;background:#FFF8E6;border-radius:12px;padding:12px 14px">' +
-        '<div style="font-weight:800;margin-bottom:8px">⏰ تنبيهات تحتاج متابعة</div>' +
+        '<div style="font-weight:800;margin-bottom:8px">' + t('home.alert.title') + '</div>' +
         '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;font-size:.9rem">' +
-          '<div><div style="font-weight:700;margin-bottom:4px">مفتوحة أكثر من ٤٨ ساعة: ' + stale.length + '</div>' +
+          '<div><div style="font-weight:700;margin-bottom:4px">' + t('home.alert.stale') + ': ' + stale.length + '</div>' +
             (stale.length ? '<ul style="margin:0;padding-inline-start:18px">' + alertList(stale) + '</ul>' : '') + '</div>' +
-          '<div><div style="font-weight:700;margin-bottom:4px">بلا فني منذ أكثر من ساعة: ' + unowned.length + '</div>' +
+          '<div><div style="font-weight:700;margin-bottom:4px">' + t('home.alert.unowned') + ': ' + unowned.length + '</div>' +
             (unowned.length ? '<ul style="margin:0;padding-inline-start:18px">' + alertList(unowned) + '</ul>' : '') + '</div>' +
         '</div></div>';
     }
 
     var kpis = '<div class="v7-kpis">' +
-      card('var(--v7-navy)', 'إجمالي التذاكر', rows.length, 'كل التذاكر', 'tickets') +
-      card('var(--v7-amber)', 'بانتظار الاعتماد', pending, 'لم تُسند بعد', 'clock') +
-      card('var(--v7-blue)', 'قيد التنفيذ', working, 'مع الفنيين', 'wrench') +
-      card('var(--v7-green)', 'مكتملة', done, 'تم حلها', 'check') +
-      card('#E5484D', 'متأخرة', late, 'أكثر من 3 أيام', 'alert') +
-      card('var(--v7-navy)', 'الأجهزة المسجلة', assets.length || '—', 'سجل الأصول', 'devices') +
+      card('var(--v7-navy)', t('home.kpi.total'), rows.length, t('home.kpi.totalSub'), 'tickets') +
+      card('var(--v7-amber)', t('home.kpi.pending'), pending, t('home.kpi.pendingSub'), 'clock') +
+      card('var(--v7-blue)', t('home.kpi.working'), working, t('home.kpi.workingSub'), 'wrench') +
+      card('var(--v7-green)', t('home.kpi.done'), done, t('home.kpi.doneSub'), 'check') +
+      card('#E5484D', t('home.kpi.late'), late, t('home.kpi.lateSub'), 'alert') +
+      card('var(--v7-navy)', t('home.kpi.assets'), assets.length || '—', t('home.kpi.assetsSub'), 'devices') +
       '</div>';
 
     var charts = '<div class="v7-charts">' +
@@ -16259,7 +16278,7 @@ table.data tbody td.nowrap,.table tbody td.nowrap{white-space:nowrap;text-overfl
 .dc-card .btn-icon{width:38px;height:38px;font-size:16px}
 @media(max-width:640px){.dc-title{font-size:16px}.dc-card .ap-card-meta{font-size:14px}}
 
-/* v12.35 — dark mode on the shell. The rail painted its gradient from a token that
+/* v12.36 — dark mode on the shell. The rail painted its gradient from a token that
    dark mode redefines as a light text colour, so it went pale; the top bar was
    forced white with light text on top of it. Both keep navy now, and the card
    surfaces keep their contrast. */
@@ -16278,7 +16297,7 @@ body.dark-mode .table-wrap,body.dark-mode .table-container{background:#152444!im
 body.dark-mode .card,body.dark-mode .card-body{background:#152444!important;border-color:#23365C!important}
 body.dark-mode .btn-secondary,body.dark-mode .btn-outline{background:#1D2F52!important;color:#DCE6FB!important;border-color:#2C4270!important}
 
-/* v12.35 — one scrollbar, thin and themed, in both directions. The nav rail scrolls
+/* v12.36 — one scrollbar, thin and themed, in both directions. The nav rail scrolls
    without painting a bar of its own, so no bar ever sits between the rail and the
    page in either language. */
 *{scrollbar-width:thin;scrollbar-color:#8FA6C6 transparent}
