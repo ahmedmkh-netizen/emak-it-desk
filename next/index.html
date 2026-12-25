@@ -10,7 +10,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v12.21';
+  var BUILD = 'v12.22';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   function check () {
@@ -2035,7 +2035,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       /* v11.26 — سجل التدقيق and التقارير, and the profile's mobile label */
       'au.filter':'نوع الأحداث','au.work':'أحداث العمل (بدون الدخول)','au.vendor':'إجراءات المورد فقط',
       'au.login':'الدخول والخروج فقط','au.all':'كل الأحداث','au.time':'التاريخ والوقت','au.action':'الحدث',
-      'au.ref':'المرجع','au.user':'بواسطة','au.details':'التفاصيل',
+      'au.ref':'المرجع','au.user':'بواسطة','au.details':'التفاصيل','au.systemUser':'النظام',
       'rp.title':'التقارير','rp.scope':'نطاق التقرير','rp.prev':'‹ السابق','rp.next':'التالي ›',
       'rp.anchor':'تاريخ داخل الفترة','rp.week':'أسبوعي','rp.month':'شهري',
       'rp.xls':'⬇️ تنزيل الجدول','rp.pdf':'🖨️ طباعة','rp.send':'✉️ إرسال',
@@ -2327,7 +2327,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       'au.act.vendorStart':'Vendor started the work','au.act.vendorDone':'Vendor finished the request',
       'au.filter':'Event type','au.work':'Work events (without sign-in)','au.vendor':'Vendor actions only',
       'au.login':'Sign-in and sign-out only','au.all':'All events','au.time':'Date and time','au.action':'Event',
-      'au.ref':'Reference','au.user':'By','au.details':'Details',
+      'au.ref':'Reference','au.user':'By','au.details':'Details','au.systemUser':'System',
       'rp.title':'Reports','rp.scope':'Report range','rp.prev':'‹ Previous','rp.next':'Next ›',
       'rp.anchor':'A date inside the period','rp.week':'Weekly','rp.month':'Monthly',
       'rp.xls':'⬇️ Download the table','rp.pdf':'🖨️ Print','rp.send':'✉️ Send',
@@ -8528,7 +8528,10 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
           escapeHtml(window.emakAuditLabel ? window.emakAuditLabel(e.action) : (((typeof AUDIT_AR !== 'undefined' && AUDIT_AR) || (window.AUDIT_AR || {}))[e.action] || e.action || '—')) + '</span>' },
       { key:'ref', label:t('au.ref'), className:'mono ltr', text: e => e.ticketId || e.requestId || '',
         render: e => escapeHtml(e.ticketId || e.requestId || '—') },
-      { key:'user', label:t('au.user'), text: e => e.user, render: e => escapeHtml(e.user || '—') },
+      /* v12.22 — the system account is a fixed value, not a person: on the Arabic
+         screen it reads «النظام». Every other stored username prints as stored. */
+      { key:'user', label:t('au.user'), text: e => e.user,
+        render: e => { const u = String(e.user == null ? '' : e.user); return escapeHtml(/^system$/i.test(u) ? t('au.systemUser') : (u || '—')); } },
       { key:'details', label:t('au.details'), text: e => e.details || '', render: e => escapeHtml(e.details || '—') }
     ];
 
@@ -8941,27 +8944,32 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       if (qs('#repAnchor')) qs('#repAnchor').value = p.start.getFullYear() + '-' + reportPad(p.start.getMonth() + 1) + '-' + reportPad(p.start.getDate());
       if (qs('#repMode')) qs('#repMode').value = state.mode;
 
+      /* v12.22 — the report tiles use the same KPI tile as every other screen */
+      function kpiTile (n, label, icon, tone) {
+        return '<div class="pd-kpi"><span class="pd-kpi-ic pd-qic-' + tone + '" aria-hidden="true">' + icon + '</span>' +
+          '<div><div class="pd-kpi-n">' + escapeHtml(String(n)) + '</div><div class="pd-kpi-l">' + escapeHtml(label) + '</div></div></div>';
+      }
       const body = qs('#repBody');
       if (!body) return;
 
       body.innerHTML =
-        '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px">' +
-          '<div class="card"><div class="card-body"><div style="opacity:.7;font-size:.85rem">' + escapeHtml(t('rp.incoming')) + '</div><div style="font-size:1.7rem;font-weight:800">' + data.recv.length + '</div></div></div>' +
-          '<div class="card"><div class="card-body"><div style="opacity:.7;font-size:.85rem">' + escapeHtml(t('rp.closed')) + '</div><div style="font-size:1.7rem;font-weight:800">' + data.done.length + '</div></div></div>' +
-          '<div class="card"><div class="card-body"><div style="opacity:.7;font-size:.85rem">' + escapeHtml(t('rp.avgClose')) + '</div><div style="font-size:1.7rem;font-weight:800">' + reportDuration(a.ms) + '</div></div></div>' +
-          '<div class="card"><div class="card-body"><div style="opacity:.7;font-size:.85rem">' + escapeHtml(t('rp.topFaults')) + '</div><div style="font-size:1.7rem;font-weight:800">' + escapeHtml(types.length ? types[0].k + ' (' + types[0].n + ')' : '—') + '</div></div></div>' +
+        '<div class="pd-kpis">' +
+          kpiTile(data.recv.length, t('rp.incoming'), '📥', 'a') +
+          kpiTile(data.done.length, t('rp.closed'), '✅', 'b') +
+          kpiTile(reportDuration(a.ms), t('rp.avgClose'), '⏱️', 'd') +
+          kpiTile(types.length ? types[0].k + ' (' + types[0].n + ')' : '—', t('rp.topFaults'), '🔧', 'c') +
         '</div>' +
         '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px">' +
           '<div class="card"><div class="card-header">' + escapeHtml(t('rp.faultDist')) + '</div><div class="card-body">' +
             (types.length
-              ? '<table class="data" style="width:100%"><thead><tr><th>' + escapeHtml(t('rp.faultType')) + '</th><th>' + escapeHtml(t('rp.ticketCount')) + '</th></tr></thead><tbody>' +
-                types.map(x => '<tr><td>' + escapeHtml(x.k) + '</td><td>' + x.n + '</td></tr>').join('') + '</tbody></table>'
+              ? '<div style="overflow:auto"><table class="table"><thead><tr><th>' + escapeHtml(t('rp.faultType')) + '</th><th>' + escapeHtml(t('rp.ticketCount')) + '</th></tr></thead><tbody>' +
+                types.map(x => '<tr><td>' + escapeHtml(x.k) + '</td><td>' + x.n + '</td></tr>').join('') + '</tbody></table></div>'
               : '<p style="opacity:.7">' + escapeHtml(t('rp.empty')) + '</p>') +
           '</div></div>' +
           '<div class="card"><div class="card-header">' + escapeHtml(t('rp.techLoad')) + '</div><div class="card-body">' +
             (techs.length
-              ? '<table class="data" style="width:100%"><thead><tr><th>' + escapeHtml(t('rp.tech')) + '</th><th>' + escapeHtml(t('rp.tickets')) + '</th><th>' + escapeHtml(t('rp.closedCol')) + '</th><th>' + escapeHtml(t('rp.avgCol')) + '</th></tr></thead><tbody>' +
-                techs.map(x => '<tr><td>' + escapeHtml(x.name) + '</td><td>' + x.open + '</td><td>' + x.closed + '</td><td>' + reportDuration(x.n ? x.sum / x.n : 0) + '</td></tr>').join('') + '</tbody></table>'
+              ? '<div style="overflow:auto"><table class="table"><thead><tr><th>' + escapeHtml(t('rp.tech')) + '</th><th>' + escapeHtml(t('rp.tickets')) + '</th><th>' + escapeHtml(t('rp.closedCol')) + '</th><th>' + escapeHtml(t('rp.avgCol')) + '</th></tr></thead><tbody>' +
+                techs.map(x => '<tr><td>' + escapeHtml(x.name) + '</td><td>' + x.open + '</td><td>' + x.closed + '</td><td>' + reportDuration(x.n ? x.sum / x.n : 0) + '</td></tr>').join('') + '</tbody></table></div>'
               : '<p style="opacity:.7">' + escapeHtml(t('rp.empty')) + '</p>') +
           '</div></div>' +
         '</div>' +
@@ -14850,14 +14858,20 @@ table tbody tr:last-child td{border-bottom:none!important}
       var overdueAll = all.reduce(function (n, t) { return n + t.s.overdue; }, 0);
       var kpis = kpi(all.length, tr('tm.techs'), '👥', 'a') + kpi(unassigned, tr('tm.unassigned'), '📥', 'd') +
                  kpi(overdueAll, tr('tm.overdue'), '⏰', 'c') + kpi(SLA + ' ' + tr('tm.days'), tr('tm.target'), '🎯', 'e');
+      /* v12.22 — الفريق والمهل as cards */
+      var tcols = [
+        { key:'name', label:tr('tm.tech'), render:function (t) { return esc(t.name); } },
+        { key:'open', label:tr('tm.open'), render:function (t) { return esc(String(t.s.open)); } },
+        { key:'late', label:tr('tm.late'), render:function (t) { return esc(String(t.s.overdue)); } },
+        { key:'avg', label:tr('tm.avg'), render:function (t) { return t.s.avg === null ? '—' : esc(t.s.avg + ' ' + tr('tm.days')); } },
+        { key:'total', label:tr('tm.total'), render:function (t) { return esc(String(t.s.total)); } },
+        { key:'sla', label:tr('tm.sla'), render:function (t) {
+            return '<span class="badge badge-' + (t.s.overdue === 0 ? 'done' : 'over') + '">' + esc(t.s.overdue === 0 ? tr('tm.within') : tr('tm.over')) + '</span>';
+          } }
+      ];
+      var tcard = EMAK.cards.from(tcols, { title:'name', badge:['sla'] });
       var body = all.length
-        ? '<div style="overflow:auto"><table class="table"><thead><tr>' + esc(tr('tm.tech')) + '</th><th>' + esc(tr('tm.open')) + '</th><th>' + esc(tr('tm.late')) + '</th><th>' + esc(tr('tm.avg')) + '</th><th>' + esc(tr('tm.total')) + '</th><th>' + esc(tr('tm.sla')) + '</th></tr></thead><tbody>' +
-          all.map(function (t) {
-            var ok = t.s.overdue === 0;
-            return '<tr><td>' + esc(t.name) + '</td><td>' + t.s.open + '</td><td>' + t.s.overdue + '</td>' +
-              '<td>' + (t.s.avg === null ? '—' : t.s.avg + ' ' + esc(tr('tm.days'))) + '</td><td>' + t.s.total + '</td>' +
-              '<td><span class="pd-pri pd-pri-' + (ok ? 'low' : 'urgent') + '">' + (ok ? tr('tm.within') : tr('tm.over')) + '</span></td></tr>';
-          }).join('') + '</tbody></table></div>'
+        ? '<div class="dt-cards" data-cards="teamSla">' + all.map(function (t) { return tcard(t, tcols); }).join('') + '</div>'
         : emptyBox('👥', tr('tm.empty'), tr('tm.emptySub'), '');
       root.innerHTML = shell(tr('tm.title'), kpis, body, tr('tm.sub') + ' ' + SLA + ' ' + tr('tm.subTail'));
     }
@@ -15247,18 +15261,23 @@ table tbody tr:last-child td{border-bottom:none!important}
                  kpi(threshold.filter(function (r) { return r.state.key === 'over'; }).length, tr('al.over'), '🚨', 'e') +
                  kpi(threshold.filter(function (r) { return r.state.key === 'near'; }).length, tr('al.near'), '⏳', 'd');
 
-      function table (list, cols) {
-        return '<div style="overflow:auto"><table class="table"><thead><tr>' + cols + '</tr></thead><tbody>' +
-          list.map(function (r) {
-            return '<tr><td>' + esc(r.code) + '</td><td>' + esc(r.model || '—') + '</td>' +
-              '<td>' + (r.latest && r.latest.value !== null ? r.latest.value : '—') + '</td>' +
-              '<td>' + (r.threshold ? r.threshold : esc(tr('al.noThreshold'))) + '</td>' +
-              '<td>' + (r.state.margin === null ? '—' : r.state.margin) + '</td>' +
-              '<td><span class="pd-pri pd-pri-' + (r.periodKey === 'missing' ? 'urgent' : r.state.cls) + '">' +
-                (r.periodKey === 'missing' ? tr('al.needRead') : r.state.label) + '</span></td></tr>';
-          }).join('') + '</tbody></table></div>';
+      /* v12.22 — the two alert lists read as cards, not as squeezed tables */
+      var acols = [
+        { key:'code', label:tr('al.machine'), render:function (r) { return '<span class="mono ltr">' + esc(r.code) + '</span>'; } },
+        { key:'model', label:tr('al.model'), render:function (r) { return esc(r.model || '—'); } },
+        { key:'lastRead', label:tr('al.lastRead'), render:function (r) { return (r.latest && r.latest.value !== null) ? esc(String(r.latest.value)) : '—'; } },
+        { key:'threshold', label:tr('al.threshold'), render:function (r) { return r.threshold ? esc(String(r.threshold)) : '<span style="color:var(--pd-muted)">' + esc(tr('al.noThreshold')) + '</span>'; } },
+        { key:'margin', label:tr('al.margin'), render:function (r) { return r.state.margin === null ? '—' : esc(String(r.state.margin)); } },
+        { key:'state', label:tr('al.state'), render:function (r) {
+            var miss = r.periodKey === 'missing';
+            var tone = miss ? 'need' : (r.state.key === 'over' ? 'over' : (r.state.key === 'near' ? 'warn' : 'done'));
+            return '<span class="badge badge-' + tone + '">' + esc(miss ? tr('al.needRead') : r.state.label) + '</span>';
+          } }
+      ];
+      var acard = EMAK.cards.from(acols, { title:'code', badge:['state'] });
+      function cards (list) {
+        return '<div class="dt-cards" data-cards="alerts">' + list.map(function (r) { return acard(r, acols); }).join('') + '</div>';
       }
-      var cols = '<th>' + esc(tr('al.machine')) + '</th><th>' + esc(tr('al.model')) + '</th><th>' + esc(tr('al.lastRead')) + '</th><th>' + esc(tr('al.threshold')) + '</th><th>' + esc(tr('al.margin')) + '</th><th>' + esc(tr('al.state')) + '</th>';
 
       var parts = '';
       if (reminder) {
@@ -15268,9 +15287,9 @@ table tbody tr:last-child td{border-bottom:none!important}
         '</div>';
       }
       parts += '<h3 style="margin:0 0 8px;font-size:1rem">' + esc(tr('al.periodReads')) + ' (' + esc(periodLabel(open)) + ')</h3>' +
-        (missing.length ? table(missing, cols) : emptyBox('✅', tr('al.allRead'), tr('al.allReadSub')));
+        (missing.length ? cards(missing) : emptyBox('✅', tr('al.allRead'), tr('al.allReadSub')));
       parts += '<h3 style="margin:18px 0 8px;font-size:1rem">' + esc(tr('al.limits')) + '</h3>' +
-        (threshold.length ? table(threshold, cols) : emptyBox('✅', tr('al.noneNear'), tr('al.noneNearSub')));
+        (threshold.length ? cards(threshold) : emptyBox('✅', tr('al.noneNear'), tr('al.noneNearSub')));
 
       root.innerHTML = shell(tr('al.title'), kpis, parts, tr('al.sub'));
     }
@@ -15494,15 +15513,21 @@ table tbody tr:last-child td{border-bottom:none!important}
                  kpi(rows.reduce(function (n, r) { return n + r.approved; }, 0), tr('vn.approved'), '👍', 'd') +
                  kpi(rows.reduce(function (n, r) { return n + r.done; }, 0), tr('vn.done'), '✅', 'b') +
                  kpi(rows.filter(function (r) { return r.active; }).length, tr('vn.active'), '🔑', 'e');
+      /* v12.22 — الموردون as cards, same language as the other registers */
+      var vcols = [
+        { key:'name', label:tr('vn.vendor'), render:function (r) { return esc(r.name); } },
+        { key:'user', label:tr('vn.account'), render:function (r) { return '<span class="mono ltr">' + esc(r.user) + '</span>'; } },
+        { key:'machines', label:tr('vn.printers'), render:function (r) { return r.machines ? esc(String(r.machines)) : '<span style="color:var(--pd-muted)">' + esc(tr('vn.noPrinters')) + '</span>'; } },
+        { key:'approved', label:tr('vn.approvedCol'), render:function (r) { return esc(String(r.approved)); } },
+        { key:'done', label:tr('vn.doneCol'), render:function (r) { return esc(String(r.done)); } },
+        { key:'total', label:tr('vn.total'), render:function (r) { return esc(String(r.total)); } },
+        { key:'active', label:tr('vn.state'), render:function (r) {
+            return '<span class="badge badge-' + (r.active ? 'done' : 'off') + '">' + esc(r.active ? tr('vn.on') : tr('vn.off')) + '</span>';
+          } }
+      ];
+      var vcard = EMAK.cards.from(vcols, { title:'name', badge:['active'] });
       var body = rows.length
-        ? '<div style="overflow:auto"><table class="table"><thead><tr><th>' + esc(tr('vn.vendor')) + '</th><th>' + esc(tr('vn.account')) + '</th><th>' + esc(tr('vn.printers')) + '</th><th>' + esc(tr('vn.approvedCol')) + '</th><th>' + esc(tr('vn.doneCol')) + '</th><th>' + esc(tr('vn.total')) + '</th><th>' + esc(tr('vn.state')) + '</th></tr></thead><tbody>' +
-          rows.map(function (r) {
-            return '<tr><td>' + esc(r.name) + '</td><td class="mono ltr">' + esc(r.user) + '</td>' +
-              '<td>' + (r.machines ? r.machines : '<span style="color:var(--pd-muted);font-size:12px">' + esc(tr('vn.noPrinters')) + '</span>') + '</td>' +
-              '<td>' + r.approved + '</td>' +
-              '<td>' + r.done + '</td><td>' + r.total + '</td>' +
-              '<td><span class="pd-pri pd-pri-' + (r.active ? 'low' : 'medium') + '">' + (r.active ? tr('vn.on') : tr('vn.off')) + '</span></td></tr>';
-          }).join('') + '</tbody></table></div>'
+        ? '<div class="dt-cards" data-cards="vendors">' + rows.map(function (r) { return vcard(r, vcols); }).join('') + '</div>'
         : emptyBox('🏢', tr('vn.empty'), tr('vn.emptySub'));
       var anyMachines = rows.some(function (r) { return r.machines > 0; });
       root.innerHTML = shell(tr('vn.title'), kpis, body,
