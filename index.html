@@ -10,7 +10,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v12.20';
+  var BUILD = 'v12.21';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   function check () {
@@ -5248,7 +5248,11 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
      the ticket events the audit list never carried. */
   var AUDIT_AR = window.AUDIT_AR = { 'LOGIN': 'تسجيل دخول', 'LOGOUT': 'تسجيل خروج', 'TICKET_VIEW': 'عرض تذكرة',
     'TICKET_CREATE': 'إنشاء تذكرة', 'TICKET_UPDATE': 'تحديث تذكرة',
-    'vendor-start': 'المورد بدأ التنفيذ', 'vendor-done': 'المورد أنهى الطلب' };
+    'vendor-start': 'المورد بدأ التنفيذ', 'vendor-done': 'المورد أنهى الطلب',
+    /* v12.21 - the mail guard and the status changer logged English codes, so the
+       audit screen showed «mail.sent» and «ticket.status» on the chrome. */
+    'mail.sent': 'إرسال بريد', 'mail.prime': 'بريد إلى شركة برايم',
+    'mail.refused': 'منع إرسال بريد', 'ticket.status': 'تغيير حالة تذكرة' };
   /* v11.27 - the stored action is data; the word shown is a display label, so it
      follows the screen's language. Unknown actions fall back to the stored word. */
   var AUDIT_KEY = { 'LOGIN': 'au.act.login', 'LOGOUT': 'au.act.logout', 'TICKET_VIEW': 'au.act.view',
@@ -8272,6 +8276,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
         id: 'accounts',
         columns: columns,
         rows: rows,
+        card: EMAK.cards.from(columns, { title:'name', badge:['active'], actions:'actions' }),
         pageSize: 10,
         sortKey: 'name',
         sortDir: 'asc',
@@ -8531,6 +8536,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       id: 'audit',
       columns: columns,
       rows: allEntries.filter(e => !isLogin(e)),
+      card: EMAK.cards.from(columns, { title:'ref', badge:['action'], full:['details'] }),
       pageSize: 25,
       sortKey: 'time',
       sortDir: 'desc',
