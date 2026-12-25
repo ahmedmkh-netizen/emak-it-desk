@@ -11617,6 +11617,10 @@ table tbody tr:last-child td{border-bottom:none!important}
     if (patch.technicianName) f.AssignedName = String(patch.technicianName);
     if (patch.rejectReason) f.RejectReason = String(patch.rejectReason);
     if (patch.description) f.FaultDescription = String(patch.description);
+    /* v12.27 — the closing date the app already computes had no way to reach the list,
+       so a closed ticket carried no date and the report could not average it. */
+    if (patch.completedAt) f.CompletedAt = String(patch.completedAt);
+    if (patch.completedBy) f.CompletedBy = String(patch.completedBy);
     return f;
   }
 
