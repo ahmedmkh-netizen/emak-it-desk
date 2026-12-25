@@ -10,7 +10,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v12.28';
+  var BUILD = 'v12.29';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   function check () {
@@ -1523,7 +1523,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       <div class="login-footer">
         <span data-i18n="login.footer">جميع الحقوق محفوظة © 2026</span><br>
         <small>إدارة نظم المعلومات — EMAK CONTRACTING Co. S.A.E</small><br>
-        <small style="opacity:.55;font-size:11px">الإصدار 6.1 — <span id="buildStamp">build</span></small>
+        <small style="opacity:.55;font-size:11px"><span data-i18n="app.version">الإصدار</span> 6.1 — <span id="buildStamp">build</span></small>
       </div>
     </div>
 
@@ -1747,9 +1747,49 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
      report and its Excel export leave them out, so a weekly report never prints
      our own proofs as real work. One list, one place. */
   CONFIG.testTicketIds = ['35', '36', '37', '38', '39', '40', '41'];
+  /* v12.29 — display names for stored Arabic values. This dictionary is read at
+     render time only: nothing here is ever written back into a record, and any
+     value missing from it falls back to the stored Arabic so a screen can never
+     show a blank. Extend it by adding lines; keys are the stored Arabic strings. */
+  CONFIG.names = {
+    'الادارة': 'Head Office',
+    'المقر الاداري الجديد': 'New Head Office',
+    'كسارة السخنة': 'Sokhna Crusher',
+    'مشروع ظفر بالدقهلية': 'Zafar Project - Dakahlia',
+    'مشروع الحى المتميز - 6 اكتوبر': 'Distinguished District Project - 6th of October',
+    'مشروع طريق الواحات - 6 اكتوبر': 'Wahat Road Project - 6th of October',
+    'مصنع اسفلت مشروع ديروط طما - طريق الصعيد': 'Asphalt Plant - Dairut Tama, Upper Egypt Road',
+    'مشروع الحى الحكومى بالعاصمة الادارية': 'Government District Project - New Administrative Capital',
+    'مشروع كفر دبوس - السدس بالشرقية': 'Kafr Dabus Project - El Sadis, Sharqia',
+    'كفر الفرايحة- قصاصين الازهار بالشرقية': 'Kafr El Farayha - Qasasin El Azhar, Sharqia',
+    'مشروع ديروط طما - تطوير طريق الصعيد': 'Dairut Tama Project - Upper Egypt Road Upgrade',
+    'مشروع الجسر الترابى لمسار القطار السريع': 'Earth Bridge Project - High Speed Rail Track',
+    'مشروع محطة ابو تيج - بمشروع القطار': 'Abu Tig Station Project - Rail Project',
+    'مشروع قفط - قنا': 'Qift Project - Qena',
+    'محطة ابشواى - الفيوم': 'Abshway Station - Fayoum',
+    'محطة ابو شنب - الفيوم': 'Abu Shanab Station - Fayoum',
+    'مشروع رفع كفاءة طريق المنطقة (أ) بالعبور': 'Zone A Road Upgrade Project - Obour',
+    'ورشة الادارة': 'Administration Workshop',
+    'ورشة الكيان العسكرى': 'Military Entity Workshop',
+    'محطة العدوة - الفيوم': 'El Adwa Station - Fayoum',
+    'مشروع البنية التحتية بالتجمع السادس': 'Infrastructure Project - Sixth Settlement',
+    'مشروع محطة معالجة مياه صرف صحى - طنطا': 'Wastewater Treatment Plant Project - Tanta',
+    'مشروع تطوير مداخل العاصمة الادارية': 'Administrative Capital Entrances Project',
+    'شبكة المرافق بمنطقة الطلائع العبور': 'Utilities Network - Talaea, Obour',
+    'مشروع اعمال طرق بيت الوطن - الحي الثاني': 'Beit El Watan Roads Project - Second District'
+  };
   EMAK.CONFIG = CONFIG;
   EMAK.isTestTicket = function (r) {
     try { return !!r && CONFIG.testTicketIds.indexOf(String(r.id)) !== -1; } catch (e) { return false; }
+  };
+  /* display-only translation of a stored Arabic value */
+  EMAK.dataName = function (v) {
+    try {
+      var s0 = String(v == null ? '' : v).trim();
+      if (!s0) return v;
+      if (((EMAK.state && EMAK.state.lang) || 'ar') !== 'en') return v;
+      return CONFIG.names[s0] || v;
+    } catch (e) { return v; }
   };
   EMAK.KEYS = KEYS;
   EMAK.DEMO_ACCOUNTS = DEMO_ACCOUNTS;
@@ -2250,7 +2290,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       'support.contact':'التواصل مع الدعم','support.hours':'أوقات العمل','support.days':'الأحد - الخميس','support.time':'9:00 ص - 5:00 م',
       'support.rules':'قواعد هامة','support.rule1':'الحد الأقصى: تذكرة واحدة يومياً لكل مستخدم',
       'support.rule2':'سيتم الرد خلال 24 ساعة عمل','support.rule3':'يرجى وصف المشكلة بدقة لتسريع الحل',
-      'support.rule4':'في حال التذاكر العاجلة، اتصل مباشرة بالدعم','support.ok':'تم الاطلاع',
+      'support.rule4':'في حال التذاكر العاجلة، اتصل مباشرة بالدعم','support.ok':'تم الاطلاع','app.version':'الإصدار','lbl.location':'الموقع',
 
       /* ---- draft / a11y / time ---- */
       'draft.saved':'تم حفظ مسودة تلقائياً','draft.clear':'حذف المسودة','draft.restored':'تم استرجاع المسودة المحفوظة',
@@ -2535,7 +2575,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       'support.contact':'Contact Support','support.hours':'Working Hours','support.days':'Sunday - Thursday','support.time':'9:00 AM - 5:00 PM',
       'support.rules':'Important Rules','support.rule1':'Maximum: One ticket per day per user',
       'support.rule2':'Response within 24 working hours','support.rule3':'Please describe the problem accurately to speed up resolution',
-      'support.rule4':'For urgent requests, call support directly','support.ok':'OK, Got it',
+      'support.rule4':'For urgent requests, call support directly','support.ok':'OK, Got it','app.version':'Version','lbl.location':'Location',
 
       /* ---- draft / a11y / time ---- */
       'draft.saved':'Draft saved automatically','draft.clear':'Discard draft','draft.restored':'Saved draft restored',
@@ -5753,7 +5793,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
             '<div><dt>مقدّم الطلب</dt><dd>' + escapeHtml(r.employeeName || r.createdBy || '—') + '</dd></div>' +
             '<div><dt>نوع الخدمة</dt><dd>' + escapeHtml(window.emakServiceTypeAr(r.serviceType) || '—') + '</dd></div>' +
             '<div><dt>الفني المسؤول</dt><dd>' + escapeHtml(assigned ? (r.assignedName || r.technicianName) : t('it.unassigned')) + '</dd></div>' +
-            '<div><dt>الموقع</dt><dd>' + escapeHtml(r.locationName || r.department || '—') + '</dd></div>' +
+            '<div><dt>' + escapeHtml(t('lbl.location')) + '</dt><dd>' + escapeHtml(window.EMAK.dataName ? window.EMAK.dataName(r.locationName || r.department) : (r.locationName || r.department || '—')) + '</dd></div>' +
             '<div><dt>تاريخ الفتح</dt><dd class="num">' + escapeHtml(fmtDateShort(r.createdAt)) + '</dd></div>' +
           '</dl>' +
         '</div>' +
@@ -15482,7 +15522,7 @@ table tbody tr:last-child td{border-bottom:none!important}
 
       /* v12.25 — الإدارات / المشاريع as cards; every device type is listed, not three */
       var pcols = [
-        { key:'name', label:tr('pj.project'), render:function (r) { return esc(r.name); } },
+        { key:'name', label:tr('pj.project'), render:function (r) { return esc(EMAK.dataName ? EMAK.dataName(r.name) : r.name); } },
         { key:'code', label:tr('pj.code'), render:function (r) { return r.code ? '<span class="mono ltr">' + esc(r.code) + '</span>' : '<span style="color:var(--pd-muted)">' + esc(tr('pj.notSet')) + '</span>'; } },
         { key:'count', label:tr('pj.devices'), render:function (r) { return esc(String(r.count)); } },
         { key:'noSerial', label:tr('pj.noSerial'), render:function (r) { return r.noSerial ? esc(String(r.noSerial)) : '—'; } },
