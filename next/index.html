@@ -8962,13 +8962,13 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
         '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px">' +
           '<div class="card"><div class="card-header">' + escapeHtml(t('rp.faultDist')) + '</div><div class="card-body">' +
             (types.length
-              ? '<div style="overflow:auto"><table class="table"><thead><tr><th>' + escapeHtml(t('rp.faultType')) + '</th><th>' + escapeHtml(t('rp.ticketCount')) + '</th></tr></thead><tbody>' +
+              ? '<div style="overflow:auto"><table class="table rp-table"><thead><tr><th>' + escapeHtml(t('rp.faultType')) + '</th><th>' + escapeHtml(t('rp.ticketCount')) + '</th></tr></thead><tbody>' +
                 types.map(x => '<tr><td>' + escapeHtml(x.k) + '</td><td>' + x.n + '</td></tr>').join('') + '</tbody></table></div>'
               : '<p style="opacity:.7">' + escapeHtml(t('rp.empty')) + '</p>') +
           '</div></div>' +
           '<div class="card"><div class="card-header">' + escapeHtml(t('rp.techLoad')) + '</div><div class="card-body">' +
             (techs.length
-              ? '<div style="overflow:auto"><table class="table"><thead><tr><th>' + escapeHtml(t('rp.tech')) + '</th><th>' + escapeHtml(t('rp.tickets')) + '</th><th>' + escapeHtml(t('rp.closedCol')) + '</th><th>' + escapeHtml(t('rp.avgCol')) + '</th></tr></thead><tbody>' +
+              ? '<div style="overflow:auto"><table class="table rp-table"><thead><tr><th>' + escapeHtml(t('rp.tech')) + '</th><th>' + escapeHtml(t('rp.tickets')) + '</th><th>' + escapeHtml(t('rp.closedCol')) + '</th><th>' + escapeHtml(t('rp.avgCol')) + '</th></tr></thead><tbody>' +
                 techs.map(x => '<tr><td>' + escapeHtml(x.name) + '</td><td>' + x.open + '</td><td>' + x.closed + '</td><td>' + reportDuration(x.n ? x.sum / x.n : 0) + '</td></tr>').join('') + '</tbody></table></div>'
               : '<p style="opacity:.7">' + escapeHtml(t('rp.empty')) + '</p>') +
           '</div></div>' +
@@ -15989,6 +15989,9 @@ table.data tbody td.nowrap,.table tbody td.nowrap{white-space:nowrap;text-overfl
 .dc-badge{display:inline-flex;align-items:center}
 .dc-badge .badge{font-size:13px;padding:5px 12px;border-radius:999px}
 .dc-card .ap-card-meta{font-size:14.5px}
+/* v12.22 - the two report tables wrap: a technician name or a fault type is
+   never cut with «…» on a narrow column */
+.rp-table td,.rp-table th{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;overflow-wrap:anywhere}
 .dc-card .btn-icon{width:38px;height:38px;font-size:16px}
 @media(max-width:640px){.dc-title{font-size:16px}.dc-card .ap-card-meta{font-size:14px}}
 </style>
