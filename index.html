@@ -10,7 +10,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v12.17';
+  var BUILD = 'v12.18';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   function check () {
@@ -4268,6 +4268,16 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
         return;
       }
 
+      if (typeof config.card === 'function') {
+        host.innerHTML =
+          toolbarMarkup() +
+          '<div class="dt-cards" data-cards="' + escapeHtml(state.id) + '">' +
+            pageRows.map(function (row) { return config.card(row, cols); }).join('') +
+          '</div>' +
+          pagerMarkup(rows.length, pages, start);
+        return;
+      }
+
       host.innerHTML =
         toolbarMarkup() +
         '<div class="table-wrap"><table class="data">' +
@@ -8060,6 +8070,30 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       id: 'approvals',
       columns: columns,
       rows: pending,
+      /* v12.18 - the queue as cards: every column of the table appears on the
+         card, the reason keeps a full-width line in reading size, and the
+         decision stays three pills in a row. The toolbar (Excel, the column
+         chooser) and the pager come from the same table component. */
+      card: function (r, cols) {
+        const byKey = function (k) { return columns.filter(function (c) { return c.key === k; })[0]; };
+        const has = function (k) { return cols.some(function (c) { return c.key === k; }); };
+        const val = function (k) { const c = byKey(k); if (!c) return ''; return c.render ? c.render(r) : escapeHtml(String(r[k] == null ? '' : r[k])); };
+        const lab = function (k) { const c = byKey(k); return c ? escapeHtml(c.label) : ''; };
+        let meta = '';
+        if (has('requester')) meta += '<div class="ap-m"><span class="ap-mk">' + lab('requester') + '</span>' + val('requester') + '</div>';
+        if (has('code')) meta += '<div class="ap-m"><span class="ap-mk">' + lab('code') + '</span>' + val('code') + '</div>';
+        if (has('locationName')) meta += '<div class="ap-m"><span class="ap-mk">' + lab('locationName') + '</span>' + val('locationName') + '</div>';
+        let head = '';
+        if (has('id')) head += '<div class="ap-card-id">' + val('id') + '</div>';
+        if (has('type')) head += '<span class="ap-card-type">' + val('type') + '</span>';
+        if (has('createdAt')) head += '<div class="ap-card-date"><span class="ap-mk">' + lab('createdAt') + '</span>' + val('createdAt') + '</div>';
+        return '<article class="ap-card" data-dt="approvals" data-act="row" data-row-id="' + escapeHtml(r.id) + '" tabindex="0">' +
+          '<div class="ap-card-h">' + head + '</div>' +
+          (meta ? '<div class="ap-card-meta">' + meta + '</div>' : '') +
+          (has('reason') ? '<div class="ap-card-reason"><span class="ap-mk">' + lab('reason') + '</span>' + val('reason') + '</div>' : '') +
+          '<div class="ap-card-actions">' + val('actions') + '</div>' +
+        '</article>';
+      },
       pageSize: 10,
       sortKey: 'createdAt',
       sortDir: 'asc',
@@ -15822,6 +15856,30 @@ table.data tbody td.nowrap,.table tbody td.nowrap{white-space:nowrap;text-overfl
 #approvalsTable{width:100%;min-width:0;display:block}
 #approvalsTable .table-wrap{overflow-x:auto!important;width:100%;max-width:100%}
 #approvalsTable table.data{width:100%}
+
+/* v12.18 - approvals queue as cards (direction B), every field on the card */
+.dt-cards{display:flex;flex-direction:column;gap:12px;margin:4px 0 14px}
+.ap-card{background:var(--pd-card,#fff);border:1px solid var(--pd-border);border-radius:14px;padding:16px 18px;display:flex;flex-direction:column;gap:11px;box-shadow:0 1px 2px rgba(15,26,51,.05);cursor:pointer;transition:box-shadow .15s,border-color .15s}
+.ap-card:hover{border-color:var(--pd-accent);box-shadow:0 6px 18px rgba(15,26,51,.10)}
+.ap-card-h{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.ap-card-id{display:flex;align-items:center;gap:10px;font-size:18px;font-weight:800;color:var(--pd-text)}
+.ap-card-type{font-size:14px;font-weight:700;color:var(--pd-accent);background:var(--pd-tint,#EEF3FF);border-radius:999px;padding:5px 14px;white-space:nowrap}
+.ap-card-date{margin-inline-start:auto;font-size:14px;color:var(--pd-text);display:flex;align-items:baseline;gap:6px}
+.ap-card-meta{display:flex;flex-wrap:wrap;gap:10px 26px;font-size:14.5px;color:var(--pd-text)}
+.ap-card-meta .ap-m{display:flex;flex-direction:column;gap:3px;min-width:0}
+.ap-card .ap-mk{font-size:12.5px;font-weight:700;color:var(--pd-muted);white-space:nowrap}
+.ap-card-reason{font-size:15.5px;line-height:1.9;color:var(--pd-text);background:var(--pd-bg,#f5f7fc);border-radius:12px;padding:12px 14px;white-space:pre-wrap;word-break:break-word;overflow-wrap:anywhere}
+.ap-card-reason .ap-mk{display:block;margin-bottom:5px}
+.ap-card-actions{display:flex;gap:10px;flex-wrap:wrap}
+.ap-card-actions .ap-actions{display:flex;gap:10px;flex-wrap:wrap}
+@media(max-width:640px){
+  .ap-card{padding:14px}
+  .ap-card-date{margin-inline-start:0;width:100%}
+  .ap-card-meta{flex-direction:column;gap:9px}
+  .ap-card-reason{font-size:15px;line-height:1.85}
+  .ap-card-actions .ap-actions{width:100%}
+  .ap-card-actions .ap-btn{flex:1 1 auto;justify-content:center}
+}
 </style>
 
 <script>
