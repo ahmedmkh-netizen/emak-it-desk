@@ -225,6 +225,16 @@
 .pd-bcol{background:#F7F9FC;border:1px solid var(--pd-border);border-radius:14px;padding:10px;min-height:120px}
 body.dark-mode .pd-bcol{background:#101B2E;border-color:#22314D}
 body.dark-mode .pd-bcol header span{background:#1A2740;color:#C9D6EA}
+/* v12.38 - the board's own cards and the tab chips kept their light surfaces in
+   dark mode, so a priority card was light text on a light card. */
+body.dark-mode .pd-bcard{background:#16223A;border-color:#283955;color:#E6EEF9}
+body.dark-mode .pd-bcard.pri-urgent{background:#2A1B22;border-color:#4A2A33}
+body.dark-mode .pd-bcard.pri-high{background:#2A2418;border-color:#4A3D24}
+body.dark-mode .pd-bcard.pri-medium{background:#16223A;border-color:#283955}
+body.dark-mode .pd-bcard.pri-low{background:#16251F;border-color:#26473A}
+body.dark-mode .pd-bcard-h{color:#AFC0D8}
+body.dark-mode .chip{background:#16223A!important;color:#D6E2F5!important;border-color:#283955!important}
+body.dark-mode .chip.active{background:#2158e4!important;color:#fff!important;border-color:transparent!important}
 .pd-bcol.pd-over{background:var(--pd-tint-2);border-color:var(--pd-accent)}
 .pd-bcol header{display:flex;align-items:center;justify-content:space-between;font-weight:700;font-size:14px;margin-bottom:8px}
 .pd-bcol header span{background:#EEF1F6;color:var(--pd-muted);border-radius:999px;padding:1px 8px;font-size:12px}
