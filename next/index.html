@@ -10,7 +10,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v12.15';
+  var BUILD = 'v12.16';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   function check () {
@@ -15625,7 +15625,7 @@ table tbody tr:last-child td{border-bottom:none!important}
 .ap-btn-open{background:transparent;color:var(--pd-accent);border:0;padding:0 8px;font-weight:600}
 .ap-btn-open:hover{text-decoration:underline}
 .ap-need{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:999px;background:#FFF4E5;color:#8A5300;border:1px solid #F1DCB4;font-size:12px;font-weight:700;white-space:nowrap;line-height:1}
-#approvalsTable .ap-reason{display:block;max-width:280px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#approvalsTable .ap-reason{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pd-bcard{position:relative;border-inline-start:4px solid var(--pd-border);box-shadow:0 1px 2px rgba(15,26,51,.05)}
 .pd-bcard:hover{box-shadow:0 6px 18px rgba(15,26,51,.10)}
 .pd-bcard.pri-urgent{border-inline-start-color:#D22C3F;background:#FEF6F7}
@@ -15688,14 +15688,15 @@ html[dir="ltr"] .btn-lg{padding:0 9px 0 22px}
 @media(max-width:520px){.btn{--btn-h:40px;font-size:13px}.btn-sm{--btn-h:38px}.ap-actions{gap:8px}}
 
 /* v11.95 - approvals: the decision column must be visible without scrolling */
-#approvalsTable table.data{table-layout:fixed;width:100%}
-#approvalsTable table.data th:nth-child(1),#approvalsTable table.data td:nth-child(1){width:130px}
-#approvalsTable table.data th:nth-child(2),#approvalsTable table.data td:nth-child(2){width:15%}
-#approvalsTable table.data th:nth-child(3),#approvalsTable table.data td:nth-child(3){width:11%}
-#approvalsTable table.data th:nth-child(4),#approvalsTable table.data td:nth-child(4){width:15%}
-#approvalsTable table.data th:nth-child(5),#approvalsTable table.data td:nth-child(5){width:12%}
-#approvalsTable table.data th:nth-child(7),#approvalsTable table.data td:nth-child(7){width:84px}
-#approvalsTable table.data th:nth-child(8),#approvalsTable table.data td:nth-child(8){width:232px}
+#approvalsTable table.data{table-layout:fixed;width:100%;min-width:1150px}
+#approvalsTable table.data th:nth-child(1),#approvalsTable table.data td:nth-child(1){width:112px}
+#approvalsTable table.data th:nth-child(2),#approvalsTable table.data td:nth-child(2){width:13%}
+#approvalsTable table.data th:nth-child(3),#approvalsTable table.data td:nth-child(3){width:10%}
+#approvalsTable table.data th:nth-child(4),#approvalsTable table.data td:nth-child(4){width:13%}
+#approvalsTable table.data th:nth-child(5),#approvalsTable table.data td:nth-child(5){width:11%}
+#approvalsTable table.data th:nth-child(6),#approvalsTable table.data td:nth-child(6){width:20%}
+#approvalsTable table.data th:nth-child(7),#approvalsTable table.data td:nth-child(7){width:78px}
+#approvalsTable table.data th:nth-child(8),#approvalsTable table.data td:nth-child(8){width:212px}
 #approvalsTable .table-wrap{overflow-x:hidden}
 #approvalsTable .ap-need{font-size:11.5px;padding:0 8px}
 #approvalsTable .ap-reason{max-width:100%;display:block;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
