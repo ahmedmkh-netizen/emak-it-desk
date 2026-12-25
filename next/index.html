@@ -10,7 +10,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v12.30';
+  var BUILD = 'v12.31';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   function check () {
@@ -1807,6 +1807,11 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       return w.charAt(0).toUpperCase() + w.slice(1).toLowerCase();
     }).join(' ');
   };
+  /* v12.31 — a per-word table for the names that actually occur in the register, so a
+     name reads «Mohamed Amin Fekry Ismail Amin» rather than a letter-by-letter guess.
+     Anything missing falls through to the transliterator, and the stored English name
+     still wins over both. Display only; the record is never touched. */
+  CONFIG.nameTokens = {'محمد':'Mohamed','احمد':'Ahmed','أحمد':'Ahmed','محمود':'Mahmoud','على':'Ali','علي':'Ali','ابراهيم':'Ibrahim','السيد':'El-Sayed','حسن':'Hassan','مصطفى':'Mostafa','سيد':'Sayed','عبدالله':'Abdullah','عبدالحميد':'Abdel-Hamid','عبدالرحمن':'Abdel-Rahman','عبدالعزيز':'Abdel-Aziz','حسين':'Hussein','رمضان':'Ramadan','اسماعيل':'Ismail','صلاح':'Salah','عبدالعال':'Abdel-Aal','سعد':'Saad','سليمان':'Soliman','يوسف':'Youssef','خالد':'Khaled','عمر':'Omar','جمال':'Gamal','عصام':'Essam','سعيد':'Saeed','عبدالرحيم':'Abdel-Rahim','اشرف':'Ashraf','عبدالفتاح':'Abdel-Fattah','خليل':'Khalil','عيد':'Eid','حسام':'Hossam','عوض':'Awad','عمرو':'Amr','شعبان':'Shaaban','صالح':'Saleh','خليفه':'Khalifa','عبدالهادى':'Abdel-Hadi','عثمان':'Osman','حامد':'Hamed','سالم':'Salem','فتحى':'Fathy','عبداللطيف':'Abdel-Latif','عبدالكريم':'Abdel-Karim','ممدوح':'Mamdouh','الدين':'El-Din','عماد':'Emad','عبدالسلام':'Abdel-Salam','كريم':'Karim','اسلام':'Islam','هانى':'Hany','عبدالجواد':'Abdel-Gawad','السعيد':'El-Saeed','فرج':'Farag','عادل':'Adel','وائل':'Wael','حسنين':'Hassanien','ايمن':'Ayman','موسى':'Moussa','مجدى':'Magdy','حسان':'Hassan','رضا':'Reda','صبرى':'Sabry','حمدى':'Hamdy','رجب':'Ragab','توفيق':'Tawfik','علاء':'Alaa','كمال':'Kamal','كامل':'Kamel','متولى':'Metwally','عبدالوهاب':'Abdel-Wahab','عطيه':'Attia','صابر':'Saber','طارق':'Tarek','عفيفى':'Afify','امين':'Amin','طه':'Taha','جمعه':'Gomaa','مهدى':'Mahdy','عبدالمنعم':'Abdel-Moneim','عبد':'Abd','زكريا':'Zakaria','عبدالحليم':'Abdel-Halim','حسانين':'Hassanein','شوقى':'Shawky','عامر':'Amer','عبدالحافظ':'Abdel-Hafez','عبدالرازق':'Abdel-Razek','مرسى':'Morsi','عبدالغنى':'Abdel-Ghany','فاروق':'Farouk','سمير':'Samir','عبدالقادر':'Abdel-Kader','عبده':'Abdo','شحاته':'Shehata','نصر':'Nasr','بدوى':'Bedawy','حاتم':'Hatem','فوزى':'Fawzy','طلعت':'Talaat','عبدالحكيم':'Abdel-Hakim','شهاب':'Shihab','منتصر':'Montaser','عبدالنبى':'Abdel-Nabi','عبدالنبي':'Abdel-Nabi','سامى':'Samy','دياب':'Diab','رفعت':'Refaat','عاطف':'Atef','جابر':'Gaber','سليم':'Selim','مؤمن':'Momen','عبدالغفار':'Abdel-Ghaffar','عبدالتواب':'Abdel-Tawab','محسن':'Mohsen','بيومى':'Beomy','عبداللاه':'Abdellah','عبدالواحد':'Abdel-Wahed','سلامه':'Salama','قاسم':'Kassem','خلف':'Khalaf','جاد':'Gad','زيدان':'Zeidan','زكى':'Zaki','فريد':'Farid','الهادى':'El-Hady','نبيل':'Nabil','عبدالخالق':'Abdel-Khaleq','تامر':'Tamer','علام':'Allam','سالمان':'Salman','امام':'Imam','عبدالعظيم':'Abdel-Azim','عبدالسميع':'Abdel-Samee','شرف':'Sharaf','بخيت':'Bekhit','هشام':'Hesham','محمدى':'Mohamdy','دسوقى':'Desouky','عبدالقوى':'Abdel-Kawy','ابو':'Abu','الخير':'El-Kheir','عجيب':'Agib','وهيب':'Wahib','جيهانبخش':'Jihanbakhsh','رأفت':'Raafat','غازى':'Ghazy','بدر':'Badr','الراعى':'El-Raey','ابوالفتوح':'Abu El-Fetouh','صبيح':'Sabih','حجازى':'Hegazy','سامح':'Sameh','يحيى':'Yehia','رفقى':'Refky','الرؤف':'El-Raouf','مسلم':'Moslem','فكرى':'Fekry','موريس':'Moris','حجازي':'Hegazy'};
   EMAK.personName = function (name, nameEn) {
     try {
       if (((EMAK.state && EMAK.state.lang) || 'ar') !== 'en') return name || nameEn || '';
@@ -1814,7 +1819,9 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       var s0 = String(name == null ? '' : name).trim();
       if (!s0) return '';
       if (CONFIG.names[s0]) return CONFIG.names[s0];
-      return EMAK.translit(s0);
+      return s0.split(/\s+/).map(function (w) {
+        return CONFIG.nameTokens[w] || EMAK.translit(w);
+      }).join(' ');
     } catch (e) { return name || nameEn || ''; }
   };
   window.emakPerson = function (name, nameEn) { return EMAK.personName(name, nameEn); };
