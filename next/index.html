@@ -10,7 +10,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v12.12';
+  var BUILD = 'v12.13';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   function check () {
@@ -14781,37 +14781,39 @@ table tbody tr:last-child td{border-bottom:none!important}
   EMAK.views.board = board;
   EMAK.views.teamSla = teamSla;
 
-  /* v12.11 — «التقارير» and «الفريق والمهل» were two destinations for one job: the
-     period report and the per-technician table. They are one page with two tabs now.
-     Each tab keeps its own gate: a technician or an HQ account still reaches the
-     team table (they never had the reports tab), and nobody gains a tab that was
-     closed to them before. Both routes and both route perms are unchanged. */
+  /* v12.13 — «التقارير» and «الفريق والمهل» are one page with two tabs. Each tab
+     keeps its own gate, and every property of the original view objects (including
+     `can`, which the route table calls) is preserved on the wrapper. */
   (function () {
-    var origReports = EMAK.views.reports && EMAK.views.reports.render;
-    var origTeam = EMAK.views.teamSla && EMAK.views.teamSla.render;
+    var src = { reports: EMAK.views.reports || {}, team: EMAK.views.teamSla || {} };
+    var orig = { reports: src.reports.render, team: src.team.render };
     function gate () {
       var P = EMAK.Permissions, out = { reports: false, team: false };
       try { out.reports = !!(P.canUseAdmin() || P.roleKind() === 'consult'); } catch (e) {}
-      try { out.team = !!(P.canViewAllIt() || P.isHQ()); } catch (e) {}
+      try { out.team = src.team.can ? !!src.team.can() : !!(P.canViewAllIt() || P.isHQ()); } catch (e) {}
       return out;
     }
     function merged (root, want, params) {
-      var g = gate();
-      var tabs = [];
-      if (g.reports && origReports) tabs.push({ label: 'rp.title', icon: 'ic-chart', render: function (b) { return origReports(b, params); } });
-      if (g.team && origTeam) tabs.push({ label: 'nav.teamSla', icon: 'ic-task', render: function (b) { return origTeam(b, params); } });
+      var g = gate(), tabs = [], keys = [];
+      if (g.reports && orig.reports) { tabs.push({ label: 'rp.title', icon: 'ic-chart', render: function (b) { return orig.reports(b, params); } }); keys.push('reports'); }
+      if (g.team && orig.team) { tabs.push({ label: 'nav.teamSla', icon: 'ic-task', render: function (b) { return orig.team(b, params); } }); keys.push('team'); }
       if (!tabs.length) {
         var deny = (EMAK.i18n && EMAK.i18n.t) ? EMAK.i18n.t('msg.deniedBody') : '';
         root.innerHTML = '<div class="card"><div class="card-body">' + deny + '</div></div>';
         return;
       }
-      var start = 0;
-      if (want === 'team' && g.team) start = tabs.length - 1;
+      var start = Math.max(0, keys.indexOf(want));
       if (EMAK.mountTabs) return EMAK.mountTabs(root, tabs, start);
       return tabs[start].render(root);
     }
-    EMAK.views.reports = { render: function (root, params) { return merged(root, 'reports', params); } };
-    EMAK.views.teamSla = { render: function (root, params) { return merged(root, 'team', params); } };
+    function wrapView (view, want) {
+      var copy = {};
+      for (var k in view) if (Object.prototype.hasOwnProperty.call(view, k)) copy[k] = view[k];
+      copy.render = function (root, params) { return merged(root, want, params); };
+      return copy;
+    }
+    EMAK.views.reports = wrapView(src.reports, 'reports');
+    EMAK.views.teamSla = wrapView(src.team, 'team');
   })();
 })(window.EMAK = window.EMAK || {});
 </script>
@@ -15465,12 +15467,10 @@ table tbody tr:last-child td{border-bottom:none!important}
   EMAK.views.assetAudit = assetAudit;
   EMAK.views.display = display;
 
-  /* v12.12 — one destination for the three ticket screens he asked to merge:
-     «تذاكر IT» (the approved card list), «قائمة المهام» (the kanban board) and
-     «اعتماد التذاكر» (approvals). Each tab renders the original view untouched,
-     so every filter, chip, bulk action, the admin delete, the approve guard and
-     the export are exactly as they were. Each tab keeps its own gate, and all
-     three old routes still resolve and open on their own tab. */
+  /* v12.13 — one destination for «تذاكر IT», «قائمة المهام» and «اعتماد التذاكر».
+     Each tab renders the original view untouched (filters, chips, bulk actions,
+     admin delete, approve guard and export all stay), each tab keeps its own gate,
+     and all three old routes still open on their own tab. */
   (function () {
     var src = {
       tickets: EMAK.views.itTickets || {},
@@ -15478,17 +15478,15 @@ table tbody tr:last-child td{border-bottom:none!important}
       approvals: EMAK.views.approvals || {}
     };
     var orig = { tickets: src.tickets.render, board: src.board.render, approvals: src.approvals.render };
-    var origCan = { board: src.board.can };
     function gate () {
       var P = EMAK.Permissions, out = { tickets: false, board: false, approvals: false };
       try { out.tickets = !!P.canUseIt(); } catch (e) {}
-      try { out.board = P.roleKind() !== 'consult' && (origCan.board ? !!origCan.board() : !!(P.canViewAllIt() || P.isHQ())); } catch (e) {}
+      try { out.board = P.roleKind() !== 'consult' && (src.board.can ? !!src.board.can() : !!(P.canViewAllIt() || P.isHQ())); } catch (e) {}
       try { out.approvals = !!P.canViewApprovals(); } catch (e) {}
       return out;
     }
     function merged (root, want, params) {
-      var g = gate();
-      var tabs = [], keys = [];
+      var g = gate(), tabs = [], keys = [];
       if (g.tickets && orig.tickets) { tabs.push({ label: 'nav.itTickets', icon: 'ic-tickets', render: function (b) { return orig.tickets(b, params); } }); keys.push('tickets'); }
       if (g.board && orig.board) { tabs.push({ label: 'nav.board', icon: 'ic-board', render: function (b) { return orig.board(b, params); } }); keys.push('board'); }
       if (g.approvals && orig.approvals) { tabs.push({ label: 'nav.approvals', icon: 'ic-check', render: function (b) { return orig.approvals(b, params); } }); keys.push('approvals'); }
@@ -15501,16 +15499,15 @@ table tbody tr:last-child td{border-bottom:none!important}
       if (EMAK.mountTabs) return EMAK.mountTabs(root, tabs, start);
       return tabs[start].render(root);
     }
-    function wrap (name, want) {
-      var view = EMAK.views[name] || {};
+    function wrapView (view, want) {
       var copy = {};
       for (var k in view) if (Object.prototype.hasOwnProperty.call(view, k)) copy[k] = view[k];
       copy.render = function (root, params) { return merged(root, want, params); };
-      EMAK.views[name] = copy;
+      return copy;
     }
-    wrap('itTickets', 'tickets');
-    wrap('board', 'board');
-    wrap('approvals', 'approvals');
+    EMAK.views.itTickets = wrapView(src.tickets, 'tickets');
+    EMAK.views.board = wrapView(src.board, 'board');
+    EMAK.views.approvals = wrapView(src.approvals, 'approvals');
   })();
 })(window.EMAK = window.EMAK || {});
 </script>
