@@ -10,7 +10,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v12.22';
+  var BUILD = 'v12.23';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   function check () {
@@ -1741,7 +1741,16 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
     return printers;
   }
 
+  /* v12.23 — the seven proof tickets we created for testing are marked as test by
+     their own identity (the ticket id), never by matching a title at render time.
+     The ticket screen keeps showing them with a «تجريبي» marker; the management
+     report and its Excel export leave them out, so a weekly report never prints
+     our own proofs as real work. One list, one place. */
+  CONFIG.testTicketIds = ['35', '36', '37', '38', '39', '40', '41'];
   EMAK.CONFIG = CONFIG;
+  EMAK.isTestTicket = function (r) {
+    try { return !!r && CONFIG.testTicketIds.indexOf(String(r.id)) !== -1; } catch (e) { return false; }
+  };
   EMAK.KEYS = KEYS;
   EMAK.DEMO_ACCOUNTS = DEMO_ACCOUNTS;
   EMAK.seedLocations = seedLocations;
@@ -5734,6 +5743,8 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
         '<div class="tk-body">' +
           '<div class="tk-head">' +
             '<span class="tk-num">تذكرة #' + escapeHtml(String(r.id)) + '</span>' +
+            (window.EMAK && EMAK.isTestTicket && EMAK.isTestTicket(r)
+              ? '<span class="chip" style="background:#FFF3D6;border-color:#F0C36D;color:#8A5B00">تجريبي</span>' : '') +
             '<span class="chip chip-' + chip + '">' + escapeHtml(window.emakReqStateAr(r)) + '</span>' +
             '<span class="tk-pri tk-pri-' + pk + '"><i aria-hidden="true"></i>' + escapeHtml(t('priority.' + pk)) + '</span>' +
           '</div>' +
@@ -8877,6 +8888,10 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
     let tickets = [];
     try { tickets = await EMAK.API.requests.list(); } catch (e) { tickets = []; }
     if (!Array.isArray(tickets)) tickets = [];
+    /* v12.23 — proof rows never reach management: they are excluded here, before
+       every total, table and the Excel export are computed, so the report and the
+       ticket screen legitimately show different counts. */
+    tickets = tickets.filter(function (tk) { return !(window.EMAK && EMAK.isTestTicket && EMAK.isTestTicket(tk)); });
 
     const state = { mode: 'week', anchor: new Date() };
     root.innerHTML =
