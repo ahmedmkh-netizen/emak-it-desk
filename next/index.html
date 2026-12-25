@@ -10,7 +10,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v12.18';
+  var BUILD = 'v12.19';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   function check () {
@@ -4508,6 +4508,41 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
   }
 
   EMAK.DataTable = { create: create, instances: instances, _bound: false };
+
+  /* v12.19 - one card language for the register screens (direction B). Given the
+     column list a screen already hands the table, this builds a card that shows
+     every one of those columns: the title first, then its badges, then a
+     label/value meta row, then any long field on its own full-width line, then
+     the row actions. The loop walks the visible columns, so the column chooser
+     still decides what appears, and nothing is dropped or truncated. */
+  EMAK.cards = {
+    from: function (columns, opts) {
+      opts = opts || {};
+      var full = opts.full || [];
+      var badges = opts.badge || [];
+      return function (r, cols) {
+        var head = '', meta = '', wide = '', act = '';
+        cols.forEach(function (c) {
+          var value = c.render ? c.render(r) : escapeHtml(String(r[c.key] == null ? '' : r[c.key]));
+          var label = escapeHtml(c.label || '');
+          if (c.key === opts.actions) { act += value; return; }
+          if (c.key === opts.title) { head = '<div class="ap-card-id dc-title">' + value + '</div>' + head; return; }
+          if (badges.indexOf(c.key) !== -1) { head += '<span class="dc-badge">' + value + '</span>'; return; }
+          if (full.indexOf(c.key) !== -1) { wide += '<div class="ap-card-reason"><span class="ap-mk">' + label + '</span>' + value + '</div>'; return; }
+          if (!label) return;
+          meta += '<div class="ap-m"><span class="ap-mk">' + label + '</span>' + value + '</div>';
+        });
+        var attrs = '';
+        if (opts.row && opts.rowId) attrs = ' data-dt="' + escapeHtml(opts.row) + '" data-act="row" data-row-id="' + escapeHtml(opts.rowId(r)) + '" tabindex="0"';
+        return '<article class="ap-card dc-card"' + attrs + '>' +
+          '<div class="ap-card-h">' + head + '</div>' +
+          (meta ? '<div class="ap-card-meta">' + meta + '</div>' : '') +
+          wide +
+          (act ? '<div class="ap-card-actions"><div class="ap-actions">' + act + '</div></div>' : '') +
+        '</article>';
+      };
+    }
+  };
 })(window.EMAK = window.EMAK || {});
 
 </script>
@@ -7191,6 +7226,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       id: 'requests',
       columns: columns,
       rows: filtered,
+      card: EMAK.cards.from(columns, { title:'code', badge:['status'], actions:'actions', row:'requests', rowId:function (r) { return r.id; } }),
       pageSize: 10,
       sortKey: 'createdAt',
       sortDir: 'desc',
@@ -7804,6 +7840,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       id: 'printers',
       columns: columns,
       rows: printers,
+      card: EMAK.cards.from(columns, { title:'id', badge:['type'], actions:'actions', row:'printers', rowId:function (p) { return p.id; } }),
       pageSize: 10,
       sortKey: 'id',
       sortDir: 'asc',
@@ -7972,6 +8009,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
         id: 'locations',
         columns: columns,
         rows: rows,
+        card: EMAK.cards.from(columns, { title:'name', badge:['type'] }),
         pageSize: 10,
         sortKey: 'id',
         sortDir: 'asc',
@@ -15880,6 +15918,15 @@ table.data tbody td.nowrap,.table tbody td.nowrap{white-space:nowrap;text-overfl
   .ap-card-actions .ap-actions{width:100%}
   .ap-card-actions .ap-btn{flex:1 1 auto;justify-content:center}
 }
+
+/* v12.19 - register screens as cards, same language as the approvals queue */
+.dc-card{cursor:pointer}
+.dc-title{font-size:17px}
+.dc-badge{display:inline-flex;align-items:center}
+.dc-badge .badge{font-size:13px;padding:5px 12px;border-radius:999px}
+.dc-card .ap-card-meta{font-size:14.5px}
+.dc-card .btn-icon{width:38px;height:38px;font-size:16px}
+@media(max-width:640px){.dc-title{font-size:16px}.dc-card .ap-card-meta{font-size:14px}}
 </style>
 
 <script>
