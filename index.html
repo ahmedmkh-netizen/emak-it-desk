@@ -10,7 +10,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v12.25';
+  var BUILD = 'v12.27';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   function check () {
@@ -6472,11 +6472,38 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       patch.technicianName = picked ? picked.name : '';
     }
     if (note) patch.notes = (ticket.notes || []).concat([{ text:note, by:EMAK.state.user.name, time:new Date().toISOString() }]);
+    /* v12.27 — closing from this screen now stamps the closing date, the same way the
+       «إكمال» action does. Without it a closed ticket carried no date, so the report's
+       closed count and its average had nothing to work from. */
+    if (patch.status && ['مكتمل', 'done', 'completed'].indexOf(String(patch.status)) !== -1) {
+      patch.completedAt = new Date().toISOString();
+      patch.completedBy = (EMAK.state.user && (EMAK.state.user.employeeId || EMAK.state.user.username)) || '';
+    }
 
     if (!Object.keys(patch).length) { EMAK.Modal.close(); return; }
 
     try {
       await EMAK.API.tickets.update(id, patch);
+      /* v12.26 — a write that the server column map turns into nothing (a note-only
+         change, or a value it drops) used to end with «تم الحفظ», an audit line and a
+         notification saying the ticket was updated, while the record stayed as it was.
+         The status is read back before anything is announced. */
+      if (patch.status) {
+        /* v12.27 — the list answers from a short-lived cache, so an immediate read can
+           still show the old value. Compare against what the record was before the
+           write, and give the cache one more moment before saying it failed. */
+        var beforeStatus = String(ticket.serverStatus || ticket.status || '');
+        function moved (row) { return row && String(row.serverStatus || row.status || '') !== beforeStatus; }
+        var after = (await EMAK.API.tickets.list()).find(function (x) { return x.id === id; });
+        if (!moved(after)) {
+          await new Promise(function (r) { setTimeout(r, 900); });
+          after = (await EMAK.API.tickets.list()).find(function (x) { return x.id === id; });
+        }
+        if (!moved(after)) {
+          EMAK.Toast.error(t('msg.saveFailed'));
+          return;
+        }
+      }
       /* v11.78 — a real history. Every status or assignee change and every note is
          written to the audit list, so the ticket can say what happened, when, and
          by whom — not only what its current state is. */
@@ -6514,7 +6541,9 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       }
       EMAK.Toast.success(t('msg.saved'));
       EMAK.Modal.close();
-      if (EMAK.state.route === 'it-tickets') await EMAK.Router.handle();
+      /* v12.26 — the refresh is not part of the write: if it fails, the ticket is
+         already saved and the screen must not claim the request was never sent. */
+      try { if (EMAK.state.route === 'it-tickets') await EMAK.Router.handle(); } catch (eRefresh) {}
     } catch (error) {
       if (EMAK.Net) { if (EMAK.Net.saveError(error) === 'down') EMAK.Net.notSent(); }
       else EMAK.Toast.error(t('msg.saveFailed'));
@@ -11278,8 +11307,14 @@ table tbody tr:last-child td{border-bottom:none!important}
     var dm = title.match(/(\d{4}-\d{2}-\d{2})[ T](\d{2}:\d{2})/);
     var created = r.Created || (dm ? (dm[1] + 'T' + dm[2] + ':00Z') : null);
     var st = String(r.RequestStatus || 'pending').toLowerCase();
+    /* v12.26 — the label follows the stored status. An approved ticket used to be
+       labelled «مكتمل» (completed): the details screen showed a finished ticket, and
+       the save button compared its own label with itself and wrote nothing. */
     var ticketStatus = st === 'pending' ? 'جديد'
-      : (st === 'working' || st === 'inprogress') ? 'قيد التنفيذ' : 'مكتمل';
+      : (st === 'approved') ? 'معتمد'
+      : (st === 'rejected') ? 'مرفوض'
+      : (st === 'working' || st === 'inprogress') ? 'قيد التنفيذ'
+      : 'مكتمل';
     return {
       id: String(r.__id || r.Id || (i + 1)),
       serverId: String(r.__id || ''),
@@ -11363,7 +11398,7 @@ table tbody tr:last-child td{border-bottom:none!important}
 
   /* C2: every write goes to the Worker now. The local driver is kept only as a
      fallback for the demo login path. */
-  var STATUS_TO_SERVER = { 'جديد': 'pending', 'قيد التنفيذ': 'working', 'مكتمل': 'done',
+  var STATUS_TO_SERVER = { 'جديد': 'pending', 'معتمد': 'approved', 'مرفوض': 'rejected', 'قيد التنفيذ': 'working', 'مكتمل': 'done',
     'new': 'pending', 'inprogress': 'working', 'completed': 'done',
     'pending': 'pending', 'working': 'working', 'done': 'done' };
 
@@ -11582,6 +11617,10 @@ table tbody tr:last-child td{border-bottom:none!important}
     if (patch.technicianName) f.AssignedName = String(patch.technicianName);
     if (patch.rejectReason) f.RejectReason = String(patch.rejectReason);
     if (patch.description) f.FaultDescription = String(patch.description);
+    /* v12.27 — the closing date the app already computes had no way to reach the list,
+       so a closed ticket carried no date and the report could not average it. */
+    if (patch.completedAt) f.CompletedAt = String(patch.completedAt);
+    if (patch.completedBy) f.CompletedBy = String(patch.completedBy);
     return f;
   }
 
