@@ -10,7 +10,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v12.24';
+  var BUILD = 'v12.25';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   function check () {
@@ -8986,7 +8986,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
           kpiTile(data.recv.length, t('rp.incoming'), '📥', 'a') +
           kpiTile(data.done.length, t('rp.closed'), '✅', 'b') +
           kpiTile(reportDuration(a.ms), t('rp.avgClose'), '⏱️', 'd') +
-          kpiTile(types.length ? types[0].k + ' (' + types[0].n + ')' : '—', t('rp.topFaults'), '🔧', 'c') +
+          kpiTile(types.length ? types[0].n : '—', types.length ? t('rp.topFaults') + ': ' + types[0].k : t('rp.topFaults'), '🔧', 'c') +
         '</div>' +
         '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px">' +
           '<div class="card"><div class="card-header">' + escapeHtml(t('rp.faultDist')) + '</div><div class="card-body">' +
@@ -14956,16 +14956,31 @@ table tbody tr:last-child td{border-bottom:none!important}
       var low = rows.filter(function (r) { return Number(r.Quantity || 0) <= Number(r.Minimum || 0); }).length;
       var kpis = kpi(rows.length, tr('st.items'), '📦', 'a') + kpi(low, tr('st.low'), '⚠️', 'c') +
                  kpi(0, tr('st.moves'), '🔁', 'e') + kpi(0, tr('st.noStore'), '🗄️', 'd');
+      /* v12.25 — قطع الغيار as cards, paged like the other registers */
       var body = !res.ok
         ? emptyBox('📦', tr('st.off'), tr('st.offSub'))
-        : (!rows.length ? emptyBox('📦', tr('st.none'), tr('st.noneSub'))
-          : '<div style="overflow:auto"><table class="table"><thead><tr><th>' + esc(tr('st.col.item')) + '</th><th>' + esc(tr('st.col.qty')) + '</th><th>' + esc(tr('st.col.min')) + '</th><th>' + esc(tr('st.col.loc')) + '</th><th>' + esc(tr('st.col.state')) + '</th></tr></thead><tbody>' +
-            rows.map(function (r) {
-              var q = Number(r.Quantity || 0), m = Number(r.Minimum || 0);
-              return '<tr><td>' + esc(r.Title || '—') + '</td><td>' + q + '</td><td>' + m + '</td><td>' + esc(r.Location || '—') + '</td>' +
-                '<td><span class="pd-pri pd-pri-' + (q <= m ? 'urgent' : 'low') + '">' + esc(q <= m ? tr('st.low') : tr('st.available')) + '</span></td></tr>';
-            }).join('') + '</tbody></table></div>');
+        : (rows.length ? '<div id="stockTable"></div>' : emptyBox('📦', tr('st.none'), tr('st.noneSub')));
       root.innerHTML = shell(tr('st.screen'), kpis, body);
+      if (res.ok && rows.length) {
+        var scols = [
+          { key:'Title', label:tr('st.col.item'), text:function (r) { return String(r.Title || ''); }, render:function (r) { return esc(r.Title || '—'); } },
+          { key:'Quantity', label:tr('st.col.qty'), text:function (r) { return Number(r.Quantity || 0); }, render:function (r) { return esc(String(Number(r.Quantity || 0))); } },
+          { key:'Minimum', label:tr('st.col.min'), text:function (r) { return Number(r.Minimum || 0); }, render:function (r) { return esc(String(Number(r.Minimum || 0))); } },
+          { key:'Location', label:tr('st.col.loc'), text:function (r) { return String(r.Location || ''); }, render:function (r) { return esc(r.Location || '—'); } },
+          { key:'state', label:tr('st.col.state'),
+            text:function (r) { return Number(r.Quantity || 0) <= Number(r.Minimum || 0) ? tr('st.low') : tr('st.available'); },
+            render:function (r) {
+              var low = Number(r.Quantity || 0) <= Number(r.Minimum || 0);
+              return '<span class="badge badge-' + (low ? 'over' : 'done') + '">' + esc(low ? tr('st.low') : tr('st.available')) + '</span>';
+            } }
+        ];
+        EMAK.DataTable.create({
+          id: 'stock', columns: scols, rows: rows,
+          card: EMAK.cards.from(scols, { title:'Title', badge:['state'] }),
+          pageSize: 20, sortKey: 'Title', sortDir: 'asc', exportName: 'stock',
+          empty: { icon: '📦', text: tr('st.none') }
+        }).mount(root.querySelector('#stockTable'));
+      }
     }
   };
 
@@ -15221,27 +15236,41 @@ table tbody tr:last-child td{border-bottom:none!important}
           '<select class="form-select" id="plPeriod" style="max-width:260px">' + options + '</select>' +
         '</div>';
 
+      /* v12.25 — استبدال الطابعات as cards, paged. The table ran to 300 rows in one
+         scroll and stopped there; nothing is hidden now, only paged. */
+      var plCols = [
+        { key:'code', label:'الماكينة', text:function (r) { return r.code; }, render:function (r) { return '<span class="mono ltr">' + esc(r.code) + '</span>'; } },
+        { key:'model', label:'الطراز', text:function (r) { return r.model || ''; }, render:function (r) { return esc(r.model || '—'); } },
+        { key:'period', label:'حالة القراءة', text:function (r) { return r.periodLabel; },
+          render:function (r) { return '<span class="badge badge-' + (r.periodKey === 'missing' ? 'need' : (r.periodKey === 'single' ? 'warn' : 'done')) + '">' + esc(r.periodLabel) + '</span>'; } },
+        { key:'periodCount', label:'عدد القراءات', text:function (r) { return r.periodCount; }, render:function (r) { return esc(String(r.periodCount)); } },
+        { key:'usage', label:'الاستهلاك', text:function (r) { return r.usage === null ? '' : r.usage; },
+          render:function (r) { return r.usage === null
+            ? (r.usageNote ? '<span style="color:var(--pd-muted)">' + esc(r.usageNote) + '</span>' : '—')
+            : esc(String(r.usage)); } },
+        { key:'latest', label:'آخر قراءة', text:function (r) { return (r.latest && r.latest.value !== null) ? r.latest.value : ''; },
+          render:function (r) { return (r.latest && r.latest.value !== null) ? esc(String(r.latest.value)) : '—'; } },
+        { key:'threshold', label:'حد الاستبدال', text:function (r) { return r.threshold || ''; },
+          render:function (r) { return r.threshold ? esc(String(r.threshold)) : '<span style="color:var(--pd-muted)">' + esc(tr('al.noThreshold')) + '</span>'; } },
+        { key:'margin', label:'المتبقي', text:function (r) { return r.state.margin === null ? '' : r.state.margin; },
+          render:function (r) { return r.state.margin === null ? '—' : esc(String(r.state.margin)); } },
+        { key:'state', label:'حالة الحد', text:function (r) { return r.state.label; },
+          render:function (r) {
+            var tone = r.state.key === 'over' ? 'over' : (r.state.key === 'near' ? 'warn' : (r.state.key === 'ok' ? 'done' : 'warn'));
+            return '<span class="badge badge-' + tone + '">' + esc(r.state.label) + '</span>';
+          } }
+      ];
+      if (canWrite) plCols.push({
+        key:'actions', label:'إجراء', sortable:false, exportable:false,
+        text:function () { return ''; },
+        render:function (r) {
+          return '<button class="btn btn-sm btn-secondary" data-pl-read="' + esc(String(r.p.id)) + '">تسجيل قراءة</button>' +
+            ((r.latest && r.latest.count > 1) ? ' <button class="btn btn-sm btn-secondary" data-pl-hist="' + esc(String(r.p.id)) + '">السجل</button>' : '');
+        }
+      });
+
       var body = rows.length
-        ? head + '<div style="overflow:auto"><table class="table"><thead><tr>' +
-            '<th>الماكينة</th><th>الطراز</th><th>عدد القراءات</th><th>حالة القراءة</th><th>الاستهلاك</th>' +
-            '<th>آخر قراءة</th><th>حد الاستبدال</th><th>المتبقي</th><th>حالة الحد</th>' + (canWrite ? '<th>إجراء</th>' : '') +
-          '</tr></thead><tbody>' +
-          rows.slice(0, 300).map(function (r) {
-            var acts = canWrite
-              ? '<td style="white-space:nowrap"><button class="btn btn-sm btn-secondary" data-pl-read="' + esc(String(r.p.id)) + '">تسجيل قراءة</button>' +
-                (r.latest && r.latest.count > 1 ? ' <button class="btn btn-sm btn-secondary" data-pl-hist="' + esc(String(r.p.id)) + '">السجل</button>' : '') + '</td>'
-              : '';
-            return '<tr><td>' + esc(r.code) + '</td><td>' + esc(r.model || '—') + '</td>' +
-              '<td class="mono ltr">' + r.periodCount + '</td>' +
-              '<td><span class="pd-pri pd-pri-' + r.periodCls + '">' + r.periodLabel + '</span></td>' +
-              '<td>' + (r.usage === null
-                ? (r.usageNote ? '<span style="color:var(--pd-muted);font-size:12px">' + esc(r.usageNote) + '</span>' : '—')
-                : r.usage) + '</td>' +
-              '<td>' + (r.latest && r.latest.value !== null ? r.latest.value : '—') + '</td>' +
-              '<td>' + (r.threshold ? r.threshold : esc(tr('al.noThreshold'))) + '</td>' +
-              '<td>' + (r.state.margin === null ? '—' : r.state.margin) + '</td>' +
-              '<td><span class="pd-pri pd-pri-' + r.state.cls + '">' + r.state.label + '</span></td>' + acts + '</tr>';
-          }).join('') + '</tbody></table></div>' +
+        ? head + '<div id="plTable"></div>' +
           '<p style="margin:10px 0 0;color:var(--pd-muted);font-size:13px">' +
             'الفترة من 22 من الشهر حتى 21 من الشهر التالي طبقًا للعقد. الاستهلاك هو قراءة إغلاق الفترة ناقص قراءة إغلاق الفترة السابقة (إغلاق الفترة السابقة هو افتتاح هذه الفترة)، ' +
             'وإن لم توجد قراءة سابقة تظهر «لا توجد قراءة سابقة للمقارنة» ولا يُحتسب صفرًا، وأول قراءة للجهاز تُعد خط أساس ولا تُنتج استهلاكًا. ' +
@@ -15258,16 +15287,35 @@ table tbody tr:last-child td{border-bottom:none!important}
         plPeriod = v ? new Date(v) : null;
         await printerLife.render(root);
       });
-      if (!canWrite) return;
 
+      if (rows.length) {
+        EMAK.DataTable.create({
+          id: 'printerLife', columns: plCols, rows: rows,
+          card: EMAK.cards.from(plCols, { title:'code', badge:['state'], actions:'actions' }),
+          pageSize: 20, sortKey: 'code', sortDir: 'asc', exportName: 'printer_life',
+          empty: { icon: '🖨️', text: 'لا توجد طابعات مسجّلة' }
+        }).mount(root.querySelector('#plTable'));
+      }
+
+      if (!canWrite) return;
       var byId = {};
       rows.forEach(function (r) { byId[String(r.p.id)] = r; });
-      [].slice.call(root.querySelectorAll('[data-pl-read]')).forEach(function (b) {
-        b.addEventListener('click', function () { openReadModal(root, byId[b.getAttribute('data-pl-read')]); });
-      });
-      [].slice.call(root.querySelectorAll('[data-pl-hist]')).forEach(function (b) {
-        b.addEventListener('click', function () { openHistoryModal(byId[b.getAttribute('data-pl-hist')]); });
-      });
+      root.__plRows = byId;
+      /* v12.25 — a card list re-renders on every page change, so the row buttons are
+         handled by one delegated listener instead of a bind per button. */
+      if (!root.__plBound) {
+        root.__plBound = true;
+        root.addEventListener('click', function (ev) {
+          var b = ev.target && ev.target.closest ? ev.target.closest('[data-pl-read],[data-pl-hist]') : null;
+          if (!b) return;
+          ev.preventDefault(); ev.stopPropagation();
+          var map = root.__plRows || {};
+          var rid = b.getAttribute('data-pl-read');
+          if (rid) { if (map[rid]) openReadModal(root, map[rid]); return; }
+          var hid = b.getAttribute('data-pl-hist');
+          if (hid && map[hid]) openHistoryModal(map[hid]);
+        });
+      }
     }
   };
 
@@ -15391,17 +15439,21 @@ table tbody tr:last-child td{border-bottom:none!important}
                  kpi(withCode, tr('pj.withCode'), '🔖', 'e') +
                  kpi(noProject, tr('pj.noProject'), '⚠️', 'c');
 
+      /* v12.25 — الإدارات / المشاريع as cards; every device type is listed, not three */
+      var pcols = [
+        { key:'name', label:tr('pj.project'), render:function (r) { return esc(r.name); } },
+        { key:'code', label:tr('pj.code'), render:function (r) { return r.code ? '<span class="mono ltr">' + esc(r.code) + '</span>' : '<span style="color:var(--pd-muted)">' + esc(tr('pj.notSet')) + '</span>'; } },
+        { key:'count', label:tr('pj.devices'), render:function (r) { return esc(String(r.count)); } },
+        { key:'noSerial', label:tr('pj.noSerial'), render:function (r) { return r.noSerial ? esc(String(r.noSerial)) : '—'; } },
+        { key:'types', label:tr('pj.types'), render:function (r) {
+            var list = Object.keys(r.types).sort(function (a, b) { return r.types[b] - r.types[a]; })
+              .map(function (k) { return esc(k) + ' (' + r.types[k] + ')'; }).join(' · ');
+            return list || '—';
+          } }
+      ];
+      var pcard = EMAK.cards.from(pcols, { title:'name', full:['types'] });
       var body = rows.length
-        ? '<div style="overflow:auto"><table class="table"><thead><tr>' +
-            '<th>' + esc(tr('pj.project')) + '</th><th>' + esc(tr('pj.code')) + '</th><th>' + esc(tr('pj.devices')) + '</th><th>' + esc(tr('pj.types')) + '</th><th>' + esc(tr('pj.noSerial')) + '</th>' +
-          '</tr></thead><tbody>' +
-          rows.map(function (r) {
-            var types = Object.keys(r.types).sort(function (a, b) { return r.types[b] - r.types[a]; }).slice(0, 3)
-              .map(function (t) { return esc(t) + ' (' + r.types[t] + ')'; }).join(' · ');
-            return '<tr><td>' + esc(r.name) + '</td><td class="mono ltr">' + (r.code ? esc(r.code) : '<span style="color:var(--pd-muted)">' + esc(tr('pj.notSet')) + '</span>') + '</td>' +
-              '<td>' + r.count + '</td><td>' + (types || '—') + '</td>' +
-              '<td>' + (r.noSerial ? r.noSerial : '—') + '</td></tr>';
-          }).join('') + '</tbody></table></div>' +
+        ? '<div class="dt-cards" data-cards="projects">' + rows.map(function (r) { return pcard(r, pcols); }).join('') + '</div>' +
           '<p style="margin:10px 0 0;color:var(--pd-muted);font-size:13px">' + esc(tr('pj.note')) + '</p>'
         : emptyBox('🏗️', tr('pj.empty'), tr('pj.emptySub'));
 
@@ -15434,23 +15486,34 @@ table tbody tr:last-child td{border-bottom:none!important}
                  kpi(partial, tr('as.partial'), '⚠️', 'c') +
                  kpi(rows.filter(function (r) { return !r.project; }).length, tr('as.noProject'), '📍', 'd');
 
+      /* v12.25 — مراجعة حصر الأصول as cards, paged; the old table stopped at 300 rows
+         and told you so, which is a hidden row however it is worded */
+      var acols = [
+        { key:'code', label:tr('as.code'), text:function (r) { return r.code; }, render:function (r) { return r.code ? '<span class="mono ltr">' + esc(r.code) + '</span>' : '—'; } },
+        { key:'name', label:tr('as.device'), text:function (r) { return r.name; }, render:function (r) { return esc(r.name || '—'); } },
+        { key:'type', label:tr('as.type'), text:function (r) { return r.type; }, render:function (r) { return esc(r.type || '—'); } },
+        { key:'project', label:tr('as.project'), text:function (r) { return r.project; }, render:function (r) { return esc(r.project || '—'); } },
+        { key:'serial', label:tr('as.serial'), text:function (r) { return r.serial; }, render:function (r) { return r.serial ? '<span class="mono ltr">' + esc(r.serial) + '</span>' : '—'; } },
+        { key:'state', label:tr('as.state'),
+          text:function (r) { return r.missing.length ? tr('as.missing') : tr('as.done'); },
+          render:function (r) { return '<span class="badge badge-' + (r.missing.length ? 'need' : 'done') + '">' + esc(r.missing.length ? tr('as.missing') : tr('as.done')) + '</span>'; } },
+        { key:'missing', label:tr('as.missing'), text:function (r) { return r.missing.join('، '); },
+          render:function (r) { return r.missing.length ? esc(r.missing.join('، ')) : '—'; } }
+      ];
       var body = rows.length
-        ? '<div style="overflow:auto"><table class="table"><thead><tr>' +
-            '<th>' + esc(tr('as.code')) + '</th><th>' + esc(tr('as.device')) + '</th><th>' + esc(tr('as.type')) + '</th><th>' + esc(tr('as.project')) + '</th><th>' + esc(tr('as.serial')) + '</th><th>' + esc(tr('as.state')) + '</th>' +
-          '</tr></thead><tbody>' +
-          rows.slice(0, 300).map(function (r) {
-            var state = r.missing.length
-              ? '<span class="pd-pri pd-pri-medium">' + esc(tr('as.missing')) + ': ' + esc(r.missing.join('، ')) + '</span>'
-              : '<span class="pd-pri pd-pri-low">' + esc(tr('as.done')) + '</span>';
-            return '<tr><td class="mono ltr">' + (r.code ? esc(r.code) : '—') + '</td><td>' + esc(r.name || '—') + '</td>' +
-              '<td>' + esc(r.type || '—') + '</td><td>' + esc(r.project || '—') + '</td>' +
-              '<td class="mono ltr">' + esc(r.serial || '—') + '</td><td>' + state + '</td></tr>';
-          }).join('') + '</tbody></table></div>' +
-          (rows.length > 300 ? '<p style="margin:8px 0 0;color:var(--pd-muted);font-size:12px">' + esc(tr('as.limit')) + ' ' + rows.length + '.</p>' : '') +
+        ? '<div id="assetAuditTable"></div>' +
           '<p style="margin:10px 0 0;color:var(--pd-muted);font-size:13px">' + esc(tr('as.note')) + '</p>'
         : emptyBox('🗂️', tr('as.empty'), tr('as.emptySub'));
 
       root.innerHTML = shell(tr('as.title'), kpis, body, tr('as.sub'));
+      if (rows.length) {
+        EMAK.DataTable.create({
+          id: 'assetAudit', columns: acols, rows: rows,
+          card: EMAK.cards.from(acols, { title:'code', badge:['state'], full:['missing'] }),
+          pageSize: 20, sortKey: 'code', sortDir: 'asc', exportName: 'asset_audit',
+          empty: { icon: '🗂️', text: tr('as.empty') }
+        }).mount(root.querySelector('#assetAuditTable'));
+      }
     }
   };
 
