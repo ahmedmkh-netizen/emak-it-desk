@@ -10,7 +10,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v12.33';
+  var BUILD = 'v12.34';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   function check () {
@@ -1811,7 +1811,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
      name reads «Mohamed Amin Fekry Ismail Amin» rather than a letter-by-letter guess.
      Anything missing falls through to the transliterator, and the stored English name
      still wins over both. Display only; the record is never touched. */
-  CONFIG.nameTokens = {'محمد':'Mohamed','احمد':'Ahmed','أحمد':'Ahmed','محمود':'Mahmoud','على':'Ali','علي':'Ali','ابراهيم':'Ibrahim','السيد':'El-Sayed','حسن':'Hassan','مصطفى':'Mostafa','سيد':'Sayed','عبدالله':'Abdullah','عبدالحميد':'Abdel-Hamid','عبدالرحمن':'Abdel-Rahman','عبدالعزيز':'Abdel-Aziz','حسين':'Hussein','رمضان':'Ramadan','اسماعيل':'Ismail','صلاح':'Salah','عبدالعال':'Abdel-Aal','سعد':'Saad','سليمان':'Soliman','يوسف':'Youssef','خالد':'Khaled','عمر':'Omar','جمال':'Gamal','عصام':'Essam','سعيد':'Saeed','عبدالرحيم':'Abdel-Rahim','اشرف':'Ashraf','عبدالفتاح':'Abdel-Fattah','خليل':'Khalil','عيد':'Eid','حسام':'Hossam','عوض':'Awad','عمرو':'Amr','شعبان':'Shaaban','صالح':'Saleh','خليفه':'Khalifa','عبدالهادى':'Abdel-Hadi','عثمان':'Osman','حامد':'Hamed','سالم':'Salem','فتحى':'Fathy','عبداللطيف':'Abdel-Latif','عبدالكريم':'Abdel-Karim','ممدوح':'Mamdouh','الدين':'El-Din','عماد':'Emad','عبدالسلام':'Abdel-Salam','كريم':'Karim','اسلام':'Islam','هانى':'Hany','عبدالجواد':'Abdel-Gawad','السعيد':'El-Saeed','فرج':'Farag','عادل':'Adel','وائل':'Wael','حسنين':'Hassanien','ايمن':'Ayman','موسى':'Moussa','مجدى':'Magdy','حسان':'Hassan','رضا':'Reda','صبرى':'Sabry','حمدى':'Hamdy','رجب':'Ragab','توفيق':'Tawfik','علاء':'Alaa','كمال':'Kamal','كامل':'Kamel','متولى':'Metwally','عبدالوهاب':'Abdel-Wahab','عطيه':'Attia','صابر':'Saber','طارق':'Tarek','عفيفى':'Afify','امين':'Amin','طه':'Taha','جمعه':'Gomaa','مهدى':'Mahdy','عبدالمنعم':'Abdel-Moneim','عبد':'Abd','زكريا':'Zakaria','عبدالحليم':'Abdel-Halim','حسانين':'Hassanein','شوقى':'Shawky','عامر':'Amer','عبدالحافظ':'Abdel-Hafez','عبدالرازق':'Abdel-Razek','مرسى':'Morsi','عبدالغنى':'Abdel-Ghany','فاروق':'Farouk','سمير':'Samir','عبدالقادر':'Abdel-Kader','عبده':'Abdo','شحاته':'Shehata','نصر':'Nasr','بدوى':'Bedawy','حاتم':'Hatem','فوزى':'Fawzy','طلعت':'Talaat','عبدالحكيم':'Abdel-Hakim','شهاب':'Shihab','منتصر':'Montaser','عبدالنبى':'Abdel-Nabi','عبدالنبي':'Abdel-Nabi','سامى':'Samy','دياب':'Diab','رفعت':'Refaat','عاطف':'Atef','جابر':'Gaber','سليم':'Selim','مؤمن':'Momen','عبدالغفار':'Abdel-Ghaffar','عبدالتواب':'Abdel-Tawab','محسن':'Mohsen','بيومى':'Beomy','عبداللاه':'Abdellah','عبدالواحد':'Abdel-Wahed','سلامه':'Salama','قاسم':'Kassem','خلف':'Khalaf','جاد':'Gad','زيدان':'Zeidan','زكى':'Zaki','فريد':'Farid','الهادى':'El-Hady','نبيل':'Nabil','عبدالخالق':'Abdel-Khaleq','تامر':'Tamer','علام':'Allam','سالمان':'Salman','امام':'Imam','عبدالعظيم':'Abdel-Azim','عبدالسميع':'Abdel-Samee','شرف':'Sharaf','بخيت':'Bekhit','هشام':'Hesham','محمدى':'Mohamdy','بهاء':'Bahaa','مينا':'Mina','كيرلس':'Kirollos','شريف':'Sherif','نشأت':'Nashaat','سعداوى':'Saadawy','الشرقاوى':'El-Sharkawy','عبدالرؤف':'Abdel-Raouf','عبدالروف':'Abdel-Raouf','الجندى':'El-Gendy','الشحات':'El-Shahat','حجاج':'Hagag','سيف':'Seif','نور':'Nour','اسامه':'Osama','اسامة':'Osama','ياسر':'Yasser','شادى':'Shady','رامى':'Ramy','احمدى':'Ahmady','عبدالستار':'Abdel-Sattar','الطيب':'El-Tayeb','عبدالمجيد':'Abdel-Magid','سرور':'Sorour','عرفه':'Arafa','اللى':'Elly','فتحية':'Fathia','فاتن':'Faten','هاله':'Hala','منال':'Manal','ايمان':'Eman','نهى':'Noha','رانيا':'Rania','دعاء':'Doaa','شيماء':'Shaimaa','اسماء':'Asmaa','هدى':'Hoda','سحر':'Sahar','نيفين':'Nevine','مارى':'Mari','دسوقى':'Desouky','عبدالقوى':'Abdel-Kawy','ابو':'Abu','الخير':'El-Kheir','عجيب':'Agib','وهيب':'Wahib','جيهانبخش':'Jihanbakhsh','رأفت':'Raafat','غازى':'Ghazy','بدر':'Badr','الراعى':'El-Raey','ابوالفتوح':'Abu El-Fetouh','صبيح':'Sabih','حجازى':'Hegazy','سامح':'Sameh','يحيى':'Yehia','رفقى':'Refky','الرؤف':'El-Raouf','مسلم':'Moslem','فكرى':'Fekry','موريس':'Moris','حجازي':'Hegazy'};
+  CONFIG.nameTokens = {'محمد':'Mohamed','احمد':'Ahmed','أحمد':'Ahmed','محمود':'Mahmoud','على':'Ali','علي':'Ali','ابراهيم':'Ibrahim','السيد':'El-Sayed','حسن':'Hassan','مصطفى':'Mostafa','سيد':'Sayed','عبدالله':'Abdullah','عبدالحميد':'Abdel-Hamid','عبدالرحمن':'Abdel-Rahman','عبدالعزيز':'Abdel-Aziz','حسين':'Hussein','رمضان':'Ramadan','اسماعيل':'Ismail','صلاح':'Salah','عبدالعال':'Abdel-Aal','سعد':'Saad','سليمان':'Soliman','يوسف':'Youssef','خالد':'Khaled','عمر':'Omar','جمال':'Gamal','عصام':'Essam','سعيد':'Saeed','عبدالرحيم':'Abdel-Rahim','اشرف':'Ashraf','عبدالفتاح':'Abdel-Fattah','خليل':'Khalil','عيد':'Eid','حسام':'Hossam','عوض':'Awad','عمرو':'Amr','شعبان':'Shaaban','صالح':'Saleh','خليفه':'Khalifa','عبدالهادى':'Abdel-Hadi','عثمان':'Osman','حامد':'Hamed','سالم':'Salem','فتحى':'Fathy','عبداللطيف':'Abdel-Latif','عبدالكريم':'Abdel-Karim','ممدوح':'Mamdouh','الدين':'El-Din','عماد':'Emad','عبدالسلام':'Abdel-Salam','كريم':'Karim','اسلام':'Islam','هانى':'Hany','عبدالجواد':'Abdel-Gawad','السعيد':'El-Saeed','فرج':'Farag','عادل':'Adel','وائل':'Wael','حسنين':'Hassanien','ايمن':'Ayman','موسى':'Moussa','مجدى':'Magdy','حسان':'Hassan','رضا':'Reda','صبرى':'Sabry','حمدى':'Hamdy','رجب':'Ragab','توفيق':'Tawfik','علاء':'Alaa','كمال':'Kamal','كامل':'Kamel','متولى':'Metwally','عبدالوهاب':'Abdel-Wahab','عطيه':'Attia','صابر':'Saber','طارق':'Tarek','عفيفى':'Afify','امين':'Amin','طه':'Taha','جمعه':'Gomaa','مهدى':'Mahdy','عبدالمنعم':'Abdel-Moneim','عبد':'Abd','الله':'Allah','لله':'Allah','زكريا':'Zakaria','عبدالحليم':'Abdel-Halim','حسانين':'Hassanein','شوقى':'Shawky','عامر':'Amer','عبدالحافظ':'Abdel-Hafez','عبدالرازق':'Abdel-Razek','مرسى':'Morsi','عبدالغنى':'Abdel-Ghany','فاروق':'Farouk','سمير':'Samir','عبدالقادر':'Abdel-Kader','عبده':'Abdo','شحاته':'Shehata','نصر':'Nasr','بدوى':'Bedawy','حاتم':'Hatem','فوزى':'Fawzy','طلعت':'Talaat','عبدالحكيم':'Abdel-Hakim','شهاب':'Shihab','منتصر':'Montaser','عبدالنبى':'Abdel-Nabi','عبدالنبي':'Abdel-Nabi','سامى':'Samy','دياب':'Diab','رفعت':'Refaat','عاطف':'Atef','جابر':'Gaber','سليم':'Selim','مؤمن':'Momen','عبدالغفار':'Abdel-Ghaffar','عبدالتواب':'Abdel-Tawab','محسن':'Mohsen','بيومى':'Beomy','عبداللاه':'Abdellah','عبدالواحد':'Abdel-Wahed','سلامه':'Salama','قاسم':'Kassem','خلف':'Khalaf','جاد':'Gad','زيدان':'Zeidan','زكى':'Zaki','فريد':'Farid','الهادى':'El-Hady','نبيل':'Nabil','عبدالخالق':'Abdel-Khaleq','تامر':'Tamer','علام':'Allam','سالمان':'Salman','امام':'Imam','عبدالعظيم':'Abdel-Azim','عبدالسميع':'Abdel-Samee','شرف':'Sharaf','بخيت':'Bekhit','هشام':'Hesham','محمدى':'Mohamdy','بهاء':'Bahaa','مينا':'Mina','كيرلس':'Kirollos','شريف':'Sherif','نشأت':'Nashaat','سعداوى':'Saadawy','الشرقاوى':'El-Sharkawy','عبدالرؤف':'Abdel-Raouf','عبدالروف':'Abdel-Raouf','الجندى':'El-Gendy','الشحات':'El-Shahat','حجاج':'Hagag','سيف':'Seif','نور':'Nour','اسامه':'Osama','اسامة':'Osama','ياسر':'Yasser','شادى':'Shady','رامى':'Ramy','احمدى':'Ahmady','عبدالستار':'Abdel-Sattar','الطيب':'El-Tayeb','عبدالمجيد':'Abdel-Magid','سرور':'Sorour','عرفه':'Arafa','اللى':'Elly','فتحية':'Fathia','فاتن':'Faten','هاله':'Hala','منال':'Manal','ايمان':'Eman','نهى':'Noha','رانيا':'Rania','دعاء':'Doaa','شيماء':'Shaimaa','اسماء':'Asmaa','هدى':'Hoda','سحر':'Sahar','نيفين':'Nevine','مارى':'Mari','دسوقى':'Desouky','عبدالقوى':'Abdel-Kawy','ابو':'Abu','الخير':'El-Kheir','عجيب':'Agib','وهيب':'Wahib','جيهانبخش':'Jihanbakhsh','رأفت':'Raafat','غازى':'Ghazy','بدر':'Badr','الراعى':'El-Raey','ابوالفتوح':'Abu El-Fetouh','صبيح':'Sabih','حجازى':'Hegazy','سامح':'Sameh','يحيى':'Yehia','رفقى':'Refky','الرؤف':'El-Raouf','مسلم':'Moslem','فكرى':'Fekry','موريس':'Moris','حجازي':'Hegazy'};
   EMAK.personName = function (name, nameEn) {
     try {
       if (((EMAK.state && EMAK.state.lang) || 'ar') !== 'en') return name || nameEn || '';
@@ -2124,6 +2124,9 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       'au.act.login':'تسجيل دخول','au.act.logout':'تسجيل خروج','au.act.view':'عرض تذكرة',
       'au.act.create':'إنشاء تذكرة','au.act.update':'تحديث تذكرة',
       'au.act.vendorStart':'المورد بدأ التنفيذ','au.act.vendorDone':'المورد أنهى الطلب',
+      'au.act.mailSent':'إرسال بريد','au.act.mailPrime':'بريد إلى شركة برايم','au.act.mailRefused':'منع إرسال بريد',
+      'au.act.statusChange':'تغيير حالة تذكرة',
+      'act.reqNew':'طلب {type}','act.machine':' — ماكينة {code}','act.reqStatus':'الطلب {id} بقى {status}',
       /* v11.26 — سجل التدقيق and التقارير, and the profile's mobile label */
       'au.filter':'نوع الأحداث','au.work':'أحداث العمل (بدون الدخول)','au.vendor':'إجراءات المورد فقط',
       'au.login':'الدخول والخروج فقط','au.all':'كل الأحداث','au.time':'التاريخ والوقت','au.action':'الحدث',
@@ -2626,7 +2629,12 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       'a11y.disable':'Disable','a11y.enable':'Enable','a11y.notifications':'Notifications','a11y.menu':'Menu',
       'a11y.sortBy':'Sort by','a11y.currentPage':'Current page',
       'time.now':'just now','time.minutes':'{n} min ago','time.hours':'{n} h ago',
-      'chart.total':'Total','chart.requests':'requests'
+      'chart.total':'Total','chart.requests':'requests',
+      /* ---- v12.34 batch 3: audit actions and activity lines ---- */
+      'au.act.mailSent':'Email sent','au.act.mailPrime':'Email to Prime','au.act.mailRefused':'Email blocked',
+      'au.act.statusChange':'Ticket status changed',
+      'act.reqNew':'{type} request','act.machine':' — machine {code}',
+      'act.reqStatus':'Request {id} is now {status}'
     }
   };
 
@@ -5349,7 +5357,10 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
      follows the screen's language. Unknown actions fall back to the stored word. */
   var AUDIT_KEY = { 'LOGIN': 'au.act.login', 'LOGOUT': 'au.act.logout', 'TICKET_VIEW': 'au.act.view',
     'TICKET_CREATE': 'au.act.create', 'TICKET_UPDATE': 'au.act.update',
-    'vendor-start': 'au.act.vendorStart', 'vendor-done': 'au.act.vendorDone' };
+    'vendor-start': 'au.act.vendorStart', 'vendor-done': 'au.act.vendorDone',
+    /* v12.34 — these four were reaching the chrome as Arabic in English mode */
+    'mail.sent': 'au.act.mailSent', 'mail.prime': 'au.act.mailPrime',
+    'mail.refused': 'au.act.mailRefused', 'ticket.status': 'au.act.statusChange' };
   function auditLabel (a) {
     var k = AUDIT_KEY[String(a || '')];
     if (k) { try { var lab = t(k); if (lab && lab !== k) return lab; } catch (err) {} }
@@ -5368,11 +5379,11 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
     (requests || []).forEach(function (r) {
       if (r.createdAt) {
         out.push({ time: r.createdAt, user: r.requester || '',
-          action: 'طلب ' + (t('req.type.' + r.type) || r.type) + (r.code ? ' — ماكينة ' + r.code : '') });
+          action: t('act.reqNew', { type: t('req.type.' + r.type) || r.type }) + (r.code ? t('act.machine', { code: r.code }) : '') });
       }
       if (r.modifiedAt && String(r.status) !== 'pending') {
         out.push({ time: r.modifiedAt, user: r.requester || '',
-          action: 'الطلب ' + r.id + ' بقى ' + (REQ_ST_AR[String(r.status)] || r.status) });
+          action: t('act.reqStatus', { id: r.id, status: t('bd.st.' + ({pending:'new',approved:'appr',working:'work',done:'done',rejected:'rej'}[String(r.status)] || 'new')) || (REQ_ST_AR[String(r.status)] || r.status) }) });
       }
     });
     out.sort(function (a, b) { return new Date(b.time) - new Date(a.time); });
@@ -5384,7 +5395,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
       return '<div style="text-align:center;opacity:.6;padding:20px">' + escapeHtml(t('common.noData')) + '</div>';
     }
     return entries.map(function (entry) {
-      const who = entry.user || '?';
+      const who = (window.EMAK && EMAK.personName) ? (EMAK.personName(entry.user) || entry.user || '?') : (entry.user || '?');
       return '<div class="activity-item">' +
           '<div class="avatar" aria-hidden="true">' + escapeHtml(who.charAt(0)) + '</div>' +
           '<div><strong>' + escapeHtml(who) + '</strong> — ' + escapeHtml(entry.action) + '</div>' +
@@ -16219,7 +16230,7 @@ table.data tbody td.nowrap,.table tbody td.nowrap{white-space:nowrap;text-overfl
 .dc-card .btn-icon{width:38px;height:38px;font-size:16px}
 @media(max-width:640px){.dc-title{font-size:16px}.dc-card .ap-card-meta{font-size:14px}}
 
-/* v12.33 — dark mode on the shell. The rail painted its gradient from a token that
+/* v12.34 — dark mode on the shell. The rail painted its gradient from a token that
    dark mode redefines as a light text colour, so it went pale; the top bar was
    forced white with light text on top of it. Both keep navy now, and the card
    surfaces keep their contrast. */
@@ -16238,7 +16249,7 @@ body.dark-mode .table-wrap,body.dark-mode .table-container{background:#152444!im
 body.dark-mode .card,body.dark-mode .card-body{background:#152444!important;border-color:#23365C!important}
 body.dark-mode .btn-secondary,body.dark-mode .btn-outline{background:#1D2F52!important;color:#DCE6FB!important;border-color:#2C4270!important}
 
-/* v12.33 — one scrollbar, thin and themed, in both directions. The nav rail scrolls
+/* v12.34 — one scrollbar, thin and themed, in both directions. The nav rail scrolls
    without painting a bar of its own, so no bar ever sits between the rail and the
    page in either language. */
 *{scrollbar-width:thin;scrollbar-color:#8FA6C6 transparent}
