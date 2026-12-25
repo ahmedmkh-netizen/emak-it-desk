@@ -10,7 +10,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v12.31';
+  var BUILD = 'v12.32';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   function check () {
@@ -16218,6 +16218,38 @@ table.data tbody td.nowrap,.table tbody td.nowrap{white-space:nowrap;text-overfl
 .rp-table td:first-child,.rp-table th:first-child{min-width:150px}
 .dc-card .btn-icon{width:38px;height:38px;font-size:16px}
 @media(max-width:640px){.dc-title{font-size:16px}.dc-card .ap-card-meta{font-size:14px}}
+
+/* v12.32 — dark mode on the shell. The rail painted its gradient from a token that
+   dark mode redefines as a light text colour, so it went pale; the top bar was
+   forced white with light text on top of it. Both keep navy now, and the card
+   surfaces keep their contrast. */
+body.dark-mode .sidebar{background:linear-gradient(180deg,#0A1526 0%,#12233D 45%,#0A1526 100%)!important}
+body.dark-mode .sidebar .nav-item{color:#C9D6EE!important}
+body.dark-mode .sidebar .nav-item:hover{background:#1B3049!important;color:#FFFFFF!important}
+body.dark-mode .sidebar .nav-section{color:#8FA6C6!important}
+body.dark-mode .topbar,body.dark-mode .app-header,body.dark-mode #topbar{background:#0F1B33!important;border-bottom:1px solid #23365C!important;color:#EEF4FF!important}
+body.dark-mode .topbar .breadcrumb,body.dark-mode .topbar .breadcrumb span,body.dark-mode .topbar .breadcrumb strong{color:#C9D6EE!important}
+body.dark-mode .topbar .icon-btn{color:#DCE6FB!important}
+body.dark-mode .dc-card,body.dark-mode .ap-card{background:#152444!important;border-color:#23365C!important}
+body.dark-mode .dc-card .ap-mk,body.dark-mode .ap-card .ap-mk{color:#9FB2D2!important}
+body.dark-mode .dt-cards .dc-title{color:#F2F6FF!important}
+body.dark-mode .ap-card-reason{background:#0F1B33!important;color:#E6EEFB!important}
+body.dark-mode .table-wrap,body.dark-mode .table-container{background:#152444!important;border-color:#23365C!important}
+body.dark-mode .card,body.dark-mode .card-body{background:#152444!important;border-color:#23365C!important}
+body.dark-mode .btn-secondary,body.dark-mode .btn-outline{background:#1D2F52!important;color:#DCE6FB!important;border-color:#2C4270!important}
+
+/* v12.32 — one scrollbar, thin and themed, in both directions. The nav rail scrolls
+   without painting a bar of its own, so no bar ever sits between the rail and the
+   page in either language. */
+*{scrollbar-width:thin;scrollbar-color:#8FA6C6 transparent}
+body.dark-mode *{scrollbar-color:#3C5680 transparent}
+::-webkit-scrollbar{width:10px;height:10px}
+::-webkit-scrollbar-thumb{background:#8FA6C6;border-radius:8px}
+::-webkit-scrollbar-thumb:hover{background:#6E88AE}
+::-webkit-scrollbar-track{background:transparent}
+body.dark-mode ::-webkit-scrollbar-thumb{background:#3C5680}
+.sidebar{scrollbar-width:none}
+.sidebar::-webkit-scrollbar{width:0;height:0}
 </style>
 
 <script>
