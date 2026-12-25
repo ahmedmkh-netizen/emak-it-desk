@@ -10,7 +10,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v12.19';
+  var BUILD = 'v12.20';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   function check () {
@@ -7995,7 +7995,7 @@ window.EMAK_PRIME_LOGO_WHITE = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAS
        department. It appears only when the register has one. */
     const hasDept = visible.some(l => !!(l.dept && String(l.dept).trim()));
     const columns = [
-      { key:'id', label:'ID', className:'mono ltr', text: l => l.id },
+      { key:'id', label:'الكود', className:'mono ltr', text: l => l.id },
       { key:'name', label:t('locations.name'), text: l => l.name },
       { key:'type', label:t('locations.type'), text: l => t('locations.' + l.type),
         render: l => escapeHtml(t('locations.' + l.type)) },
@@ -13111,26 +13111,34 @@ table tbody tr:last-child td{border-bottom:none!important}
       var st = String(r.serverStatus || '').toLowerCase();
       return VENDOR_ST_AR[st] || r.status;
     }
+    /* v12.20 - the register reads as cards: the full date always has room, and no
+       column is squeezed into an ellipsis. Same fields as the old row. */
     var body = rows.map(function (r) {
       var rowAttr = isVendor
-        ? ' data-action="openVendorRequest" data-id="' + esc(r.id) + '" style="cursor:pointer"'
+        ? ' data-action="openVendorRequest" data-id="' + esc(r.id) + '" tabindex="0"'
         : '';
       var tone = window.emakTone(r.serverStatus || r.status) || '';
-      return '<tr class="' + tone + '"' + rowAttr + '>' +
-        '<td class="mono ltr">' + esc(r.id) + '</td>' +
-        (isVendor ? '' : '<td>' + esc(r.employeeName || '') + '</td>') +
-        '<td>' + esc(window.emakServiceTypeAr(r.serviceType)) + '</td>' +
-        '<td class="mono ltr">' + esc(r.assetId || '') + '</td>' +
-        '<td>' + esc(r.locationName || '') + '</td>' +
-        '<td data-col="status">' +
-          (isVendor && String(r.serverStatus || '').toLowerCase() === 'approved'
+      var state = (isVendor && String(r.serverStatus || '').toLowerCase() === 'approved'
             ? '<div style="margin-bottom:6px">' + window.emakActionPill('⏳ بانتظار إجراء') + '</div>'
             : '') +
-          (isVendor ? vendorChip(r.serverStatus, r.status) : esc(rowStatus(r) || '')) + '</td>' +
-        '<td>' + esc(fmtDate(r.createdAt)) + '</td>' +
-        (isVendor ? '<td data-col="updated">' + esc(lastTouched(r) ? fmtDate(lastTouched(r)) : '—') + '</td>'
-                  : '<td><button class="btn btn-sm btn-secondary" data-action="openTicketFiles" data-id="' + esc(r.id) + '" title="' + esc(tx('mac.files')) + '" aria-label="' + esc(tx('mac.files')) + '">📎</button></td>') +
-        '</tr>';
+          (isVendor ? vendorChip(r.serverStatus, r.status) : '<span class="badge">' + esc(rowStatus(r) || '') + '</span>');
+      return '<article class="ap-card dc-card ' + tone + '"' + rowAttr + '>' +
+        '<div class="ap-card-h">' +
+          '<div class="ap-card-id dc-title mono ltr">' + esc(r.id) + '</div>' +
+          '<span class="dc-badge">' + state + '</span>' +
+          '<div class="ap-card-date"><span class="ap-mk">' + esc(tx('mac.date')) + '</span>' + esc(fmtDate(r.createdAt)) + '</div>' +
+        '</div>' +
+        '<div class="ap-card-meta">' +
+          (isVendor ? '' : '<div class="ap-m"><span class="ap-mk">' + esc(tx('mac.employee')) + '</span>' + esc(r.employeeName || '') + '</div>') +
+          '<div class="ap-m"><span class="ap-mk">' + esc(tx('mac.kind')) + '</span>' + esc(window.emakServiceTypeAr(r.serviceType)) + '</div>' +
+          '<div class="ap-m"><span class="ap-mk">' + esc(tx('mac.printer')) + '</span><span class="mono ltr">' + esc(r.assetId || '') + '</span></div>' +
+          '<div class="ap-m"><span class="ap-mk">' + esc(tx('mac.loc')) + '</span>' + esc(r.locationName || '') + '</div>' +
+          (isVendor ? '<div class="ap-m"><span class="ap-mk">' + esc(tx('mac.updated')) + '</span>' + esc(lastTouched(r) ? fmtDate(lastTouched(r)) : '—') + '</div>' : '') +
+        '</div>' +
+        (isVendor ? '' : '<div class="ap-card-actions"><div class="ap-actions">' +
+          '<button class="btn btn-sm btn-secondary" data-action="openTicketFiles" data-id="' + esc(r.id) + '" title="' + esc(tx('mac.files')) + '" aria-label="' + esc(tx('mac.files')) + '">📎 ' + esc(tx('mac.files')) + '</button>' +
+        '</div></div>') +
+      '</article>';
     }).join('');
     root.innerHTML =
       '<div class="card">' +
@@ -13143,7 +13151,7 @@ table tbody tr:last-child td{border-bottom:none!important}
         '</div>' +
         '<div class="card-body">' +
           (rows.length
-            ? '<div style="overflow:auto"><table class="table"><thead><tr><th>#</th>' + (isVendor ? '' : '<th>' + esc(tx('mac.employee')) + '</th>') + '<th>' + esc(tx('mac.kind')) + '</th><th>' + esc(tx('mac.printer')) + '</th><th>' + esc(tx('mac.loc')) + '</th><th>' + esc(tx('mac.state')) + '</th><th>' + esc(tx('mac.date')) + '</th>' + (isVendor ? '<th>' + esc(tx('mac.updated')) + '</th>' : '<th>' + esc(tx('mac.files')) + '</th>') + '</tr></thead><tbody>' + body + '</tbody></table></div>'
+            ? '<div class="dt-cards" data-cards="supplies">' + body + '</div>'
             : '<div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap">' + illustration() +
               '<div><strong>' + esc(tx('mac.empty')) + '</strong><br><span style="opacity:.75">' + esc(tx('mac.emptySub')) + '</span></div></div>') +
         '</div>' +
