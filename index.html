@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v12.38';
+  var BUILD = 'v12.39';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -235,6 +235,14 @@ body.dark-mode .pd-bcard.pri-low{background:#16251F;border-color:#26473A}
 body.dark-mode .pd-bcard-h{color:#AFC0D8}
 body.dark-mode .chip{background:#16223A!important;color:#D6E2F5!important;border-color:#283955!important}
 body.dark-mode .chip.active{background:#2158e4!important;color:#fff!important;border-color:transparent!important}
+/* v12.39 - two accessibility pieces taken from the GPT review, on our palette:
+   a visible keyboard focus ring everywhere except form fields (they already show
+   their own ring), and no motion for anyone who asked for reduced motion. */
+:focus-visible{outline:3px solid rgba(33,88,228,.55);outline-offset:2px}
+input:focus-visible,select:focus-visible,textarea:focus-visible{outline:none}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
+}
 .pd-bcol.pd-over{background:var(--pd-tint-2);border-color:var(--pd-accent)}
 .pd-bcol header{display:flex;align-items:center;justify-content:space-between;font-weight:700;font-size:14px;margin-bottom:8px}
 .pd-bcol header span{background:#EEF1F6;color:var(--pd-muted);border-radius:999px;padding:1px 8px;font-size:12px}
