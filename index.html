@@ -10,7 +10,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v12.10';
+  var BUILD = 'v12.11';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   function check () {
@@ -13824,6 +13824,7 @@ table tbody tr:last-child td{border-bottom:none!important}
         '</div></div>';
   }
 
+  EMAK.mountTabs = mountTabs;
   EMAK.views.machines = { render: function (root, params) {
     mountTabs(root, [
       { label: 'nav.tabRequests', view: 'supplies' },
@@ -14779,6 +14780,39 @@ table tbody tr:last-child td{border-bottom:none!important}
   EMAK.views.myTasks = myTasks;
   EMAK.views.board = board;
   EMAK.views.teamSla = teamSla;
+
+  /* v12.11 — «التقارير» and «الفريق والمهل» were two destinations for one job: the
+     period report and the per-technician table. They are one page with two tabs now.
+     Each tab keeps its own gate: a technician or an HQ account still reaches the
+     team table (they never had the reports tab), and nobody gains a tab that was
+     closed to them before. Both routes and both route perms are unchanged. */
+  (function () {
+    var origReports = EMAK.views.reports && EMAK.views.reports.render;
+    var origTeam = EMAK.views.teamSla && EMAK.views.teamSla.render;
+    function gate () {
+      var P = EMAK.Permissions, out = { reports: false, team: false };
+      try { out.reports = !!(P.canUseAdmin() || P.roleKind() === 'consult'); } catch (e) {}
+      try { out.team = !!(P.canViewAllIt() || P.isHQ()); } catch (e) {}
+      return out;
+    }
+    function merged (root, want, params) {
+      var g = gate();
+      var tabs = [];
+      if (g.reports && origReports) tabs.push({ label: 'rp.title', icon: 'ic-chart', render: function (b) { return origReports(b, params); } });
+      if (g.team && origTeam) tabs.push({ label: 'nav.teamSla', icon: 'ic-task', render: function (b) { return origTeam(b, params); } });
+      if (!tabs.length) {
+        var deny = (EMAK.i18n && EMAK.i18n.t) ? EMAK.i18n.t('msg.deniedBody') : '';
+        root.innerHTML = '<div class="card"><div class="card-body">' + deny + '</div></div>';
+        return;
+      }
+      var start = 0;
+      if (want === 'team' && g.team) start = tabs.length - 1;
+      if (EMAK.mountTabs) return EMAK.mountTabs(root, tabs, start);
+      return tabs[start].render(root);
+    }
+    EMAK.views.reports = { render: function (root, params) { return merged(root, 'reports', params); } };
+    EMAK.views.teamSla = { render: function (root, params) { return merged(root, 'team', params); } };
+  })();
 })(window.EMAK = window.EMAK || {});
 </script>
 <script>
