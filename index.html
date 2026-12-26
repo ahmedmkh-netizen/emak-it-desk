@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v12.47';
+  var BUILD = 'v12.48';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -843,8 +843,12 @@ html[dir="rtl"] .drawer.show{animation-name:drawerInRtl}
 /* ===== v11.74 — the employee-side screens: the same frames as the rest ===== */
 /* the breadcrumb was wrapping to two lines on the long route names and pushing
    the whole topbar down; it now stays on one line */
-.breadcrumb{display:flex!important;align-items:center;gap:6px;flex-wrap:nowrap!important;min-width:0}
-.breadcrumb span,.breadcrumb a,.breadcrumb strong{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+/* v12.48 — the ellipsis was cutting page titles in half («Support Ti…»). The bar
+   grows to a second line instead of hiding the name of the page you are on. */
+.breadcrumb{display:flex!important;align-items:center;gap:6px;flex-wrap:wrap!important;min-width:0;row-gap:2px}
+.breadcrumb span,.breadcrumb a,.breadcrumb strong{white-space:nowrap;overflow:visible;text-overflow:clip;min-width:0}
+.topbar{height:auto!important;min-height:var(--pd-topbar-h);padding-top:6px;padding-bottom:6px}
+@media(max-width:640px){.breadcrumb strong{white-space:normal}}
 /* the two request forms: one calm panel, fields in a two-up grid on a desktop */
 .card-body>form .form-group,.card-body form .form-group{margin-bottom:0}
 @media (min-width:900px){
@@ -5986,10 +5990,10 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
           '<b>' + value + '</b><span>' + sub + '</span></div>';
       }
       return '<div class="tk-kpis">' +
-        tile('🗂', 'مفتوحة', open, 'لم تُغلق بعد') +
-        tile('✍️', 'بانتظار الإسناد', waitAssign, 'تحتاج إسنادًا أولًا') +
-        tile('⚙️', 'قيد التنفيذ', working, 'لدى الفريق') +
-        tile('✅', 'مكتملة', done, 'من إجمالي ' + all.length) +
+        tile('🗂', ((EMAK.state && EMAK.state.lang) === 'en') ? 'Open' : 'مفتوحة', open, ((EMAK.state && EMAK.state.lang) === 'en') ? 'Not closed yet' : 'لم تُغلق بعد') +
+        tile('✍️', ((EMAK.state && EMAK.state.lang) === 'en') ? 'Awaiting assignment' : 'بانتظار الإسناد', waitAssign, ((EMAK.state && EMAK.state.lang) === 'en') ? 'Needs an assignee first' : 'تحتاج إسنادًا أولًا') +
+        tile('⚙️', ((EMAK.state && EMAK.state.lang) === 'en') ? 'In progress' : 'قيد التنفيذ', working, ((EMAK.state && EMAK.state.lang) === 'en') ? 'With the team' : 'لدى الفريق') +
+        tile('✅', ((EMAK.state && EMAK.state.lang) === 'en') ? 'Completed' : 'مكتملة', done, (((EMAK.state && EMAK.state.lang) === 'en') ? 'of ' : 'من إجمالي ') + all.length + (((EMAK.state && EMAK.state.lang) === 'en') ? ' total' : '')) +
       '</div>';
     }
     function tkRender (host, rows, all, page) {
@@ -15350,8 +15354,8 @@ table tbody tr:last-child td{border-bottom:none!important}
   }
 
   function printerState (read, threshold) {
-    if (!read) return { key: 'none', label: 'بلا قراءة', cls: 'medium', margin: null };
-    if (!threshold) return { key: 'unset', label: 'غير محدد', cls: 'low', margin: null };
+    if (!read) return { key: 'none', label: ((EMAK.state && EMAK.state.lang) === 'en') ? 'No reading' : 'بلا قراءة', cls: 'medium', margin: null };
+    if (!threshold) return { key: 'unset', label: ((EMAK.state && EMAK.state.lang) === 'en') ? 'Not set' : 'غير محدد', cls: 'low', margin: null };
     var margin = threshold - read.value;
     if (margin < 0) return { key: 'over', label: tr('al.over'), cls: 'urgent', margin: margin };
     if (margin <= Math.round(threshold * 0.1)) return { key: 'near', label: tr('al.near'), cls: 'medium', margin: margin };
@@ -15387,7 +15391,7 @@ table tbody tr:last-child td{border-bottom:none!important}
         usageNote: usageNote,
         closing: closing,
         periodKey: inPeriod.length === 0 ? 'missing' : (inPeriod.length === 1 ? 'single' : 'ok'),
-        periodLabel: inPeriod.length === 0 ? 'مطلوب قراءة' : (inPeriod.length === 1 ? 'قراءة مفردة' : 'مسجّلة'),
+        periodLabel: inPeriod.length === 0 ? (((EMAK.state && EMAK.state.lang) === 'en') ? 'Reading needed' : 'مطلوب قراءة') : (inPeriod.length === 1 ? (((EMAK.state && EMAK.state.lang) === 'en') ? 'Single reading' : 'قراءة مفردة') : (((EMAK.state && EMAK.state.lang) === 'en') ? 'Recorded' : 'مسجّلة')),
         periodCls: inPeriod.length === 0 ? 'urgent' : (inPeriod.length === 1 ? 'medium' : 'low'),
         state: printerState(latest, threshold)
       };
