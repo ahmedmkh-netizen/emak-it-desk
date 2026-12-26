@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v12.53';
+  var BUILD = 'v12.54';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -1351,7 +1351,10 @@ class En{constructor(e,t,r,n,o,i,a,s){this.canonicalAuthority=e,this._canonicalA
 .sidebar-brand img{width:36px;height:36px}
 .sidebar-brand strong{color:#EAF0F6}
 .sidebar-brand small{color:#9FB0C2;opacity:1}
-@media (max-width:991px){#mainContent{padding-bottom:120px}.fab{width:42px;height:42px}.fab-container{bottom:88px}}
+@media (max-width:991px){#mainContent{padding-bottom:215px}.fab{width:42px;height:42px}.fab-container{bottom:88px}}
+/* v12.54 — the two floating buttons sat on the last control of a screen; on the
+   copier form they covered «إرسال الطلب». The content now ends clear of them. */
+@media (min-width:992px){#mainContent{padding-bottom:130px}}
 
 </style>
 <style>
@@ -12012,9 +12015,13 @@ table tbody tr:last-child td{border-bottom:none!important}
               '</select></div>' +
             '<div class="form-group"><label class="required" for="tkDesc">' + esc(L('وصف المشكلة', 'Problem description')) + '</label>' +
               '<textarea class="form-control" id="tkDesc" rows="4" placeholder="' + esc(L('اكتب وصف واضح للمشكلة', 'Describe the problem')) + '"></textarea>' +
-              '<label style="display:flex;align-items:center;gap:8px;margin-top:8px;font-size:.85rem;cursor:pointer">' +
-                '<input type="checkbox" id="tkIsTest"> ' + esc(L('طلب تجريبي (اختبار) — سيُعلَّم في كل إشعار بريدي', 'Test request — marked in every email notice')) +
-              '</label></div>' +
+              /* v12.54 — the test flag is an internal tool; only admin ticks it */
+              (EMAK.Permissions.roleKind() === 'admin'
+                ? '<label style="display:flex;align-items:center;gap:8px;margin-top:8px;font-size:.85rem;cursor:pointer">' +
+                    '<input type="checkbox" id="tkIsTest"> ' + esc(L('طلب تجريبي (اختبار) — سيُعلَّم في كل إشعار بريدي', 'Test request — marked in every email notice')) +
+                  '</label>'
+                : '') +
+              '</div>' +
             '<div class="form-group"><label for="tkLoc">' + esc(L('الموقع', 'Location')) + '</label>' +
               '<select class="form-control" id="tkLoc"><option value="">— ' + esc(L('بدون', 'None')) + ' —</option>' +
                 locations.map(function (l) { return '<option value="' + esc(l.name || l.id) + '">' + esc(l.name || l.id) + '</option>'; }).join('') +
@@ -13642,9 +13649,13 @@ table tbody tr:last-child td{border-bottom:none!important}
               '<div id="spLocAuto" style="font-size:.78rem;color:#2E7D32;margin-top:4px;display:none">تم تحديد الموقع تلقائيًا من بياناتك — تقدر تغيّره.</div></div>' +
             '<div class="form-group"><label for="spNotes">ملاحظات</label>' +
               '<textarea class="form-control" id="spNotes" rows="3" placeholder="أي تفاصيل تساعد الفني"></textarea>' +
-              '<label style="display:flex;align-items:center;gap:8px;margin-top:8px;font-size:.85rem;cursor:pointer">' +
-                '<input type="checkbox" id="spIsTest"> طلب تجريبي (اختبار) — سيُعلَّم في كل إشعار بريدي' +
-              '</label></div>' +
+              /* v12.54 — the test flag is an internal tool; only admin ticks it */
+              (EMAK.Permissions.roleKind() === 'admin'
+                ? '<label style="display:flex;align-items:center;gap:8px;margin-top:8px;font-size:.85rem;cursor:pointer">' +
+                    '<input type="checkbox" id="spIsTest"> طلب تجريبي (اختبار) — سيُعلَّم في كل إشعار بريدي' +
+                  '</label>'
+                : '') +
+              '</div>' +
             '<div class="field-error" id="spErr" role="alert"></div>' +
             '<button type="submit" class="btn btn-primary btn-block" id="spSubmit">📤 إرسال الطلب</button>' +
           '</form>' +
