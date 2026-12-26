@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v12.51';
+  var BUILD = 'v12.52';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -13471,7 +13471,12 @@ table tbody tr:last-child td{border-bottom:none!important}
     var seeAll = !forceOwn && ((EMAK.Permissions.canViewAllIt && EMAK.Permissions.canViewAllIt()) ||
                  (EMAK.Permissions.isHQ && EMAK.Permissions.isHQ()));
     var rows = all.filter(function (t) {
-      if (t.serviceType !== 'toner' && t.serviceType !== 'printer') return false;
+      /* v12.52 — a maintenance request raised against a copier (its code starts
+         with PR-) is a copier request. It used to be dropped here, so it never
+         reached the register and «طلباتي» showed «لا توجد طلبات طباعة». */
+      var machineType = (t.serviceType === 'toner' || t.serviceType === 'printer');
+      var onCopier = /^PR-/i.test(String(t.assetId || '')) || /^PR-/i.test(String(t.code || ''));
+      if (!machineType && !onCopier) return false;
       /* a service vendor sees the approved/working/done printer queue and nothing else */
       if (isVendor) return EMAK.Permissions.canSeeRequest(t);
       if (seeAll) return true;
