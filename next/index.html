@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v12.60';
+  var BUILD = 'v12.61';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -3720,7 +3720,8 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
     async updateTicket (id, patch) {
       const fields = Object.assign({}, patch);
       if (patch) {
-        if (patch.status !== undefined) { fields.Status = patch.status; delete fields.status; }
+        /* the ticket list stores the state in RequestStatus, not Status */
+        if (patch.status !== undefined) { fields.RequestStatus = patch.status; delete fields.status; }
         if (patch.technician !== undefined) { fields.AssignedTo = patch.technician; delete fields.technician; }
         if (patch.technicianName !== undefined) { fields.AssignedName = patch.technicianName; delete fields.technicianName; }
         if (patch.completedAt !== undefined) { fields.CompletedAt = patch.completedAt; delete fields.completedAt; }
