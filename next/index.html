@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v12.71';
+  var BUILD = 'v12.72';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -11476,6 +11476,15 @@ table tbody tr:last-child td{border-bottom:none!important}
     var padded = id.length >= 4 ? id : ('0000' + id).slice(-4);
     return series + padded;
   };
+  /* v12.72 — المهام الإدارية لها سلسلتها: TSK-#### — نفس المعرّف المخزَّن، فلا
+     إعادة ترقيم ولا معرّف جديد، والرقم ثابت وفريد داخل السلسلة. */
+  window.emakTaskCode = function (r) {
+    var id = (r && typeof r === 'object') ? String(r.id != null ? r.id : (r.__id || r.ID || '')) : String(r == null ? '' : r);
+    id = id.trim();
+    if (!id) return '';
+    if (!/^\d+$/.test(id)) return id;
+    return 'TSK-' + (id.length >= 4 ? id : ('0000' + id).slice(-4));
+  };
   /* one place decides the chip colour for any state string, so every table
      and panel wears the same colour the row does */
   window.emakStateClass = function (status) {
@@ -15252,9 +15261,73 @@ table tbody tr:last-child td{border-bottom:none!important}
     }
   };
 
+  /* v12.72 — a task list reader the views in the next block can reach too */
+  window.emakListTasks = function () {
+    return list('tasks').then(function (r) { return (r && r.rows) || []; }).catch(function () { return []; });
+  };
+
+  /* v12.72 — «قائمة المهام» carries two tabs: the ticket board as it was, and the
+     admin tasks in their own four columns. The ticket board is untouched. */
+  function boardTabs () {
+    var t = board.tab || 'tickets';
+    return '<div class="pd-btoolbar" style="margin-bottom:10px">' +
+      '<button class="btn btn-sm' + (t === 'tickets' ? ' btn-primary' : ' btn-secondary') + '" data-btab="tickets">🎫 تذاكر الدعم</button>' +
+      '<button class="btn btn-sm' + (t === 'tasks' ? ' btn-primary' : ' btn-secondary') + '" data-btab="tasks">🗂️ مهام إدارية</button>' +
+      '</div>';
+  }
+  function wireBoardTabs (root) {
+    root.querySelectorAll('[data-btab]').forEach(function (b) {
+      b.addEventListener('click', function () { board.tab = b.getAttribute('data-btab'); board.render(root); });
+    });
+  }
+  async function renderTasksBoard (root) {
+    root.innerHTML = '<div class="card"><div class="card-body" aria-busy="true" style="padding:26px;text-align:center;opacity:.7">' +
+      esc(tr('common.loading')) + '</div></div>';
+    var rows = [];
+    try { rows = await window.emakListTasks(); } catch (e) { rows = []; }
+    var tasks = rows.map(function (r) {
+      return { id: String(r.__id || r.ID || ''), title: r.Title || '', assignee: String(r.AssignedTo || ''),
+        priority: r.Priority || 'عادية', state: r.Status || 'مفتوحة',
+        due: String(r.DueDate || '').slice(0, 10), tags: r.Tags || '' };
+    });
+    var today = new Date(); today.setHours(0, 0, 0, 0);
+    function isDone (t) { return String(t.state) === 'مكتملة'; }
+    function isLate (t) {
+      if (isDone(t) || !t.due) return false;
+      var d = new Date(t.due);
+      return !isNaN(d) && d < today;
+    }
+    var COLS = [
+      { k: 'open', label: 'مفتوحة', cls: 'new',  ico: '📂', test: function (t) { return !isDone(t) && !isLate(t) && ['قيد التنفيذ', 'بانتظار الموافقة'].indexOf(String(t.state)) === -1; } },
+      { k: 'work', label: 'قيد التنفيذ', cls: 'work', ico: '⚙️', test: function (t) { return !isDone(t) && !isLate(t) && ['قيد التنفيذ', 'بانتظار الموافقة'].indexOf(String(t.state)) !== -1; } },
+      { k: 'late', label: 'متأخرة', cls: 'rej',  ico: '⏰', test: isLate },
+      { k: 'done', label: 'مكتملة', cls: 'done', ico: '✅', test: isDone }
+    ];
+    var kpis = COLS.map(function (c) { return kpi(tasks.filter(c.test).length, c.label, c.ico, c.cls); }).join('');
+    var colsHtml = COLS.map(function (c) {
+      var mine = tasks.filter(c.test);
+      var cards = mine.map(function (t) {
+        var pk = EMAK.rules.priorityKey(t.priority);
+        return '<article class="pd-bcard pri-' + pk + ' st-' + c.cls + '">' +
+          '<div class="pd-bcard-h"><span class="mono ltr">' + esc(window.emakTaskCode(t)) + '</span>' +
+            '<span class="pd-pri pd-pri-' + pk + '">' + esc(EMAK.i18n.t('priority.' + pk)) + '</span></div>' +
+          '<div class="pd-bcard-t">' + esc(String(t.title || '—')) + '</div>' +
+          '<div class="pd-bcard-f">' + esc(t.assignee || 'بلا مسؤول') + (t.due ? ' · ' + esc(fmtDay(t.due)) : '') + '</div></article>';
+      }).join('') || '<div class="pd-bempty">' + esc(tr('bd.emptyCol')) + '</div>';
+      return '<section class="pd-bcol st-' + c.cls + '"><header>' + esc(c.label) + '<span>' + mine.length + '</span></header>' + cards + '</section>';
+    }).join('');
+    var body = boardTabs() + '<div class="pd-board">' + colsHtml + '</div>' +
+      '<p style="margin:10px 0 0;color:var(--pd-muted);font-size:13px">' +
+        esc('المهام الإدارية — تُضاف وتُعدَّل من «مهامي» أو من زر «مهمة إدارية جديدة» في الشريط العلوي.') + '</p>';
+    root.innerHTML = shell(tr('bd.screen'), kpis, body);
+    wireBoardTabs(root);
+  }
+
   var board = {
+    tab: 'tickets',
     can: function () { return !!(P.canViewAllIt && P.canViewAllIt()) || !!(P.isHQ && P.isHQ()); },
     render: async function (root) {
+      if (board.tab === 'tasks') return renderTasksBoard(root);
       var rows = await EMAK.API.tickets.list();
       var cols = ['جديد', 'معتمد', 'قيد التنفيذ', 'مكتمل', 'مرفوض'];
       /* the five words above are the stored values, never shown: each column and KPI
@@ -15271,7 +15344,7 @@ table tbody tr:last-child td{border-bottom:none!important}
       }).join('');
       var mode = 'grid';
       try { mode = localStorage.getItem('emakBoardMode') === 'list' ? 'list' : 'grid'; } catch (e) {}
-      var body = '<div class="pd-btoolbar">' +
+      var body = boardTabs() + '<div class="pd-btoolbar">' +
           '<button class="btn btn-sm' + (mode === 'grid' ? ' btn-primary' : ' btn-outline') + '" data-bmode="grid">▦ ' + esc(tr('bd.grid')) + '</button>' +
           '<button class="btn btn-sm' + (mode === 'list' ? ' btn-primary' : ' btn-secondary') + '" data-bmode="list">☰ ' + esc(tr('bd.list')) + '</button>' +
         '</div>' +
@@ -15289,6 +15362,7 @@ table tbody tr:last-child td{border-bottom:none!important}
       }).join('') + '</div>' +
         (writable ? '<p style="margin:10px 0 0;color:var(--pd-muted);font-size:13px">' + esc(tr('bd.dragHint')) + '</p>' : '');
       root.innerHTML = shell(tr('bd.screen'), kpis, body);
+      wireBoardTabs(root);
 
       var boardEl = root.querySelector('.pd-board');
       root.querySelectorAll('[data-bmode]').forEach(function (b) {
@@ -16043,6 +16117,9 @@ table tbody tr:last-child td{border-bottom:none!important}
       }
       var tickets = [];
       try { tickets = await EMAK.API.tickets.list(); } catch (e) { tickets = []; }
+      /* v12.72 — المهام الإدارية كروت منفصلة عن التذاكر، والمتأخر منها بفلاشر */
+      var adminTasks = [];
+      try { adminTasks = (window.emakListTasks ? await window.emakListTasks() : []) || []; } catch (e) { adminTasks = []; }
       var printers = [];
       try { printers = await EMAK.API.printers.list(); } catch (e) { printers = []; }
       var meterMap = {};
@@ -16119,6 +16196,32 @@ table tbody tr:last-child td{border-bottom:none!important}
         '</article>';
       }).join('');
 
+      var taskToday = new Date(); taskToday.setHours(0, 0, 0, 0);
+      function taskIsDone (t) { return String(t.Status || t.status || '') === 'مكتملة'; }
+      function taskIsLate (t) {
+        if (taskIsDone(t)) return false;
+        var d = new Date(String(t.DueDate || t.due || '').slice(0, 10));
+        return !isNaN(d) && d < taskToday;
+      }
+      var taskOpen = adminTasks.filter(function (t) { return !taskIsDone(t); });
+      var taskLate = taskOpen.filter(taskIsLate);
+      var taskHtml = taskOpen.slice().sort(function (a, b) {
+        return (taskIsLate(b) ? 1 : 0) - (taskIsLate(a) ? 1 : 0);
+      }).slice(0, 8).map(function (t) {
+        var isL = taskIsLate(t);
+        var st = String(t.Status || t.status || '') || 'مفتوحة';
+        var cls = isL ? 'st-rej' : (st === 'قيد التنفيذ' || st === 'بانتظار الموافقة' ? 'st-work' : 'st-new');
+        var due = String(t.DueDate || t.due || '').slice(0, 10);
+        return '<article class="dsp-card dsp-task ' + cls + (isL ? ' dsp-late' : '') + '">' +
+          '<div class="dsp-card-h">' +
+            '<span class="dsp-id">' + esc(window.emakTaskCode ? window.emakTaskCode(t) : '') + '</span>' +
+            '<span class="dsp-badge ' + cls + '">' + esc(isL ? 'متأخرة' : st) + '</span>' +
+          '</div>' +
+          '<div class="dsp-card-t">' + esc(String(t.Title || t.title || '')) + '</div>' +
+          '<div class="dsp-card-m">' + esc(String(t.AssignedTo || 'بلا مسؤول')) + (due ? ' · ' + esc(due) : '') + '</div>' +
+        '</article>';
+      }).join('');
+
       var needRows = rows.filter(function (r) { return r.periodKey === 'missing'; }).slice(0, 6).map(function (r) {
         return '<li class="dsp-side-row"><span class="mono ltr">' + esc(String(r.p.code || r.p.id || '')) + '</span>' +
           '<span class="dsp-side-loc">' + esc(String(r.p.location || '')) + '</span></li>';
@@ -16172,6 +16275,10 @@ table tbody tr:last-child td{border-bottom:none!important}
         '.dsp-age{font-variant-numeric:tabular-nums}' +
         '.dsp-age-late{color:var(--st-rej);font-weight:800}' +
         '.dsp-side{background:var(--pd-card);border:1px solid var(--pd-border);border-radius:16px;padding:14px 16px}' +
+        '.dsp-sec{margin-top:4px}' +
+        '.dsp-sec-h{display:flex;align-items:center;gap:10px;margin:0 0 10px;font-size:1.05rem;font-weight:800}' +
+        '.dsp-sec-badge{background:var(--st-rej-bg);color:var(--st-rej);border-radius:999px;padding:2px 10px;font-size:.78rem;font-weight:700}' +
+        '.dsp-task{border-style:dashed}' +
         '.dsp-side h3{margin:0 0 10px;font-size:.95rem;opacity:.8}' +
         '.dsp-side ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}' +
         '.dsp-side-row{display:flex;justify-content:space-between;gap:10px;font-size:.85rem;border-bottom:1px dashed var(--pd-border);padding-bottom:6px}' +
@@ -16197,6 +16304,14 @@ table tbody tr:last-child td{border-bottom:none!important}
             esc(attention + ' تذكرة تحتاج تدخلًا الآن — ' + late.length + ' متأخرة و' + unassigned.length + ' بلا إسناد') + '</div>' : '') +
           '<div class="dsp-grid">' +
             (cardHtml || '<div class="dsp-empty">لا توجد تذاكر مفتوحة الآن.</div>') +
+          '</div>' +
+          '<div class="dsp-sec">' +
+            '<h3 class="dsp-sec-h">🗂️ المهام الإدارية' +
+              (taskLate.length ? '<span class="dsp-sec-badge">' + esc(String(taskLate.length) + ' متأخرة') + '</span>' : '') +
+            '</h3>' +
+            '<div class="dsp-grid">' +
+              (taskHtml || '<div class="dsp-empty">لا توجد مهام إدارية مفتوحة الآن.</div>') +
+            '</div>' +
           '</div>' +
           '<div class="dsp-side"><h3>' + esc('ماكينات تحتاج قراءة عدّاد') + '</h3>' +
             (needRows ? '<ul>' + needRows + '</ul>' : '<div class="dsp-empty">كل الماكينات مقروءة هذا الشهر.</div>') +
