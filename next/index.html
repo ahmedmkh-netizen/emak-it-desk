@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v12.73';
+  var BUILD = 'v12.74';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -16218,7 +16218,7 @@ table tbody tr:last-child td{border-bottom:none!important}
             '<span class="dsp-badge ' + cls + '">' + esc(isL ? 'متأخرة' : st) + '</span>' +
           '</div>' +
           '<div class="dsp-card-t">' + esc(String(t.Title || t.title || '')) + '</div>' +
-          '<div class="dsp-card-m">' + esc(String(t.AssignedTo || 'بلا مسؤول')) + (due ? ' · ' + esc(due) : '') + '</div>' +
+          '<div class="dsp-card-m">' + esc(String(t.AssignedTo || 'بلا مسؤول')) + (due ? ' · ' + esc(window.emakDmy ? window.emakDmy(due) : due) : '') + '</div>' +
         '</article>';
       }).join('');
 
