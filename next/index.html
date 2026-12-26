@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v12.65';
+  var BUILD = 'v12.66';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -11413,6 +11413,21 @@ table tbody tr:last-child td{border-bottom:none!important}
     }
     return M[k] || (v ? String(v) : '');
   };
+  /* v12.66 — سلسلتان للترقيم: طلبات الماكينات والطابعات «PRN-»، وتذاكر الدعم
+     «ITD-». الرقم مشتق من معرّف الصف المخزَّن، فلا يُعاد ترقيم أي طلب قديم ولا
+     يتغيّر معرّف داخلي، والكود ثابت وفريد داخل سلسلته. */
+  window.emakRequestCode = function (r) {
+    if (!r) return '';
+    var id = String(r.id != null ? r.id : (r.__id || '')).trim();
+    if (!id) return '';
+    if (!/^\d+$/.test(id)) return id;
+    var type = String(r.serviceType || r.type || '').toLowerCase();
+    var asset = String(r.assetId || r.code || r.printerCode || '');
+    var copier = (type === 'toner' || type === 'printer') || /^PR-/i.test(asset);
+    var series = copier ? 'PRN-' : 'ITD-';
+    var padded = id.length >= 4 ? id : ('0000' + id).slice(-4);
+    return series + padded;
+  };
   /* one place decides the chip colour for any state string, so every table
      and panel wears the same colour the row does */
   window.emakStateClass = function (status) {
@@ -16043,7 +16058,7 @@ table tbody tr:last-child td{border-bottom:none!important}
         var ms = ageMs(t), isLate = ms > LATE_MS;
         return '<article class="dsp-card ' + stCls(t) + (isLate ? ' dsp-late' : '') + '">' +
           '<div class="dsp-card-h">' +
-            '<span class="dsp-id">#' + esc(String(t.id)) + '</span>' +
+            '<span class="dsp-id">' + esc(window.emakRequestCode ? window.emakRequestCode(t) : ('#' + String(t.id))) + '</span>' +
             '<span class="dsp-badge ' + stCls(t) + '">' + esc(stLabel(t)) + '</span>' +
           '</div>' +
           '<div class="dsp-card-t">' + esc(String(t.description || t.title || '').slice(0, 120)) + '</div>' +
