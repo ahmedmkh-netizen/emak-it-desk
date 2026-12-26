@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v12.58';
+  var BUILD = 'v12.59';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -2228,7 +2228,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
       'home.kpi.assets':'الأجهزة المسجلة','home.kpi.assetsSub':'سجل الأصول',
       'home.alert.title':'⏰ تنبيهات تحتاج متابعة','home.alert.stale':'مفتوحة أكثر من ٤٨ ساعة',
       'home.alert.unowned':'بلا فني منذ أكثر من ساعة','home.alert.more':'و{n} غيرها',
-      'time.agoHours':'منذ {n} ساعة','time.agoDays':'منذ {n} أيام','time.agoDay':'منذ يوم',
+      'time.agoHours':'منذ {n} ساعة','time.agoDays':'منذ {n} أيام','time.agoDay':'منذ يوم','time.ago2':'منذ يومين',
       /* v11.26 — سجل التدقيق and التقارير, and the profile's mobile label */
       'au.filter':'نوع الأحداث','au.work':'أحداث العمل (بدون الدخول)','au.vendor':'إجراءات المورد فقط',
       'au.login':'الدخول والخروج فقط','au.all':'كل الأحداث','au.time':'التاريخ والوقت','au.action':'الحدث',
@@ -2747,7 +2747,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
       'home.kpi.assets':'Registered devices','home.kpi.assetsSub':'Asset register',
       'home.alert.title':'⏰ Alerts that need follow-up',
       'home.alert.stale':'Open more than 48 hours','home.alert.unowned':'Unassigned for more than an hour',
-      'home.alert.more':'and {n} more','time.agoHours':'{n} h ago','time.agoDays':'{n} days ago','time.agoDay':'1 day ago'
+      'home.alert.more':'and {n} more','time.agoHours':'{n} h ago','time.agoDays':'{n} days ago','time.agoDay':'1 day ago','time.ago2':'2 days ago'
     }
   };
 
@@ -12854,7 +12854,7 @@ table tbody tr:last-child td{border-bottom:none!important}
       var h = Math.floor(ms / 3600000);
       if (h < 24) return t('time.agoHours', { n: h });
       var d = Math.floor(h / 24);
-      return d === 1 ? t('time.agoDay') : t('time.agoDays', { n: d });
+      return d === 1 ? t('time.agoDay') : (d === 2 ? t('time.ago2') : t('time.agoDays', { n: d }));
     }
     function hasTech (r) { return !!(String(r.assignedName || r.technicianName || r.assignedTo || r.technician || '').trim()); }
     var openRows = rows.filter(isOpen);
