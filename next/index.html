@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v12.55';
+  var BUILD = 'v12.56';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -2153,7 +2153,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
       'nav.section.main':'مساحة العمل','nav.section.it':'تذاكر الدعم الفني','nav.section.pd':'خدمات الدعم','nav.section.team':'أدوات الفريق','nav.section.admin':'الإدارة',
       'nav.home':'لوحة المتابعة','nav.itTickets':'تذاكر الدعم الفني','nav.itNew':'تذكرة جديدة','nav.chat':'المحادثات','nav.myTasks':'مهامي','nav.sla':'تقرير SLA الشهري','nav.weekly':'التقرير الأسبوعي','nav.solutions':'قاعدة الحلول','nav.board':'قائمة المهام','nav.teamSla':'الفريق والمهل','nav.stock':'قطع الغيار والمخزون','nav.printerLife':'استبدال الطابعات','nav.vendors':'الموردون','nav.alerts':'التنبيهات','nav.projects':'المشاريع','nav.assetAudit':'مراجعة حصر الأصول','nav.display':'شاشة العرض','nav.iso':'نموذج ISO','nav.myDevices':'أجهزتي',
       'nav.records':'السجلات والمخزون','nav.recordsHint':'افتح القائمة الفرعية','nav.section.adminSystems':'الإدارة والأنظمة',
-      'nav.mine':'طلباتي','nav.newReq':'تذكرة جديدة','nav.machines':'ماكينات التصوير','nav.profileTab':'بياناتي',
+      'nav.mine':'طلباتي','nav.myHome':'الرئيسية','nav.newReq':'تذكرة جديدة','nav.machines':'ماكينات التصوير','nav.profileTab':'بياناتي',
       'nav.teamDash':'لوحة الفريق','nav.locShort':'الإدارات / المشاريع',
       'nav.tabMachines':'ماكينات التصوير','nav.tabSupport':'الدعم الفني','nav.tabRequests':'الطلبات','nav.tabPrinters':'الطابعات',
       'nav.tabReadings':'قراءات العدادات','nav.tabPrintShort':'طباعة','nav.tabSupportShort':'دعم','nav.tabPrintFull':'ماكينات التصوير والطابعات','nav.tabSupportFull':'طلب دعم فني',
@@ -2469,7 +2469,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
       'nav.section.main':'Workspace','nav.section.it':'IT Support Tickets','nav.section.pd':'Support Services','nav.section.team':'Team tools','nav.section.admin':'Administration',
       'nav.home':'Overview','nav.itTickets':'Support Tickets','nav.itNew':'New Ticket','nav.chat':'Chats','nav.myTasks':'My Tasks','nav.sla':'Monthly SLA report','nav.weekly':'Weekly report','nav.solutions':'Solutions base','nav.board':'Task list','nav.teamSla':'Team & SLA','nav.stock':'Parts & Stock','nav.printerLife':'Printer Life','nav.vendors':'Vendors','nav.alerts':'Alerts','nav.projects':'Projects','nav.assetAudit':'Asset Audit','nav.display':'Display Board','nav.iso':'ISO Form','nav.myDevices':'My Devices',
       'nav.records':'Records & inventory','nav.recordsHint':'Open the submenu','nav.section.adminSystems':'Administration & systems','nav.section.account':'Account','it.today':"Today's tickets",'role.opt.consult':'Consultant',
-      'nav.mine':'My Requests','nav.newReq':'New Request','nav.machines':'Copier machines','nav.profileTab':'My Profile',
+      'nav.mine':'My Requests','nav.myHome':'Home','nav.newReq':'New Request','nav.machines':'Copier machines','nav.profileTab':'My Profile',
       'nav.teamDash':'Team Dashboard','nav.locShort':'Departments / Projects',
       'nav.tabMachines':'Copier machines','nav.tabSupport':'IT Support','nav.tabRequests':'Requests','nav.tabPrinters':'Printers',
       'nav.tabReadings':'Meter Readings','nav.tabPrintShort':'Printing','nav.tabSupportShort':'Support','nav.tabPrintFull':'Printers and copiers','nav.tabSupportFull':'IT support request',
@@ -4942,6 +4942,8 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
 
   const routes = {
     'home':       { title:'nav.home',       section:'nav.section.main',  view:'home',       perm:() => Permissions.canSeeTeamDash() },
+    /* v12.56 - the employee's own home: his requests, his numbers, his devices */
+    'my-home':    { title:'nav.myHome',     section:'nav.section.main',  view:'empHome',    perm:() => Permissions.roleKind() === 'employee' },
     'my-devices': { title:'nav.myDevices',  section:'nav.section.main',  view:'myDevices',  perm:() => !isDisplayRole() && !(Permissions.isVendor && Permissions.isVendor()) },
     'it-tickets': { title:'nav.itTickets',  section:'nav.section.it',    view:'itTickets',  perm:() => Permissions.canUseIt() },
     'it-new':     { title:'nav.itNew',      section:'nav.section.it',    view:'itNew',      perm:() => Permissions.canUseIt() && Permissions.canCreateItTicket() },
@@ -5176,7 +5178,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
        of the sidebar, so «بياناتي» is not repeated as a menu row. Nothing is lost:
        the chip opens the same screen. Groups below are ordered so each one lands
        under its own heading. */
-    employee: [['mine', 'new', 'my-devices', 'my-tasks'], ['profile']],
+    employee: [['my-home', 'mine', 'new', 'my-devices', 'my-tasks'], ['profile']],
     /* v9.54 - the service vendor is not an employee: his list and his own details,
        nothing else. «أجهزتي» and «طلب جديد» are employee destinations. */
     vendor:   [['mine'], ['profile']],
@@ -5194,7 +5196,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
   };
 
   const LABEL = {
-    'mine': 'nav.mine', 'new': 'nav.newReq', 'my-devices': 'nav.myDevices', 'profile': 'nav.profileTab',
+    'mine': 'nav.mine', 'new': 'nav.newReq', 'my-home': 'nav.myHome', 'my-devices': 'nav.myDevices', 'profile': 'nav.profileTab',
     'home': 'nav.home', 'it-tickets': 'nav.itTickets', 'machines': 'nav.machines',
     'locations': 'nav.locShort', 'approvals': 'nav.approvals', 'accounts': 'nav.accounts',
     'settings': 'nav.settings', 'audit': 'nav.audit', 'reports': 'nav.reports',
@@ -5203,7 +5205,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
   };
 
   const ICON = {
-    'mine': 'ic-tickets', 'new': 'ic-plus', 'my-devices': 'ic-devices', 'profile': 'ic-users',
+    'mine': 'ic-tickets', 'new': 'ic-plus', 'my-home': 'ic-home', 'my-devices': 'ic-devices', 'profile': 'ic-users',
     'home': 'ic-home', 'it-tickets': 'ic-tickets', 'machines': 'ic-printer',
     'locations': 'ic-pin', 'approvals': 'ic-check', 'accounts': 'ic-users',
     'settings': 'ic-settings', 'audit': 'ic-shield', 'reports': 'ic-chart',
@@ -5274,7 +5276,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
      group now carries its Arabic heading, the way the reference does. */
   const SECTION = {
     /* v11.13 — the reference's four bands: مساحة العمل، أدوات الفريق، الإدارة، الحساب */
-    'home': 'main', 'mine': 'main', 'new': 'main', 'my-devices': 'main', 'my-tasks': 'main',
+    'home': 'main', 'my-home': 'main', 'mine': 'main', 'new': 'main', 'my-devices': 'main', 'my-tasks': 'main',
     'it-tickets': 'main', 'board': 'main', 'display': 'main',
     'it-new': 'main', 'it-chat': 'main', 'it-iso': 'main', 'it-sla': 'main', 'it-solutions': 'main', 'it-weekly': 'main',
     'machines': 'team', 'locations': 'team', 'approvals': 'team', 'requests': 'team', 'printers': 'team',
@@ -5291,7 +5293,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
      so no account gains or loses a destination. */
   const RECORDS = ['machines', 'locations', 'stock', 'printer-life', 'asset-audit', 'projects'];
   const NAV_SHAPE = [
-    { section: 'main', items: ['mine', 'new', 'my-devices', 'home', 'it-tickets', 'board', 'my-tasks', 'approvals', 'display'] },
+    { section: 'main', items: ['my-home', 'mine', 'new', 'my-devices', 'home', 'it-tickets', 'board', 'my-tasks', 'approvals', 'display'] },
     { section: 'team', items: [
         { key: 'records', label: 'nav.records', icon: 'ic-stock', routes: RECORDS },
         'team-sla', 'alerts'
@@ -16194,6 +16196,151 @@ table tbody tr:last-child td{border-bottom:none!important}
   }
 })();
 </script>
+<style>
+/* v12.56 — the employee home: his own numbers only */
+.emp-home{display:grid;gap:14px}
+.emp-hello{display:flex;gap:14px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.emp-hello-t{font-size:1.15rem;font-weight:700}
+.emp-hello-s{font-size:.86rem;opacity:.72;margin-top:2px}
+.emp-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.emp-tile{background:var(--pd-card);border:1px solid var(--pd-border);border-radius:14px;padding:14px 16px}
+.emp-tile b{display:block;font-size:1.7rem;line-height:1.1}
+.emp-tile span{font-size:.82rem;opacity:.75}
+.emp-tile.t-open{border-inline-start:4px solid var(--st-new)}
+.emp-tile.t-done{border-inline-start:4px solid var(--st-done)}
+.emp-tile.t-dev{border-inline-start:4px solid var(--pd-accent)}
+.emp-req{position:relative;background:var(--pd-card);border:1px solid var(--pd-border);border-radius:14px;padding:11px 14px 11px 18px;margin-bottom:10px;padding-inline-start:20px}
+.emp-req::before{content:'';position:absolute;inset-inline-start:8px;top:11px;bottom:11px;width:4px;border-radius:4px;background:var(--emp-st,var(--pd-border))}
+.emp-req.st-new{--emp-st:var(--st-new)}.emp-req.st-appr{--emp-st:var(--st-appr)}
+.emp-req.st-work{--emp-st:var(--st-work)}.emp-req.st-done{--emp-st:var(--st-done)}
+.emp-req.st-rej{--emp-st:var(--st-rej)}
+.emp-req-h{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-bottom:4px}
+.emp-req-id{font-weight:700;font-size:.92rem}
+.emp-badge{padding:2px 10px;border-radius:999px;font-size:.78rem;font-weight:600;background:var(--pd-bg)}
+.emp-badge.st-new{background:var(--st-new-bg);color:var(--st-new)}
+.emp-badge.st-appr{background:var(--st-appr-bg);color:var(--st-appr)}
+.emp-badge.st-work{background:var(--st-work-bg);color:var(--st-work)}
+.emp-badge.st-done{background:var(--st-done-bg);color:var(--st-done)}
+.emp-badge.st-rej{background:var(--st-rej-bg);color:var(--st-rej)}
+.emp-req-t{font-size:.9rem;margin-bottom:3px}
+.emp-req-m{font-size:.78rem;opacity:.7}
+.emp-dev{display:flex;gap:10px;align-items:center;padding:9px 0;border-bottom:1px dashed var(--pd-border)}
+.emp-dev:last-child{border-bottom:0}
+.emp-empty{opacity:.7;font-size:.88rem}
+</style>
+<script>
+/* ============================================================================
+   views/empHome.js — the employee's own home (v12.56)
+   Only his own numbers: his requests with their status colour, how many he has
+   finished, his own devices and one button to raise a new request. The team
+   dashboard stays where it was: admin and IT only.
+   ========================================================================== */
+(function (EMAK) {
+  'use strict';
+  function isEn () {
+    try { return (EMAK.i18n && EMAK.i18n.lang ? EMAK.i18n.lang() : (EMAK.state && EMAK.state.lang)) === 'en'; }
+    catch (e) { return false; }
+  }
+  function L (ar, tx) { return isEn() ? tx : ar; }
+  function esc (v) {
+    if (EMAK.dom && EMAK.dom.escapeHtml) return EMAK.dom.escapeHtml(v);
+    return String(v == null ? '' : v).replace(/[&<>"']/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+    });
+  }
+  var ST_CLS = { pending: 'st-new', approved: 'st-appr', working: 'st-work', inprogress: 'st-work', done: 'st-done', rejected: 'st-rej' };
+  var ST_AR = { pending: 'جديد', approved: 'معتمد', working: 'قيد التنفيذ', inprogress: 'قيد التنفيذ', done: 'مكتمل', rejected: 'مرفوض' };
+  var ST_EN = { pending: 'New', approved: 'Approved', working: 'In progress', inprogress: 'In progress', done: 'Done', rejected: 'Rejected' };
+  var KIND_EN = { computer: 'Computer', laptop: 'Laptop', printer: 'Printer', toner: 'Toner', maintenance: 'Maintenance',
+    network: 'Network', software: 'Software', parts: 'Spare parts', support: 'Support', other: 'Other', labels: 'Labels' };
+
+  function state (r) { return String((r && (r.serverStatus || r.status)) || 'pending').toLowerCase(); }
+  function stCls (r) { return ST_CLS[state(r)] || 'st-new'; }
+  function stLabel (r) {
+    var s = state(r);
+    return isEn() ? (ST_EN[s] || s) : (ST_AR[s] || String(r.status || ''));
+  }
+  function kind (r) {
+    var ty = String(r.serviceType || r.type || '');
+    if (isEn()) return KIND_EN[ty] || ty;
+    return (window.emakServiceTypeAr && window.emakServiceTypeAr(ty)) || ty;
+  }
+  function day (iso) {
+    if (!iso) return '—';
+    var d = new Date(iso);
+    if (isNaN(d)) return '—';
+    var p = function (n) { return ('0' + n).slice(-2); };
+    return p(d.getDate()) + '/' + p(d.getMonth() + 1) + '/' + d.getFullYear();
+  }
+
+  async function render (root) {
+    var u = (EMAK.state && EMAK.state.user) || {};
+    var me = String(u.username || '');
+    var myCode = String(u.employeeId || me);
+    var name = (window.emakPerson && u.name) ? window.emakPerson(u.name, u.nameEN) : (u.name || me);
+
+    var rows = [];
+    try { rows = await EMAK.API.requests.list(); } catch (e) { rows = []; }
+    if (!Array.isArray(rows)) rows = [];
+    var mine = rows.filter(function (r) {
+      return String(r.createdBy || '') === me || String(r.reportedForId || '') === me;
+    }).sort(function (a, b) { return String(b.createdAt || '').localeCompare(String(a.createdAt || '')); });
+    var open = mine.filter(function (r) { var s = state(r); return s !== 'done' && s !== 'rejected'; });
+    var done = mine.filter(function (r) { return state(r) === 'done'; });
+
+    var assets = [];
+    try { assets = await window.emakData('assets'); } catch (e) { assets = []; }
+    if (!Array.isArray(assets)) assets = [];
+    var devices = assets.filter(function (a) {
+      return String(a.HolderCode || '').trim() === myCode && String(a.HolderType || '').trim() !== 'عهدة مشروع';
+    }).sort(function (a, b) { return String(b.LastReceived || '').localeCompare(String(a.LastReceived || '')); });
+
+    var reqRows = mine.slice(0, 5).map(function (r) {
+      return '<article class="emp-req ' + stCls(r) + '">' +
+          '<div class="emp-req-h"><span class="emp-req-id">#' + esc(r.id) + '</span>' +
+            '<span class="emp-badge ' + stCls(r) + '">' + esc(stLabel(r)) + '</span></div>' +
+          '<div class="emp-req-t">' + esc(r.title || '') + '</div>' +
+          '<div class="emp-req-m">' + esc(kind(r)) + ' · ' + esc(r.locationName || '—') + ' · ' + esc(day(r.createdAt)) + '</div>' +
+        '</article>';
+    }).join('');
+
+    var devRows = devices.slice(0, 4).map(function (a) {
+      return '<div class="emp-dev"><span>🖥️</span><div>' +
+          '<div style="font-weight:600;font-size:.9rem">' + esc(a.Title || a.DeviceName || a.AssetCode || '') + '</div>' +
+          '<div class="emp-req-m mono ltr">' + esc(a.AssetCode || '') + (a.SerialNumber || a.SerialNo ? ' · ' + esc(a.SerialNumber || a.SerialNo) : '') + '</div>' +
+        '</div></div>';
+    }).join('');
+
+    root.innerHTML = '<div class="emp-home">' +
+      '<div class="card"><div class="card-body emp-hello">' +
+        '<div><div class="emp-hello-t">' + esc(L('مرحبًا، ', 'Welcome, ') + name) + '</div>' +
+        '<div class="emp-hello-s">' + esc(L('نظرة سريعة على طلباتك وأجهزتك.', 'A quick look at your requests and devices.')) + '</div></div>' +
+        '<button class="btn btn-primary" data-action="navigate" data-route="new">➕ ' + esc(L('طلب جديد', 'New request')) + '</button>' +
+      '</div></div>' +
+      '<div class="emp-tiles">' +
+        '<div class="emp-tile t-open"><b>' + open.length + '</b><span>' + esc(L('طلبات مفتوحة', 'Open requests')) + '</span></div>' +
+        '<div class="emp-tile t-done"><b>' + done.length + '</b><span>' + esc(L('طلبات مكتملة', 'Completed requests')) + '</span></div>' +
+        '<div class="emp-tile t-dev"><b>' + devices.length + '</b><span>' + esc(L('أجهزتي', 'My devices')) + '</span></div>' +
+      '</div>' +
+      '<div class="card"><div class="card-header">🧾 ' + esc(L('طلباتي', 'My requests')) +
+        '<button class="btn btn-secondary btn-sm" style="margin-inline-start:auto" data-action="navigate" data-route="mine">' +
+          esc(L('عرض الكل', 'See all')) + '</button></div>' +
+        '<div class="card-body">' +
+          (reqRows || '<div class="emp-empty">' + esc(L('لا توجد طلبات بعد — ابدأ بـ «طلب جديد».', 'No requests yet — start with “New request”.')) + '</div>') +
+        '</div></div>' +
+      '<div class="card"><div class="card-header">🖥️ ' + esc(L('أجهزتي', 'My devices')) +
+        '<button class="btn btn-secondary btn-sm" style="margin-inline-start:auto" data-action="navigate" data-route="my-devices">' +
+          esc(L('عرض الكل', 'See all')) + '</button></div>' +
+        '<div class="card-body">' +
+          (devRows || '<div class="emp-empty">' + esc(L('لا توجد أجهزة مسجلة على رقمك الوظيفي.', 'No devices are recorded on your employee number.')) + '</div>') +
+        '</div></div>' +
+    '</div>';
+  }
+
+  EMAK.views.empHome = { render: render };
+})(window.EMAK = window.EMAK || {});
+</script>
+
 </body>
 </html>
 <style id="pd-polish-v1182">
