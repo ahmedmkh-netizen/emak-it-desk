@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v12.75';
+  var BUILD = 'v12.76';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -13628,7 +13628,7 @@ table tbody tr:last-child td{border-bottom:none!important}
           (isVendor ? vendorChip(r.serverStatus, r.status) : '<span class="badge">' + esc(rowStatus(r) || '') + '</span>');
       return '<article class="ap-card dc-card ' + tone + '"' + rowAttr + '>' +
         '<div class="ap-card-h">' +
-          '<div class="ap-card-id dc-title mono ltr">' + esc(r.id) + '</div>' +
+          '<div class="ap-card-id dc-title mono ltr">' + esc(window.emakRequestCode ? window.emakRequestCode(r) : r.id) + '</div>' +
           '<span class="dc-badge">' + state + '</span>' +
           '<div class="ap-card-date"><span class="ap-mk">' + esc(tx('mac.date')) + '</span>' + esc(fmtDate(r.createdAt)) + '</div>' +
         '</div>' +
