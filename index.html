@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v12.39';
+  var BUILD = 'v12.40';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -11319,10 +11319,15 @@ table tbody tr:last-child td{border-bottom:none!important}
   /* v11.93 - the real status, never the approval flag dressed as one:
      a pending row that nobody owns is «جديد»; «بانتظار الاعتماد» only once assigned. */
   window.emakRealStatus = function (request) {
+    /* v12.40 - this global is called from several scopes, and one of them (the
+       request details window) has no `t` of its own: the call threw
+       «t is not defined» and the details window never opened. Resolve the
+       translator here instead of borrowing the caller's scope. */
+    var T = (window.EMAK && EMAK.i18n && EMAK.i18n.t) ? function (k) { return EMAK.i18n.t(k); } : function (k) { return k; };
     var st = String((request && request.status) || '').toLowerCase();
-    if (st !== 'pending') return t('status.' + ((request && request.status) || ''));
+    if (st !== 'pending') return T('status.' + ((request && request.status) || ''));
     var assigned = !!(request && (request.assignedTo || request.assignedName || request.technicianName));
-    return assigned ? t('status.pending') : t('status.new');
+    return assigned ? T('status.pending') : T('status.new');
   };
   window.emakActionPill = function (text) {
     return '<span class="act-pill">' + (text || 'بانتظار إجراء') + '</span>';
