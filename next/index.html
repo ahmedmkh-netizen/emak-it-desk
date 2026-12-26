@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v12.48';
+  var BUILD = 'v12.49';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -7601,6 +7601,24 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
             escapeHtml(t('req.rejectReason')) + ':</strong> ' + escapeHtml(request.rejectReason) + '</div>'
           : '') +
         trailHtml +
+        /* v12.49 — the rating belongs to every service, not only to IT tickets: the
+           person who raised a copier or printer request rates it once it is closed,
+           with the same stars and the same record as a support ticket. */
+        (function () {
+          var isClosedR = ['done', 'closed', '\u0645\u0643\u062a\u0645\u0644', '\u0645\u063a\u0644\u0642'].indexOf(String(request.status || '')) >= 0;
+          var cur = Number(request.rating || 0);
+          if (!cur && !(isClosedR && isMine)) return '';
+          var stars = [1, 2, 3, 4, 5].map(function (n) {
+            return '<button type="button" class="tk-rate" data-action="rateTicket" data-ticket="' + escapeHtml(request.id) + '" data-score="' + n + '" ' +
+              'style="background:none;border:0;font-size:1.6rem;cursor:pointer;padding:0 2px;color:' + (n <= cur ? '#E6A700' : '#C9CFD6') + '" ' +
+              'aria-label="' + n + ' ' + escapeHtml(t('it.of5')) + '">' + (n <= cur ? '\u2605' : '\u2606') + '</button>';
+          }).join('');
+          return '<div style="border:1px solid var(--pd-border);border-radius:10px;padding:12px;margin-bottom:16px">' +
+            '<strong>' + escapeHtml(t('it.rating')) + ':</strong> ' +
+            (cur ? escapeHtml(t('it.rated')) + ' ' + cur + ' ' + escapeHtml(t('it.of5')) : escapeHtml(t('it.ratePrompt'))) +
+            (isClosedR && isMine ? '<div style="margin-top:6px">' + stars + '</div>' : '') +
+            '<div class="field-error" id="tkRateErr" role="alert"></div></div>';
+        })() +
         (canApprove
           ? '<div class="u-row" style="margin-top:16px">' +
               '<button class="btn btn-success" style="flex:1" data-action="approveRequest" data-id="' + escapeHtml(request.id) + '">✅ ' +
