@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v12.69';
+  var BUILD = 'v12.70';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -2184,7 +2184,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
       'tk.off':'مخزن المهام غير مفعّل بعد','tk.offSub':'الشاشة وصلاحياتها جاهزة، ويُفعّل المخزن مع تحديث قاعدة البيانات القادم. لا تُعرض أرقام غير حقيقية.',
       'tk.none':'لا توجد مهام بعد','tk.noneSub':'أنشئ مهمة لتبدأ متابعتها هنا.','tk.noneFilter':'لا توجد مهام مطابقة لهذا الفلتر.',
       'tk.new':'مهمة جديدة','tk.edit':'تعديل مهمة','tk.f.title':'عنوان المهمة *','tk.f.assignee':'المسؤول','tk.assigneeHint':'يظهر هنا موظفو نظم المعلومات فقط — عدد الحسابات: {n}، والمدير من بينها.',
-      'tk.f.assigneePh':'اسم الموظف أو رقمه','tk.f.prio':'الأولوية','tk.f.due':'تاريخ الاستحقاق',
+      'tk.f.assigneePh':'اسم الموظف أو رقمه','tk.f.prio':'الأولوية','tk.f.due':'تاريخ الاستحقاق','tk.dueHint':'الصيغة يوم / شهر / سنة (يوم-شهر-سنة)',
       'tk.f.state':'الحالة','tk.f.notes':'ملاحظات','tk.f.tags':'الوسوم','tk.f.tagsPh':'مثال: طابعات، صيانة',
       'tk.cancel':'إلغاء','tk.save':'حفظ','tk.add':'إضافة',
       'tk.errTitle':'عنوان المهمة مطلوب.','tk.errDue':'تاريخ الاستحقاق غير صحيح.',
@@ -2498,7 +2498,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
       'tk.off':'The task store is not enabled yet','tk.offSub':'The screen and its permissions are ready; the store opens with the next database update. No numbers are shown that are not real.',
       'tk.none':'No tasks yet','tk.noneSub':'Create a task to start tracking it here.','tk.noneFilter':'No tasks match this filter.',
       'tk.new':'New task','tk.edit':'Edit task','tk.f.title':'Task title *','tk.f.assignee':'Assignee','tk.assigneeHint':'Only IT department staff are listed — {n} accounts, the manager among them.',
-      'tk.f.assigneePh':'Employee name or number','tk.f.prio':'Priority','tk.f.due':'Due date',
+      'tk.f.assigneePh':'Employee name or number','tk.f.prio':'Priority','tk.f.due':'Due date','tk.dueHint':'Day / month / year (dd/mm/yyyy)',
       'tk.f.state':'Status','tk.f.notes':'Notes','tk.f.tags':'Tags','tk.f.tagsPh':'e.g. printers, maintenance',
       'tk.cancel':'Cancel','tk.save':'Save','tk.add':'Add',
       'tk.errTitle':'A task title is required.','tk.errDue':'That due date is not valid.',
@@ -11430,6 +11430,17 @@ table tbody tr:last-child td{border-bottom:none!important}
     }
     return M[k] || (v ? String(v) : '');
   };
+  /* v12.70 — خلية الملاحظات في SharePoint ترجع HTML (rich text) وأحيانًا داخل
+     غلاف ExternalClass؛ الشاشة كانت تعرض الوسم كما هو. هذه الدالة ترجعه نصًا. */
+  window.emakPlainText = function (v) {
+    return String(v == null ? '' : v)
+      .replace(/<br\s*\/?>/gi, '\n')
+      .replace(/<\/(p|div|li)>/gi, '\n')
+      .replace(/<[^>]*>/g, '')
+      .replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&lt;/g, '<')
+      .replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'")
+      .replace(/\n{3,}/g, '\n\n').trim();
+  };
   /* v12.66 — سلسلتان للترقيم: طلبات الماكينات والطابعات «PRN-»، وتذاكر الدعم
      «ITD-». الرقم مشتق من معرّف الصف المخزَّن، فلا يُعاد ترقيم أي طلب قديم ولا
      يتغيّر معرّف داخلي، والكود ثابت وفريد داخل سلسلته. */
@@ -15014,11 +15025,12 @@ table tbody tr:last-child td{border-bottom:none!important}
         '<div class="form-group"><label for="tfPriority">' + esc(tr('tk.f.prio')) + '</label>' +
           '<select class="form-control" id="tfPriority"' + ro + '>' + opts(TASK_PRIOS, val('priority', 'عادية')) + '</select></div>' +
         '<div class="form-group"><label for="tfDue">' + esc(tr('tk.f.due')) + '</label>' +
-          '<input class="form-control" id="tfDue" type="date" value="' + esc(String(val('due')).slice(0, 10)) + '"' + ro + '></div>' +
+          '<input class="form-control" id="tfDue" type="date" dir="ltr" lang="en-GB" value="' + esc(String(val('due')).slice(0, 10)) + '"' + ro + '>' +
+          '<div class="form-hint" style="font-size:12px;color:var(--pd-muted);margin-top:4px">' + esc(tr('tk.dueHint')) + '</div></div>' +
         '<div class="form-group"><label for="tfState">' + esc(tr('tk.f.state')) + '</label>' +
           '<select class="form-control" id="tfState">' + opts(TASK_STATES, val('state', 'مفتوحة')) + '</select></div>' +
         '<div class="form-group"><label for="tfNotes">' + esc(tr('tk.f.notes')) + '</label>' +
-          '<textarea class="form-control" id="tfNotes" rows="3" maxlength="1000"' + ro + '>' + esc(val('notes')) + '</textarea></div>' +
+          '<textarea class="form-control" id="tfNotes" rows="3" maxlength="1000"' + ro + '>' + esc(window.emakPlainText ? window.emakPlainText(val('notes')) : val('notes')) + '</textarea></div>' +
         '<div class="form-group"><label for="tfTags">' + esc(tr('tk.f.tags')) + '</label>' +
           '<input class="form-control" id="tfTags" maxlength="160" value="' + esc(val('tags')) + '" placeholder="' + esc(tr('tk.f.tagsPh')) + '"' + ro + '></div>' +
         '<div class="field-error" id="tfErr" role="alert"></div>' +
@@ -15192,7 +15204,7 @@ table tbody tr:last-child td{border-bottom:none!important}
         body = chips + '<div style="overflow:auto"><table class="table"><thead><tr><th>' + esc(tr('tk.col.task')) + '</th><th>' + esc(tr('tk.col.assignee')) + '</th><th>' + esc(tr('tk.col.prio')) + '</th><th>' + esc(tr('tk.col.state')) + '</th><th>' + esc(tr('tk.col.due')) + '</th><th>' + esc(tr('tk.col.tags')) + '</th></tr></thead><tbody>' +
           rows.map(function (r) {
             return '<tr data-task-id="' + esc(String(r.id)) + '"><td>' + esc(r.title || '—') +
-              (r.notes ? '<div style="font-size:12px;color:var(--pd-muted);margin-top:2px">' + esc(String(r.notes).slice(0, 90)) + '</div>' : '') +
+              (r.notes ? '<div style="font-size:12px;color:var(--pd-muted);margin-top:2px">' + esc(String(window.emakPlainText ? window.emakPlainText(r.notes) : r.notes).slice(0, 90)) + '</div>' : '') +
               '</td><td>' + esc(r.assignee || '—') + '</td>' +
               '<td><span class="pd-pri pd-pri-' + (r.priority === 'عاجل' ? 'urgent' : r.priority === 'مهم' ? 'high' : 'medium') + '">' + esc(r.priority) + '</span></td>' +
               '<td><span class="pd-pri pd-pri-' + (r.state === 'مكتملة' ? 'low' : 'medium') + '">' + esc(r.state) + '</span></td>' +
