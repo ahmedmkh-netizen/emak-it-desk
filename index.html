@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v12.54';
+  var BUILD = 'v12.55';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -1351,10 +1351,12 @@ class En{constructor(e,t,r,n,o,i,a,s){this.canonicalAuthority=e,this._canonicalA
 .sidebar-brand img{width:36px;height:36px}
 .sidebar-brand strong{color:#EAF0F6}
 .sidebar-brand small{color:#9FB0C2;opacity:1}
-@media (max-width:991px){#mainContent{padding-bottom:215px}.fab{width:42px;height:42px}.fab-container{bottom:88px}}
 /* v12.54 — the two floating buttons sat on the last control of a screen; on the
-   copier form they covered «إرسال الطلب». The content now ends clear of them. */
-@media (min-width:992px){#mainContent{padding-bottom:130px}}
+   copier form they covered «إرسال الطلب». The content now ends clear of them.
+   !important because the base rule sets #mainContent's padding as a shorthand
+   with !important, which would otherwise win over this. */
+@media (max-width:991px){#mainContent{padding-bottom:215px!important}.fab{width:42px;height:42px}.fab-container{bottom:88px}}
+@media (min-width:992px){#mainContent{padding-bottom:130px!important}}
 
 </style>
 <style>
