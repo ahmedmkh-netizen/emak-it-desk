@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v12.42';
+  var BUILD = 'v12.43';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -10300,12 +10300,16 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
     const banner = qs('#offlineBanner');
     let warned = false;
     const paint = function (online) {
-      /* v11.72 — one banner, one meaning: the bridge does not answer, so nothing
-         was sent. It is painted only after a real request has failed. */
-      if (EMAK.Net) EMAK.Net.setDown(!online);
-      else if (banner) banner.classList.toggle('show', !online);
-      if (!online && !warned) { warned = true; EMAK.Toast.warning(t('msg.serverDown')); }
-      if (online) warned = false;
+      /* v12.43 — one banner, one meaning: a write could not be delivered. The
+         banner is raised by the write path itself (apiWrite / saveError) and is
+         only ever cleared here. A failed screen render, a slow read or a
+         background probe that cannot answer must never claim «لم يُرسل الطلب»,
+         because nothing was being sent. */
+      if (online) {
+        if (EMAK.Net) EMAK.Net.setDown(false);
+        else if (banner) banner.classList.remove('show');
+        warned = false;
+      }
     };
     /* v9.105 — navigator.onLine reports "offline" in some sessions while every
        request still succeeds, and the banner then told the user the system was
@@ -10315,7 +10319,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
       var url = String(window.EMAK_API || '').replace(/\/+$/, '') + '/version';
       fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}', cache: 'no-store' })
         .then(function () { paint(true); })
-        .catch(function () { paint(false); });
+        .catch(function () { /* not a failed send: leave the banner exactly as it is */ });
     };
     window.addEventListener('online', function () { paint(true); EMAK.Toast.success(t('msg.online')); });
     window.addEventListener('offline', function () { probe(); });
@@ -11661,8 +11665,9 @@ table tbody tr:last-child td{border-bottom:none!important}
 
   function isNetError (error) {
     if (!error) return false;
+    /* v12.43 — only a request that never reached the Worker counts as "not sent".
+       A 5xx reached it, so it is a normal failure with its own message. */
     if (error.code === 'offline' || error.code === 'net_down' || error.code === 'network') return true;
-    if (typeof error.status === 'number' && error.status >= 500) return true;
     return false;
   }
 
@@ -11782,7 +11787,9 @@ table tbody tr:last-child td{border-bottom:none!important}
       err.status = res.status;
       /* v11.78 — the Worker says which counter columns a machine needs */
       if (j && j.missing) err.missing = j.missing;
-      if (res.status >= 500) setNetDown(true);
+      /* v12.43 — a 5xx is an answer, not silence: the request did reach the
+         Worker, so the «لم يُرسل الطلب» banner would be false. The caller shows
+         the ordinary save error instead. */
       throw err;
     }
     setNetDown(false);
