@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v12.49';
+  var BUILD = 'v12.50';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -11672,6 +11672,14 @@ table tbody tr:last-child td{border-bottom:none!important}
     if (String(list) !== 'requests' || String(action) !== 'update') return false;
     if (canSetRequestState()) return false;
     var f = fields || {};
+    /* v12.50 — the requester rates his own closed request. The server accepts
+       exactly those three columns for him and nothing else, so this guard lets
+       that one shape through instead of refusing it before it is even sent. */
+    var keys = Object.keys(f);
+    var rateOnly = keys.length > 0 && keys.every(function (k) {
+      return ['Rating', 'RatedBy', 'RatedAt'].indexOf(k) >= 0;
+    });
+    if (rateOnly) return false;
     for (var i = 0; i < REQUEST_STATE_FIELDS.length; i++) {
       if (Object.prototype.hasOwnProperty.call(f, REQUEST_STATE_FIELDS[i])) return true;
     }
