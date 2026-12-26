@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v12.43';
+  var BUILD = 'v12.45';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -950,6 +950,13 @@ body.dark-mode .card-body>p:first-child,body.dark-mode .card-body>.form-hint{bac
 .sidebar.collapsed{width:64px;padding:20px 6px}
 .sidebar.collapsed .sidebar-brand div,.sidebar.collapsed .nav-item span:not(.badge):not(.nav-icon),.sidebar.collapsed .nav-section,.sidebar.collapsed .user-chip-info{display:none}
 .sidebar.collapsed .nav-item{justify-content:center;padding:11px 8px}
+/* v12.45 — a count badge in the collapsed rail was laid out after the 32px icon in
+   36px of usable width, so it ran past the edge and was cut. It now rides the
+   item's own corner: fully visible, no change to the 64px rail. */
+.sidebar.collapsed{overflow-x:hidden}
+.sidebar.collapsed .nav-item .badge{position:absolute;top:2px;inset-inline-end:2px;margin:0;min-width:17px;height:17px;
+  padding:0 4px;font-size:.62rem;line-height:17px;text-align:center;border-radius:999px;box-shadow:0 0 0 2px var(--pd-card)}
+.sidebar.collapsed .nav-item.active .badge{box-shadow:0 0 0 2px var(--pd-accent)}
 .sidebar.collapsed .sidebar-brand{justify-content:center}
 .sidebar-brand{display:flex;align-items:center;gap:10px;padding:8px 10px 20px;border-bottom:1px solid var(--pd-border);margin-bottom:12px}
 .sidebar-brand img{width:40px;height:40px;object-fit:contain;background:white;border-radius:8px;padding:2px;flex-shrink:0}
