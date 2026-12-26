@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v12.70';
+  var BUILD = 'v12.71';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -2184,7 +2184,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
       'tk.off':'مخزن المهام غير مفعّل بعد','tk.offSub':'الشاشة وصلاحياتها جاهزة، ويُفعّل المخزن مع تحديث قاعدة البيانات القادم. لا تُعرض أرقام غير حقيقية.',
       'tk.none':'لا توجد مهام بعد','tk.noneSub':'أنشئ مهمة لتبدأ متابعتها هنا.','tk.noneFilter':'لا توجد مهام مطابقة لهذا الفلتر.',
       'tk.new':'مهمة جديدة','tk.edit':'تعديل مهمة','tk.f.title':'عنوان المهمة *','tk.f.assignee':'المسؤول','tk.assigneeHint':'يظهر هنا موظفو نظم المعلومات فقط — عدد الحسابات: {n}، والمدير من بينها.',
-      'tk.f.assigneePh':'اسم الموظف أو رقمه','tk.f.prio':'الأولوية','tk.f.due':'تاريخ الاستحقاق','tk.dueHint':'الصيغة يوم / شهر / سنة (يوم-شهر-سنة)',
+      'tk.f.assigneePh':'اسم الموظف أو رقمه','tk.f.prio':'الأولوية','tk.f.due':'تاريخ الاستحقاق','tk.dueHint':'الصيغة يوم / شهر / سنة','tk.duePh':'يوم/شهر/سنة',
       'tk.f.state':'الحالة','tk.f.notes':'ملاحظات','tk.f.tags':'الوسوم','tk.f.tagsPh':'مثال: طابعات، صيانة',
       'tk.cancel':'إلغاء','tk.save':'حفظ','tk.add':'إضافة',
       'tk.errTitle':'عنوان المهمة مطلوب.','tk.errDue':'تاريخ الاستحقاق غير صحيح.',
@@ -2498,7 +2498,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
       'tk.off':'The task store is not enabled yet','tk.offSub':'The screen and its permissions are ready; the store opens with the next database update. No numbers are shown that are not real.',
       'tk.none':'No tasks yet','tk.noneSub':'Create a task to start tracking it here.','tk.noneFilter':'No tasks match this filter.',
       'tk.new':'New task','tk.edit':'Edit task','tk.f.title':'Task title *','tk.f.assignee':'Assignee','tk.assigneeHint':'Only IT department staff are listed — {n} accounts, the manager among them.',
-      'tk.f.assigneePh':'Employee name or number','tk.f.prio':'Priority','tk.f.due':'Due date','tk.dueHint':'Day / month / year (dd/mm/yyyy)',
+      'tk.f.assigneePh':'Employee name or number','tk.f.prio':'Priority','tk.f.due':'Due date','tk.dueHint':'Day / month / year','tk.duePh':'dd/mm/yyyy',
       'tk.f.state':'Status','tk.f.notes':'Notes','tk.f.tags':'Tags','tk.f.tagsPh':'e.g. printers, maintenance',
       'tk.cancel':'Cancel','tk.save':'Save','tk.add':'Add',
       'tk.errTitle':'A task title is required.','tk.errDue':'That due date is not valid.',
@@ -11441,6 +11441,26 @@ table tbody tr:last-child td{border-bottom:none!important}
       .replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&#39;/g, "'")
       .replace(/\n{3,}/g, '\n\n').trim();
   };
+  /* v12.71 — حقل التاريخ يقرأ ويكتب يوم/شهر/سنة. المتصفح يرسم منتقي التاريخ
+     بترتيب لغته هو (mm/dd/yyyy) مهما كتبنا في الوسم، فالحقل صار نصًا نتحكم في
+     ترتيبه، والتحويل إلى الصيغة المخزَّنة يحدث هنا. */
+  window.emakDmy = function (v) {
+    var m = String(v || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
+    return m ? (m[3] + '/' + m[2] + '/' + m[1]) : '';
+  };
+  window.emakDmyToIso = function (v) {
+    var s2 = String(v || '').trim();
+    if (!s2) return '';
+    var iso = s2.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/);
+    if (iso) return iso[1] + '-' + ('0' + iso[2]).slice(-2) + '-' + ('0' + iso[3]).slice(-2);
+    var m = s2.match(/^(\d{1,2})[\/\-.]{1}(\d{1,2})[\/\-.]{1}(\d{4})$/);
+    if (!m) return null;
+    var d = Number(m[1]), mo = Number(m[2]), y = Number(m[3]);
+    if (d < 1 || d > 31 || mo < 1 || mo > 12 || y < 2000 || y > 2100) return null;
+    var dt = new Date(Date.UTC(y, mo - 1, d));
+    if (dt.getUTCDate() !== d || dt.getUTCMonth() !== mo - 1) return null;
+    return y + '-' + ('0' + mo).slice(-2) + '-' + ('0' + d).slice(-2);
+  };
   /* v12.66 — سلسلتان للترقيم: طلبات الماكينات والطابعات «PRN-»، وتذاكر الدعم
      «ITD-». الرقم مشتق من معرّف الصف المخزَّن، فلا يُعاد ترقيم أي طلب قديم ولا
      يتغيّر معرّف داخلي، والكود ثابت وفريد داخل سلسلته. */
@@ -15025,7 +15045,7 @@ table tbody tr:last-child td{border-bottom:none!important}
         '<div class="form-group"><label for="tfPriority">' + esc(tr('tk.f.prio')) + '</label>' +
           '<select class="form-control" id="tfPriority"' + ro + '>' + opts(TASK_PRIOS, val('priority', 'عادية')) + '</select></div>' +
         '<div class="form-group"><label for="tfDue">' + esc(tr('tk.f.due')) + '</label>' +
-          '<input class="form-control" id="tfDue" type="date" dir="ltr" lang="en-GB" value="' + esc(String(val('due')).slice(0, 10)) + '"' + ro + '>' +
+          '<input class="form-control" id="tfDue" type="text" inputmode="numeric" dir="rtl" autocomplete="off" maxlength="10" placeholder="' + esc(tr('tk.duePh')) + '" value="' + esc(window.emakDmy ? window.emakDmy(val('due')) : String(val('due')).slice(0, 10)) + '"' + ro + '>' +
           '<div class="form-hint" style="font-size:12px;color:var(--pd-muted);margin-top:4px">' + esc(tr('tk.dueHint')) + '</div></div>' +
         '<div class="form-group"><label for="tfState">' + esc(tr('tk.f.state')) + '</label>' +
           '<select class="form-control" id="tfState">' + opts(TASK_STATES, val('state', 'مفتوحة')) + '</select></div>' +
@@ -15110,8 +15130,8 @@ table tbody tr:last-child td{border-bottom:none!important}
       } else {
         var title = g('tfTitle').trim();
         if (!title) { fail(tr('tk.errTitle')); return; }
-        var due = g('tfDue');
-        if (due && isNaN(new Date(due).getTime())) { fail(tr('tk.errDue')); return; }
+        var due = window.emakDmyToIso ? window.emakDmyToIso(g('tfDue')) : g('tfDue');
+        if (due === null || (due && isNaN(new Date(due).getTime()))) { fail(tr('tk.errDue')); return; }
         fields = {
           Title: title,
           AssignedTo: taskAssigneeId(g('tfAssignee').trim()),
