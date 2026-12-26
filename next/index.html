@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v12.72';
+  var BUILD = 'v12.73';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -15313,7 +15313,7 @@ table tbody tr:last-child td{border-bottom:none!important}
             '<span class="pd-pri pd-pri-' + pk + '">' + esc(EMAK.i18n.t('priority.' + pk)) + '</span></div>' +
           '<div class="pd-bcard-t">' + esc(String(t.title || '—')) + '</div>' +
           '<div class="pd-bcard-f">' + esc(t.assignee || 'بلا مسؤول') + (t.due ? ' · ' + esc(fmtDay(t.due)) : '') + '</div></article>';
-      }).join('') || '<div class="pd-bempty">' + esc(tr('bd.emptyCol')) + '</div>';
+      }).join('') || '<div class="pd-bempty">' + esc('لا توجد مهام') + '</div>';
       return '<section class="pd-bcol st-' + c.cls + '"><header>' + esc(c.label) + '<span>' + mine.length + '</span></header>' + cards + '</section>';
     }).join('');
     var body = boardTabs() + '<div class="pd-board">' + colsHtml + '</div>' +
