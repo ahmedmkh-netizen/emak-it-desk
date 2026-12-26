@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v12.45';
+  var BUILD = 'v12.47';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -2115,7 +2115,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
       /* ---- shell / navigation ---- */
       'app.brand.sub':'نظم المعلومات',
       'nav.section.main':'مساحة العمل','nav.section.it':'تذاكر الدعم الفني','nav.section.pd':'خدمات الدعم','nav.section.team':'أدوات الفريق','nav.section.admin':'الإدارة',
-      'nav.home':'لوحة المتابعة','nav.itTickets':'تذاكر IT','nav.itNew':'تذكرة جديدة','nav.chat':'المحادثات','nav.myTasks':'مهامي','nav.sla':'تقرير SLA الشهري','nav.weekly':'التقرير الأسبوعي','nav.solutions':'قاعدة الحلول','nav.board':'قائمة المهام','nav.teamSla':'الفريق والمهل','nav.stock':'قطع الغيار والمخزون','nav.printerLife':'استبدال الطابعات','nav.vendors':'الموردون','nav.alerts':'التنبيهات','nav.projects':'المشاريع','nav.assetAudit':'مراجعة حصر الأصول','nav.display':'شاشة العرض','nav.iso':'نموذج ISO','nav.myDevices':'أجهزتي',
+      'nav.home':'لوحة المتابعة','nav.itTickets':'تذاكر الدعم الفني','nav.itNew':'تذكرة جديدة','nav.chat':'المحادثات','nav.myTasks':'مهامي','nav.sla':'تقرير SLA الشهري','nav.weekly':'التقرير الأسبوعي','nav.solutions':'قاعدة الحلول','nav.board':'قائمة المهام','nav.teamSla':'الفريق والمهل','nav.stock':'قطع الغيار والمخزون','nav.printerLife':'استبدال الطابعات','nav.vendors':'الموردون','nav.alerts':'التنبيهات','nav.projects':'المشاريع','nav.assetAudit':'مراجعة حصر الأصول','nav.display':'شاشة العرض','nav.iso':'نموذج ISO','nav.myDevices':'أجهزتي',
       'nav.records':'السجلات والمخزون','nav.recordsHint':'افتح القائمة الفرعية','nav.section.adminSystems':'الإدارة والأنظمة',
       'nav.mine':'طلباتي','nav.newReq':'تذكرة جديدة','nav.machines':'ماكينات التصوير','nav.profileTab':'بياناتي',
       'nav.teamDash':'لوحة الفريق','nav.locShort':'الإدارات / المشاريع',
@@ -2275,7 +2275,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
       'home.recentRequests':'آخر 5 طلبات طباعة','home.recentTickets':'آخر 5 تذاكر','home.activity':'آخر الأنشطة',
       'home.chart.title':'توزيع التذاكر حسب النوع',
       'stat.printers':'الأجهزة','stat.locations':'الإدارات / المشاريع','stat.pending':'بانتظار الاعتماد','stat.working':'قيد التنفيذ',
-      'stat.done':'مكتمل','stat.itTickets':'تذاكر IT',
+      'stat.done':'مكتمل','stat.itTickets':'تذاكر الدعم الفني',
       'dash.scope':'النطاق','dash.scope.all':'كل النطاق','dash.scope.mine':'موقعي فقط',
 
       /* ---- shared ---- */
@@ -2316,7 +2316,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
       'printer.openMap':'فتح الخريطة','printer.lastRead':'آخر قراءة',
 
       /* ---- IT tickets ---- */
-      'it.title':'تذاكر IT','it.new':'تذكرة جديدة','it.myTickets':'تذاكري','it.allTickets':'جميع التذاكر',
+      'it.title':'تذاكر الدعم الفني','it.new':'تذكرة جديدة','it.myTickets':'تذاكري','it.allTickets':'جميع التذاكر',
       'it.stats':'إحصائياتك','it.today':'تذاكر اليوم','it.total':'الإجمالي',
       'it.employeeInfo':'معلومات الموظف','it.employeeId':'الرقم الوظيفي','it.employeeName':'اسم صاحب العطل',
       'it.department':'القسم','it.section':'الإدارة','it.mobile':'الهاتف المحمول','it.email':'البريد الإلكتروني',
@@ -2431,7 +2431,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
       /* ---- shell / navigation ---- */
       'app.brand.sub':'IT Department',
       'nav.section.main':'Workspace','nav.section.it':'IT Support Tickets','nav.section.pd':'Support Services','nav.section.team':'Team tools','nav.section.admin':'Administration',
-      'nav.home':'Overview','nav.itTickets':'IT Tickets','nav.itNew':'New Ticket','nav.chat':'Chats','nav.myTasks':'My Tasks','nav.sla':'Monthly SLA report','nav.weekly':'Weekly report','nav.solutions':'Solutions base','nav.board':'Task list','nav.teamSla':'Team & SLA','nav.stock':'Parts & Stock','nav.printerLife':'Printer Life','nav.vendors':'Vendors','nav.alerts':'Alerts','nav.projects':'Projects','nav.assetAudit':'Asset Audit','nav.display':'Display Board','nav.iso':'ISO Form','nav.myDevices':'My Devices',
+      'nav.home':'Overview','nav.itTickets':'Support Tickets','nav.itNew':'New Ticket','nav.chat':'Chats','nav.myTasks':'My Tasks','nav.sla':'Monthly SLA report','nav.weekly':'Weekly report','nav.solutions':'Solutions base','nav.board':'Task list','nav.teamSla':'Team & SLA','nav.stock':'Parts & Stock','nav.printerLife':'Printer Life','nav.vendors':'Vendors','nav.alerts':'Alerts','nav.projects':'Projects','nav.assetAudit':'Asset Audit','nav.display':'Display Board','nav.iso':'ISO Form','nav.myDevices':'My Devices',
       'nav.records':'Records & inventory','nav.recordsHint':'Open the submenu','nav.section.adminSystems':'Administration & systems','nav.section.account':'Account','it.today':"Today's tickets",'role.opt.consult':'Consultant',
       'nav.mine':'My Requests','nav.newReq':'New Request','nav.machines':'Copier machines','nav.profileTab':'My Profile',
       'nav.teamDash':'Team Dashboard','nav.locShort':'Departments / Projects',
@@ -2561,7 +2561,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
       'home.recentRequests':'Latest 5 Requests','home.recentTickets':'Latest 5 Tickets','home.activity':'Recent Activity',
       'home.chart.title':'Requests by Type',
       'stat.printers':'Devices','stat.locations':'Locations','stat.pending':'Pending Approval','stat.working':'In Progress',
-      'stat.done':'Completed','stat.itTickets':'IT Tickets',
+      'stat.done':'Completed','stat.itTickets':'Support Tickets',
       'dash.scope':'Scope','dash.scope.all':'All scope','dash.scope.mine':'My location',
 
       /* ---- shared ---- */
@@ -2602,7 +2602,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
       'printer.openMap':'Open map','printer.lastRead':'Last reading',
 
       /* ---- IT tickets ---- */
-      'it.title':'IT Tickets','it.new':'New ticket','it.myTickets':'My Tickets','it.allTickets':'All Tickets',
+      'it.title':'Support Tickets','it.new':'New ticket','it.myTickets':'My Tickets','it.allTickets':'All Tickets',
       'it.stats':'Your Statistics','it.today':"Today's Tickets",'it.total':'Total',
       'it.employeeInfo':'Employee Information','it.employeeId':'Employee ID','it.employeeName':'Employee Name',
       'it.department':'Department','it.section':'Section','it.mobile':'Mobile Phone','it.email':'Email Address',
@@ -8849,7 +8849,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
           '<div class="form-block set-grid"><h3 style="grid-column:1/-1">' + escapeHtml(lang === 'ar' ? 'المظهر واللغة' : 'Appearance & language') + '</h3>' +
           '<div class="form-group"><label for="setLang">' + escapeHtml(t('settings.lang')) + '</label>' +
             '<select class="form-select" id="setLang" data-action="changeLang" data-on="change">' +
-              '<option value="ar"' + (lang === 'ar' ? ' selected' : '') + '>العربية</option>' +
+              '<option value="ar"' + (lang === 'ar' ? ' selected' : '') + '>' + (lang === 'en' ? 'Arabic' : 'العربية') + '</option>' +
               '<option value="en"' + (lang === 'en' ? ' selected' : '') + '>English</option>' +
             '</select></div>' +
           '<div class="form-group"><label for="setTheme">' + escapeHtml(t('settings.theme')) + '</label>' +
@@ -9026,7 +9026,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
         '<div class="card-body">' +
           '<div class="form-block"><h3>' + escapeHtml(lang === 'ar' ? 'بيانات الحساب' : 'Account') + '</h3>' +
           '<div class="u-grid-2" style="margin-bottom:4px">' +
-            '<div><strong>' + escapeHtml(t('accounts.name')) + ':</strong> ' + escapeHtml(isVendor ? 'Prime Advantage Technology' : account.name) +
+            '<div><strong>' + escapeHtml(t('accounts.name')) + ':</strong> ' + escapeHtml(isVendor ? 'Prime Advantage Technology' : ((lang === 'en' && account.nameEN) ? account.nameEN : account.name)) +
               /* 24 Dec — his title shows under the name, Arabic line then English, from
                  the account's own job fields so a correction is one field change. */
               ((!isVendor && (account.jobAR || account.jobEN))
@@ -9047,8 +9047,8 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
             '<div><strong>' + escapeHtml(t('accounts.scope')) + ':</strong> ' +
               escapeHtml(({ all: 'كل الإدارات', printer: 'موقع واحد', location: 'موقع واحد' })[String(account.scope || '')] || account.scope || '—') + '</div>' +
             '<div><strong>' + escapeHtml(t('accounts.location')) + ':</strong> ' + escapeHtml(account.locationId || '—') + '</div>' +
-            (account.vendorCompany ? '<div><strong>' + escapeHtml('الشركة') + ':</strong> ' + escapeHtml(account.vendorCompany) + '</div>' : '') +
-            (account.email ? '<div><strong>' + escapeHtml('البريد') + ':</strong> <span class="ltr">' + escapeHtml(account.email) + '</span></div>' : '') +
+            (account.vendorCompany ? '<div><strong>' + escapeHtml(lang === 'en' ? 'Company' : 'الشركة') + ':</strong> ' + escapeHtml(account.vendorCompany) + '</div>' : '') +
+            (account.email ? '<div><strong>' + escapeHtml(lang === 'en' ? 'Email' : 'البريد') + ':</strong> <span class="ltr">' + escapeHtml(account.email) + '</span></div>' : '') +
             (account.mobile ? '<div><strong>' + escapeHtml(t('it.mobile')) + ':</strong> <span class="mono ltr">' + escapeHtml(account.mobile) + '</span></div>' : '') +
           '</div>' +
           '</div>' +
@@ -15475,6 +15475,9 @@ table tbody tr:last-child td{border-bottom:none!important}
   var printerLife = {
     can: function () { return !!(P.canWorkOnTicket && P.canWorkOnTicket()) || !!(P.isHQ && P.isHQ()); },
     render: async function (root) {
+      /* v12.47 — this screen's labels were Arabic-only, so English mode showed an
+         Arabic header inside an English shell. */
+      var T = function (ar, en) { return ((EMAK.state && EMAK.state.lang) === 'en') ? en : ar; };
       var printers = await EMAK.API.printers.list();
       var meterMap = {};
       try { meterMap = (await EMAK.API.printers.meterReads()) || {}; } catch (e) { meterMap = {}; }
@@ -15502,46 +15505,46 @@ table tbody tr:last-child td{border-bottom:none!important}
         return '<option value="' + p.toISOString() + '"' + (p.getTime() === selected.getTime() ? ' selected' : '') + '>' + esc(periodLabel(p)) + '</option>';
       }).join('');
 
-      var kpis = kpi(rows.length, 'عدد الطابعات', '🖨️', 'a') +
-                 kpi(missing, 'مطلوب قراءة', '⚠️', 'c') +
-                 kpi(counted ? totalUsage : '—', 'استهلاك الفترة', '📈', 'b') +
-                 kpi(over, 'تجاوز الحد', '🚨', 'e');
+      var kpis = kpi(rows.length, T('عدد الطابعات', 'Printers'), '🖨️', 'a') +
+                 kpi(missing, T('مطلوب قراءة', 'Reading needed'), '⚠️', 'c') +
+                 kpi(counted ? totalUsage : '—', T('استهلاك الفترة', 'Period usage'), '📈', 'b') +
+                 kpi(over, T('تجاوز الحد', 'Over threshold'), '🚨', 'e');
 
       var head = '<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 12px">' +
-          '<label for="plPeriod" style="font-size:.85rem;color:var(--pd-muted)">الفترة (22 → 21)</label>' +
+          '<label for="plPeriod" style="font-size:.85rem;color:var(--pd-muted)">' + T('الفترة (22 → 21)', 'Period (22 → 21)') + '</label>' +
           '<select class="form-select" id="plPeriod" style="max-width:260px">' + options + '</select>' +
         '</div>';
 
       /* v12.25 — استبدال الطابعات as cards, paged. The table ran to 300 rows in one
          scroll and stopped there; nothing is hidden now, only paged. */
       var plCols = [
-        { key:'code', label:'الماكينة', text:function (r) { return r.code; }, render:function (r) { return '<span class="mono ltr">' + esc(r.code) + '</span>'; } },
-        { key:'model', label:'الطراز', text:function (r) { return r.model || ''; }, render:function (r) { return esc(r.model || '—'); } },
-        { key:'period', label:'حالة القراءة', text:function (r) { return r.periodLabel; },
+        { key:'code', label:T('الماكينة', 'Machine'), text:function (r) { return r.code; }, render:function (r) { return '<span class="mono ltr">' + esc(r.code) + '</span>'; } },
+        { key:'model', label:T('الطراز', 'Model'), text:function (r) { return r.model || ''; }, render:function (r) { return esc(r.model || '—'); } },
+        { key:'period', label:T('حالة القراءة', 'Reading status'), text:function (r) { return r.periodLabel; },
           render:function (r) { return '<span class="badge badge-' + (r.periodKey === 'missing' ? 'need' : (r.periodKey === 'single' ? 'warn' : 'done')) + '">' + esc(r.periodLabel) + '</span>'; } },
-        { key:'periodCount', label:'عدد القراءات', text:function (r) { return r.periodCount; }, render:function (r) { return esc(String(r.periodCount)); } },
-        { key:'usage', label:'الاستهلاك', text:function (r) { return r.usage === null ? '' : r.usage; },
+        { key:'periodCount', label:T('عدد القراءات', 'Readings'), text:function (r) { return r.periodCount; }, render:function (r) { return esc(String(r.periodCount)); } },
+        { key:'usage', label:T('الاستهلاك', 'Usage'), text:function (r) { return r.usage === null ? '' : r.usage; },
           render:function (r) { return r.usage === null
             ? (r.usageNote ? '<span style="color:var(--pd-muted)">' + esc(r.usageNote) + '</span>' : '—')
             : esc(String(r.usage)); } },
-        { key:'latest', label:'آخر قراءة', text:function (r) { return (r.latest && r.latest.value !== null) ? r.latest.value : ''; },
+        { key:'latest', label:T('آخر قراءة', 'Last reading'), text:function (r) { return (r.latest && r.latest.value !== null) ? r.latest.value : ''; },
           render:function (r) { return (r.latest && r.latest.value !== null) ? esc(String(r.latest.value)) : '—'; } },
-        { key:'threshold', label:'حد الاستبدال', text:function (r) { return r.threshold || ''; },
+        { key:'threshold', label:T('حد الاستبدال', 'Replacement threshold'), text:function (r) { return r.threshold || ''; },
           render:function (r) { return r.threshold ? esc(String(r.threshold)) : '<span style="color:var(--pd-muted)">' + esc(tr('al.noThreshold')) + '</span>'; } },
-        { key:'margin', label:'المتبقي', text:function (r) { return r.state.margin === null ? '' : r.state.margin; },
+        { key:'margin', label:T('المتبقي', 'Remaining'), text:function (r) { return r.state.margin === null ? '' : r.state.margin; },
           render:function (r) { return r.state.margin === null ? '—' : esc(String(r.state.margin)); } },
-        { key:'state', label:'حالة الحد', text:function (r) { return r.state.label; },
+        { key:'state', label:T('حالة الحد', 'Threshold state'), text:function (r) { return r.state.label; },
           render:function (r) {
             var tone = r.state.key === 'over' ? 'over' : (r.state.key === 'near' ? 'warn' : (r.state.key === 'ok' ? 'done' : 'warn'));
             return '<span class="badge badge-' + tone + '">' + esc(r.state.label) + '</span>';
           } }
       ];
       if (canWrite) plCols.push({
-        key:'actions', label:'إجراء', sortable:false, exportable:false,
+        key:'actions', label:T('إجراء', 'Action'), sortable:false, exportable:false,
         text:function () { return ''; },
         render:function (r) {
-          return '<button class="btn btn-sm btn-secondary" data-pl-read="' + esc(String(r.p.id)) + '">تسجيل قراءة</button>' +
-            ((r.latest && r.latest.count > 1) ? ' <button class="btn btn-sm btn-secondary" data-pl-hist="' + esc(String(r.p.id)) + '">السجل</button>' : '');
+          return '<button class="btn btn-sm btn-secondary" data-pl-read="' + esc(String(r.p.id)) + '">' + T('تسجيل قراءة', 'Log a reading') + '</button>' +
+            ((r.latest && r.latest.count > 1) ? ' <button class="btn btn-sm btn-secondary" data-pl-hist="' + esc(String(r.p.id)) + '">' + T('السجل', 'History') + '</button>' : '');
         }
       });
 
@@ -15553,9 +15556,9 @@ table tbody tr:last-child td{border-bottom:none!important}
             'الجهاز الذي لا قراءة له في الفترة يظهر «مطلوب قراءة» ولا يُحتسب صفرًا، والقراءة المفردة لا يُستنتج منها استهلاك. ' +
             'وحد الاستبدال تحدده الإدارة لكل طراز من الإعدادات.' +
           '</p>'
-        : emptyBox('🖨️', 'لا توجد طابعات مسجّلة', 'تُضاف الطابعات من سجل الأجهزة.');
+        : emptyBox('🖨️', T('لا توجد طابعات مسجّلة', 'No printers on record'), T('تُضاف الطابعات من سجل الأجهزة.', 'Printers are added from the machines register.'));
 
-      root.innerHTML = shell('استبدال الطابعات', kpis, body);
+      root.innerHTML = shell(T('استبدال الطابعات', 'Printer Life'), kpis, body);
 
       var sel = root.querySelector('#plPeriod');
       if (sel) sel.addEventListener('change', async function () {
