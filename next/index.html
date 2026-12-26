@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v12.66';
+  var BUILD = 'v12.67';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -5496,7 +5496,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
       tickets.map(function (tk) {
         const key = window.emakReqStateBadge(tk);
         return '<tr class="' + window.emakTone(tk.serverStatus || tk.status) + '" data-action="openItTicketDetails" data-id="' + escapeHtml(tk.id) + '" tabindex="0">' +
-          '<td class="mono ltr">' + escapeHtml(tk.id) + '</td>' +
+          '<td class="mono ltr">' + escapeHtml(window.emakRequestCode ? window.emakRequestCode(tk) : tk.id) + '</td>' +
           '<td>' + escapeHtml(tk.employeeName || '—') + '</td>' +
           '<td class="tk-type">' + escapeHtml(window.emakServiceTypeAr(tk.serviceType) || '—') + '</td>' +
           '<td><span class="badge badge-' + escapeHtml(key) + '">' + escapeHtml(window.emakReqStateAr(tk)) + '</span></td>' +
@@ -6023,7 +6023,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
       return '<article class="tk-card ' + tone + '" data-action="openItTicketDetails" data-id="' + escapeHtml(r.id) + '" tabindex="0" role="button">' +
         '<div class="tk-body">' +
           '<div class="tk-head">' +
-            '<span class="tk-num">تذكرة #' + escapeHtml(String(r.id)) + '</span>' +
+            '<span class="tk-num">تذكرة ' + escapeHtml(window.emakRequestCode ? window.emakRequestCode(r) : ('#' + String(r.id))) + '</span>' +
             (window.EMAK && EMAK.isTestTicket && EMAK.isTestTicket(r)
               ? '<span class="chip" style="background:#FFF3D6;border-color:#F0C36D;color:#8A5B00">تجريبي</span>' : '') +
             '<span class="chip chip-' + chip + '">' + escapeHtml(window.emakReqStateAr(r)) + '</span>' +
@@ -6277,7 +6277,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
 
     EMAK.Modal.open(
       '<div class="modal-header">' +
-        '<span class="modal-title">🎫 ' + escapeHtml(ticket.id) + '</span>' +
+        '<span class="modal-title">🎫 ' + escapeHtml(window.emakRequestCode ? window.emakRequestCode(ticket) : ticket.id) + '</span>' +
         '<button class="icon-btn" data-action="closeModal" aria-label="' + escapeHtml(t('a11y.close')) + '">✕</button>' +
       '</div>' +
       '<div class="modal-body">' +
@@ -16061,7 +16061,7 @@ table tbody tr:last-child td{border-bottom:none!important}
             '<span class="dsp-id">' + esc(window.emakRequestCode ? window.emakRequestCode(t) : ('#' + String(t.id))) + '</span>' +
             '<span class="dsp-badge ' + stCls(t) + '">' + esc(stLabel(t)) + '</span>' +
           '</div>' +
-          '<div class="dsp-card-t">' + esc(String(t.description || t.title || '').slice(0, 120)) + '</div>' +
+          '<div class="dsp-card-t">' + esc(String(t.description || t.title || '')) + '</div>' +
           '<div class="dsp-card-m">' + esc(String(t.serviceType || t.type || '')) + ' · ' + esc(String(t.locationName || '—')) + '</div>' +
           '<div class="dsp-card-f">' +
             '<span>' + (t.assignedName || t.technicianName ? '👤 ' + esc(String(t.assignedName || t.technicianName)) : '<span class="dsp-none">بلا فني</span>') + '</span>' +
@@ -16116,7 +16116,7 @@ table tbody tr:last-child td{border-bottom:none!important}
         '.dsp-badge.st-work{background:var(--st-work-bg);color:var(--st-work)}' +
         '.dsp-badge.st-done{background:var(--st-done-bg);color:var(--st-done)}' +
         '.dsp-badge.st-rej{background:var(--st-rej-bg);color:var(--st-rej)}' +
-        '.dsp-card-t{font-size:.92rem;line-height:1.45;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}' +
+        '.dsp-card-t{font-size:.92rem;line-height:1.45;white-space:normal;overflow-wrap:anywhere}' +
         '.dsp-card-m{font-size:.76rem;opacity:.65;margin-top:5px}' +
         '.dsp-card-f{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;font-size:.78rem;opacity:.85}' +
         '.dsp-none{color:var(--st-work);font-weight:700}' +
