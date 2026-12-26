@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v12.59';
+  var BUILD = 'v12.60';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -3712,7 +3712,23 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
         CreatedByUser: dto.createdBy
       });
     },
-    async updateTicket (id, patch) { return updateItem(yearly(LISTS.tickets), id, patch); },
+    /* v12.60 — the ticket screen sends its changes in the page's own shape
+       ({status, technician, technicianName, completedAt, completedBy}); the list
+       expects the SharePoint column names, so «حفظ» wrote nothing at all: no
+       error, no toast, and the status stayed as it was. The page's keys are
+       mapped here, and everything else in the patch is passed through untouched. */
+    async updateTicket (id, patch) {
+      const fields = Object.assign({}, patch);
+      if (patch) {
+        if (patch.status !== undefined) { fields.Status = patch.status; delete fields.status; }
+        if (patch.technician !== undefined) { fields.AssignedTo = patch.technician; delete fields.technician; }
+        if (patch.technicianName !== undefined) { fields.AssignedName = patch.technicianName; delete fields.technicianName; }
+        if (patch.completedAt !== undefined) { fields.CompletedAt = patch.completedAt; delete fields.completedAt; }
+        if (patch.completedBy !== undefined) { fields.CompletedBy = patch.completedBy; delete fields.completedBy; }
+        if (patch.notes !== undefined) delete fields.notes;
+      }
+      return updateItem(yearly(LISTS.tickets), id, fields);
+    },
     async listPrinters () { return listItems(LISTS.printers, { top: 500 }); },
     async listLocations () { return listItems(LISTS.locations, { top: 200 }); },
     async saveMeterReading (printerId, value) {
