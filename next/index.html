@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v12.52';
+  var BUILD = 'v12.53';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -4978,7 +4978,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
   /** Parse `#route?key=value&...` into {route, params}. */
   function parseHash () {
     const hash = location.hash.replace(/^#\/?/, '');
-    if (!hash) return { route: 'home', params: {} };
+    if (!hash) return { route: 'home', params: {}, bare: true };
     const parts = hash.split('?');
     const params = {};
     if (parts[1]) {
@@ -5001,7 +5001,9 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
       if (route === fallback || !routes[fallback] || !routes[fallback].perm()) return;
       /* v9.61 - a vendor is never shown an error for a screen that simply is not
          his: the app falls back to his own route quietly. */
-      if (!(window.emakIsVendorSession && window.emakIsVendorSession())) EMAK.Toast.error(t('msg.denied'));
+      /* v12.53 — 'home' is the app's own default, not something the user asked for,
+         so an employee landing there is not told he was refused anything */
+      if (route !== 'home' && !(window.emakIsVendorSession && window.emakIsVendorSession())) EMAK.Toast.error(t('msg.denied'));
       route = fallback;
       params = null;
     }
@@ -5053,6 +5055,18 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
       EMAK.Toast.error(t('msg.error'));
       navigate(Permissions.isVendor() ? 'requests' : (Permissions.canSeeHome() ? 'home' : 'my-devices'));
       return;
+    }
+
+    /* v12.53 — the portal's root address (#/) parses as 'home', the team dashboard,
+       which only IT and admin may open. An employee who opened the address he was
+       given landed on «غير مصرّح». The default entry now quietly falls back to the
+       role's own first screen; only a real deep link still shows the block. */
+    if (!def.perm() && (parsed.bare || parsed.route === 'home')) {
+      const own = (EMAK.Nav && EMAK.Nav.homeRoute) ? EMAK.Nav.homeRoute() : 'my-devices';
+      if (own && own !== parsed.route && routes[own] && routes[own].perm()) {
+        location.replace('#/' + own);
+        return;
+      }
     }
 
     if (!def.perm()) {
