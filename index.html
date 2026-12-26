@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v12.50';
+  var BUILD = 'v12.51';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -246,7 +246,34 @@ input:focus-visible,select:focus-visible,textarea:focus-visible{outline:none}
 .pd-bcol.pd-over{background:var(--pd-tint-2);border-color:var(--pd-accent)}
 .pd-bcol header{display:flex;align-items:center;justify-content:space-between;font-weight:700;font-size:14px;margin-bottom:8px}
 .pd-bcol header span{background:#EEF1F6;color:var(--pd-muted);border-radius:999px;padding:1px 8px;font-size:12px}
-.pd-bcard{background:var(--pd-card);border:1px solid var(--pd-border);border-radius:11px;padding:10px;margin-bottom:8px;cursor:grab}
+/* v12.51 — one colour per status, carried by the card's own edge, the column top and
+   the KPI tile, so the board reads at a glance. Same five meanings in both themes. */
+:root{--st-new:#2B62F0;--st-appr:#0E9F6E;--st-work:#8054DA;--st-done:#0E7A45;--st-rej:#C2455A;
+  --st-new-bg:#E9EFFF;--st-appr-bg:#E4F6EF;--st-work-bg:#F1ECFF;--st-done-bg:#E4F3EA;--st-rej-bg:#FBEAEE}
+body.dark-mode{--st-new:#7FA6FF;--st-appr:#2ED3A0;--st-work:#B49BFF;--st-done:#3FD79A;--st-rej:#FF8A99;
+  --st-new-bg:#16233F;--st-appr-bg:#0F2A24;--st-work-bg:#221A3A;--st-done-bg:#0F2A1F;--st-rej-bg:#2E1720}
+.pd-bcard{background:var(--pd-card);border:1px solid var(--pd-border);border-radius:11px;padding:10px;margin-bottom:8px;cursor:grab;position:relative;overflow:hidden;padding-inline-start:15px}
+.pd-bcard::before{content:"";position:absolute;inset-inline-start:0;top:0;bottom:0;width:5px;background:var(--pd-border)}
+.pd-bcard.st-new::before{background:var(--st-new)}
+.pd-bcard.st-appr::before{background:var(--st-appr)}
+.pd-bcard.st-work::before{background:var(--st-work)}
+.pd-bcard.st-done::before{background:var(--st-done)}
+.pd-bcard.st-rej::before{background:var(--st-rej)}
+.pd-bcol.st-new{border-top:4px solid var(--st-new)}
+.pd-bcol.st-appr{border-top:4px solid var(--st-appr)}
+.pd-bcol.st-work{border-top:4px solid var(--st-work)}
+.pd-bcol.st-done{border-top:4px solid var(--st-done)}
+.pd-bcol.st-rej{border-top:4px solid var(--st-rej)}
+.pd-bcol.st-new header span{background:var(--st-new-bg);color:var(--st-new)}
+.pd-bcol.st-appr header span{background:var(--st-appr-bg);color:var(--st-appr)}
+.pd-bcol.st-work header span{background:var(--st-work-bg);color:var(--st-work)}
+.pd-bcol.st-done header span{background:var(--st-done-bg);color:var(--st-done)}
+.pd-bcol.st-rej header span{background:var(--st-rej-bg);color:var(--st-rej)}
+.pd-qic-new{background:var(--st-new-bg)!important;color:var(--st-new)!important}
+.pd-qic-appr{background:var(--st-appr-bg)!important;color:var(--st-appr)!important}
+.pd-qic-work{background:var(--st-work-bg)!important;color:var(--st-work)!important}
+.pd-qic-done{background:var(--st-done-bg)!important;color:var(--st-done)!important}
+.pd-qic-rej{background:var(--st-rej-bg)!important;color:var(--st-rej)!important}
 .pd-bcard:hover{border-color:var(--pd-accent);box-shadow:0 4px 12px rgba(17,47,114,.08)}
 .pd-bcard.pd-drag{opacity:.5}
 .pd-bcard-h{display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--pd-muted);margin-bottom:6px}
@@ -15112,8 +15139,10 @@ table tbody tr:last-child td{border-bottom:none!important}
       var writable = !!(P.canWorkOnTicket && P.canWorkOnTicket());
       var counts = {};
       cols.forEach(function (c) { counts[c] = rows.filter(function (r) { return String(r.status) === c; }).length; });
+      /* v12.51 — the tile, the column and the card all take the status colour */
+      var ST_CLS = { 'جديد': 'new', 'معتمد': 'appr', 'قيد التنفيذ': 'work', 'مكتمل': 'done', 'مرفوض': 'rej' };
       var kpis = cols.map(function (c, i) {
-        return kpi(counts[c], stLabel(c), ['📥', '👍', '⚙️', '✅', '⛔'][i], ['a', 'd', 'e', 'b', 'c'][i]);
+        return kpi(counts[c], stLabel(c), ['📥', '👍', '⚙️', '✅', '⛔'][i], ST_CLS[c] || 'a');
       }).join('');
       var mode = 'grid';
       try { mode = localStorage.getItem('emakBoardMode') === 'list' ? 'list' : 'grid'; } catch (e) {}
@@ -15124,14 +15153,14 @@ table tbody tr:last-child td{border-bottom:none!important}
         '<div class="pd-board' + (mode === 'list' ? ' pd-aslist' : '') + '">' + cols.map(function (c) {
         var cards = rows.filter(function (r) { return String(r.status) === c; }).map(function (r) {
           var pk = EMAK.rules.priorityKey(r.priority);
-          return '<article class="pd-bcard pri-' + pk + '"' + (writable ? ' draggable="true" data-ticket="' + esc(String(r.id)) + '"' : '') + '>' +
+          return '<article class="pd-bcard pri-' + pk + ' st-' + (ST_CLS[c] || 'new') + '"' + (writable ? ' draggable="true" data-ticket="' + esc(String(r.id)) + '"' : '') + '>' +
             '<div class="pd-bcard-h"><span>#' + esc(String(r.id)) + '</span>' +
             '<span class="pd-pri pd-pri-' + pk + '">' +
             esc(EMAK.i18n.t('priority.' + pk)) + '</span></div>' +
             '<div class="pd-bcard-t">' + esc(String(r.description || r.title || '').slice(0, 90)) + '</div>' +
             '<div class="pd-bcard-f">' + esc(r.employeeName || '') + '</div></article>';
         }).join('') || '<div class="pd-bempty">' + esc(tr('bd.emptyCol')) + '</div>';
-        return '<section class="pd-bcol" data-state="' + esc(c) + '"><header>' + esc(stLabel(c)) + '<span>' + counts[c] + '</span></header>' + cards + '</section>';
+        return '<section class="pd-bcol st-' + (ST_CLS[c] || 'new') + '" data-state="' + esc(c) + '"><header>' + esc(stLabel(c)) + '<span>' + counts[c] + '</span></header>' + cards + '</section>';
       }).join('') + '</div>' +
         (writable ? '<p style="margin:10px 0 0;color:var(--pd-muted);font-size:13px">' + esc(tr('bd.dragHint')) + '</p>' : '');
       root.innerHTML = shell(tr('bd.screen'), kpis, body);
