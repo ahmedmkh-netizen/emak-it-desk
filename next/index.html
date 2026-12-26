@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v12.41';
+  var BUILD = 'v12.42';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -5054,10 +5054,23 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
     try {
       await view.render(main, parsed.params);
     } catch (error) {
-      main.innerHTML = '<div class="card"><div class="card-body">' + escapeHtml(t('msg.error')) +
-        '<div style="margin-top:12px"><button class="btn btn-secondary btn-sm" data-action="reloadRoute">' +
-        escapeHtml(t('common.retry')) + '</button></div></div></div>';
-      if (window.console) console.error('[route]', error);
+      /* v12.42 - the first entry into a screen can lose a race on a cold start
+         (a data call settles late) and the user was left staring at «حدث خطأ»
+         with a Retry button. Try once more by ourselves, quietly, and only show
+         the error if the second attempt fails too. */
+      let secondFailed = true;
+      try {
+        await new Promise(function (r) { setTimeout(r, 700); });
+        await view.render(main, parsed.params);
+        secondFailed = false;
+        if (window.console) console.warn('[route] recovered on retry', parsed.route);
+      } catch (error2) { error = error2; }
+      if (secondFailed) {
+        main.innerHTML = '<div class="card"><div class="card-body">' + escapeHtml(t('msg.error')) +
+          '<div style="margin-top:12px"><button class="btn btn-secondary btn-sm" data-action="reloadRoute">' +
+          escapeHtml(t('common.retry')) + '</button></div></div></div>';
+        if (window.console) console.error('[route]', error);
+      }
     }
 
     // move focus to the content for keyboard and screen-reader users, but not
