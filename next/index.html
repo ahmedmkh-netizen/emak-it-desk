@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v12.40';
+  var BUILD = 'v12.41';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -11912,7 +11912,10 @@ table tbody tr:last-child td{border-bottom:none!important}
                 list.map(function (t) { return '<option value="' + t.v + '">' + esc(lang() === 'en' ? t.en : t.ar) + '</option>'; }).join('') +
               '</select></div>' +
             '<div class="form-group"><label class="required" for="tkDesc">' + esc(L('وصف المشكلة', 'Problem description')) + '</label>' +
-              '<textarea class="form-control" id="tkDesc" rows="4" placeholder="' + esc(L('اكتب وصف واضح للمشكلة', 'Describe the problem')) + '"></textarea></div>' +
+              '<textarea class="form-control" id="tkDesc" rows="4" placeholder="' + esc(L('اكتب وصف واضح للمشكلة', 'Describe the problem')) + '"></textarea>' +
+              '<label style="display:flex;align-items:center;gap:8px;margin-top:8px;font-size:.85rem;cursor:pointer">' +
+                '<input type="checkbox" id="tkIsTest"> ' + esc(L('طلب تجريبي (اختبار) — سيُعلَّم في كل إشعار بريدي', 'Test request — marked in every email notice')) +
+              '</label></div>' +
             '<div class="form-group"><label for="tkLoc">' + esc(L('الموقع', 'Location')) + '</label>' +
               '<select class="form-control" id="tkLoc"><option value="">— ' + esc(L('بدون', 'None')) + ' —</option>' +
                 locations.map(function (l) { return '<option value="' + esc(l.name || l.id) + '">' + esc(l.name || l.id) + '</option>'; }).join('') +
@@ -12212,8 +12215,10 @@ table tbody tr:last-child td{border-bottom:none!important}
       sendBtn.style.opacity = '.5';
       try {
         if (!window.emakApiWrite) throw new Error('api_unavailable');
+        var isTest = !!(document.getElementById('tkIsTest') && document.getElementById('tkIsTest').checked);
         var j = await window.emakApiWrite('requests', 'create', null, {
-          Title: typeEl.value + ' - ' + ((EMAK.state && EMAK.state.user && EMAK.state.user.employeeId) || '') +
+          IsTest: isTest,
+          Title: (isTest ? '[TEST] ' : '') + typeEl.value + ' - ' + ((EMAK.state && EMAK.state.user && EMAK.state.user.employeeId) || '') +
             ' - ' + new Date().toISOString().slice(0, 16).replace('T', ' '),
           RequestType: typeEl.value,
           RequestStatus: 'pending',
@@ -13532,7 +13537,10 @@ table tbody tr:last-child td{border-bottom:none!important}
               '<select class="form-control" id="spLoc"><option value="">— بدون —</option></select>' +
               '<div id="spLocAuto" style="font-size:.78rem;color:#2E7D32;margin-top:4px;display:none">تم تحديد الموقع تلقائيًا من بياناتك — تقدر تغيّره.</div></div>' +
             '<div class="form-group"><label for="spNotes">ملاحظات</label>' +
-              '<textarea class="form-control" id="spNotes" rows="3" placeholder="أي تفاصيل تساعد الفني"></textarea></div>' +
+              '<textarea class="form-control" id="spNotes" rows="3" placeholder="أي تفاصيل تساعد الفني"></textarea>' +
+              '<label style="display:flex;align-items:center;gap:8px;margin-top:8px;font-size:.85rem;cursor:pointer">' +
+                '<input type="checkbox" id="spIsTest"> طلب تجريبي (اختبار) — سيُعلَّم في كل إشعار بريدي' +
+              '</label></div>' +
             '<div class="field-error" id="spErr" role="alert"></div>' +
             '<button type="submit" class="btn btn-primary btn-block" id="spSubmit">📤 إرسال الطلب</button>' +
           '</form>' +
@@ -13747,8 +13755,10 @@ table tbody tr:last-child td{border-bottom:none!important}
             }
           }
         }
+        var spTest = !!(document.getElementById('spIsTest') && document.getElementById('spIsTest').checked);
         var created = await window.emakApiWrite('requests', 'create', null, {
-          Title: (k.v === 'labels' || k.supply ? 'toner' : 'printer') + ' - ' + emp + ' - ' + stamp,
+          IsTest: spTest,
+          Title: (spTest ? '[TEST] ' : '') + (k.v === 'labels' || k.supply ? 'toner' : 'printer') + ' - ' + emp + ' - ' + stamp,
           RequestType: (k.v === 'labels' || k.supply) ? 'toner' : 'printer',
           FaultDescription: desc.slice(0, 4000),
           PrinterCode: code,
