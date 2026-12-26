@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v12.56';
+  var BUILD = 'v12.57';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -16299,7 +16299,9 @@ table tbody tr:last-child td{border-bottom:none!important}
       return '<article class="emp-req ' + stCls(r) + '">' +
           '<div class="emp-req-h"><span class="emp-req-id">#' + esc(r.id) + '</span>' +
             '<span class="emp-badge ' + stCls(r) + '">' + esc(stLabel(r)) + '</span></div>' +
-          '<div class="emp-req-t">' + esc(r.title || '') + '</div>' +
+          /* v12.57 - the stored title is the register's own machine text
+             (type - user - timestamp); the employee reads his description */
+          '<div class="emp-req-t">' + esc(r.description || r.title || '') + '</div>' +
           '<div class="emp-req-m">' + esc(kind(r)) + ' · ' + esc(r.locationName || '—') + ' · ' + esc(day(r.createdAt)) + '</div>' +
         '</article>';
     }).join('');
