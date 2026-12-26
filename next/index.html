@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v12.61';
+  var BUILD = 'v12.62';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -11729,7 +11729,11 @@ table tbody tr:last-child td{border-bottom:none!important}
   function canSetRequestState () {
     var u = (window.EMAK && window.EMAK.state && window.EMAK.state.user) || {};
     var role = String(u.pdRole || '').toLowerCase();
-    if (role === 'admin' || role === 'it' || role === 'hq') return true;
+    /* v12.62 - «technician» and «it» are one role everywhere else in the page and
+       in the Worker (accIsIt accepts both). This guard only knew 'it', so a
+       technician's status save was refused before it left the page: «حفظ» did
+       nothing, with no error on the ticket. */
+    if (role === 'admin' || role === 'it' || role === 'technician' || role === 'hq') return true;
     if (VENDOR_MAY_SET_STATUS && role === 'vendor') return true;
     return false;
   }
