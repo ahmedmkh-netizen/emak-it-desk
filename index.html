@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v13.66';
+  var BUILD = 'v13.67';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -5668,9 +5668,6 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
       var up = a.toUpperCase();
       if (up === 'LOGIN' || up === 'LOGOUT') return;
       if (!SUBSTANTIVE.test(a.trim())) return;
-      /* v13.66 — a person whose account no longer exists cannot appear in the feed:
-         the temporary test accounts are gone, so their old lines go with them. */
-      if (/^TEST[-_ ]?/i.test(String(e.user || '').trim())) return;
       out.push({ time: e.time, user: e.user, action: auditLabel(a) });
     });
     (requests || []).forEach(function (r) {
@@ -17059,7 +17056,11 @@ table tbody tr:last-child td{border-bottom:none!important}
         '</article>';
       }).join('');
 
-      var needRows = rows.filter(function (r) { return r.periodKey === 'missing'; }).slice(0, 6).map(function (r) {
+      /* v13.67 — the card counts every machine that still needs a reading, but the list
+         under it stopped at six, so 158 next to six rows read like a broken number.
+         The list now carries them all (it scrolls on the board) and the heading says
+         how many there are. */
+      var needRows = rows.filter(function (r) { return r.periodKey === 'missing'; }).map(function (r) {
         return '<li class="dsp-side-row"><span class="mono ltr">' + esc(String(r.p.code || r.p.id || '')) + '</span>' +
           '<span class="dsp-side-loc">' + esc(String(r.p.location || '')) + '</span></li>';
       }).join('');
@@ -17122,6 +17123,7 @@ table tbody tr:last-child td{border-bottom:none!important}
         '.dsp-side-row:last-child{border-bottom:0;padding-bottom:0}' +
         '.dsp-side-loc{opacity:.7}' +
         '.dsp-empty{opacity:.6;font-size:.88rem}' +
+        '.dsp-side ul{max-height:300px;overflow:auto}' +
         '</style>';
 
       var body = style +
@@ -17150,7 +17152,7 @@ table tbody tr:last-child td{border-bottom:none!important}
               (taskHtml || '<div class="dsp-empty">لا توجد مهام إدارية مفتوحة الآن.</div>') +
             '</div>' +
           '</div>' +
-          '<div class="dsp-side"><h3>' + esc('ماكينات تحتاج قراءة عدّاد') + '</h3>' +
+          '<div class="dsp-side"><h3>' + esc('ماكينات تحتاج قراءة عدّاد (' + needReading + ')') + '</h3>' +
             (needRows ? '<ul>' + needRows + '</ul>' : '<div class="dsp-empty">كل الماكينات مقروءة هذا الشهر.</div>') +
           '</div>' +
         '</div>';
