@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v13.58';
+  var BUILD = 'v13.59';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -6908,7 +6908,30 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
           CreatedAt: new Date().toISOString(),
           IsInternal: false
         });
-      } catch (e0) { EMAK.Toast.error('الملاحظة لم تُحفظ كتعليق — حاول تاني.'); }
+      } catch (e0) {
+        /* v13.59 — say it where the field is, not only in a toast that scrolls away. */
+        if (EMAK.Toast && EMAK.Toast.show) EMAK.Toast.show('الملاحظة لم تُحفظ على التذكرة — حاول تاني.', 'error', { ms: 6000 });
+        var ne1 = qs('#itTechNotes');
+        if (ne1 && ne1.parentNode) {
+          var warn1 = qs('#itTechNotesErr');
+          if (!warn1) {
+            warn1 = document.createElement('div');
+            warn1.id = 'itTechNotesErr';
+            warn1.style.color = '#b42318';
+            warn1.style.fontSize = '.85rem';
+            warn1.style.marginTop = '4px';
+            ne1.parentNode.appendChild(warn1);
+          }
+          warn1.textContent = 'الملاحظة لم تُحفظ — جرّب «أضف ملاحظة» أو أعد المحاولة.';
+        }
+      }
+    }
+    /* v13.59 — the note did reach the comments register, but the notes band in the
+       ticket kept the list it painted when the modal opened, so the note looked
+       lost. Refresh the band here and empty the field. */
+    if (note) {
+      try { if (noteEl) noteEl.value = ''; } catch (eN1) {}
+      try { await loadComments(id); } catch (eL1) {}
     }
     /* v12.27 — closing from this screen now stamps the closing date, the same way the
        «إكمال» action does. Without it a closed ticket carried no date, so the report's
@@ -6996,6 +7019,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
       }
       /* v13.40 — a status change gets its own confirmation, not a generic «تم الحفظ» */
       if (patch.status) EMAK.Toast.success('تم تغيير الحالة إلى: ' + patch.status);
+      else if (note) EMAK.Toast.success('تم حفظ الملاحظة على التذكرة.');
       else EMAK.Toast.success(t('msg.saved'));
       EMAK.Modal.close();
       /* v12.26 — the refresh is not part of the write: if it fails, the ticket is
