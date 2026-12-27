@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v13.26';
+  var BUILD = 'v13.27';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -12040,8 +12040,15 @@ table tbody tr:last-child td{border-bottom:none!important}
     var rows = await data('settings');
     var row = (rows || [])[0];
     if (!row) return {};
-    var raw = row.value !== undefined ? row.value : row.Value;
-    try { return JSON.parse(String(raw || '{}')) || {}; } catch (e) { return {}; }
+    var raw = String((row.value !== undefined ? row.value : row.Value) || '{}');
+    /* v13.27 — the column is rich text: SharePoint hands it back wrapped in an
+       ExternalClass div with numeric entities, so unwrap and decode first. */
+    if (/<[a-z]/i.test(raw)) {
+      raw = raw.replace(/<[^>]*>/g, '')
+               .replace(/&#(\d+);/g, function (m, d) { return String.fromCharCode(Number(d)); })
+               .replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>');
+    }
+    try { return JSON.parse(raw) || {}; } catch (e) { return {}; }
   };
   EMAK.API.settings.save = async function (value) {
     var rows = await data('settings');
