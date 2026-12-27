@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v12.79';
+  var BUILD = 'v12.80';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -14087,7 +14087,7 @@ table tbody tr:last-child td{border-bottom:none!important}
         '<div class="card-header">📝 طلبات تعديل البيانات <span class="badge">' + pendingCount + ' بانتظار الاعتماد</span></div>' +
         '<div class="card-body">' +
           (list.length
-            ? '<div style="overflow:auto"><table class="table"><thead><tr><th>الموظف</th><th>الاسم</th><th>الحقل</th><th>القيمة الحالية</th><th>القيمة المطلوبة</th><th>الحالة</th><th>التاريخ</th><th></th></tr></thead><tbody>' + body + '</tbody></table></div>'
+            ? '<div style="overflow:auto"><table class="table tbl-wrap"><thead><tr><th>الموظف</th><th>الاسم</th><th>الحقل</th><th>القيمة الحالية</th><th>القيمة المطلوبة</th><th>الحالة</th><th>التاريخ</th><th></th></tr></thead><tbody>' + body + '</tbody></table></div>'
             : '<div>لا توجد طلبات.</div>') +
         '</div>' +
       '</div>';
