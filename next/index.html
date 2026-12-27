@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v13.27';
+  var BUILD = 'v13.28';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -15676,6 +15676,12 @@ table tbody tr:last-child td{border-bottom:none!important}
           Notes: g('tfNotes').trim(),
           Tags: g('tfTags').trim()
         };
+        /* v13.28 — an empty date and an empty choice are not values SharePoint
+           accepts: sending DueDate:'' made every new task fail with
+           «تعذر الحفظ». Drop the empties instead of sending them. */
+        Object.keys(fields).forEach(function (k) {
+          if (fields[k] === '' || fields[k] === null || fields[k] === undefined) delete fields[k];
+        });
       }
       btn.disabled = true;
       var payload = { list: 'tasks', action: row ? 'update' : 'create', fields: fields };
