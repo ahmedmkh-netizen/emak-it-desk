@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v13.41';
+  var BUILD = 'v13.42';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -1663,7 +1663,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
       <div class="login-footer">
         <span data-i18n="login.footer">جميع الحقوق محفوظة © 2026</span><br>
         <small>إدارة نظم المعلومات — EMAK CONTRACTING Co. S.A.E</small><br>
-        <small style="opacity:.55;font-size:11px"><span data-i18n="app.version">الإصدار</span> 6.1 — <span id="buildStamp">build</span></small>
+        <small style="opacity:.55;font-size:11px"><span data-i18n="app.version">الإصدار</span> <span id="buildStamp">build</span></small>
       </div>
     </div>
 
@@ -11593,7 +11593,7 @@ table tbody tr:last-child td{border-bottom:none!important}
   window.EMAK_BUILD = BUILD;   // also the CORS preflight cache key: a new build never reuses an old preflight
   try {
     var st = document.getElementById('buildStamp');
-    if (st) st.textContent = '6.1';
+    if (st) st.textContent = BUILD;   /* v13.42 — the footer shows the real build, not a hard-coded 6.1 */
   } catch (e) {}
 
   function hex (buf) {
