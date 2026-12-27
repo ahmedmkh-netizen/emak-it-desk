@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v12.87';
+  var BUILD = 'v12.88';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -5240,10 +5240,12 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
        nothing else. «أجهزتي» and «طلب جديد» are employee destinations. */
     vendor:   [['mine'], ['profile']],
     tech:     [['home', 'it-tickets', 'board', 'my-tasks'],
-               ['machines', 'locations', 'team-sla', 'stock', 'printer-life', 'alerts', 'asset-audit', 'display'],
+               /* v12.88 — سجل طلبات الطباعة ظاهر للفني كمان، مش الأدمن بس */
+               ['machines', 'requests', 'locations', 'team-sla', 'stock', 'printer-life', 'alerts', 'asset-audit', 'display'],
                ['profile']],
     manager:  [['home', 'it-tickets', 'board', 'my-tasks'],
-               ['machines', 'locations', 'approvals', 'team-sla', 'stock', 'printer-life', 'alerts', 'asset-audit', 'display'],
+               /* v12.88 — الأدمن/المدير يشوف سجل طلبات الطباعة كمان */
+               ['machines', 'requests', 'locations', 'approvals', 'team-sla', 'stock', 'printer-life', 'alerts', 'asset-audit', 'display'],
                ['reports', 'vendors', 'accounts', 'settings', 'audit'],
                ['profile']],
     /* v9.95 — «مستشار»: the dashboard, every ticket and the approvals queue as read
