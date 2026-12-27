@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v13.49';
+  var BUILD = 'v13.50';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -2145,7 +2145,12 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
 
   /** Trigger a client-side download; nothing leaves the device. */
   function downloadText (filename, text, mime) {
-    const blob = new Blob([text], { type: (mime || 'text/csv') + ';charset=utf-8;' });
+    /* v13.50 — guarantee the UTF-8 BOM on every CSV this page hands out, so Excel
+       reads Arabic whatever path produced the text. */
+    var body = String(text == null ? '' : text);
+    var m = String(mime || 'text/csv');
+    if (/csv/i.test(m) && body.charCodeAt(0) !== 0xFEFF) body = '\uFEFF' + body;
+    const blob = new Blob([body], { type: (mime || 'text/csv') + ';charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
@@ -2160,6 +2165,26 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
   /** Clamp a number into a range. */
   function clamp (n, min, max) { return Math.min(max, Math.max(min, n)); }
 
+  /* v13.50 — one guard for every file input: a 20 MB file used to be accepted with
+     no word to the person and nothing happened. */
+  (function fileSizeGuard () {
+    var LIMIT = 10 * 1024 * 1024;
+    function check (ev) {
+      var inp = ev.target;
+      if (!inp || inp.type !== 'file' || !inp.files) return;
+      for (var i = 0; i < inp.files.length; i++) {
+        var f = inp.files[i];
+        if (f && f.size > LIMIT) {
+          try { EMAK.Toast.error('حجم الملف «' + f.name + '» ' + Math.round(f.size / 1048576) + ' ميجابايت — الحد الأقصى 10 ميجابايت. اختر ملفًا أصغر.'); } catch (e) {}
+          try { inp.value = ''; } catch (e2) {}
+          var busy = document.querySelector('[aria-busy="true"]');
+          if (busy) { busy.removeAttribute('aria-busy'); busy.disabled = false; }
+          return;
+        }
+      }
+    }
+    document.addEventListener('change', check, true);
+  })();
   EMAK.dom = {
     escapeHtml, safeUrl, qs, qsa, on, debounce,
     fmtDate, fmtDateShort, fmtTime, fmtRelative,
@@ -14581,7 +14606,7 @@ table tbody tr:last-child td{border-bottom:none!important}
           return;
         }
         var last = lastReading(reads, code);
-        if (last && reading < last.n) { readErr.textContent = 'يجب أن تكون القراءة ' + last.n + ' أو أكبر.'; if (readErr.classList) readErr.classList.add('show'); return; }
+        if (last && reading < last.n) { readErr.textContent = 'القراءة أقل من آخر قراءة مسجلة (' + last.n + ') — اكتب ' + last.n + ' أو أكبر.'; if (readErr.classList) readErr.classList.add('show'); return; }
       }
       var notes = String(notesEl.value || '').trim();
       var enteredAt = fmtNow();
