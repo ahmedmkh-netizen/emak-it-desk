@@ -6517,7 +6517,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
           (Permissions.canHideTicket()
             ? '<button class="btn btn-secondary" data-action="hideItTicket" data-id="' + escapeHtml(ticket.id) + '"><span class="tk-ic" aria-hidden="true">🗄</span><span class="tk-lb">إخفاء التذكرة</span></button>'
             : '') +
-          '<button class="btn btn-secondary" data-action="closeModal"><span class="tk-ic" aria-hidden="true">✕</span><span class="tk-lb">' + escapeHtml(t('common.close')) + '</span></button>' +
+          '<button class="btn btn-secondary" data-action="closeModal"><span class="tk-lb">' + escapeHtml(t('common.close')) + '</span></button>' +
           (Permissions.canDeleteTicket()
             ? '<button class="btn btn-danger" data-action="deleteItTicket" data-id="' + escapeHtml(ticket.id) + '"><span class="tk-ic" aria-hidden="true">🗑</span><span class="tk-lb">حذف التذكرة</span></button>'
             : '') +
@@ -17455,6 +17455,9 @@ body.dark-mode ::-webkit-scrollbar-thumb{background:#3C5680}
   var EMOJI = /^[^\p{L}\p{N}]+\s*/u;
   function iconFor(b) {
     var a = ((b.getAttribute('data-action') || '') + ' ' + (b.id || '') + ' ' + (b.getAttribute('data-bmode') || '')).toLowerCase();
+    /* v13.12 — an acknowledgement button reads as text only; the X disc made it
+       look like a cancel button. */
+    if (a.indexOf('closesupport') >= 0) return null;
     for (var k in MAP) { if (a.indexOf(k) >= 0) return MAP[k]; }
     var r = (b.getAttribute('data-route') || '').toLowerCase();
     if (r.indexOf('new') >= 0) return '\u2795';
