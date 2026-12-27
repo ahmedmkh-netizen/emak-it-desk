@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v12.78';
+  var BUILD = 'v12.79';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -5735,6 +5735,14 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
         '<input id="contactMobile" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" maxlength="11" placeholder="01xxxxxxxxx" value="' + escapeHtml(mobile || '') + '">' +
         '<div class="contact-hint">11 رقم، يبدأ بـ 01 — مثال: 01012345678</div>' +
         '<div class="contact-err" id="contactMobileErr" role="alert"></div>' +
+      '</div>' +
+      /* v12.79 — the address that carries the notices when the main one is
+         outside the company. It must be on kharafi-egypt.com, and IT approves it. */
+      '<div class="contact-field">' +
+        '<label for="contactAlt">البريد البديل داخل الشركة <span style="font-weight:400;color:#7B8794">(اختياري — يُستخدم لو بريدك خارج النطاق)</span></label>' +
+        '<input id="contactAlt" type="email" inputmode="email" autocomplete="email" dir="ltr" placeholder="name@kharafi-egypt.com" value="' + escapeHtml(contactCtx.alt || '') + '">' +
+        '<div class="contact-hint">لازم يكون على نطاق kharafi-egypt.com — عليه تروح إشعارات التذاكر.</div>' +
+        '<div class="contact-err" id="contactAltErr" role="alert"></div>' +
       '</div>';
   }
 
@@ -5799,6 +5807,19 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
     if (contactCtx.mobile && mv !== contactCtx.mobile) {
       wants.push({ field: 'Mobile', old: String(contactCtx.mobile || ''), val: mv });
     }
+    /* v12.79 — the alternate address is its own request, and it is only ever
+       on the company domain; anything else is refused before it is sent. */
+    var av = String((document.getElementById('contactAlt') || {}).value || '').trim();
+    if (av) {
+      var altErr = document.getElementById('contactAltErr');
+      if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(av) || !/@kharafi-egypt\.com$/i.test(av)) {
+        if (altErr) altErr.textContent = 'لازم يكون على نطاق kharafi-egypt.com';
+        return;
+      }
+      if (av !== String(contactCtx.alt || '')) {
+        wants.push({ field: 'EmailAlt', old: String(contactCtx.alt || ''), val: av });
+      }
+    }
     if (!wants.length) {
       try { localStorage.setItem(CONTACT_KEY, 'done'); } catch (e) {}
       EMAK.Modal.close();
@@ -5840,7 +5861,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
     var done = false;
     try { done = localStorage.getItem(CONTACT_KEY) === 'done' || localStorage.getItem(CONTACT_KEY) === 'later'; } catch (e) {}
     if (!force && done) return;
-    contactCtx = { email: email, mobile: mobile, isEdit: !!email };
+    contactCtx = { email: email, mobile: mobile, alt: (acc && acc.emailAlt) || '', isEdit: !!email };
     EMAK.Modal.open(
       '<div class="modal-header accent-info">' +
         '<span class="modal-title">📇 بيانات التواصل</span>' +
@@ -14094,7 +14115,20 @@ table tbody tr:last-child td{border-bottom:none!important}
       EMAK.Toast.success(approve ? 'تم اعتماد التعديل' : 'تم رفض الطلب');
       EMAK.Router.handle();
     } catch (e) {
-      EMAK.Toast.error('تعذر تنفيذ الطلب: ' + ((e && e.code) || (e && e.message) || 'خطأ'));
+      /* v12.79 — the two refusals a reviewer can actually meet, in the page's
+         own language, instead of the bare server code */
+      var code = String((e && e.code) || (e && e.message) || '');
+      var enP = ((EMAK.state && EMAK.state.lang) || 'ar') === 'en';
+      var MSG = {
+        alt_required: enP
+          ? 'Not approved: this address is outside kharafi-egypt.com and the employee has no approved company address. Ask them to register one, then approve.'
+          : 'لم يُعتمد: العنوان خارج نطاق kharafi-egypt.com والموظف لا يملك عنوانًا داخليًا معتمدًا. اطلب منه تسجيل بريد بديل داخل الشركة ثم اعتمد.',
+        alt_domain: enP
+          ? 'Not approved: the alternate address must be on kharafi-egypt.com.'
+          : 'لم يُعتمد: البريد البديل لازم يكون على نطاق kharafi-egypt.com.',
+        not_pending: enP ? 'This request was already reviewed.' : 'هذا الطلب تمت مراجعته بالفعل.'
+      };
+      EMAK.Toast.error(MSG[code] || ((enP ? 'Could not complete: ' : 'تعذر تنفيذ الطلب: ') + (code || '?')));
     }
   }
 
