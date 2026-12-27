@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v12.85';
+  var BUILD = 'v12.86';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -16864,10 +16864,12 @@ table tbody tr:last-child td{border-bottom:none!important}
 <style id="v1285-dsp-motion">
   /* v12.85 — حركة شاشة العرض داخل التطبيق (#/display). كل القواعد هنا تأتي بعد
      قواعد العرض المولّدة، فتغلبها بنفس التخصيص. */
+  .dsp-wrap,.dsp-wrap>*{min-width:0}
   .dsp-marquee{position:relative;overflow:hidden;border-radius:12px;border:1px solid var(--pd-border);
-    background:linear-gradient(90deg,rgba(56,132,255,.10),rgba(56,132,255,.02) 40%,rgba(194,69,90,.10));
-    padding:7px 0;margin:2px 0 4px}
-  .dsp-marquee-track{display:flex;white-space:nowrap;will-change:transform;
+    background-color:rgba(56,132,255,.06);
+    background-image:linear-gradient(90deg,rgba(56,132,255,.12),rgba(56,132,255,.02) 40%,rgba(194,69,90,.12));
+    padding:7px 0;margin:2px 0 4px;min-width:0;max-width:100%;width:100%}
+  .dsp-marquee-track{display:flex;white-space:nowrap;will-change:transform;width:max-content;
     animation:dspMarqueeFlow 38s linear infinite;font-size:.86rem;font-weight:700;opacity:.92}
   .dsp-marquee-track>span{padding-inline-end:44px}
   @keyframes dspMarqueeFlow{from{transform:translateX(0)}to{transform:translateX(-50%)}}
