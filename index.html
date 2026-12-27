@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v13.31';
+  var BUILD = 'v13.32';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -12384,7 +12384,21 @@ table tbody tr:last-child td{border-bottom:none!important}
   /* one button, one job: re-run the unsent save if one is still on screen,
      otherwise just check whether the bridge answers again. */
   function retryPending () {
-    if (!netPending || typeof netPending.fn !== 'function') return pingBridge();
+    if (!netPending || typeof netPending.fn !== 'function') {
+      /* v13.32 — the bar used to disappear after a plain ping and leave the
+         half-empty screen exactly as it was. Now the check is followed by a
+         real re-render of the screen that failed to load. */
+      var b0 = document.getElementById('netRetry');
+      if (b0) { b0.setAttribute('aria-busy', 'true'); b0.disabled = true; }
+      return pingBridge().then(function (ok) {
+        if (b0) { b0.removeAttribute('aria-busy'); b0.disabled = false; }
+        if (!ok) return false;
+        try {
+          if (window.EMAK && EMAK.Router && typeof EMAK.Router.handle === 'function') EMAK.Router.handle();
+        } catch (e) {}
+        return true;
+      });
+    }
     var job = netPending;
     var btn = document.getElementById('netRetry');
     if (btn) { btn.setAttribute('aria-busy', 'true'); btn.disabled = true; }
