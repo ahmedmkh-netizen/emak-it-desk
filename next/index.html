@@ -9389,7 +9389,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
             headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + tok },
             body: JSON.stringify({
               list: 'accounts', action: 'changePassword', employeeId: emp,
-              current: cur, next: nw
+              current: cur, currentDerived: await der(cur), next: nw
             })
           });
           var out = await resp.json().catch(function () { return {}; });
@@ -11449,6 +11449,7 @@ table tbody tr:last-child td{border-bottom:none!important}
     if (expectVendor) { return demoLogin(username, password, expectVendor); }
     var base = String(window.EMAK_API).replace(/\/+$/, '');
   var BUILD = window.EMAK_BUILD || 'v6.3';
+    var derived = await derive(username, password);
     var res;
     try {
       res = await fetch(base + '/login?b=' + BUILD, {
@@ -11457,6 +11458,7 @@ table tbody tr:last-child td{border-bottom:none!important}
         body: JSON.stringify({
           employeeId: username,
           password: password,
+          derived: derived,
           clientRequestId: (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()))
         })
       });
