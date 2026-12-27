@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v13.37';
+  var BUILD = 'v13.38';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -6829,6 +6829,23 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
       patch.technicianName = picked ? picked.name : '';
     }
     if (note) patch.notes = (ticket.notes || []).concat([{ text:note, by:EMAK.state.user.name, time:new Date().toISOString() }]);
+    /* v13.38 — the technician's note was only folded into the ticket's own notes
+       array, so the comments register stayed empty and the requester's timeline
+       never showed it. Write it as a real comment row, tied to the ticket. */
+    if (note) {
+      var me0 = (EMAK.state && EMAK.state.user) || {};
+      try {
+        await window.emakApiWrite('comments', 'create', null, {
+          Title: 'c-' + id + '-' + Date.now(),
+          TicketId: String(id),
+          AuthorEmployeeId: String(me0.employeeId || me0.username || ''),
+          AuthorName: String(me0.name || ''),
+          Body: note.slice(0, 4000),
+          CreatedAt: new Date().toISOString(),
+          IsInternal: false
+        });
+      } catch (e0) { EMAK.Toast.error('الملاحظة لم تُحفظ كتعليق — حاول تاني.'); }
+    }
     /* v12.27 — closing from this screen now stamps the closing date, the same way the
        «إكمال» action does. Without it a closed ticket carried no date, so the report's
        closed count and its average had nothing to work from. */
