@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v13.61';
+  var BUILD = 'v13.62';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -7739,7 +7739,9 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
     const columns = [
       /* v13.60 — the request code (PRN-/ITD-) is its own column, so a search hit is
          recognisable on the row itself and not only in the quick-search drop-down. */
-      { key:'reqCode', label:'كود الطلب', className:'mono ltr', text: r => (window.emakRequestCode ? window.emakRequestCode(r) : '') },
+      { key:'reqCode', label:'كود الطلب', className:'mono ltr',
+        text: r => r.reqCode || (window.emakRequestCode ? window.emakRequestCode(r) : ''),
+        render: r => escapeHtml(r.reqCode || (window.emakRequestCode ? window.emakRequestCode(r) : '')) },
       { key:'code', label:t('printer.code'), className:'mono ltr', text: r => r.code || '' },
       { key:'printerModel', label:t('printer.model'), text: r => r.printerModel || '' },
       { key:'locationName', label:t('printer.location'), text: r => r.locationName || '' },
@@ -7802,7 +7804,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
     let rows = view.all || [];
     if (view.status === 'mine') rows = rows.filter(mineReq);
     else if (view.status && view.status !== 'all') rows = rows.filter(r => r.status === view.status);
-    rows = rows.map(function (r) { r._code = (window.emakRequestCode ? window.emakRequestCode(r) : ''); return r; });
+    rows = rows.map(function (r) { r._code = r.reqCode = (window.emakRequestCode ? window.emakRequestCode(r) : ''); return r; });
     rows = EMAK.rules.searchRows(rows, query, ['id', '_code', 'code', 'printerModel', 'locationName']);
     view.table.setRows(rows);
   }
