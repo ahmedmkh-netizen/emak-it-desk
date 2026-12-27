@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v13.16';
+  var BUILD = 'v13.17';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -8466,6 +8466,95 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
       table.mount(qs('#locationsTable'));
     }
     draw(visible);
+
+    /* v13.17 — a project card opens its own screen: the register row, every
+       machine that sits there, and the tickets opened on those machines. */
+    function openLocationDetail (loc) {
+      var code = String(loc.id || ''), name = String(loc.name || '');
+      var devices = printers.filter(function (p) {
+        var l = String(p.locationId || p.location || '');
+        return l && (l === code || l === name);
+      });
+      function devRow (d) {
+        var dc = String(d.code || d.printerCode || d.id || '');
+        var dm = String(d.model || d.printerModel || d.name || '');
+        var ds = String(d.serial || d.printerSerial || '');
+        var dst = String(d.status || d.Status || d.state || '');
+        return '<tr><td class="mono ltr">' + escapeHtml(dc) + '</td><td>' + escapeHtml(dm || '—') +
+          '</td><td class="mono ltr">' + escapeHtml(ds || '—') + '</td><td>' + escapeHtml(dst || '—') + '</td></tr>';
+      }
+      var devTable = devices.length
+        ? '<div class="tbl-wrap"><table class="data" style="width:100%"><thead><tr>' +
+            '<th>' + escapeHtml('الكود') + '</th><th>' + escapeHtml('الموديل') + '</th>' +
+            '<th>' + escapeHtml('السيريال') + '</th><th>' + escapeHtml('الحالة') + '</th>' +
+          '</tr></thead><tbody>' + devices.map(devRow).join('') + '</tbody></table></div>'
+        : '<p style="opacity:.7;margin:6px 0">لا توجد أجهزة مسجّلة على هذا المشروع.</p>';
+
+      var body = '<div class="modal-header accent-info">' +
+          '<span class="modal-title">📍 ' + escapeHtml(EMAK.dataName ? EMAK.dataName(name) : name) + '</span>' +
+          '<button class="icon-btn" data-action="closeModal" aria-label="' + escapeHtml(t('a11y.close')) + '">✕</button>' +
+        '</div><div class="modal-body">' +
+          '<div class="dsp-side-row"><span>' + escapeHtml('الكود') + '</span><strong class="mono ltr">' + escapeHtml(code) + '</strong></div>' +
+          '<div class="dsp-side-row"><span>' + escapeHtml('النوع') + '</span><strong>' + escapeHtml(t('locations.' + (loc.type || '')) || '—') + '</strong></div>' +
+          (loc.dept ? '<div class="dsp-side-row"><span>' + escapeHtml('الإدارة') + '</span><strong>' + escapeHtml(loc.dept) + '</strong></div>' : '') +
+          '<div class="dsp-side-row"><span>' + escapeHtml('عدد الأجهزة') + '</span><strong>' + devices.length + '</strong></div>' +
+          '<h4 style="margin:14px 0 8px">🖨️ الأجهزة في المشروع</h4>' + devTable +
+          '<h4 style="margin:16px 0 8px">🎫 تذاكر هذه الأجهزة</h4><div id="locTickets"><p style="opacity:.7;margin:0">جارٍ التحميل…</p></div>' +
+        '</div>' +
+        '<div class="modal-footer"><button class="btn btn-primary" data-action="closeModal">' +
+          escapeHtml(t('common.close')) + '</button></div>';
+      EMAK.Modal.open(body);
+
+      /* the tickets: matched by the machine code the request carries */
+      var codes = {};
+      devices.forEach(function (d) {
+        [d.code, d.printerCode, d.id].forEach(function (v) { if (v) codes[String(v)] = true; });
+      });
+      var box = document.getElementById('locTickets');
+      if (!box) return;
+      var tok = '';
+      try { tok = sessionStorage.getItem('emakToken') || localStorage.getItem('emakToken') || ''; } catch (e) {}
+      fetch(String(window.EMAK_API || '').replace(/\/+$/, '') + '/data', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + tok },
+        body: JSON.stringify({ list: 'requests' })
+      }).then(function (r) { return r.json(); }).then(function (out) {
+        var all = (out && out.rows) || [];
+        var mine = all.filter(function (r) { return codes[String(r.printerCode || r.PrinterCode || '')] === true; });
+        if (!mine.length) { box.innerHTML = '<p style="opacity:.7;margin:0">لا توجد تذاكر على أجهزة هذا المشروع.</p>'; return; }
+        box.innerHTML = '<div class="tbl-wrap"><table class="data" style="width:100%"><thead><tr><th>#</th><th>النوع</th><th>الحالة</th><th>التاريخ</th></tr></thead><tbody>' +
+          mine.slice(0, 50).map(function (r) {
+            return '<tr><td class="mono ltr">' + escapeHtml(r.id || r.__id || '') + '</td><td>' +
+              escapeHtml(r.serviceType || r.requestType || '—') + '</td><td>' +
+              escapeHtml(r.status || r.requestStatus || '—') + '</td><td>' +
+              escapeHtml(String(r.createdAt || r.created || '').slice(0, 10)) + '</td></tr>';
+          }).join('') + '</tbody></table></div>';
+      }).catch(function () { box.innerHTML = '<p style="opacity:.7;margin:0">تعذّر تحميل التذاكر.</p>'; });
+    }
+
+    /* the whole card is the button: click anywhere on it */
+    var locHost = qs('#locationsTable');
+    if (locHost) {
+      locHost.style.cursor = 'pointer';
+      locHost.addEventListener('click', function (ev) {
+        var card = ev.target && ev.target.closest ? ev.target.closest('article.ap-card') : null;
+        if (!card) return;
+        var nm = card.querySelector('.ap-card-id');
+        var codeVal = '';
+        Array.prototype.forEach.call(card.querySelectorAll('.ap-m'), function (m) {
+          var k = m.querySelector('.ap-mk');
+          if (k && String(k.textContent).indexOf('الكود') >= 0) codeVal = String(m.textContent).replace(k.textContent, '').trim();
+        });
+        var found = null;
+        if (codeVal) found = visible.filter(function (l) { return String(l.id) === codeVal; })[0] || null;
+        if (!found && nm) {
+          var nmTxt = String(nm.textContent || '').trim();
+          found = visible.filter(function (l) { return String(l.name || '').trim() === nmTxt; })[0] || null;
+        }
+        if (found) openLocationDetail(found);
+      });
+    }
+
     var locSearch = qs('#locSearch');
     if (locSearch) {
       locSearch.addEventListener('input', function () {
