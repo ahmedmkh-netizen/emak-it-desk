@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v13.51';
+  var BUILD = 'v13.53';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -2149,7 +2149,8 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
        reads Arabic whatever path produced the text. */
     var body = String(text == null ? '' : text);
     var m = String(mime || 'text/csv');
-    if (/csv/i.test(m) && body.charCodeAt(0) !== 0xFEFF) body = '\uFEFF' + body;
+    var looksSheet = /csv|excel|spreadsheet|ms-excel/i.test(m) || /\.csv$/i.test(String(filename || ''));
+    if (looksSheet && body.charCodeAt(0) !== 0xFEFF) body = '\uFEFF' + body;
     const blob = new Blob([body], { type: (mime || 'text/csv') + ';charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -7963,6 +7964,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
       EMAK.Modal.close();
       if (successMessage) EMAK.Toast.success(successMessage);
       if (EMAK.state.route === 'requests' || EMAK.state.route === 'approvals') await EMAK.Router.handle();
+      return true;
     } catch (error) {
       // roll back
       if (view && view.all) {
@@ -7971,6 +7973,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
         if (view.table) view.table.refresh();
       }
       EMAK.Toast.error(t('msg.saveFailed'));
+      return false;
     }
   }
 
@@ -8012,11 +8015,17 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
       if (EMAK.Toast && EMAK.Toast.error) EMAK.Toast.error(t('ap.needAssign'));
       return;
     }
+    /* v13.53 — the notices go out only after the save really landed: a failed approval
+       still told the technician a request was assigned to him. */
+    var approveOk = await patchRequest(id, {
+      status:'approved', technician: techUser, technicianName: techName,
+      approvedAt:new Date().toISOString(), approvedBy:EMAK.state.user.username
+    }, 'APPROVE_REQUEST', 'Approved', t('msg.saved'));
+    if (!approveOk) return;
     await EMAK.Notifications.create({
       userId: request.createdBy, title: t('notif.reqApproved'), message: request.code || request.id
     });
     await notifyManagersOfDecision('approved', request, '');
-    /* v12.87 — الفني المسند له الطلب لازم يعرف: إشعار داخل التطبيق وقت الاعتماد. */
     try {
       if (techUser) {
         await EMAK.Notifications.create({
@@ -8026,10 +8035,6 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
         });
       }
     } catch (e) { /* notifications are best-effort */ }
-    await patchRequest(id, {
-      status:'approved', technician: techUser, technicianName: techName,
-      approvedAt:new Date().toISOString(), approvedBy:EMAK.state.user.username
-    }, 'APPROVE_REQUEST', 'Approved', t('msg.saved'));
   }
 
   async function reject (id) {
@@ -8045,13 +8050,14 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
       confirmText: t('req.reject')
     });
     if (reason === null) return;
+    var rejectOk = await patchRequest(id, {
+      status:'rejected', rejectReason:reason, rejectedAt:new Date().toISOString(), rejectedBy:EMAK.state.user.username
+    }, 'REJECT_REQUEST', reason, t('msg.saved'));
+    if (!rejectOk) return;
     await EMAK.Notifications.create({
       userId: request.createdBy, title: t('notif.reqRejected'), message: (request.code || request.id) + ' — ' + reason
     });
     await notifyManagersOfDecision('rejected', request, reason);
-    await patchRequest(id, {
-      status:'rejected', rejectReason:reason, rejectedAt:new Date().toISOString(), rejectedBy:EMAK.state.user.username
-    }, 'REJECT_REQUEST', reason, t('msg.saved'));
   }
 
   async function startWork (id) {
@@ -9535,6 +9541,12 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
           });
           EMAK.Toast.success('تم إرسال طلب تعديل بريد الإشعارات — بانتظار موافقة الإدارة');
           if (pend) pend.hidden = false;
+          var note = document.createElement('div');
+          note.setAttribute('role', 'status');
+          note.style.cssText = 'margin-top:6px;font-size:.85rem;color:#2E7D32';
+          note.textContent = 'تم إرسال الطلب — بيتطبّق بعد اعتماد الإدارة.';
+          if (err && err.parentNode) err.parentNode.insertBefore(note, err);
+          if (err) { err.textContent = ''; err.classList.remove('show'); }
         } catch (e) {
           if (err) { err.textContent = 'تعذّر إرسال الطلب — حاول تاني'; err.classList.add('show'); }
         } finally { btn.disabled = false; }
