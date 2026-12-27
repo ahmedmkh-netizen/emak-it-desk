@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v13.23';
+  var BUILD = 'v13.24';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -12009,6 +12009,9 @@ table tbody tr:last-child td{border-bottom:none!important}
         name: a.name || a.nameEN || a.employeeId,
         nameEN: a.nameEN || '', jobAR: a.jobAR || '', jobEN: a.jobEN || '',
         email: a.email || '',
+        /* v13.24 — the two e-mail fields the form edits; without them the form
+           opened empty and a save would have wiped them. */
+        emailAlt: a.emailAlt || '', notifyEmail: a.notifyEmail || 'primary',
         role: legacyRole(val(a.role)), pdRole: val(a.role) || 'project',
         scope: val(a.scope) || 'all', locationId: a.locationId || null,
         /* v12.97 — نفس قاعدة v12.96 على مسار الـ Worker: 360 حساب عندهم IsOwner
@@ -12046,6 +12049,7 @@ table tbody tr:last-child td{border-bottom:none!important}
           username: j.employeeId || out.username, employeeId: j.employeeId || out.employeeId,
           name: j.name || out.name, nameEN: j.nameEN || '', jobAR: j.jobAR || '', jobEN: j.jobEN || '',
           email: j.email || '', mobile: j.mobile || '',
+          emailAlt: j.emailAlt || '', notifyEmail: j.notifyEmail || 'primary',
           role: out.role, pdRole: j.role || out.pdRole, scope: j.scope || out.scope,
           locationId: j.locationId || null, vendorCompany: j.vendorCompany || '',
           active: j.active !== false
