@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v13.35';
+  var BUILD = 'v13.37';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -6507,7 +6507,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
         '</div>' +
       '</div>' +
       '<div class="modal-footer tk-modal-footer">' +
-          '<button class="btn btn-secondary" id="tkPrintBtn"><span class="tk-ic" aria-hidden="true">🖨️</span><span class="tk-lb">طباعة / PDF</span></button>' +
+          '<button class="btn btn-secondary" id="tkPrintBtn"><span class="tk-ic" aria-hidden="true">🖨️</span><span class="tk-lb">طباعة</span></button>' +
         '<div class="tk-actions" role="group" aria-label="إجراءات التذكرة">' +
           '<input type="file" id="tkFormPhoto" accept="image/*,application/pdf" style="display:none">' +
           /* v9.95c — a reader who cannot work a ticket is not offered the upload. The
@@ -6519,7 +6519,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
             ? '<button class="btn btn-primary" data-action="attachFormPhoto" data-id="' + escapeHtml(ticket.id) + '"><span class="tk-ic" aria-hidden="true">📎</span><span class="tk-lb">إرفاق الملف الموقّع</span></button>'
             : '') +
           '<button class="btn btn-secondary" data-action="toggleTicketFiles" data-id="' + escapeHtml(ticket.id) + '"><span class="tk-ic" aria-hidden="true">🗂</span><span class="tk-lb">الملفات المرفقة</span><span class="tk-badge" id="tkFilesBadge" hidden>0</span></button>' +
-          '<button class="btn btn-secondary" data-action="printTicketPdf" data-id="' + escapeHtml(ticket.id) + '"><span class="tk-ic" aria-hidden="true">🧾</span><span class="tk-lb">PDF</span></button>' +
+          '<button class="btn btn-secondary" data-action="printTicketPdf" data-id="' + escapeHtml(ticket.id) + '"><span class="tk-ic" aria-hidden="true">🧾</span><span class="tk-lb">طباعة</span></button>' +
           (Permissions.canUseIso()
             ? '<button class="btn btn-secondary" data-action="printItTicket" data-id="' + escapeHtml(ticket.id) + '"><span class="tk-ic" aria-hidden="true">🖨️</span><span class="tk-lb">' + escapeHtml('طباعة الفورم') + '</span></button>'
             : '') +
@@ -9618,7 +9618,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
             '<input type="date" lang="ar-EG" class="form-input form-input-sm" id="repAnchor" style="max-width:170px" aria-label="' + escapeHtml(t('rp.anchor')) + '">' +
             '<div style="margin-inline-start:auto;display:flex;gap:8px">' +
               '<button class="btn btn-sm btn-secondary" id="repXls" type="button">' + escapeHtml(t('rp.xls')) + '</button>' +
-              '<button class="btn btn-sm btn-secondary" id="repPdf" type="button">' + escapeHtml(t('rp.pdf')) + '</button>' +
+              '<button class="btn btn-sm btn-secondary" id="repPdf" type="button">' + escapeHtml(t('common.print')) + '</button>' +
               '<button class="btn btn-sm btn-primary" id="repSend" type="button">' + escapeHtml(t('rp.send')) + '</button>' +
             '</div>' +
           '</div>' +
@@ -10608,8 +10608,8 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
     openRequestDetails: el => EMAK.requestActions.openDetails(el.getAttribute('data-id')),
     editMyRequest: el => EMAK.requestActions.editMyRequest(el.getAttribute('data-id')),
     saveMyRequest: el => EMAK.requestActions.saveMyRequest(el.getAttribute('data-id')),
-    approveRequest: el => EMAK.requestActions.approve(el.getAttribute('data-id')),
-    rejectRequest: el => EMAK.requestActions.reject(el.getAttribute('data-id')),
+    approveRequest: el => Promise.resolve(EMAK.requestActions.approve(el.getAttribute('data-id'))).then(function () { try { refreshBadges(); } catch (x) {} }),
+    rejectRequest: el => Promise.resolve(EMAK.requestActions.reject(el.getAttribute('data-id'))).then(function () { try { refreshBadges(); } catch (x) {} }),
     startWork: el => EMAK.requestActions.startWork(el.getAttribute('data-id')),
     completeRequest: el => EMAK.requestActions.complete(el.getAttribute('data-id')),
     addRequestNote: el => EMAK.requestActions.addNote(el.getAttribute('data-id')),
