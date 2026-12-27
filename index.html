@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v13.43';
+  var BUILD = 'v13.44';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -10517,18 +10517,18 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
 
       const q = query.toLowerCase();
       const ticketHits = tickets.filter(tk => Permissions.canSeeTicket(tk))
-        .filter(tk => ((tk.code || '') + ' ' + tk.id + ' ' + (tk.employeeName || '') + ' ' + (tk.description || '')).toLowerCase().indexOf(q) !== -1)
+        .filter(tk => ((window.emakRequestCode ? window.emakRequestCode(tk) : '') + ' ' + (tk.code || '') + ' ' + tk.id + ' ' + (tk.employeeName || '') + ' ' + (tk.description || '')).toLowerCase().indexOf(q) !== -1)
         .slice(0, 4);
       const requestHits = requests.filter(r => Permissions.canSeeRequest(r))
-        .filter(r => ((r.code || '') + ' ' + r.id + ' ' + (r.printerModel || '') + ' ' + (r.locationName || '')).toLowerCase().indexOf(q) !== -1)
+        .filter(r => ((window.emakRequestCode ? window.emakRequestCode(r) : '') + ' ' + (r.code || '') + ' ' + r.id + ' ' + (r.printerModel || '') + ' ' + (r.locationName || '')).toLowerCase().indexOf(q) !== -1)
         .slice(0, 4);
       const printerHits = printers.filter(p => Permissions.canSeeLocation(p.locationId))
         .filter(p => (p.id + ' ' + p.brand + ' ' + p.model).toLowerCase().indexOf(q) !== -1)
         .slice(0, 4);
 
       lastResults = [].concat(
-        ticketHits.map(tk => ({ type: t('nav.itTickets'), label: (tk.code || tk.id) + ' — ' + (tk.employeeName || ''), action: 'openItTicketDetails', id: tk.id })),
-        requestHits.map(r => ({ type: t('nav.requests'), label: (r.code || ('#' + r.id)) + ' — ' + (r.printerModel || ''), action: 'openRequestDetails', id: r.id })),
+        ticketHits.map(tk => ({ type: t('nav.itTickets'), label: (window.emakRequestCode ? window.emakRequestCode(tk) : (tk.code || tk.id)) + ' — ' + (tk.employeeName || ''), action: 'openItTicketDetails', id: tk.id })),
+        requestHits.map(r => ({ type: t('nav.requests'), label: (window.emakRequestCode ? window.emakRequestCode(r) : (r.code || ('#' + r.id))) + ' — ' + (r.printerModel || ''), action: 'openRequestDetails', id: r.id })),
         printerHits.map(p => ({ type: t('nav.printers'), label: p.id + ' — ' + p.brand + ' ' + p.model, action: 'openPrinterCard', id: p.id }))
       );
 
