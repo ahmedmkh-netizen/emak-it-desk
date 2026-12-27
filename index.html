@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v13.39';
+  var BUILD = 'v13.38';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -6332,21 +6332,10 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
     const techOptions = '<option value="">' + escapeHtml(t('it.unassigned')) + '</option>' +
       technicians.map(a => '<option value="' + escapeHtml(a.username) + '"' +
         (((ticket.assignedTo || ticket.technician) || '') === a.username ? ' selected' : '') + '>' + escapeHtml(a.name) + '</option>').join('');
-    /* v13.39 — a status the list does not carry («معتمد», «مرفوض») had no option,
-       so the select fell back to its first entry («جديد») and the technician saw a
-       fresh ticket where an approved one stood. The current status is always
-       present and always selected. */
-    var _curStatus = String(ticket.status || '');
-    var _statusList = STATUS_VALUES.slice();
-    var _hasCur = _statusList.some(function (v) { return String(v) === _curStatus; });
-    if (_curStatus && !_hasCur) _statusList.unshift(_curStatus);
-    const statusOptions = _statusList.map(function (value) {
-      var isCur = String(value) === _curStatus;
-      var key = EMAK.rules.ticketStatusKey(value);
-      var lbl = (!_hasCur && isCur) ? String(value)
-        : t(key === 'new' ? 'status.new' : key === 'inprogress' ? 'status.inprogress' : 'status.completed');
-      return '<option value="' + escapeHtml(value) + '"' + (isCur ? ' selected' : '') + '>' +
-        escapeHtml(lbl) + '</option>';
+    const statusOptions = STATUS_VALUES.map(function (value) {
+      return '<option value="' + escapeHtml(value) + '"' + (ticket.status === value ? ' selected' : '') + '>' +
+        escapeHtml(t(EMAK.rules.ticketStatusKey(value) === 'new' ? 'status.new' : EMAK.rules.ticketStatusKey(value) === 'inprogress' ? 'status.inprogress' : 'status.completed')) +
+        '</option>';
     }).join('');
 
     const missing = [];
@@ -6924,7 +6913,9 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
           ticketId: ticket.id
         });
       }
-      EMAK.Toast.success(t('msg.saved'));
+      /* v13.40 — a status change gets its own confirmation, not a generic «تم الحفظ» */
+      if (patch.status) EMAK.Toast.success('تم تغيير الحالة إلى: ' + patch.status);
+      else EMAK.Toast.success(t('msg.saved'));
       EMAK.Modal.close();
       /* v12.26 — the refresh is not part of the write: if it fails, the ticket is
          already saved and the screen must not claim the request was never sent. */
