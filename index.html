@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v13.34';
+  var BUILD = 'v13.35';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -10309,8 +10309,23 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
     );
   }
 
-  function performLogout () {
+  async function performLogout () {
     logAudit('LOGOUT', null, 'User logged out');
+    /* v13.35 — revoke the session on the server before wiping the browser: a
+       cleared browser used to leave a token that still worked. */
+    try {
+      var tk0 = '';
+      try { tk0 = sessionStorage.getItem('emakToken') || localStorage.getItem('emakToken') || ''; } catch (e) {}
+      if (tk0) {
+        await fetch(String(window.EMAK_API || '').replace(/\/+$/, '') + '/logout', {
+          method: 'POST', cache: 'no-store',
+          headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + tk0 },
+          body: '{}'
+        });
+      }
+    } catch (e) {}
+    try { sessionStorage.removeItem('emakToken'); } catch (e) {}
+    try { localStorage.removeItem('emakToken'); } catch (e) {}
     EMAK.Session.clear();
     EMAK.Modal.close();
     showLogin();
