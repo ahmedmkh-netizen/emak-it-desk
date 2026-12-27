@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v13.18';
+  var BUILD = 'v13.19';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -2427,9 +2427,9 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
       'settings.reset':'إعادة تعيين بيانات IT Desk',
       'profile.title':'حسابي','profile.changePw':'تغيير كلمة المرور',
       'profile.currentPw':'كلمة المرور الحالية','profile.newPw':'كلمة المرور الجديدة','profile.confirmPw':'تأكيد كلمة المرور الجديدة',
-      'role.admin':'مدير النظام','role.manager':'مدير','role.display':'شاشة العرض','role.it':'مسؤول نظم المعلومات','role.hq':'مستخدم الإدارة',
+      'role.admin':'مدير النظام','role.manager':'مدير','role.display':'شاشة العرض','role.it':'دعم فني','role.hq':'مستخدم الإدارة',
       'role.project':'مستخدم','role.vendor':'شركة الصيانة','role.user':'مستخدم','role.technician':'دعم فني',
-      'role.consult':'مستشار — قراءة وتعليق','role.consultant':'مستشار — صلاحيات كاملة دون الحذف',
+      'role.consult':'مستشار — قراءة وتعليق','role.consultant':'مستشار — قراءة وتعليق',
       'scope.all':'الكل','scope.project':'مشروع','scope.hq':'الإدارة','scope.vendor':'شركة الصيانة',
       'role.opt.consult':'مستشار — قراءة وتعليق',
 
@@ -2712,7 +2712,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
       'settings.reset':'Reset IT Desk data',
       'profile.title':'My Account','profile.changePw':'Change Password',
       'profile.currentPw':'Current Password','profile.newPw':'New Password','profile.confirmPw':'Confirm New Password',
-      'role.admin':'System Administrator','role.manager':'Manager','role.display':'Display screen','role.it':'IT Systems Officer','role.hq':'HQ User',
+      'role.admin':'System Administrator','role.manager':'Manager','role.display':'Display screen','role.it':'IT Support','role.hq':'HQ User',
       'role.project':'Project User','role.vendor':'Service Vendor','role.user':'User','role.technician':'IT Technician',
       'role.consult':'Consultant — read and comment','role.consultant':'Consultant — full permissions, no delete',
       'scope.all':'All','scope.project':'Project','scope.hq':'Administration','scope.vendor':'Maintenance company',
@@ -8723,7 +8723,10 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
 
   /* v9.83 - «consult» is a real role now: it can be created here and it reads
      everything while writing nothing but a note. */
-  const ROLES = ['admin', 'manager', 'it', 'hq', 'project', 'vendor', 'user', 'technician', 'consult', 'consultant', 'display'];
+  /* v13.19 — one entry per permission the server actually has. The old list
+     carried three spellings of «مستخدم», two of «دعم فني» and two kinds of
+     «مستشار», and none of the duplicates had a single account on it. */
+  const ROLES = ['admin', 'it', 'project', 'vendor', 'consultant', 'display'];
   const SCOPES = ['', 'all', 'hq', 'project', 'vendor'];
 
   /* v9.105 — every write to the accounts list answers with the list itself, so the
@@ -8911,6 +8914,10 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
               ROLES.map(r => '<option value="' + r + '"' + (account && account.pdRole === r ? ' selected' : '') + '>' +
                 escapeHtml(t('role.' + r)) + '</option>').join('') +
             '</select></div>' +
+          '<div class="form-group"><label for="accEmailAlt">' + escapeHtml('الإيميل الاحتياطي') + '</label>' +
+            '<input class="form-control" id="accEmailAlt" type="email" dir="ltr" placeholder="name@kharafi-egypt.com" value="' +
+              escapeHtml(account ? (account.emailAlt || '') : '') + '">' +
+            '<small style="opacity:.7">لازم يكون داخل دومين الشركة kharafi-egypt.com — بيتبعت عليه إشعارات التذاكر.</small></div>' +
           '<div class="form-group"><label for="accLocation">' + escapeHtml(t('accounts.location')) + '</label>' +
             '<input class="form-control" id="accLocation" value="' + escapeHtml(account ? (account.locationId || '') : '') + '" placeholder="HQ-01 / PRJ-03"></div>' +
           '<div class="form-group"><label for="accScope">' + escapeHtml(t('accounts.scope')) + '</label>' +
@@ -8946,6 +8953,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
     const payload = {
       name: name,
       employeeId: qs('#accEmployeeId').value,
+      emailAlt: (qs('#accEmailAlt') || {}).value ? qs('#accEmailAlt').value.trim() : '',
       role: qs('#accRole').value,
       pdRole: qs('#accRole').value,
       scope: qs('#accScope').value,
