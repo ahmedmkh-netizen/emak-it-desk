@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v13.21';
+  var BUILD = 'v13.22';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -8914,7 +8914,20 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
               ROLES.map(r => '<option value="' + r + '"' + (account && account.pdRole === r ? ' selected' : '') + '>' +
                 escapeHtml(t('role.' + r)) + '</option>').join('') +
             '</select></div>' +
-
+          '<div class="form-group"><label for="accEmailAlt">' + escapeHtml('الإيميل الاحتياطي') + '</label>' +
+            '<input class="form-control" id="accEmailAlt" type="email" dir="ltr" placeholder="name@kharafi-egypt.com" value="' +
+              escapeHtml(account ? (account.emailAlt || '') : '') + '">' +
+            '<small style="opacity:.7">لازم يكون داخل دومين الشركة kharafi-egypt.com.</small></div>' +
+          '<div class="form-group"><label>' + escapeHtml('بريد الإشعارات الرسمي') + '</label>' +
+            '<div style="display:flex;gap:18px;align-items:center;flex-wrap:wrap;padding:6px 0">' +
+              '<label style="display:flex;gap:6px;align-items:center;cursor:pointer">' +
+                '<input type="radio" name="accNotify" value="primary"' + ((account && account.notifyEmail === 'primary') || !(account && account.notifyEmail === 'alt') ? ' checked' : '') + '> ' +
+                escapeHtml('الأساسي') + '</label>' +
+              '<label style="display:flex;gap:6px;align-items:center;cursor:pointer">' +
+                '<input type="radio" name="accNotify" value="alt"' + (account && account.notifyEmail === 'alt' ? ' checked' : '') + '> ' +
+                escapeHtml('الاحتياطي') + '</label>' +
+            '</div>' +
+            '<small style="opacity:.7">التذاكر والتنبيهات بتتبعت على العنوان المختار. لو الاحتياطي فاضي بيرجع للأساسي.</small></div>' +
           '<div class="form-group"><label for="accLocation">' + escapeHtml(t('accounts.location')) + '</label>' +
             '<input class="form-control" id="accLocation" value="' + escapeHtml(account ? (account.locationId || '') : '') + '" placeholder="HQ-01 / PRJ-03"></div>' +
           '<div class="form-group"><label for="accScope">' + escapeHtml(t('accounts.scope')) + '</label>' +
@@ -8950,7 +8963,8 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
     const payload = {
       name: name,
       employeeId: qs('#accEmployeeId').value,
-
+      emailAlt: (qs('#accEmailAlt') || {}).value ? qs('#accEmailAlt').value.trim() : '',
+      notifyEmail: (function () { var r = document.querySelector('input[name="accNotify"]:checked'); return r ? r.value : 'primary'; })(),
       role: qs('#accRole').value,
       pdRole: qs('#accRole').value,
       scope: qs('#accScope').value,
