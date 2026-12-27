@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v12.96';
+  var BUILD = 'v12.97';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -11897,7 +11897,10 @@ table tbody tr:last-child td{border-bottom:none!important}
         email: a.email || '',
         role: legacyRole(val(a.role)), pdRole: val(a.role) || 'project',
         scope: val(a.scope) || 'all', locationId: a.locationId || null,
-        active: a.active !== false, protected: a.isOwner === true
+        /* v12.97 — نفس قاعدة v12.96 على مسار الـ Worker: 360 حساب عندهم IsOwner
+           من الاستيراد، فكانت أزرار كلمة السر والتعطيل مختفية عن نص الموظفين. */
+        active: a.active !== false,
+        protected: a.isOwner === true && /admin|manager/i.test(String(val(a.role) || ''))
       };
     });
   };
