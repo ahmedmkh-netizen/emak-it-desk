@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v13.48';
+  var BUILD = 'v13.49';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -14595,58 +14595,11 @@ table tbody tr:last-child td{border-bottom:none!important}
       var btn = qs('#spSubmit');
       btn.disabled = true; btn.textContent = '... جارٍ الإرسال';
       try {
-        /* v11.79 — the reading goes in first. The notification for a machine request
-           is composed on the server the moment the request row is created, so a
-           reading written after it never reached the message: the mail said
-           «غير مسجّلة في الطلب» for a reading the person had just typed. The register
-           now holds the reading before the request exists. */
-        if (reading != null || readingColor != null) {
-          try {
-            /* v11.76 — the Worker takes one reading per machine per period, keyed
-               by PrinterId + ReadingDate with the counter columns the machine
-               declares. The old call sent Title/PrinterCode/Value, which the
-               Worker refused as bad_request, so every request saved without its
-               reading and the employee was told to phone IT. */
-            var readDate = new Date().toISOString().slice(0, 10);
-            /* v11.78 — the counter columns belong to the machine (a mono copier wants
-               Mono, a colour one Mono and Color). The Worker names what is missing,
-               so the second attempt carries exactly the readings the person typed. */
-            var monoV = reading != null ? Number(reading) : (readingColor != null ? Number(readingColor) : null);
-            var colV = readingColor != null ? Number(readingColor) : null;
-            var mBase = { PrinterId: code, ReadingDate: readDate };
-            var mFields = Object.assign({}, mBase);
-            if (monoV != null) mFields.Mono = monoV;
-            if (colV != null) mFields.Color = colV;
-            try {
-              await window.emakApiWrite('meterReads', 'create', null, mFields);
-            } catch (eMeter) {
-              var miss = (eMeter && eMeter.missing) || [];
-              if (eMeter && eMeter.code === 'incomplete_counters' && miss.length) {
-                var mRetry = Object.assign({}, mBase);
-                miss.forEach(function (k) {
-                  if (/mono|bw/i.test(k) && monoV != null) mRetry[k] = monoV;
-                  else if (/colou?r/i.test(k) && colV != null) mRetry[k] = colV;
-                });
-                await window.emakApiWrite('meterReads', 'create', null, mRetry);
-              } else { throw eMeter; }
-            }
-          } catch (e2) {
-            /* say what actually happened and where to put it right — no phone call */
-            /* a period that already holds its reading is not a failure: the
-               register already has this month's number for the machine */
-            if (e2 && e2.code === 'reading_exists') {
-              /* the register already holds this month's number for this machine */
-            } else if (e2 && e2.code === 'below_last_reading') {
-              var lows = [];
-              try { Object.keys(e2.last || {}).forEach(function (k) { lows.push(e2.last[k]); }); } catch (x) {}
-              EMAK.Toast.error('قراءة العداد أقل من آخر قراءة مسجلة' + (lows.length ? ' (' + lows.join(' / ') + ')' : '') + ' — صحّح القراءة قبل إرسال الطلب.');
-              return;
-            } else {
-              EMAK.Toast.error('قراءة العداد لم تُحفظ. سجّلها من: ماكينات التصوير ← قراءات العدادات.');
-              return;
-            }
-          }
-        }
+        /* v13.49 — the reading travels inside the request: the server validates it and
+           writes it itself. An ordinary employee may not write meterReads (403), and
+           the reading has to exist before the request notification is composed. */
+        var monoV = reading != null ? Number(reading) : (readingColor != null ? Number(readingColor) : null);
+        var colV = readingColor != null ? Number(readingColor) : null;
         var spTest = !!(document.getElementById('spIsTest') && document.getElementById('spIsTest').checked);
         var created = await window.emakApiWrite('requests', 'create', null, {
           IsTest: spTest,
@@ -14655,14 +14608,32 @@ table tbody tr:last-child td{border-bottom:none!important}
           FaultDescription: desc.slice(0, 4000),
           PrinterCode: code,
           PrinterModel: String(p.field_2 || ''),
-          LocationName: String(locEl.value || '')
+          LocationName: String(locEl.value || ''),
+          MeterMono: (monoV != null ? monoV : ''),
+          MeterColor: (colV != null ? colV : ''),
+          MeterDate: new Date().toISOString().slice(0, 10)
         });
         var ticketId = created && created.id ? String(created.id) : '';
         EMAK.Toast.success('تم إرسال الطلب');
         EMAK.Router.navigate('supplies');
       } catch (e) {
+        /* v13.49 — always give the button back and say what really happened. */
         btn.disabled = false; btn.textContent = '📤 إرسال الطلب';
-        errEl.textContent = 'تعذر الإرسال: ' + ((e && e.code) || 'خطأ');
+        var msg = 'تعذر الإرسال — حاول تاني.';
+        if (e && e.code === 'below_last_reading') {
+          var lows = [];
+          try { Object.keys(e.last || {}).forEach(function (k) { lows.push(e.last[k]); }); } catch (x) {}
+          msg = 'قراءة العداد أقل من آخر قراءة مسجلة' + (lows.length ? ' (' + lows.join(' / ') + ')' : '') + ' — صحّح القراءة قبل الإرسال.';
+        } else if (e && e.code === 'reading_not_required') {
+          msg = 'هذه الماكينة لا تحتاج قراءة عداد.';
+        } else if (e && e.code === 'forbidden') {
+          msg = 'حسابك غير مسموح له بهذا الإجراء.';
+        } else if (e && e.code) {
+          msg = 'تعذر الإرسال: ' + e.code;
+        }
+        if (errEl) errEl.textContent = msg;
+        if (readErr) { readErr.textContent = msg; if (readErr.classList) readErr.classList.add('show'); }
+        try { EMAK.Toast.error(msg); } catch (x2) {}
       }
     });
   }
