@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v13.72';
+  var BUILD = 'v13.73';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -12538,7 +12538,8 @@ table tbody tr:last-child td{border-bottom:none!important}
       assignedTo: String(r.AssignedTo || ''),
       assignedName: String(r.AssignedName || ''),
       description: plainText(r.FaultDescription || ''),
-      rejectReason: String(r.RejectedReason || ''),
+      /* v13.73 — the column is RejectReason; reading RejectedReason left every rejected ticket without its reason */
+      rejectReason: String(r.RejectReason || r.RejectedReason || ''),
       requester: String(r.CreatedByName || r.CreatedByUser || ''),
       createdAt: created,
       employeeName: String(r.ReportedForName || r.CreatedByName || ''),
