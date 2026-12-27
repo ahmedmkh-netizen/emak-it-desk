@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v13.70';
+  var BUILD = 'v13.71';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -11560,8 +11560,11 @@ body:not(.is-authed) .fab-container{display:none!important}
 
 /* v13.70 — pin the login columns on desktop: the brand panel is always the right half of row 1 */
 @media (min-width:761px){
-  .login-card .form-side{grid-column:1;grid-row:1}
-  .login-card .brand-side{grid-column:2;grid-row:1}
+  /* brand panel stays on the right in both directions, form on the other side */
+  .login-card .brand-side{grid-column:1;grid-row:1}
+  .login-card .form-side{grid-column:2;grid-row:1}
+  html[dir="ltr"] .login-card .form-side{grid-column:1;grid-row:1}
+  html[dir="ltr"] .login-card .brand-side{grid-column:2;grid-row:1}
   .login-card .brand-photo-wrap{padding:6px 16px}
 }
 
