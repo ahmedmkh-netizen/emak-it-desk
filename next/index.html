@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v13.24';
+  var BUILD = 'v13.25';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -11998,6 +11998,40 @@ table tbody tr:last-child td{border-bottom:none!important}
   var localPrinters = EMAK.API.printers.list;
   var localLocations = EMAK.API.printers.locations;
   var localRequests = EMAK.API.requests.list;
+
+  /* v13.25 — editing an account only ever wrote to this browser's storage: the
+     update path had no server override, so a role, a scope or the e-mail fields
+     looked saved and were gone on the next load. This writes the row on the
+     server and answers with the account the screens expect. */
+  EMAK.API.accounts.update = async function (username, patch) {
+    var rows = await data('accounts');
+    var row = (rows || []).filter(function (r) { return String(r.employeeId) === String(username); })[0];
+    if (!row) { var e = new Error('not-found'); e.code = 'not-found'; throw e; }
+    var fields = {};
+    if (patch.name !== undefined) fields.Name = String(patch.name);
+    if (patch.employeeId !== undefined) fields.EmployeeId = String(patch.employeeId);
+    if (patch.pdRole !== undefined) fields.Role = String(patch.pdRole);
+    if (patch.scope !== undefined) fields.Scope = String(patch.scope);
+    if (patch.locationId !== undefined) fields.LocationId = patch.locationId ? String(patch.locationId) : '';
+    if (patch.emailAlt !== undefined) fields.EmailAlt = String(patch.emailAlt || '');
+    if (patch.notifyEmail !== undefined) fields.NotifyEmail = String(patch.notifyEmail || 'primary');
+    if (patch.active !== undefined) fields.Active = !!patch.active;
+    var tok = '';
+    try { tok = sessionStorage.getItem('emakToken') || localStorage.getItem('emakToken') || ''; } catch (e2) {}
+    var r = await fetch(String(window.EMAK_API).replace(/\/+$/, '') + '/api', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + tok },
+      body: JSON.stringify({ list: 'accounts', action: 'update', id: row.id, fields: fields })
+    });
+    var out = null;
+    try { out = await r.json(); } catch (e3) { out = null; }
+    if (!out || !out.ok) {
+      var err = new Error((out && out.error) || ('http_' + r.status));
+      err.code = (out && out.error) || 'save-failed';
+      throw err;
+    }
+    return Object.assign({}, row, patch);
+  };
 
   EMAK.API.accounts.list = async function () {
     var rows;
