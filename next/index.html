@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v12.97';
+  var BUILD = 'v12.98';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -8714,7 +8714,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
           '<button class="btn btn-sm btn-secondary" data-action="openAccountModal" data-id="' + escapeHtml(a.username) + '" aria-label="' +
             escapeHtml(t('a11y.edit')) + '" title="' + escapeHtml(t('a11y.edit')) + '">✏️</button>' +
           ((a.protected && String(a.pdRole || '').toLowerCase() !== 'display') ? '' :
-            '<button class="btn btn-sm btn-secondary" data-action="setAccountPassword" data-id="' + escapeHtml(a.username) + '" aria-label="تغيير كلمة السر" title="تغيير كلمة السر">🔐 تغيير كلمة السر</button>' +
+            '<button class="btn btn-sm btn-secondary" data-action="setAccountPassword" data-id="' + escapeHtml(a.username) + '" aria-label="تغيير كلمة السر" title="تغيير كلمة السر">🔐 ' + ((EMAK.state && EMAK.state.lang === 'en') ? 'Change password' : 'تغيير كلمة السر') + '</button>' +
             '<button class="btn btn-sm btn-secondary" data-action="resetAccountPassword" data-id="' + escapeHtml(a.username) + '" aria-label="' +
               escapeHtml(t('accounts.resetPw')) + '" title="' + escapeHtml(t('accounts.resetPw')) + '">🔑</button>' +
             '<button class="btn btn-sm ' + (a.active !== false ? 'btn-danger' : 'btn-success') + '" data-action="toggleAccount" data-id="' +
