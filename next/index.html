@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v13.17';
+  var BUILD = 'v13.18';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -8494,10 +8494,12 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
           '<span class="modal-title">📍 ' + escapeHtml(EMAK.dataName ? EMAK.dataName(name) : name) + '</span>' +
           '<button class="icon-btn" data-action="closeModal" aria-label="' + escapeHtml(t('a11y.close')) + '">✕</button>' +
         '</div><div class="modal-body">' +
-          '<div class="dsp-side-row"><span>' + escapeHtml('الكود') + '</span><strong class="mono ltr">' + escapeHtml(code) + '</strong></div>' +
-          '<div class="dsp-side-row"><span>' + escapeHtml('النوع') + '</span><strong>' + escapeHtml(t('locations.' + (loc.type || '')) || '—') + '</strong></div>' +
-          (loc.dept ? '<div class="dsp-side-row"><span>' + escapeHtml('الإدارة') + '</span><strong>' + escapeHtml(loc.dept) + '</strong></div>' : '') +
-          '<div class="dsp-side-row"><span>' + escapeHtml('عدد الأجهزة') + '</span><strong>' + devices.length + '</strong></div>' +
+          '<div class="loc-meta">' +
+            '<div class="loc-mrow"><span>' + escapeHtml('الكود') + '</span><strong class="mono ltr">' + escapeHtml(code) + '</strong></div>' +
+            '<div class="loc-mrow"><span>' + escapeHtml('النوع') + '</span><strong>' + escapeHtml(t('locations.' + (loc.type || '')) || '—') + '</strong></div>' +
+            (loc.dept ? '<div class="loc-mrow"><span>' + escapeHtml('الإدارة') + '</span><strong>' + escapeHtml(loc.dept) + '</strong></div>' : '') +
+            '<div class="loc-mrow"><span>' + escapeHtml('عدد الأجهزة') + '</span><strong>' + devices.length + '</strong></div>' +
+          '</div>' +
           '<h4 style="margin:14px 0 8px">🖨️ الأجهزة في المشروع</h4>' + devTable +
           '<h4 style="margin:16px 0 8px">🎫 تذاكر هذه الأجهزة</h4><div id="locTickets"><p style="opacity:.7;margin:0">جارٍ التحميل…</p></div>' +
         '</div>' +
@@ -17540,6 +17542,16 @@ body.dark-mode ::-webkit-scrollbar-thumb{background:#3C5680}
 .sidebar::-webkit-scrollbar,#sidebar::-webkit-scrollbar{width:0;height:0}
 </style>
 
+<style id="pd-locdetail-v1318">
+/* v13.18 — the project detail modal: label and value on opposite ends, and the
+   device table keeps the modal's own colours instead of the light table header. */
+.loc-meta{display:grid;gap:2px;margin:0 0 6px}
+.loc-mrow{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:7px 2px;border-bottom:1px dashed var(--pd-border);font-size:.92rem}
+.loc-mrow:last-child{border-bottom:0}
+.loc-mrow>span{opacity:.72}
+.modal .tbl-wrap table.data thead th{background:transparent;color:inherit;opacity:.75;font-weight:700}
+.modal .tbl-wrap table.data td,.modal .tbl-wrap table.data th{border-color:var(--pd-border)}
+</style>
 <style id="pd-topbar-v1313">
 /* v13.13 — the header pieces keep their distance: the clock never shrinks and
    never wraps, the search field is what gives way, and on a narrow screen the
@@ -17573,6 +17585,8 @@ body.dark-mode ::-webkit-scrollbar-thumb{background:#3C5680}
     /* v13.12 — an acknowledgement button reads as text only; the X disc made it
        look like a cancel button. */
     if (a.indexOf('closesupport') >= 0) return null;
+    /* v13.18 — «إغلاق» is a text action too; the header ✕ closes the modal. */
+    if (a.indexOf('closemodal') >= 0) return null;
     for (var k in MAP) { if (a.indexOf(k) >= 0) return MAP[k]; }
     var r = (b.getAttribute('data-route') || '').toLowerCase();
     if (r.indexOf('new') >= 0) return '\u2795';
