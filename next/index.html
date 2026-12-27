@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v12.83';
+  var BUILD = 'v12.84';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -10585,6 +10585,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
           '<div class="wall-clock"><span id="wallTime">--:--:--</span><span id="wallDate"></span></div>' +
           '<div class="wall-live">● مباشر</div>' +
         '</header>' +
+        '<div class="wall-marquee" aria-hidden="true"><div class="wall-marquee-track" id="wallMarquee"></div></div>' +
         '<section class="wall-cards" id="wallCards"></section>' +
         '<section class="wall-cols" id="wallCols"></section>' +
         '<footer class="wall-foot"><div class="wall-tick" id="wallTick">—</div>' +
@@ -10622,7 +10623,27 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
       '.wall-foot{border-top:1px solid #1a2a45;padding-top:12px;display:flex;justify-content:space-between;gap:20px;font-size:18px;color:#8ea1c0;align-items:center}' +
       '.wall-tick{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}' +
       '.wall-note{white-space:nowrap}' +
-      '@media(max-width:1200px){.wall-brand{font-size:24px}#wallTime{font-size:44px}.wcard .v{font-size:38px}.witem{font-size:19px}}' +
+      '.wall-marquee{overflow:hidden;background:#0b1526;border:1px solid #1a2a45;border-radius:14px;height:54px;display:flex;align-items:center;position:relative}' +
+      '.wall-marquee-track{display:flex;white-space:nowrap;will-change:transform;animation:marqueeFlow 42s linear infinite}' +
+      '.wall-marquee-track span{padding-inline-end:64px;font-size:20px;font-weight:600;color:#cfdcf2}' +
+      '@keyframes marqueeFlow{from{transform:translateX(0)}to{transform:translateX(-50%)}}' +
+      '.wcard{animation:wcardIn .5s ease-out both}' +
+      '.wcard:nth-child(1){animation-delay:.02s}.wcard:nth-child(2){animation-delay:.08s}.wcard:nth-child(3){animation-delay:.14s}.wcard:nth-child(4){animation-delay:.2s}.wcard:nth-child(5){animation-delay:.26s}' +
+      '@keyframes wcardIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}' +
+      '.wcard .v{animation:numPop .7s cubic-bezier(.2,.8,.3,1) both}' +
+      '@keyframes numPop{0%{transform:scale(.9);opacity:.4}60%{transform:scale(1.04)}100%{transform:scale(1);opacity:1}}' +
+      '.wcard:before{background:linear-gradient(180deg,var(--c) 0%,rgba(255,255,255,.12) 45%,var(--c) 100%);background-size:100% 220%;animation:stripeFlow 5s linear infinite}' +
+      '@keyframes stripeFlow{from{background-position:0 0}to{background-position:0 -220%}}' +
+      '.wall-dot{animation:dotPulse 1.9s ease-in-out infinite}' +
+      '@keyframes dotPulse{0%,100%{box-shadow:0 0 10px #22c55e;transform:scale(1)}50%{box-shadow:0 0 26px #22c55e;transform:scale(1.18)}}' +
+      '.wall-live{animation:liveBreath 3s ease-in-out infinite}' +
+      '@keyframes liveBreath{0%,100%{border-color:rgba(34,197,94,.35)}50%{border-color:rgba(34,197,94,.75)}}' +
+      '.witem.u{border-inline-start-color:#ef4444;animation:urgentPulse 2.4s ease-in-out infinite}' +
+      '@keyframes urgentPulse{0%,100%{box-shadow:inset 0 0 0 0 rgba(239,68,68,0);background:#13223b}50%{box-shadow:inset 0 0 0 2px rgba(239,68,68,.55);background:#1b1c33}}' +
+      '.witem{animation:witemIn .45s ease-out both}' +
+      '@keyframes witemIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}' +
+      '@media(prefers-reduced-motion:reduce){body.wall-display *{animation:none!important;transition:none!important}}' +
+      '@media(max-width:1200px){.wall-brand{font-size:24px}#wallTime{font-size:44px}.wcard .v{font-size:38px}.witem{font-size:19px}.wall-marquee{height:46px}.wall-marquee-track span{font-size:17px}}' +
       '@media(max-width:900px){.wall-cards{grid-template-columns:repeat(3,1fr)}.wall-cols{flex-wrap:wrap}}' +
       '@media(max-width:640px){' +
         'body.wall-display{overflow:auto}' +
@@ -10742,6 +10763,31 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
       if (first) setTimeout(function () { first.focus(); }, 100);
     }
 
+    /* v12.84 - the ticker is built from the board's own rows, and only rewritten when
+       the text actually changes, so a still board does not restart the scroll. */
+    function fillWallMarquee () {
+      var track = document.getElementById('wallMarquee');
+      if (!track) return;
+      var parts = [];
+      Array.prototype.forEach.call(document.querySelectorAll('#wallCards .wcard'), function (c) {
+        var k = c.querySelector('.k'), v = c.querySelector('.v');
+        if (k && v) parts.push(String(k.textContent || '').trim() + ': ' + String(v.textContent || '').trim());
+      });
+      Array.prototype.forEach.call(document.querySelectorAll('#wallCols .witem'), function (i) {
+        var t = String(i.textContent || '').replace(/\s+/g, ' ').trim();
+        if (t) parts.push(t);
+      });
+      var txt = parts.slice(0, 16).join('   •   ');
+      if (!txt) txt = 'شاشة المتابعة — لا بيانات الآن';
+      if (track.getAttribute('data-sig') === txt) return;
+      track.setAttribute('data-sig', txt);
+      var safe = txt.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+      track.innerHTML = '<span>' + safe + '</span><span aria-hidden="true">' + safe + '</span>';
+    }
+    fillWallMarquee();
+    if (!window.__wallMarqueeTimer) {
+      window.__wallMarqueeTimer = setInterval(fillWallMarquee, 3000);
+    }
     window.addEventListener('hashchange', function () {
       if (state.user) Router.handle();
     });
