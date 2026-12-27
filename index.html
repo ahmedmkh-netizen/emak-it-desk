@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v13.55';
+  var BUILD = 'v13.56';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -2975,8 +2975,16 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
   const prefs = {
     read: function (key, fallback) { return read(key, fallback); },
     write: function (key, value) { return write(key, value); },
-    instructionsSeen: function () { try { return session.getItem(KEYS.instructionsSeen) === 'true'; } catch (e) { return false; } },
-    markInstructionsSeen: function () { try { session.setItem(KEYS.instructionsSeen, 'true'); } catch (e) {} }
+    /* v13.56 — the «seen» flag lived only in sessionStorage, so every new tab showed the
+       instructions again, on top of whatever the person had just opened. */
+    instructionsSeen: function () {
+      try { if (session.getItem(KEYS.instructionsSeen) === 'true') return true; } catch (e) {}
+      try { return local.getItem(KEYS.instructionsSeen) === 'true'; } catch (e) { return false; }
+    },
+    markInstructionsSeen: function () {
+      try { session.setItem(KEYS.instructionsSeen, 'true'); } catch (e) {}
+      try { local.setItem(KEYS.instructionsSeen, 'true'); } catch (e) {}
+    }
   };
 
   /** Wipe every IT Desk dataset (settings screen). */
@@ -10438,6 +10446,8 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
     if (EMAK.Permissions && EMAK.Permissions.isVendor && EMAK.Permissions.isVendor()) return;
     const mustShow = force === true || force === '1';
     if (!mustShow && EMAK.Store.prefs.instructionsSeen()) return;
+    /* v13.56 — never stack this over an open dialog. */
+    try { if (!mustShow && document.querySelector('.modal, [role="dialog"]')) return; } catch (e) {}
 
     EMAK.Modal.open(
       '<div class="modal-header accent-info">' +
