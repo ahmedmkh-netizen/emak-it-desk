@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v13.44';
+  var BUILD = 'v13.47';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -6364,6 +6364,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
     EMAK.Modal.open(
       '<div class="modal-header">' +
         '<span class="modal-title">🎫 ' + escapeHtml(window.emakRequestCode ? window.emakRequestCode(ticket) : ticket.id) + '</span>' +
+        (ticket.rating ? '<span class="chip" style="margin-inline-start:8px;background:#FFF7E6;color:#5A3E00;border:1px solid #F5D48A">★ ' + Number(ticket.rating) + '/5</span>' : '') +
         '<button class="icon-btn" data-action="closeModal" aria-label="' + escapeHtml(t('a11y.close')) + '">✕</button>' +
       '</div>' +
       '<div class="modal-body">' +
@@ -6863,6 +6864,23 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
     if (patch.status && ['مكتمل', 'done', 'completed'].indexOf(String(patch.status)) !== -1) {
       patch.completedAt = new Date().toISOString();
       patch.completedBy = (EMAK.state.user && (EMAK.state.user.employeeId || EMAK.state.user.username)) || '';
+    }
+
+    /* v13.45 — moving a ticket back to an earlier stage asks first; the audit line still records it. */
+    if (patch.status) {
+      var STAGE = { 'جديد':0, 'new':0, 'pending':0, 'معتمد':1, 'approved':1,
+                    'قيد التنفيذ':2, 'working':2, 'in progress':2,
+                    'مكتمل':3, 'done':3, 'completed':3 };
+      var fromStage = STAGE[String(ticket.status || '').trim()];
+      var toStage = STAGE[String(patch.status || '').trim()];
+      if (fromStage != null && toStage != null && toStage < fromStage) {
+        var backOk = await EMAK.Modal.confirm({
+          title: 'رجوع الحالة',
+          message: 'رجوع الحالة من «' + ticket.status + '» إلى «' + patch.status + '»؟ سيُسجَّل هذا في سجل التدقيق.',
+          confirmText: 'رجوع', danger: true
+        });
+        if (!backOk) return;
+      }
     }
 
     if (!Object.keys(patch).length) { EMAK.Modal.close(); return; }
@@ -12736,7 +12754,7 @@ table tbody tr:last-child td{border-bottom:none!important}
             '<div id="tkPreview" hidden style="margin-top:16px;border:1.5px solid var(--pd-border);border-radius:12px;padding:16px;background:var(--pd-card)">' +
               '<h6 style="margin:0 0 12px">👁️ ' + esc(L('معاينة التذكرة قبل الإرسال', 'Preview before sending')) + '</h6>' +
               '<div id="tkPreviewBody" style="font-size:.92rem;line-height:1.9"></div>' +
-              '<div style="background:#FFF7E6;border:1px solid #F5D48A;border-radius:10px;padding:12px;margin-top:14px">' +
+              '<div style="background:#FFF7E6;border:1px solid #F5D48A;border-radius:10px;padding:12px;margin-top:14px;color:#5A3E00">' +
                 '<label style="display:flex;gap:10px;align-items:flex-start;font-weight:600;margin:0;cursor:pointer">' +
                   '<input type="checkbox" id="tkAck" style="margin-top:3px;width:18px;height:18px;flex:0 0 auto">' +
                   '<span>' + esc(EMAK.ACK_TEXT) + '</span>' +
