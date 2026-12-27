@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v12.91';
+  var BUILD = 'v12.92';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -9275,12 +9275,75 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
             : '<div style="margin:0 0 14px"><button type="button" class="btn btn-secondary" data-action="openContact">📇 بيانات التواصل (البريد والهاتف المحمول)</button></div>') +
           /* v9.67 - a vendor read the same password line twice in one screen */
           (isVendor ? '' :
-          '<div style="background:var(--pd-bg);border-radius:10px;padding:12px 14px;font-size:.9rem;line-height:1.8">' +
-            '<strong>كلمة المرور</strong> — تُغيَّر عن طريق إدارة نظم المعلومات. للتواصل: <span class="mono ltr">01200003193</span>.' +
+          /* v12.92 — تغيير كلمة المرور بقى من صاحب الحساب نفسه. قبل كده الشاشة
+             كانت بتقول «تُغيَّر عن طريق إدارة نظم المعلومات» والـ Worker ما كانش
+             عنده إجراء changePassword أصلًا، فأي محاولة كانت بترجع «تعذّر الحفظ». */
+          '<div id="pwBox" style="background:var(--pd-bg);border-radius:10px;padding:12px 14px">' +
+            '<div style="font-size:.9rem;line-height:1.8;margin-bottom:10px"><strong>كلمة المرور</strong> — غيّرها بنفسك من هنا في أي وقت.</div>' +
+            '<div class="form-group"><label for="pwCur">كلمة المرور الحالية</label>' +
+              '<input class="form-control" id="pwCur" type="password" autocomplete="current-password"></div>' +
+            '<div class="form-group"><label for="pwNew">كلمة المرور الجديدة</label>' +
+              '<input class="form-control" id="pwNew" type="password" autocomplete="new-password"></div>' +
+            '<div class="form-group"><label for="pwNew2">تأكيد كلمة المرور الجديدة</label>' +
+              '<input class="form-control" id="pwNew2" type="password" autocomplete="new-password"></div>' +
+            '<div class="field-error" id="pwErr" role="alert"></div>' +
+            '<button type="button" class="btn btn-primary" id="pwSave">💾 تغيير كلمة المرور</button>' +
           '</div>') +
         '</div>' +
       '</div>';
 
+    /* v12.92 — the change itself: the two values are derived here exactly the way
+       sign-in derives them, so nothing plaintext leaves the page and the Worker
+       compares like with like. */
+    var pwBtn = root.querySelector('#pwSave');
+    if (pwBtn) {
+      pwBtn.addEventListener('click', async function () {
+        var val = function (sel) { var e = root.querySelector(sel); return e ? String(e.value || '') : ''; };
+        var errEl = root.querySelector('#pwErr');
+        var fail = function (m) {
+          if (errEl) { errEl.textContent = m; errEl.classList.add('show'); }
+          else if (EMAK.Toast && EMAK.Toast.error) EMAK.Toast.error(m);
+        };
+        if (errEl) { errEl.textContent = ''; errEl.classList.remove('show'); }
+        var cur = val('#pwCur'), nw = val('#pwNew'), nw2 = val('#pwNew2');
+        if (!cur || !nw) return fail('اكتب كلمة المرور الحالية والجديدة');
+        if (nw.length < 8) return fail(t('msg.pwMin8'));
+        if (nw !== nw2) return fail(t('msg.pwMismatch'));
+        var emp = String(account.employeeId || account.username || '');
+        pwBtn.disabled = true;
+        try {
+          var enc = new TextEncoder();
+          var der = async function (pw) {
+            var k = await crypto.subtle.importKey('raw', enc.encode(pw), 'PBKDF2', false, ['deriveBits']);
+            var bits = await crypto.subtle.deriveBits(
+              { name: 'PBKDF2', hash: 'SHA-256', salt: enc.encode('emak-itdesk|' + emp), iterations: 120000 }, k, 256);
+            return Array.prototype.map.call(new Uint8Array(bits), function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
+          };
+          var tok = '';
+          try { tok = sessionStorage.getItem('emakToken') || ''; } catch (e) {}
+          var resp = await fetch(String(window.EMAK_API || '').replace(/\/+$/, '') + '/api', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + tok },
+            body: JSON.stringify({
+              list: 'accounts', action: 'changePassword', employeeId: emp,
+              currentHash: await der(cur), newHash: await der(nw)
+            })
+          });
+          var out = await resp.json().catch(function () { return {}; });
+          if (!out || !out.ok) {
+            if (out && out.error === 'bad_credentials') return fail('كلمة المرور الحالية غير صحيحة');
+            if (out && out.error === 'not_found') return fail('الحساب غير موجود على السيرفر');
+            return fail('تعذّر الحفظ (' + ((out && out.error) || resp.status) + ') — حاول مرة أخرى');
+          }
+          ['#pwCur', '#pwNew', '#pwNew2'].forEach(function (sel) { var e = root.querySelector(sel); if (e) e.value = ''; });
+          if (EMAK.Toast && EMAK.Toast.success) EMAK.Toast.success('تم تغيير كلمة المرور');
+        } catch (e) {
+          fail('تعذّر الحفظ — حاول مرة أخرى');
+        } finally {
+          pwBtn.disabled = false;
+        }
+      });
+    }
   }
 
   /* ================================ reports =============================== */
