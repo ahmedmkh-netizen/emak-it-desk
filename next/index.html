@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v12.88';
+  var BUILD = 'v12.89';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -5036,7 +5036,11 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
     /* v9.44 — the three new destinations; every old route above still resolves */
     'mine':       { title:'nav.mine',      section:null, view:'mine',      perm:() => !isDisplayRole() && Permissions.roleKind() !== 'consult' },
     'new':        { title:'nav.newReq',    section:null, view:'newReq',    perm:() => Permissions.canUseIt() && Permissions.canCreateItTicket() },
-    'machines':   { title:'nav.machines',  section:null, view:'machines',  perm:() => Permissions.canWorkOnTicket() }
+    'machines':   { title:'nav.machines',  section:null, view:'machines',  perm:() => Permissions.canWorkOnTicket() },
+    /* v12.89 — «سجل طلبات الطباعة» كان له شاشة ومفتاح لكن مفيش له route في الجدول،
+       فكان أي لينك #requests بيرجع للرئيسية والقايمة ما كانتش بتعرضه. */
+    'requests':   { title:'nav.requests',  section:'nav.section.pd', view:'requests',
+                    perm:() => Permissions.canSeeAllRequests() || (Permissions.isVendor && Permissions.isVendor()) || Permissions.canViewApprovals() }
   };
 
   /** Parse `#route?key=value&...` into {route, params}. */
