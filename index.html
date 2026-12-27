@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v13.56';
+  var BUILD = 'v13.57';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -2150,8 +2150,14 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
     var body = String(text == null ? '' : text);
     var m = String(mime || 'text/csv');
     var looksSheet = /csv|excel|spreadsheet|ms-excel/i.test(m) || /\.csv$/i.test(String(filename || ''));
-    if (looksSheet && body.charCodeAt(0) !== 0xFEFF) body = '\uFEFF' + body;
-    const blob = new Blob([body], { type: (mime || 'text/csv') + ';charset=utf-8;' });
+    /* v13.57 — the BOM is written as bytes, not as a character inside a string. */
+    var parts = [];
+    if (looksSheet) {
+      if (body.charCodeAt(0) === 0xFEFF) body = body.slice(1);
+      parts.push(new Uint8Array([0xEF, 0xBB, 0xBF]));
+    }
+    parts.push(body);
+    const blob = new Blob(parts, { type: (mime || 'text/csv') + ';charset=utf-8;' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
@@ -2176,7 +2182,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
       for (var i = 0; i < inp.files.length; i++) {
         var f = inp.files[i];
         if (f && f.size > LIMIT) {
-          try { EMAK.Toast.error('حجم الملف «' + f.name + '» ' + Math.round(f.size / 1048576) + ' ميجابايت — الحد الأقصى 10 ميجابايت. اختر ملفًا أصغر.'); } catch (e) {}
+          try { EMAK.Toast.error('حجم الملف «' + f.name + '» ' + Math.round(f.size / 1048576) + ' ميجابايت — الحد الأقصى 10 ميجابايت. اختر ملفًا أصغر.', { ms: 5000 }); } catch (e) {}
           try { inp.value = ''; } catch (e2) {}
           var busy = document.querySelector('[aria-busy="true"]');
           if (busy) { busy.removeAttribute('aria-busy'); busy.disabled = false; }
