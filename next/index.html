@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v12.86';
+  var BUILD = 'v12.87';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -5317,6 +5317,8 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
   function badge (route) {
     if (route === 'it-tickets') return '<span class="badge" id="badgeItTickets" hidden>0</span>';
     if (route === 'approvals') return '<span class="badge" id="badgeApprovals" hidden>0</span>';
+    /* v12.87 - the technician's own queue, counted on the register */
+    if (route === 'requests') return '<span class="badge" id="badgeRequests" hidden>0</span>';
     if (route === 'accounts') return '<span class="badge" id="badgeAccounts" hidden>0</span>';
     if (route === 'machines') return '<span class="badge" id="badgeMachines" hidden>0</span>';
     return '';
@@ -7586,6 +7588,10 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
               return '<button class="chip' + (status === key ? ' active' : '') + '" data-status="' + key + '" data-action="setReqFilter">' +
                 escapeHtml(label) + '</button>';
             }).join('') +
+            (Permissions.canWork && Permissions.canWork()
+              ? '<button class="chip' + (status === 'mine' ? ' active' : '') + '" data-status="mine">' +
+                  escapeHtml('بتاعتي') + ' <span class="chip-n">' + mineCount + '</span></button>'
+              : '') +
           '</div>' +
           '<div id="requestsTable"></div>' +
         '</div>' +
@@ -7604,7 +7610,9 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
           escapeHtml(t('a11y.open')) + '">👁</button>' }
     ];
 
-    const filtered = status === 'all' ? all : all.filter(r => r.status === status);
+    const mineCount = all.filter(mineReq).length;
+    const filtered = status === 'all' ? all
+      : (status === 'mine' ? all.filter(mineReq) : all.filter(r => r.status === status));
 
     const table = EMAK.DataTable.create({
       id: 'requests',
@@ -7631,12 +7639,23 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
     EMAK.views.requests.status = status;
   }
 
+  /* v12.87 — «بتاعتي»: الطلب مسند له باليوزر أو بالاسم. الفني وit دور واحد. */
+  function mineReq (r) {
+    var u = String((EMAK.state.user || {}).username || '');
+    var n = String((EMAK.state.user || {}).name || '');
+    var a = String(r.assignedTo || r.technician || '');
+    var an = String(r.assignedName || r.technicianName || '');
+    if (!u) return false;
+    return !!((a && a === u) || (an && (an === u || (!!n && an === n))));
+  }
+
   function filterRequests () {
     const view = EMAK.views.requests;
     if (!view || !view.table) return;
     const query = (qs('#reqSearch') && qs('#reqSearch').value) || '';
     let rows = view.all || [];
-    if (view.status && view.status !== 'all') rows = rows.filter(r => r.status === view.status);
+    if (view.status === 'mine') rows = rows.filter(mineReq);
+    else if (view.status && view.status !== 'all') rows = rows.filter(r => r.status === view.status);
     rows = EMAK.rules.searchRows(rows, query, ['id', 'code', 'printerModel', 'locationName']);
     view.table.setRows(rows);
   }
@@ -7900,6 +7919,16 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
       userId: request.createdBy, title: t('notif.reqApproved'), message: request.code || request.id
     });
     await notifyManagersOfDecision('approved', request, '');
+    /* v12.87 — الفني المسند له الطلب لازم يعرف: إشعار داخل التطبيق وقت الاعتماد. */
+    try {
+      if (techUser) {
+        await EMAK.Notifications.create({
+          userId: techUser,
+          title: 'طلب طباعة مسند إليك',
+          message: (request.code || request.id) + ' — ' + (request.printerModel || '') + ' ' + (request.locationName || '')
+        });
+      }
+    } catch (e) { /* notifications are best-effort */ }
     await patchRequest(id, {
       status:'approved', technician: techUser, technicianName: techName,
       approvedAt:new Date().toISOString(), approvedBy:EMAK.state.user.username
@@ -10064,6 +10093,20 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
       if (Permissions.canWorkOnTicket && Permissions.canWorkOnTicket()) {
         const printers = await EMAK.API.printers.list();
         setBadge('badgeMachines', printers.length);
+      }
+      /* v12.87 - the technician's badge: requests approved and handed to him */
+      if (Permissions.canWork && Permissions.canWork() && !Permissions.isVendor()) {
+        const reqs = await EMAK.API.requests.list();
+        const meU = String((state.user || {}).username || '');
+        const meN = String((state.user || {}).name || '');
+        const mine = reqs.filter(function (r) {
+          const st = String((r.serverStatus || r.status) || '').toLowerCase();
+          if (['approved', 'working', 'قيد التنفيذ'].indexOf(st) === -1) return false;
+          const a = String(r.assignedTo || r.technician || '');
+          const an = String(r.assignedName || r.technicianName || '');
+          return !!((a && a === meU) || (an && (an === meU || (!!meN && an === meN))));
+        }).length;
+        setBadge('badgeRequests', mine);
       }
       setBadge('badgeChat', await EMAK.itActions.unreadChats());
       await EMAK.Notifications.refreshBadge();
