@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v12.83';
+  var BUILD = 'v12.90';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -5036,7 +5036,11 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
     /* v9.44 — the three new destinations; every old route above still resolves */
     'mine':       { title:'nav.mine',      section:null, view:'mine',      perm:() => !isDisplayRole() && Permissions.roleKind() !== 'consult' },
     'new':        { title:'nav.newReq',    section:null, view:'newReq',    perm:() => Permissions.canUseIt() && Permissions.canCreateItTicket() },
-    'machines':   { title:'nav.machines',  section:null, view:'machines',  perm:() => Permissions.canWorkOnTicket() }
+    'machines':   { title:'nav.machines',  section:null, view:'machines',  perm:() => Permissions.canWorkOnTicket() },
+    /* v12.89 — «سجل طلبات الطباعة» كان له شاشة ومفتاح لكن مفيش له route في الجدول،
+       فكان أي لينك #requests بيرجع للرئيسية والقايمة ما كانتش بتعرضه. */
+    'requests':   { title:'nav.requests',  section:'nav.section.pd', view:'requests',
+                    perm:() => Permissions.canSeeAllRequests() || (Permissions.isVendor && Permissions.isVendor()) || Permissions.canViewApprovals() }
   };
 
   /** Parse `#route?key=value&...` into {route, params}. */
@@ -5240,10 +5244,12 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
        nothing else. «أجهزتي» and «طلب جديد» are employee destinations. */
     vendor:   [['mine'], ['profile']],
     tech:     [['home', 'it-tickets', 'board', 'my-tasks'],
-               ['machines', 'locations', 'team-sla', 'stock', 'printer-life', 'alerts', 'asset-audit', 'display'],
+               /* v12.88 — سجل طلبات الطباعة ظاهر للفني كمان، مش الأدمن بس */
+               ['machines', 'requests', 'locations', 'team-sla', 'stock', 'printer-life', 'alerts', 'asset-audit', 'display'],
                ['profile']],
     manager:  [['home', 'it-tickets', 'board', 'my-tasks'],
-               ['machines', 'locations', 'approvals', 'team-sla', 'stock', 'printer-life', 'alerts', 'asset-audit', 'display'],
+               /* v12.88 — الأدمن/المدير يشوف سجل طلبات الطباعة كمان */
+               ['machines', 'requests', 'locations', 'approvals', 'team-sla', 'stock', 'printer-life', 'alerts', 'asset-audit', 'display'],
                ['reports', 'vendors', 'accounts', 'settings', 'audit'],
                ['profile']],
     /* v9.95 — «مستشار»: the dashboard, every ticket and the approvals queue as read
@@ -5317,6 +5323,8 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
   function badge (route) {
     if (route === 'it-tickets') return '<span class="badge" id="badgeItTickets" hidden>0</span>';
     if (route === 'approvals') return '<span class="badge" id="badgeApprovals" hidden>0</span>';
+    /* v12.87 - the technician's own queue, counted on the register */
+    if (route === 'requests') return '<span class="badge" id="badgeRequests" hidden>0</span>';
     if (route === 'accounts') return '<span class="badge" id="badgeAccounts" hidden>0</span>';
     if (route === 'machines') return '<span class="badge" id="badgeMachines" hidden>0</span>';
     return '';
@@ -7586,6 +7594,10 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
               return '<button class="chip' + (status === key ? ' active' : '') + '" data-status="' + key + '" data-action="setReqFilter">' +
                 escapeHtml(label) + '</button>';
             }).join('') +
+            (Permissions.canWork && Permissions.canWork()
+              ? '<button class="chip' + (status === 'mine' ? ' active' : '') + '" data-status="mine">' +
+                  escapeHtml('بتاعتي') + ' <span class="chip-n">' + all.filter(mineReq).length + '</span></button>'
+              : '') +
           '</div>' +
           '<div id="requestsTable"></div>' +
         '</div>' +
@@ -7604,7 +7616,8 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
           escapeHtml(t('a11y.open')) + '">👁</button>' }
     ];
 
-    const filtered = status === 'all' ? all : all.filter(r => r.status === status);
+    const filtered = status === 'all' ? all
+      : (status === 'mine' ? all.filter(mineReq) : all.filter(r => r.status === status));
 
     const table = EMAK.DataTable.create({
       id: 'requests',
@@ -7631,12 +7644,23 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
     EMAK.views.requests.status = status;
   }
 
+  /* v12.87 — «بتاعتي»: الطلب مسند له باليوزر أو بالاسم. الفني وit دور واحد. */
+  function mineReq (r) {
+    var u = String((EMAK.state.user || {}).username || '');
+    var n = String((EMAK.state.user || {}).name || '');
+    var a = String(r.assignedTo || r.technician || '');
+    var an = String(r.assignedName || r.technicianName || '');
+    if (!u) return false;
+    return !!((a && a === u) || (an && (an === u || (!!n && an === n))));
+  }
+
   function filterRequests () {
     const view = EMAK.views.requests;
     if (!view || !view.table) return;
     const query = (qs('#reqSearch') && qs('#reqSearch').value) || '';
     let rows = view.all || [];
-    if (view.status && view.status !== 'all') rows = rows.filter(r => r.status === view.status);
+    if (view.status === 'mine') rows = rows.filter(mineReq);
+    else if (view.status && view.status !== 'all') rows = rows.filter(r => r.status === view.status);
     rows = EMAK.rules.searchRows(rows, query, ['id', 'code', 'printerModel', 'locationName']);
     view.table.setRows(rows);
   }
@@ -7900,6 +7924,16 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
       userId: request.createdBy, title: t('notif.reqApproved'), message: request.code || request.id
     });
     await notifyManagersOfDecision('approved', request, '');
+    /* v12.87 — الفني المسند له الطلب لازم يعرف: إشعار داخل التطبيق وقت الاعتماد. */
+    try {
+      if (techUser) {
+        await EMAK.Notifications.create({
+          userId: techUser,
+          title: 'طلب طباعة مسند إليك',
+          message: (request.code || request.id) + ' — ' + (request.printerModel || '') + ' ' + (request.locationName || '')
+        });
+      }
+    } catch (e) { /* notifications are best-effort */ }
     await patchRequest(id, {
       status:'approved', technician: techUser, technicianName: techName,
       approvedAt:new Date().toISOString(), approvedBy:EMAK.state.user.username
@@ -10065,6 +10099,20 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
         const printers = await EMAK.API.printers.list();
         setBadge('badgeMachines', printers.length);
       }
+      /* v12.87 - the technician's badge: requests approved and handed to him */
+      if (Permissions.canWork && Permissions.canWork() && !Permissions.isVendor()) {
+        const reqs = await EMAK.API.requests.list();
+        const meU = String((state.user || {}).username || '');
+        const meN = String((state.user || {}).name || '');
+        const mine = reqs.filter(function (r) {
+          const st = String((r.serverStatus || r.status) || '').toLowerCase();
+          if (['approved', 'working', 'قيد التنفيذ'].indexOf(st) === -1) return false;
+          const a = String(r.assignedTo || r.technician || '');
+          const an = String(r.assignedName || r.technicianName || '');
+          return !!((a && a === meU) || (an && (an === meU || (!!meN && an === meN))));
+        }).length;
+        setBadge('badgeRequests', mine);
+      }
       setBadge('badgeChat', await EMAK.itActions.unreadChats());
       await EMAK.Notifications.refreshBadge();
     } catch (error) { /* badges are decorative; never break the page */ }
@@ -10585,6 +10633,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
           '<div class="wall-clock"><span id="wallTime">--:--:--</span><span id="wallDate"></span></div>' +
           '<div class="wall-live">● مباشر</div>' +
         '</header>' +
+        '<div class="wall-marquee" aria-hidden="true"><div class="wall-marquee-track" id="wallMarquee"></div></div>' +
         '<section class="wall-cards" id="wallCards"></section>' +
         '<section class="wall-cols" id="wallCols"></section>' +
         '<footer class="wall-foot"><div class="wall-tick" id="wallTick">—</div>' +
@@ -10622,7 +10671,27 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
       '.wall-foot{border-top:1px solid #1a2a45;padding-top:12px;display:flex;justify-content:space-between;gap:20px;font-size:18px;color:#8ea1c0;align-items:center}' +
       '.wall-tick{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}' +
       '.wall-note{white-space:nowrap}' +
-      '@media(max-width:1200px){.wall-brand{font-size:24px}#wallTime{font-size:44px}.wcard .v{font-size:38px}.witem{font-size:19px}}' +
+      '.wall-marquee{overflow:hidden;background:#0b1526;border:1px solid #1a2a45;border-radius:14px;height:54px;display:flex;align-items:center;position:relative}' +
+      '.wall-marquee-track{display:flex;white-space:nowrap;will-change:transform;animation:marqueeFlow 42s linear infinite}' +
+      '.wall-marquee-track span{padding-inline-end:64px;font-size:20px;font-weight:600;color:#cfdcf2}' +
+      '@keyframes marqueeFlow{from{transform:translateX(0)}to{transform:translateX(-50%)}}' +
+      '.wcard{animation:wcardIn .5s ease-out both}' +
+      '.wcard:nth-child(1){animation-delay:.02s}.wcard:nth-child(2){animation-delay:.08s}.wcard:nth-child(3){animation-delay:.14s}.wcard:nth-child(4){animation-delay:.2s}.wcard:nth-child(5){animation-delay:.26s}' +
+      '@keyframes wcardIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}' +
+      '.wcard .v{animation:numPop .7s cubic-bezier(.2,.8,.3,1) both}' +
+      '@keyframes numPop{0%{transform:scale(.9);opacity:.4}60%{transform:scale(1.04)}100%{transform:scale(1);opacity:1}}' +
+      '.wcard:before{background:linear-gradient(180deg,var(--c) 0%,rgba(255,255,255,.12) 45%,var(--c) 100%);background-size:100% 220%;animation:stripeFlow 5s linear infinite}' +
+      '@keyframes stripeFlow{from{background-position:0 0}to{background-position:0 -220%}}' +
+      '.wall-dot{animation:dotPulse 1.9s ease-in-out infinite}' +
+      '@keyframes dotPulse{0%,100%{box-shadow:0 0 10px #22c55e;transform:scale(1)}50%{box-shadow:0 0 26px #22c55e;transform:scale(1.18)}}' +
+      '.wall-live{animation:liveBreath 3s ease-in-out infinite}' +
+      '@keyframes liveBreath{0%,100%{border-color:rgba(34,197,94,.35)}50%{border-color:rgba(34,197,94,.75)}}' +
+      '.witem.u{border-inline-start-color:#ef4444;animation:urgentPulse 2.4s ease-in-out infinite}' +
+      '@keyframes urgentPulse{0%,100%{box-shadow:inset 0 0 0 0 rgba(239,68,68,0);background:#13223b}50%{box-shadow:inset 0 0 0 2px rgba(239,68,68,.55);background:#1b1c33}}' +
+      '.witem{animation:witemIn .45s ease-out both}' +
+      '@keyframes witemIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}' +
+      '@media(prefers-reduced-motion:reduce){body.wall-display *{animation:none!important;transition:none!important}}' +
+      '@media(max-width:1200px){.wall-brand{font-size:24px}#wallTime{font-size:44px}.wcard .v{font-size:38px}.witem{font-size:19px}.wall-marquee{height:46px}.wall-marquee-track span{font-size:17px}}' +
       '@media(max-width:900px){.wall-cards{grid-template-columns:repeat(3,1fr)}.wall-cols{flex-wrap:wrap}}' +
       '@media(max-width:640px){' +
         'body.wall-display{overflow:auto}' +
@@ -10742,6 +10811,31 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
       if (first) setTimeout(function () { first.focus(); }, 100);
     }
 
+    /* v12.84 - the ticker is built from the board's own rows, and only rewritten when
+       the text actually changes, so a still board does not restart the scroll. */
+    function fillWallMarquee () {
+      var track = document.getElementById('wallMarquee');
+      if (!track) return;
+      var parts = [];
+      Array.prototype.forEach.call(document.querySelectorAll('#wallCards .wcard'), function (c) {
+        var k = c.querySelector('.k'), v = c.querySelector('.v');
+        if (k && v) parts.push(String(k.textContent || '').trim() + ': ' + String(v.textContent || '').trim());
+      });
+      Array.prototype.forEach.call(document.querySelectorAll('#wallCols .witem'), function (i) {
+        var t = String(i.textContent || '').replace(/\s+/g, ' ').trim();
+        if (t) parts.push(t);
+      });
+      var txt = parts.slice(0, 16).join('   •   ');
+      if (!txt) txt = 'شاشة المتابعة — لا بيانات الآن';
+      if (track.getAttribute('data-sig') === txt) return;
+      track.setAttribute('data-sig', txt);
+      var safe = txt.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+      track.innerHTML = '<span>' + safe + '</span><span aria-hidden="true">' + safe + '</span>';
+    }
+    fillWallMarquee();
+    if (!window.__wallMarqueeTimer) {
+      window.__wallMarqueeTimer = setInterval(fillWallMarquee, 3000);
+    }
     window.addEventListener('hashchange', function () {
       if (state.user) Router.handle();
     });
@@ -16815,7 +16909,102 @@ table tbody tr:last-child td{border-bottom:none!important}
 @media(max-width:640px){
   .ap-card .ap-card-actions .ap-actions{grid-template-columns:1fr;gap:8px}
 }
-</style></body>
+<style id="v1285-dsp-motion">
+  /* v12.85 — حركة شاشة العرض داخل التطبيق (#/display). كل القواعد هنا تأتي بعد
+     قواعد العرض المولّدة، فتغلبها بنفس التخصيص. */
+  .dsp-wrap,.dsp-wrap>*{min-width:0}
+  .dsp-marquee{position:relative;overflow:hidden;border-radius:12px;border:1px solid var(--pd-border);
+    background-color:rgba(56,132,255,.06);
+    background-image:linear-gradient(90deg,rgba(56,132,255,.12),rgba(56,132,255,.02) 40%,rgba(194,69,90,.12));
+    padding:7px 0;margin:2px 0 4px;min-width:0;max-width:100%;width:100%}
+  .dsp-marquee-track{display:flex;white-space:nowrap;will-change:transform;width:max-content;
+    animation:dspMarqueeFlow 38s linear infinite;font-size:.86rem;font-weight:700;opacity:.92}
+  .dsp-marquee-track>span{padding-inline-end:44px}
+  @keyframes dspMarqueeFlow{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+  .dsp-card::before{background-image:linear-gradient(180deg,var(--dsp-st) 0%,var(--dsp-st) 40%,
+    rgba(255,255,255,.8) 50%,var(--dsp-st) 60%,var(--dsp-st) 100%);
+    background-size:100% 300%;background-repeat:no-repeat;animation:dspStripe 3.6s linear infinite}
+  @keyframes dspStripe{from{background-position:0 -100%}to{background-position:0 200%}}
+
+  .dsp-tile.k-late{border-inline-start-color:var(--st-rej);animation:dspTilePulse 2.4s ease-in-out infinite}
+  @keyframes dspTilePulse{0%,100%{box-shadow:0 0 0 0 rgba(194,69,90,0);background:var(--pd-card)}
+    50%{box-shadow:0 0 0 5px rgba(194,69,90,.16);background:rgba(194,69,90,.07)}}
+  .dsp-card.dsp-late{animation:dspFlash 2.4s infinite}
+  .dsp-card.dsp-late .dsp-badge{animation:dspBadge 2.4s ease-in-out infinite}
+  @keyframes dspBadge{0%,100%{opacity:1}50%{opacity:.55}}
+
+  .dsp-tile-n.dsp-num-pop{animation:dspNumPop .8s cubic-bezier(.2,.9,.25,1)}
+  @keyframes dspNumPop{0%{transform:scale(1);opacity:.45}45%{transform:scale(1.14);opacity:1}100%{transform:scale(1)}}
+  .dsp-tile-n{transition:color .5s ease}
+
+  @media (prefers-reduced-motion:reduce){
+    .dsp-marquee-track,.dsp-card::before,.dsp-tile.k-late,.dsp-card.dsp-late,
+    .dsp-card.dsp-late .dsp-badge,.dsp-alert,.dsp-dot,.dsp-tile-n{animation:none!important}
+    .dsp-tile-n.dsp-num-pop{animation:none!important}
+  }
+</style>
+<script>
+/* v12.85 — محرك الحركة لشاشة العرض داخل التطبيق. يعيد بناء الشريط بعد كل
+   إعادة رسم للشاشة، ولا يكتب فيه إلا لو النص اتغير فعلًا. */
+(function(){
+  var lastSig = '', lastNums = [], timers = {};
+  function txt(el){ return String((el && el.textContent) || '').replace(/\s+/g,' ').trim(); }
+  function buildMarquee(){
+    var wrap = document.querySelector('.dsp-wrap');
+    if (!wrap) { lastSig=''; return; }
+    var mq = wrap.querySelector('.dsp-marquee');
+    if (!mq) {
+      mq = document.createElement('div');
+      mq.className = 'dsp-marquee';
+      mq.setAttribute('aria-hidden','true');
+      mq.innerHTML = '<div class="dsp-marquee-track" id="dspMarquee"></div>';
+      var head = wrap.querySelector('.dsp-head');
+      if (head && head.nextSibling) wrap.insertBefore(mq, head.nextSibling);
+      else if (head) wrap.appendChild(mq);
+      else wrap.insertBefore(mq, wrap.firstChild);
+    }
+    var track = mq.querySelector('#dspMarquee');
+    if (!track) return;
+    var parts = [];
+    Array.prototype.forEach.call(wrap.querySelectorAll('.dsp-tile'), function(t){
+      var n = t.querySelector('.dsp-tile-n'), l = t.querySelector('.dsp-tile-l');
+      if (n && l) parts.push(txt(l) + ': ' + txt(n));
+    });
+    Array.prototype.forEach.call(wrap.querySelectorAll('.dsp-card'), function(c){
+      var id = c.querySelector('.dsp-id'), ti = c.querySelector('.dsp-card-t');
+      if (id && ti) parts.push(txt(id) + ' — ' + txt(ti));
+    });
+    var s = parts.slice(0,18).join('   •   ');
+    if (!s) s = 'شاشة العرض — لا بيانات الآن';
+    if (s === lastSig) return;
+    lastSig = s;
+    var safe = s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+    track.innerHTML = '<span>' + safe + '</span><span aria-hidden="true">' + safe + '</span>';
+  }
+  function popNumbers(){
+    var tiles = document.querySelectorAll('.dsp-wrap .dsp-tile-n');
+    if (!tiles.length) { lastNums = []; return; }
+    Array.prototype.forEach.call(tiles, function(el, i){
+      var v = txt(el);
+      if (lastNums[i] !== undefined && lastNums[i] !== v) {
+        el.classList.remove('dsp-num-pop');
+        void el.offsetWidth;
+        el.classList.add('dsp-num-pop');
+        clearTimeout(timers['n'+i]);
+        timers['n'+i] = setTimeout(function(){ el.classList.remove('dsp-num-pop'); }, 900);
+      }
+      lastNums[i] = v;
+    });
+  }
+  function tick(){ buildMarquee(); popNumbers(); }
+  if (!window.__dspMotionTimer) {
+    window.__dspMotionTimer = setInterval(tick, 3000);
+    window.addEventListener('hashchange', function(){ lastSig=''; setTimeout(tick, 400); });
+    setTimeout(tick, 800);
+  }
+})();
+</script></body>
 </html>
 <style id="pd-polish-v1182">
 /* v11.82 - presentation only: tickets table, approvals buttons, board card colours */
