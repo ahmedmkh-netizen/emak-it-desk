@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v12.93';
+  var BUILD = 'v12.94';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -8711,6 +8711,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
           '<button class="btn btn-sm btn-secondary" data-action="openAccountModal" data-id="' + escapeHtml(a.username) + '" aria-label="' +
             escapeHtml(t('a11y.edit')) + '" title="' + escapeHtml(t('a11y.edit')) + '">✏️</button>' +
           ((a.protected && String(a.pdRole || '').toLowerCase() !== 'display') ? '' :
+            '<button class="btn btn-sm btn-secondary" data-action="setAccountPassword" data-id="' + escapeHtml(a.username) + '" aria-label="تغيير كلمة السر" title="تغيير كلمة السر">🔐 تغيير كلمة السر</button>' +
             '<button class="btn btn-sm btn-secondary" data-action="resetAccountPassword" data-id="' + escapeHtml(a.username) + '" aria-label="' +
               escapeHtml(t('accounts.resetPw')) + '" title="' + escapeHtml(t('accounts.resetPw')) + '">🔑</button>' +
             '<button class="btn btn-sm ' + (a.active !== false ? 'btn-danger' : 'btn-success') + '" data-action="toggleAccount" data-id="' +
@@ -8957,6 +8958,69 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
     } catch (error) {
       EMAK.Toast.error(t('msg.saveFailed'));
     }
+  }
+
+  /** v12.94 — the admin sets a new password for an employee straight from the
+   *  account card, without knowing the old one. Admin/IT only on the server, and
+   *  the change is written to the audit trail. */
+  async function setAccountPassword (username) {
+    const accounts = await EMAK.API.accounts.list();
+    const account = accounts.find(a => a.username === username);
+    if (!account) return;
+    EMAK.Modal.open(
+      '<div class="modal-header"><span class="modal-title">🔐 تغيير كلمة السر — ' + escapeHtml(account.name || username) + '</span>' +
+        '<button class="icon-btn" data-action="closeModal" aria-label="' + escapeHtml(t('a11y.close')) + '">✕</button></div>' +
+      '<div class="modal-body">' +
+        '<p style="margin:0 0 10px;font-size:.9rem;opacity:.8">الرقم الوظيفي: <span class="mono ltr">' + escapeHtml(String(account.employeeId || username)) + '</span></p>' +
+        '<div class="form-group"><label for="selPwNew">كلمة المرور الجديدة</label>' +
+          '<input class="form-control" id="selPwNew" type="password" autocomplete="new-password"></div>' +
+        '<div class="form-group"><label for="selPwTwo">تأكيد كلمة المرور</label>' +
+          '<input class="form-control" id="selPwTwo" type="password" autocomplete="new-password"></div>' +
+        '<div class="field-error" id="selPwErr" role="alert"></div>' +
+      '</div>' +
+      '<div class="modal-footer"><button class="btn btn-secondary" data-action="closeModal">إلغاء</button>' +
+        '<button class="btn btn-primary" id="selPwGo">💾 حفظ كلمة المرور</button></div>',
+      { focus: '#selPwNew' });
+    const go = qs('#selPwGo');
+    if (!go) return;
+    go.addEventListener('click', async function () {
+      const a1 = qs('#selPwNew'), a2 = qs('#selPwTwo'), err = qs('#selPwErr');
+      const nw = String((a1 && a1.value) || ''), nw2 = String((a2 && a2.value) || '');
+      const bad = function (m) { if (err) { err.textContent = m; err.classList.add('show'); } };
+      if (err) { err.textContent = ''; err.classList.remove('show'); }
+      if (nw.length < 8) return bad(t('msg.pwMin8'));
+      if (nw !== nw2) return bad(t('msg.pwMismatch'));
+      go.disabled = true;
+      try {
+        const emp = String(account.employeeId || username);
+        const derived = await window.emakDerive(emp, nw);
+        let tok = '';
+        try { tok = sessionStorage.getItem('emakToken') || ''; } catch (e) {}
+        const resp = await fetch(String(window.EMAK_API || '').replace(/\/+$/, '') + '/api', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + tok },
+          body: JSON.stringify({ list: 'accounts', action: 'changePassword', employeeId: emp, newHash: derived, force: true })
+        });
+        const out = await resp.json().catch(function () { return {}; });
+        if (!out || !out.ok) return bad('تعذّر الحفظ (' + ((out && out.error) || resp.status) + ')');
+        try {
+          var _u = (EMAK.state && EMAK.state.user) || {};
+          window.emakApiWrite('audit', 'create', null, {
+            Title: 'CHANGE_PASSWORD - ' + emp,
+            Time: new Date().toISOString(),
+            User: String(_u.name || _u.username || ''),
+            EmployeeId: String(_u.employeeId || _u.username || ''),
+            Action: 'CHANGE_PASSWORD',
+            RefId: String(emp),
+            Details: 'set by admin from the account card'
+          });
+        } catch (e) {}
+        EMAK.Modal.close();
+        EMAK.Toast.success('تم تغيير كلمة المرور');
+      } catch (e) {
+        bad('تعذّر الحفظ — حاول مرة أخرى');
+      } finally { go.disabled = false; }
+    });
   }
 
   async function toggleAccount (username) {
@@ -9630,6 +9694,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
     openAccountModal: openAccountModal,
     toggleAccount: toggleAccount,
     resetAccountPassword: resetAccountPassword,
+    setAccountPassword: setAccountPassword,
     removeAssignment: removeAssignment
   };
 })(window.EMAK = window.EMAK || {});
@@ -10469,6 +10534,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
     ticketForAsset: el => EMAK.Router.navigate('it-new', { asset: el.getAttribute('data-asset'), type: el.getAttribute('data-type') }),
     toggleAccount: el => EMAK.adminActions.toggleAccount(el.getAttribute('data-id')),
     resetAccountPassword: el => EMAK.adminActions.resetAccountPassword(el.getAttribute('data-id')),
+    setAccountPassword: el => EMAK.adminActions.setAccountPassword(el.getAttribute('data-id')),
     removeAssignment: el => EMAK.adminActions.removeAssignment(el.getAttribute('data-dept')),
     exportUnifiedExcel: () => exportUnified(),
     resetPdSeed: () => resetDeskData(),
