@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v13.25';
+  var BUILD = 'v13.27';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -12031,6 +12031,41 @@ table tbody tr:last-child td{border-bottom:none!important}
       throw err;
     }
     return Object.assign({}, row, patch);
+  };
+
+  /* v13.26 — settings only ever lived in this browser: the switches looked
+     saved and every other machine kept the old values. One row in EMAK_Settings
+     (Title='global', Value=JSON) now holds them for everyone. */
+  EMAK.API.settings.get = async function () {
+    var rows = await data('settings');
+    var row = (rows || [])[0];
+    if (!row) return {};
+    var raw = String((row.value !== undefined ? row.value : row.Value) || '{}');
+    /* v13.27 — the column is rich text: SharePoint hands it back wrapped in an
+       ExternalClass div with numeric entities, so unwrap and decode first. */
+    if (/<[a-z]/i.test(raw)) {
+      raw = raw.replace(/<[^>]*>/g, '')
+               .replace(/&#(\d+);/g, function (m, d) { return String.fromCharCode(Number(d)); })
+               .replace(/&quot;/g, '"').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>');
+    }
+    try { return JSON.parse(raw) || {}; } catch (e) { return {}; }
+  };
+  EMAK.API.settings.save = async function (value) {
+    var rows = await data('settings');
+    var row = (rows || [])[0];
+    var tok = '';
+    try { tok = sessionStorage.getItem('emakToken') || localStorage.getItem('emakToken') || ''; } catch (e2) {}
+    var payload = { list: 'settings', action: row ? 'update' : 'create', fields: { Title: 'global', Value: JSON.stringify(value || {}) } };
+    if (row) payload.id = row.id;
+    var r = await fetch(String(window.EMAK_API).replace(/\/+$/, '') + '/api', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + tok },
+      body: JSON.stringify(payload)
+    });
+    var out = null;
+    try { out = await r.json(); } catch (e3) { out = null; }
+    if (!out || !out.ok) { var err = new Error((out && out.error) || 'save-failed'); err.code = (out && out.error) || 'save-failed'; throw err; }
+    return value;
   };
 
   EMAK.API.accounts.list = async function () {
