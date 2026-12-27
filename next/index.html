@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v12.98';
+  var BUILD = 'v13.10';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -8932,16 +8932,12 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
       /* v11.61 — the reset goes to the Worker's resetPassword action. The old call
          went to accounts.update, which strips the password server-side, so the
          button either did nothing or failed outright with «تعذر الحفظ». */
-      var enc = new TextEncoder();
-      var kk = await crypto.subtle.importKey('raw', enc.encode(temporary), 'PBKDF2', false, ['deriveBits']);
-      var bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: enc.encode('emak-itdesk|' + username), iterations: 120000 }, kk, 256);
-      var hexHash = Array.prototype.map.call(new Uint8Array(bits), function (b) { return ('0' + b.toString(16)).slice(-2); }).join('');
       var authTok = '';
       try { authTok = sessionStorage.getItem('emakToken') || ''; } catch (e) {}
       var rr = await fetch(String(window.EMAK_API || '') + '/api', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + authTok },
-        body: JSON.stringify({ list: 'accounts', action: 'resetPassword', employeeId: username, passwordHash: hexHash })
+        body: JSON.stringify({ list: 'accounts', action: 'resetPassword', employeeId: username, password: temporary })
       });
       var out = await rr.json().catch(function () { return {}; });
       if (!out || !out.ok) throw new Error((out && out.error) || 'reset_failed');
@@ -9393,7 +9389,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
             headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + tok },
             body: JSON.stringify({
               list: 'accounts', action: 'changePassword', employeeId: emp,
-              currentHash: await der(cur), newHash: await der(nw)
+              current: cur, next: nw
             })
           });
           var out = await resp.json().catch(function () { return {}; });
@@ -11453,7 +11449,6 @@ table tbody tr:last-child td{border-bottom:none!important}
     if (expectVendor) { return demoLogin(username, password, expectVendor); }
     var base = String(window.EMAK_API).replace(/\/+$/, '');
   var BUILD = window.EMAK_BUILD || 'v6.3';
-    var derived = await derive(username, password);
     var res;
     try {
       res = await fetch(base + '/login?b=' + BUILD, {
@@ -11461,7 +11456,7 @@ table tbody tr:last-child td{border-bottom:none!important}
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           employeeId: username,
-          derived: derived,
+          password: password,
           clientRequestId: (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()))
         })
       });
