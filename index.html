@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v13.71';
+  var BUILD = 'v13.72';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -932,7 +932,8 @@ body.dark-mode .card-body>p:first-child,body.dark-mode .card-body>.form-hint{bac
    ========================================================================== */
 
 /* ============================== Login ============================== */
-.login-wrapper{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:linear-gradient(135deg,#667eea 0%,#764ba2 100%)}
+/* v13.72 — the sign-in backdrop follows the portal identity: deep navy, no purple */
+.login-wrapper{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(circle at 78% 18%,rgba(33,93,234,.16),transparent 58%),linear-gradient(135deg,#050C15 0%,#0B1721 48%,#132C46 100%)}
 .login-card{width:100%;max-width:1056px;background:var(--pd-card);border-radius:20px;box-shadow:0 20px 60px rgba(0,0,0,.3);overflow:hidden;display:grid;grid-template-columns:1fr 1fr}
 .login-card .form-side{padding:48px 44px;display:flex;flex-direction:column}
 
