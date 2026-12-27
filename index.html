@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v13.53';
+  var BUILD = 'v13.54';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -7964,6 +7964,23 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
       EMAK.Modal.close();
       if (successMessage) EMAK.Toast.success(successMessage);
       if (EMAK.state.route === 'requests' || EMAK.state.route === 'approvals') await EMAK.Router.handle();
+      /* v13.54 — the request row has no assignment-time column, so the assignment is
+         stamped in the audit trail here; the timeline reads it back from there. */
+      try {
+        var techNow = patch.technician || patch.assignedTo || '';
+        if (techNow) {
+          await window.emakApiWrite('audit', 'create', null, {
+            Title: 'request ' + id + ' assign',
+            Action: 'ticket.assign',
+            RefId: String(id),
+            Details: 'إسناد إلى: ' + (patch.technicianName || patch.assignedName || techNow),
+            Source: 'requests',
+            User: (EMAK.state.user && EMAK.state.user.name) || '',
+            EmployeeId: (EMAK.state.user && (EMAK.state.user.employeeId || EMAK.state.user.username)) || '',
+            Time: new Date().toISOString()
+          });
+        }
+      } catch (eAuditAssign) {}
       return true;
     } catch (error) {
       // roll back
