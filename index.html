@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v13.54';
+  var BUILD = 'v13.55';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -12446,6 +12446,9 @@ table tbody tr:last-child td{border-bottom:none!important}
       deletedBy: String(r.DeletedBy || ''),
       ackBy: String(r.AckBy || ''),
       ackAt: r.AckAt || null,
+      /* v13.55 — the assignment time is read only when the column exists; an absent
+         column leaves it null and the screen simply shows the assignee without a time. */
+      assignedAt: (r.AssignedAt || null),
       rating: (r.Rating == null || r.Rating === '' ? 0 : Number(r.Rating)),
       ratedAt: r.RatedAt || null,
       ratedBy: String(r.RatedBy || ''),
