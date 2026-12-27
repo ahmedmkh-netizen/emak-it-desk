@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v12.92';
+  var BUILD = 'v12.93';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -9270,11 +9270,11 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
           '</div>' +
           '</div>' +
           '<div class="form-block"><h3>' + escapeHtml(lang === 'ar' ? 'الأمان والتواصل' : 'Security & contact') + '</h3>' +
+          /* v12.93 — حساب شركة الصيانة بقى بيغيّر كلمة مروره بنفسه زي أي حساب:
+             سطر «تُدار من فريق IT» اتشال، والفورم بقى لكل الحسابات. */
           (isVendor
-            ? '<p style="margin:0 0 6px;color:var(--pd-muted)">كلمة المرور تُدار من فريق IT.</p>'
+            ? ''
             : '<div style="margin:0 0 14px"><button type="button" class="btn btn-secondary" data-action="openContact">📇 بيانات التواصل (البريد والهاتف المحمول)</button></div>') +
-          /* v9.67 - a vendor read the same password line twice in one screen */
-          (isVendor ? '' :
           /* v12.92 — تغيير كلمة المرور بقى من صاحب الحساب نفسه. قبل كده الشاشة
              كانت بتقول «تُغيَّر عن طريق إدارة نظم المعلومات» والـ Worker ما كانش
              عنده إجراء changePassword أصلًا، فأي محاولة كانت بترجع «تعذّر الحفظ». */
@@ -9288,7 +9288,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
               '<input class="form-control" id="pwNew2" type="password" autocomplete="new-password"></div>' +
             '<div class="field-error" id="pwErr" role="alert"></div>' +
             '<button type="button" class="btn btn-primary" id="pwSave">💾 تغيير كلمة المرور</button>' +
-          '</div>') +
+          '</div>' +
         '</div>' +
       '</div>';
 
