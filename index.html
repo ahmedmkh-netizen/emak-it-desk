@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v13.47';
+  var BUILD = 'v13.48';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -9467,6 +9467,44 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
        threw ReferenceError and the shell showed «حدث خطأ» with a blank page. */
     const lang = (EMAK.state && EMAK.state.lang) || 'ar';
     if (!account) return;
+    setTimeout(function () {
+      var btn = root.querySelector('#notifySave');
+      if (!btn) return;
+      var err = root.querySelector('#notifyErr');
+      var pend = root.querySelector('#notifyPending');
+      var empN = String(account.employeeId || account.username || '');
+      try {
+        window.emakData('profileChanges').then(function (rows) {
+          var has = (rows || []).some(function (r) {
+            return String(r.EmployeeId || '') === empN && String(r.Status || '').toLowerCase() === 'pending';
+          });
+          if (has && pend) pend.hidden = false;
+        }).catch(function () {});
+      } catch (e) {}
+      btn.addEventListener('click', async function () {
+        var pick = root.querySelector('input[name="notifyPref"]:checked');
+        var val = pick ? pick.value : 'primary';
+        if (String(account.notifyEmail || 'primary') === val) { EMAK.Toast.info('هذا هو الاختيار الحالي'); return; }
+        btn.disabled = true;
+        if (err) { err.textContent = ''; err.classList.remove('show'); }
+        try {
+          await window.emakApiWrite('profileChanges', 'create', null, {
+            Title: 'notifyemail-' + empN + '-' + Date.now(),
+            EmployeeId: empN,
+            EmployeeName: String(account.name || ''),
+            Field: 'NotifyEmail',
+            OldValue: String(account.notifyEmail || 'primary'),
+            NewValue: val,
+            Status: 'pending',
+            RequestedAt: new Date().toISOString()
+          });
+          EMAK.Toast.success('تم إرسال طلب تعديل بريد الإشعارات — بانتظار موافقة الإدارة');
+          if (pend) pend.hidden = false;
+        } catch (e) {
+          if (err) { err.textContent = 'تعذّر إرسال الطلب — حاول تاني'; err.classList.add('show'); }
+        } finally { btn.disabled = false; }
+      });
+    }, 0);
 
     root.innerHTML =
       '<div class="card"><div class="card-header">👤 ' + escapeHtml(t('profile.title')) + '</div>' +
@@ -9499,10 +9537,18 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
             (account.mobile ? '<div><strong>' + escapeHtml(t('it.mobile')) + ':</strong> <span class="mono ltr">' + escapeHtml(account.mobile) + '</span></div>' : '') +
             '<div><strong>' + escapeHtml(lang === 'en' ? 'Backup e-mail' : 'الإيميل الاحتياطي') + ':</strong> ' +
               (account.emailAlt ? '<span class="ltr">' + escapeHtml(account.emailAlt) + '</span>' : escapeHtml('—')) + '</div>' +
-            '<div><strong>' + escapeHtml(lang === 'en' ? 'Notices go to' : 'بريد الإشعارات') + ':</strong> ' +
-              escapeHtml(account.notifyEmail === 'alt'
-                ? (lang === 'en' ? 'the backup address' : 'الإيميل الاحتياطي')
-                : (lang === 'en' ? 'the main address' : 'الإيميل الأساسي')) + '</div>' +
+            '<div id="notifyPrefBlock"><strong>' + escapeHtml(lang === 'en' ? 'Notices go to' : 'بريد الإشعارات') + ':</strong>' +
+              '<span id="notifyPending" hidden class="chip" style="margin-inline-start:8px;background:#FFF7E6;color:#5A3E00;border:1px solid #F5D48A">' +
+                escapeHtml(lang === 'en' ? 'A change request is pending' : 'فيه طلب تعديل معلّق') + '</span>' +
+              '<div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-top:6px">' +
+                '<label style="display:flex;gap:6px;align-items:center;cursor:pointer"><input type="radio" name="notifyPref" value="primary"' +
+                  (account.notifyEmail === 'alt' ? '' : ' checked') + '> ' + escapeHtml(lang === 'en' ? 'Main address' : 'الإيميل الأساسي') + '</label>' +
+                '<label style="display:flex;gap:6px;align-items:center;cursor:pointer"><input type="radio" name="notifyPref" value="alt"' +
+                  (account.notifyEmail === 'alt' ? ' checked' : '') + '> ' + escapeHtml(lang === 'en' ? 'Backup address' : 'الإيميل الاحتياطي') + '</label>' +
+                '<button type="button" class="btn btn-sm btn-primary" id="notifySave">' + escapeHtml(lang === 'en' ? 'Save' : 'حفظ') + '</button>' +
+              '</div>' +
+              '<div class="field-error" id="notifyErr" role="alert"></div>' +
+            '</div>' +
           '</div>' +
           '</div>' +
           '<div class="form-block"><h3>' + escapeHtml(lang === 'ar' ? 'الأمان والتواصل' : 'Security & contact') + '</h3>' +
