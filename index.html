@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v13.50';
+  var BUILD = 'v13.51';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -6497,14 +6497,14 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
           var steps = [];
           steps.push({ label: t('it.stepCreated'), at: ticket.createdAt, done: true });
           if (ticket.assignedName || ticket.assignedTo) {
-            steps.push({ label: 'أُسندت إلى ' + (ticket.assignedName || ticket.assignedTo), at: ticket.assignedAt || null, done: true });
+            steps.push({ label: 'أُسندت إلى ' + (ticket.assignedName || ticket.assignedTo), at: ticket.assignedAt || null, done: true, step: 'assign' });
           }
           var closed = /مكتمل|done|completed/i.test(String(ticket.status || ''));
           steps.push({ label: 'الحالة الحالية: ' + (ticket.status || '—'), at: ticket.modifiedAt, done: true, current: true });
           if (closed) steps.push({ label: 'أُغلقت', at: ticket.completedAt || null, done: true });
           var rows = steps.map(function (st, i) {
             var when = st.at ? escapeHtml(fmtDate(st.at)) : '';
-            return '<li style="margin-bottom:6px' + (st.current ? ';font-weight:700' : '') + '">' +
+            return '<li data-step="' + (st.step || '') + '" style="margin-bottom:6px' + (st.current ? ';font-weight:700' : '') + '">' +
               '<span style="color:' + (st.current ? '#C00000' : '#2E7D32') + '">●</span> ' +
               escapeHtml(st.label) + (when ? ' <small style="opacity:.7">— ' + when + '</small>' : '') + '</li>';
           }).join('');
@@ -6781,6 +6781,16 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
   async function loadTicketTrail (ticket) {
     var box = qs('#tkTrail');
     if (!box) return;
+    try {
+      var audRows = await window.emakData('audit');
+      var assignHits = (audRows || []).filter(function (a) {
+        return String(a.RefId || '') === String(ticket.id) && String(a.Action || '') === 'ticket.assign' && a.Time;
+      }).sort(function (a, b) { return Date.parse(a.Time) - Date.parse(b.Time); });
+      var assignLi = document.querySelector('[data-step="assign"]');
+      if (assignHits.length && assignLi && assignLi.innerHTML.indexOf('<small') === -1) {
+        assignLi.innerHTML += ' <small style="opacity:.7">— ' + escapeHtml(fmtDate(assignHits[0].Time)) + '</small>';
+      }
+    } catch (eAud) {}
     var lines = [];
     lines.push('• أُنشئت التذكرة: ' + escapeHtml(fmtDate(ticket.createdAt)) + (ticket.createdByName ? ' — ' + escapeHtml(ticket.createdByName) : ''));
     var map = await loadVendorTrail();
