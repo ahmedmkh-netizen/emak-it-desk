@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v13.42';
+  var BUILD = 'v13.43';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -2228,7 +2228,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
       'tk.col.task':'المهمة','tk.col.assignee':'المسؤول','tk.col.prio':'الأولوية','tk.col.state':'الحالة',
       'tk.col.due':'الاستحقاق','tk.col.tags':'الوسوم',
       'tk.off':'مخزن المهام غير مفعّل بعد','tk.offSub':'الشاشة وصلاحياتها جاهزة، ويُفعّل المخزن مع تحديث قاعدة البيانات القادم. لا تُعرض أرقام غير حقيقية.',
-      'tk.none':'لا توجد مهام بعد','tk.noneSub':'أنشئ مهمة لتبدأ متابعتها هنا.','tk.noneFilter':'لا توجد مهام مطابقة لهذا الفلتر.',
+      'tk.none':'لا توجد مهام بعد','tk.noneSub':'أنشئ مهمة لتبدأ متابعتها هنا.','tk.noneMine':'لا توجد مهام مسندة إليك بعد.','tk.noneFilter':'لا توجد مهام مطابقة لهذا الفلتر.',
       'tk.new':'مهمة جديدة','tk.edit':'تعديل مهمة','tk.f.title':'عنوان المهمة *','tk.f.assignee':'المسؤول','tk.assigneeHint':'يظهر هنا موظفو نظم المعلومات فقط — عدد الحسابات: {n}، والمدير من بينها.',
       'tk.f.assigneePh':'اسم الموظف أو رقمه','tk.f.prio':'الأولوية','tk.f.due':'تاريخ الاستحقاق','tk.dueHint':'الصيغة يوم / شهر / سنة','tk.duePh':'يوم/شهر/سنة',
       'tk.f.state':'الحالة','tk.f.notes':'ملاحظات','tk.f.tags':'الوسوم','tk.f.tagsPh':'مثال: طابعات، صيانة',
@@ -2542,7 +2542,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
       'tk.col.task':'Task','tk.col.assignee':'Assignee','tk.col.prio':'Priority','tk.col.state':'Status',
       'tk.col.due':'Due','tk.col.tags':'Tags',
       'tk.off':'The task store is not enabled yet','tk.offSub':'The screen and its permissions are ready; the store opens with the next database update. No numbers are shown that are not real.',
-      'tk.none':'No tasks yet','tk.noneSub':'Create a task to start tracking it here.','tk.noneFilter':'No tasks match this filter.',
+      'tk.none':'No tasks yet','tk.noneSub':'Create a task to start tracking it here.','tk.noneMine':'No tasks are assigned to you yet.','tk.noneFilter':'No tasks match this filter.',
       'tk.new':'New task','tk.edit':'Edit task','tk.f.title':'Task title *','tk.f.assignee':'Assignee','tk.assigneeHint':'Only IT department staff are listed — {n} accounts, the manager among them.',
       'tk.f.assigneePh':'Employee name or number','tk.f.prio':'Priority','tk.f.due':'Due date','tk.dueHint':'Day / month / year','tk.duePh':'dd/mm/yyyy',
       'tk.f.state':'Status','tk.f.notes':'Notes','tk.f.tags':'Tags','tk.f.tagsPh':'e.g. printers, maintenance',
@@ -6471,16 +6471,16 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
           var steps = [];
           steps.push({ label: t('it.stepCreated'), at: ticket.createdAt, done: true });
           if (ticket.assignedName || ticket.assignedTo) {
-            steps.push({ label: 'أُسندت إلى ' + (ticket.assignedName || ticket.assignedTo), at: null, done: true });
+            steps.push({ label: 'أُسندت إلى ' + (ticket.assignedName || ticket.assignedTo), at: ticket.assignedAt || null, done: true });
           }
           var closed = /مكتمل|done|completed/i.test(String(ticket.status || ''));
           steps.push({ label: 'الحالة الحالية: ' + (ticket.status || '—'), at: ticket.modifiedAt, done: true, current: true });
-          if (closed) steps.push({ label: 'أُغلقت', at: null, done: true });
+          if (closed) steps.push({ label: 'أُغلقت', at: ticket.completedAt || null, done: true });
           var rows = steps.map(function (st, i) {
-            var when = st.at ? escapeHtml(fmtDate(st.at)) : 'الوقت غير مسجّل';
+            var when = st.at ? escapeHtml(fmtDate(st.at)) : '';
             return '<li style="margin-bottom:6px' + (st.current ? ';font-weight:700' : '') + '">' +
               '<span style="color:' + (st.current ? '#C00000' : '#2E7D32') + '">●</span> ' +
-              escapeHtml(st.label) + ' <small style="opacity:.7">— ' + when + '</small></li>';
+              escapeHtml(st.label) + (when ? ' <small style="opacity:.7">— ' + when + '</small>' : '') + '</li>';
           }).join('');
           return '<div class="u-mb-16" style="margin-top:16px"><strong>مراحل الطلب:</strong>' +
             '<ul style="list-style:none;padding-inline-start:6px;margin-top:8px;font-size:.9rem">' + rows + '</ul></div>';
@@ -6740,7 +6740,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
       var isVendor = String(c.AuthorEmployeeId || '').toUpperCase() === 'VENDOR' || c.IsVendor === true;
       var cls = 'tk-note ' + (isVendor ? 'tk-note--vendor' : 'tk-note--internal');
       var tag = isVendor ? '<span class="tk-note-tag tk-note-tag--vendor">برايم</span>'
-                         : (c.IsInternal === true ? '<span class="tk-note-tag tk-note-tag--internal">داخلي</span>' : '<span class="tk-note-tag tk-note-tag--internal">فريق IT</span>');
+                         : (c.IsInternal === true ? '<span class="tk-note-tag tk-note-tag--internal">داخلي</span>' : '<span class="tk-note-tag tk-note-tag--internal">ملاحظة</span>');
       return '<div class="' + cls + '">' +
         '<div class="tk-note-head">' + tag +
         '<strong>' + escapeHtml(c.AuthorName || c.AuthorEmployeeId || '') + '</strong>' +
@@ -10517,18 +10517,18 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
 
       const q = query.toLowerCase();
       const ticketHits = tickets.filter(tk => Permissions.canSeeTicket(tk))
-        .filter(tk => (tk.id + ' ' + (tk.employeeName || '') + ' ' + (tk.description || '')).toLowerCase().indexOf(q) !== -1)
+        .filter(tk => ((tk.code || '') + ' ' + tk.id + ' ' + (tk.employeeName || '') + ' ' + (tk.description || '')).toLowerCase().indexOf(q) !== -1)
         .slice(0, 4);
       const requestHits = requests.filter(r => Permissions.canSeeRequest(r))
-        .filter(r => (r.code + ' ' + (r.printerModel || '') + ' ' + (r.locationName || '')).toLowerCase().indexOf(q) !== -1)
+        .filter(r => ((r.code || '') + ' ' + r.id + ' ' + (r.printerModel || '') + ' ' + (r.locationName || '')).toLowerCase().indexOf(q) !== -1)
         .slice(0, 4);
       const printerHits = printers.filter(p => Permissions.canSeeLocation(p.locationId))
         .filter(p => (p.id + ' ' + p.brand + ' ' + p.model).toLowerCase().indexOf(q) !== -1)
         .slice(0, 4);
 
       lastResults = [].concat(
-        ticketHits.map(tk => ({ type: t('nav.itTickets'), label: tk.id + ' — ' + (tk.employeeName || ''), action: 'openItTicketDetails', id: tk.id })),
-        requestHits.map(r => ({ type: t('nav.requests'), label: r.code + ' — ' + (r.printerModel || ''), action: 'openRequestDetails', id: r.id })),
+        ticketHits.map(tk => ({ type: t('nav.itTickets'), label: (tk.code || tk.id) + ' — ' + (tk.employeeName || ''), action: 'openItTicketDetails', id: tk.id })),
+        requestHits.map(r => ({ type: t('nav.requests'), label: (r.code || ('#' + r.id)) + ' — ' + (r.printerModel || ''), action: 'openRequestDetails', id: r.id })),
         printerHits.map(p => ({ type: t('nav.printers'), label: p.id + ' — ' + p.brand + ' ' + p.model, action: 'openPrinterCard', id: p.id }))
       );
 
@@ -15856,7 +15856,7 @@ table tbody tr:last-child td{border-bottom:none!important}
           canWrite ? '<button class="btn btn-primary" id="taskNew2" style="margin-top:10px">＋ ' + esc(tr('tk.new')) + '</button>' : '');
       } else if (!rows.length) {
         body = chips + emptyBox('🗂️', tr('tk.none'),
-          activeFilter ? tr('tk.noneFilter') : tr('tk.noneSub'), '');
+          activeFilter ? tr('tk.noneFilter') : (canWrite ? tr('tk.noneSub') : tr('tk.noneMine')), '');
       } else {
         body = chips + '<div style="overflow:auto"><table class="table tbl-wrap"><thead><tr><th>' + esc(tr('tk.col.task')) + '</th><th>' + esc(tr('tk.col.assignee')) + '</th><th>' + esc(tr('tk.col.prio')) + '</th><th>' + esc(tr('tk.col.state')) + '</th><th>' + esc(tr('tk.col.due')) + '</th><th>' + esc(tr('tk.col.tags')) + '</th></tr></thead><tbody>' +
           rows.map(function (r) {
