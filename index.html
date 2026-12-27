@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v13.62';
+  var BUILD = 'v13.63';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -4183,6 +4183,12 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
    */
   function show (message, type, opts) {
     const kind = type || 'info';
+    /* v13.63 — the same message twice in a row is one message. A write reported by
+       its own path and again by a retry used to stack two identical toasts. */
+    var __sig = kind + '|' + String(message === null || message === undefined ? '' : message);
+    var __now = Date.now();
+    if (show.__last && show.__last.sig === __sig && (__now - show.__last.at) < 1800) return;
+    show.__last = { sig: __sig, at: __now };
     const host = container();
     const icons = { success: '✅', error: '❌', warning: '⚠️', info: 'ℹ️' };
 
@@ -7239,14 +7245,18 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
       });
 
       EMAK.Draft.clear('itTicket');
-      EMAK.Notifications.notifyRoles(['technician', 'admin'], {
-        title: t('notif.newTicket'),
-        message: ticket.id + ' — ' + ticket.employeeName,
-        ticketId: ticket.id
-      });
+      /* v13.63 — best-effort after the ticket exists; a notice that fails is not
+         a ticket that was not saved. */
+      try {
+        EMAK.Notifications.notifyRoles(['technician', 'admin'], {
+          title: t('notif.newTicket'),
+          message: ticket.id + ' — ' + ticket.employeeName,
+          ticketId: ticket.id
+        });
+      } catch (eNotifTk) {}
       if (EMAK.Net) EMAK.Net.sentOk();
       EMAK.Toast.success(t('msg.ticketSaved'));
-      EMAK.Router.navigate('it-tickets');
+      try { EMAK.Router.navigate('it-tickets'); } catch (eNavTk) {}
     } catch (error) {
       if (EMAK.Net) { if (EMAK.Net.saveError(error) === 'down') EMAK.Net.notSent(); }
       else EMAK.Toast.error(t('msg.saveFailed'));
@@ -7979,7 +7989,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
       await EMAK.API.requests.update(id, { description: text });
       EMAK.Modal.close();
       EMAK.Toast.success('تم تعديل الطلب');
-      if (EMAK.state.route === 'requests') await EMAK.Router.handle();
+      try { if (EMAK.state.route === 'requests') await EMAK.Router.handle(); } catch (eDescRe) {}
     } catch (error) {
       if (err) err.textContent = (EMAK.Net && EMAK.Net.isNetError(error)) ? t('msg.serverDown') : 'تعذر الحفظ — جرّب تاني';
       if (EMAK.Net) { if (EMAK.Net.saveError(error) === 'down') EMAK.Net.notSent(); }
@@ -8014,7 +8024,9 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
       await EMAK.API.requests.update(id, patch, auditAction, auditDetails);
       EMAK.Modal.close();
       if (successMessage) EMAK.Toast.success(successMessage);
-      if (EMAK.state.route === 'requests' || EMAK.state.route === 'approvals') await EMAK.Router.handle();
+      /* v13.63 — the write landed and said so; a refresh that fails after this
+         point must not roll the screen back and claim the save failed. */
+      try { if (EMAK.state.route === 'requests' || EMAK.state.route === 'approvals') await EMAK.Router.handle(); } catch (eRePatch) {}
       /* v13.54 — the request row has no assignment-time column, so the assignment is
          stamped in the audit trail here; the timeline reads it back from there. */
       try {
@@ -8090,10 +8102,12 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
       approvedAt:new Date().toISOString(), approvedBy:EMAK.state.user.username
     }, 'APPROVE_REQUEST', 'Approved', t('msg.saved'));
     if (!approveOk) return;
-    await EMAK.Notifications.create({
-      userId: request.createdBy, title: t('notif.reqApproved'), message: request.code || request.id
-    });
-    await notifyManagersOfDecision('approved', request, '');
+    try {
+      await EMAK.Notifications.create({
+        userId: request.createdBy, title: t('notif.reqApproved'), message: request.code || request.id
+      });
+    } catch (eApprN1) {}
+    try { await notifyManagersOfDecision('approved', request, ''); } catch (eApprN2) {}
     try {
       if (techUser) {
         await EMAK.Notifications.create({
@@ -8282,6 +8296,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
     const button = document.querySelector('[data-action="submitNewRequest"]');
     if (button) { button.setAttribute('aria-busy', 'true'); button.disabled = true; }
 
+    var landed = false;
     try {
       const request = await EMAK.API.requests.create({
         printerId: printerId,
@@ -8295,14 +8310,23 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
         createdByName: EMAK.state.user.name
       });
 
-      EMAK.Notifications.notifyRoles(['admin', 'it'], {
-        title: t('notif.newRequest'), message: request.id + ' — ' + request.code
-      });
+      /* v13.63 — the row is on the server now: a notification or a refresh that
+         fails must never be reported as «لم يُرسل الطلب». */
+      landed = true;
+      try {
+        EMAK.Notifications.notifyRoles(['admin', 'it'], {
+          title: t('notif.newRequest'), message: request.id + ' — ' + request.code
+        });
+      } catch (eNotifReq) {}
       if (EMAK.Net) EMAK.Net.sentOk();
       EMAK.Modal.close();
       EMAK.Toast.success(t('msg.requestSaved'));
-      await EMAK.Router.handle();
+      try { await EMAK.Router.handle(); } catch (eRefreshReq) {}
     } catch (error) {
+      if (landed) {
+        if (button) { button.removeAttribute('aria-busy'); button.disabled = false; }
+        return;
+      }
       /* v11.72 — an unreachable bridge is not a validation failure: the request
          was not sent, the draft stays on screen, and the retry re-posts it. */
       if (EMAK.Net) {
@@ -8572,7 +8596,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
     try {
       await EMAK.API.printers.saveMeter(printerId, Number(value));
       EMAK.Toast.success(t('msg.meterSaved'));
-      await openPrinterCard(printerId);
+      try { await openPrinterCard(printerId); } catch (eMeterOpen) {}
     } catch (error) {
       if (error && error.code === 'conflict') EMAK.Toast.warning(t('msg.meterLocked'));
       else if (EMAK.Net) EMAK.Net.saveError(error);
@@ -9172,8 +9196,10 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
       }
       EMAK.Modal.close();
       EMAK.Toast.success(t('msg.saved'));
-      await EMAK.Router.handle();
-      if (window.__emakAccounts && window.__emakAccounts.show) window.__emakAccounts.show();
+      try {
+        await EMAK.Router.handle();
+        if (window.__emakAccounts && window.__emakAccounts.show) window.__emakAccounts.show();
+      } catch (eAccRefresh) {}
     } catch (error) {
       if (error && error.code === 'conflict') EMAK.Toast.error(t('msg.usernameTaken'));
       else if (EMAK.Net) EMAK.Net.saveError(error);
