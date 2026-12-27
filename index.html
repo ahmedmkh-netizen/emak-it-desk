@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v13.68';
+  var BUILD = 'v13.69';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -13624,18 +13624,19 @@ table tbody tr:last-child td{border-bottom:none!important}
     '.v7-kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin:16px 0}' +
     '@media (max-width:1100px){.v7-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}' +
     '@media (max-width:640px){.v7-kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}' +
-    '.v7-kpi{background:#fff;border:1px solid #E6E9EE;border-radius:12px;padding:12px 14px;position:relative;overflow:hidden}' +
+    '.v7-kpi{background:var(--pd-card,#fff);border:1px solid var(--pd-border,#E6E9EE);border-radius:12px;padding:12px 14px;position:relative;overflow:hidden;color:var(--pd-text,#111)}' +
     '.v7-kpi:before{content:"";position:absolute;inset-inline-start:0;top:0;bottom:0;width:4px;background:var(--k,#2D7FF9)}' +
-    '.v7-kpi .lbl{font-size:12px;color:#6B7A8D}' +
+    '.v7-kpi .lbl{font-size:12px;color:var(--pd-muted,#6B7A8D)}' +
     '.v7-kpi .val{font-size:26px;font-weight:800;line-height:1.15;margin-top:4px}' +
-    '.v7-kpi .sub{font-size:11.5px;color:#6B7A8D}' +
+    '.v7-kpi .sub{font-size:11.5px;color:var(--pd-muted,#6B7A8D)}' +
     '.v7-kpi .ico{position:absolute;inset-inline-end:12px;top:12px;width:36px;height:36px;border-radius:12px;' +
       'display:grid;place-items:center;background:color-mix(in srgb,var(--k) 14%,#fff);color:var(--k)}' +
     '.v7-kpi .ico svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}' +
     '.v7-charts{display:grid;grid-template-columns:1.3fr 1fr;gap:12px;margin:12px 0}' +
     '@media(max-width:900px){.v7-charts{grid-template-columns:1fr}}' +
-    '.v7-card{background:#fff;border:1px solid #E6E9EE;border-radius:12px}' +
-    '.v7-card h3{margin:0;padding:11px 14px;border-bottom:1px solid #E6E9EE;font-size:14px}' +
+    '.v7-card{background:var(--pd-card,#fff);border:1px solid var(--pd-border,#E6E9EE);border-radius:12px;color:var(--pd-text,#111)}' +
+    '.v7-card h3{margin:0;padding:11px 14px;border-bottom:1px solid var(--pd-border,#E6E9EE);font-size:14px}' +
+    '.v7-empty{display:flex;align-items:center;justify-content:center;height:100%;color:var(--pd-muted,#889);font-size:.95rem}' +
     '.v7-card .box{padding:12px 14px;height:240px;position:relative}' +
     '</style>';
   document.head.insertAdjacentHTML('beforeend', CSS);
@@ -13799,9 +13800,12 @@ table tbody tr:last-child td{border-bottom:none!important}
       card('var(--v7-navy)', t('home.kpi.assets'), assets.length || '—', t('home.kpi.assetsSub'), 'devices') +
       '</div>';
 
+    /* v13.69 — with no tickets the two charts drew an empty white plate in the dark
+       theme. The card follows the theme now, and an empty board says so in words. */
+    var emptyChart = '<div class="v7-empty">لا توجد بيانات بعد</div>';
     var charts = '<div class="v7-charts">' +
-      '<div class="v7-card"><h3>التذاكر شهريًا</h3><div class="box"><canvas id="v7Monthly"></canvas></div></div>' +
-      '<div class="v7-card"><h3>التوزيع بالحالة</h3><div class="box"><canvas id="v7Status"></canvas></div></div>' +
+      '<div class="v7-card"><h3>التذاكر شهريًا</h3><div class="box">' + (rows.length ? '' : emptyChart) + '<canvas id="v7Monthly"></canvas></div></div>' +
+      '<div class="v7-card"><h3>التوزيع بالحالة</h3><div class="box">' + (rows.length ? '' : emptyChart) + '<canvas id="v7Status"></canvas></div></div>' +
       '</div>';
 
     /* v10.2 — أحدث الطلبات beside حالة الطلبات */
@@ -13852,14 +13856,15 @@ table tbody tr:last-child td{border-bottom:none!important}
         return d && (d.getFullYear() + '-' + (d.getMonth() + 1)) === m.key;
       }).length;
     });
-    var font = { family: 'Segoe UI, Tahoma, sans-serif', size: 11 };
+    var font = { family: 'Segoe UI, Tahoma, sans-serif', size: 11, color: '#9AA7B8' };
+    var gridInk = 'rgba(255,255,255,.10)';
     var v7c1 = new Chart(document.getElementById('v7Monthly'), {
       type: 'bar',
       data: { labels: months.map(function (m) { return m.label; }),
         datasets: [{ label: 'تذاكر', data: perMonth, backgroundColor: '#215DEA', borderRadius: 5, maxBarThickness: 34 }] },
       options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } },
         scales: { x: { ticks: { font: font }, grid: { display: false } },
-                  y: { ticks: { font: font, precision: 0 }, grid: { color: '#EEF1F5' }, beginAtZero: true } } }
+                  y: { ticks: { font: font, precision: 0 }, grid: { color: gridInk }, beginAtZero: true } } }
     });
     var v7c2 = new Chart(document.getElementById('v7Status'), {
       type: 'doughnut',
