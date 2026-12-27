@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v13.59';
+  var BUILD = 'v13.60';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -7737,6 +7737,9 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
       '</div>';
 
     const columns = [
+      /* v13.60 — the request code (PRN-/ITD-) is its own column, so a search hit is
+         recognisable on the row itself and not only in the quick-search drop-down. */
+      { key:'reqCode', label:'كود الطلب', className:'mono ltr', text: r => (window.emakRequestCode ? window.emakRequestCode(r) : '') },
       { key:'code', label:t('printer.code'), className:'mono ltr', text: r => r.code || '' },
       { key:'printerModel', label:t('printer.model'), text: r => r.printerModel || '' },
       { key:'locationName', label:t('printer.location'), text: r => r.locationName || '' },
