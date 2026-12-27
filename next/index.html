@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v12.81';
+  var BUILD = 'v12.82';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -1560,7 +1560,8 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
 .ap-card-meta .ap-m{gap:4px}
 .ap-card .ap-mk{font-size:12px;font-weight:600;color:var(--pd-muted)}
 .ap-card-reason{font-size:15px;line-height:1.85;padding:14px 16px;border-radius:10px}
-.ap-card-actions .ap-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;width:100%}
+.ap-card-actions .ap-actions{display:grid;grid-template-columns:minmax(0,1.5fr) repeat(3,minmax(0,1fr));gap:10px;width:100%;align-items:center}
+.ap-card .ap-tech{height:40px;border-radius:10px;font-size:13.5px;font-weight:600;width:100%;background:var(--pd-card,#fff);color:var(--pd-text);border:1px solid var(--pd-border);padding-inline:10px}
 .ap-card .ap-btn{--disc:16px;height:40px;width:100%;padding:0 12px;gap:7px;border-radius:10px;justify-content:center;font-size:13.5px;font-weight:700;box-shadow:none}
 .ap-card .ap-btn .btn-ico{width:16px;height:16px;background:transparent;box-shadow:none;border-radius:0;font-size:13px;color:inherit}
 .ap-card .ap-btn-ok{background:#1F6B4E;border-color:#1F6B4E;color:#fff}
@@ -1573,7 +1574,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
 @media(max-width:640px){
   .ap-card-meta{grid-template-columns:1fr;gap:9px}
   .ap-card .ap-card-date{margin-inline-start:0;width:100%}
-  .ap-card-actions .ap-actions{grid-template-columns:1fr}
+  .ap-card-actions .ap-actions{grid-template-columns:1fr;gap:8px}
 }
 </style>
 </head>
@@ -7881,8 +7882,17 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
     const requests = await EMAK.API.requests.list();
     const request = requests.find(r => r.id === id);
     if (!request) return;
-    /* v11.92 - no approval before assignment: a ticket nobody owns cannot be signed off */
-    if (!(request.assignedTo || request.assignedName || request.technicianName)) {
+    /* v12.82 - approval carries the assignment. The technician chosen on the card is
+       written in the same save as the status, so a request is assigned and approved
+       once instead of passing through two queues. With no picker on screen (the
+       ticket window) the record's own technician still applies. */
+    var sel = null;
+    try { sel = document.querySelector('[data-tech-for="' + String(id) + '"]'); } catch (e) { sel = null; }
+    var pickedUser = sel ? String(sel.value || '') : '';
+    var pickedName = (sel && sel.selectedIndex > 0) ? String(sel.options[sel.selectedIndex].textContent || '').trim() : '';
+    var techUser = pickedUser || String(request.assignedTo || request.technician || '');
+    var techName = pickedName || String(request.assignedName || request.technicianName || '');
+    if (!techUser) {
       if (EMAK.Toast && EMAK.Toast.error) EMAK.Toast.error(t('ap.needAssign'));
       return;
     }
@@ -7891,7 +7901,8 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
     });
     await notifyManagersOfDecision('approved', request, '');
     await patchRequest(id, {
-      status:'approved', approvedAt:new Date().toISOString(), approvedBy:EMAK.state.user.username
+      status:'approved', technician: techUser, technicianName: techName,
+      approvedAt:new Date().toISOString(), approvedBy:EMAK.state.user.username
     }, 'APPROVE_REQUEST', 'Approved', t('msg.saved'));
   }
 
@@ -8466,6 +8477,21 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
        now carries the requester, the reason and the date, and the actions are
        written out in words. */
     const pending = (await EMAK.API.requests.list()).filter(r => r.status === 'pending');
+    /* v12.82 - approving and assigning became one step, so the queue needs the
+       technicians it can hand a request to. Same rule as the assignment screen:
+       «technician» and «it» are one role. */
+    let techs = [];
+    try {
+      const accs = await EMAK.API.accounts.list();
+      techs = accs.filter(function (a) { return a.role === 'technician' || a.role === 'it' || a.pdRole === 'it'; });
+    } catch (e) { techs = []; }
+    const techOptions = function (r) {
+      const cur = String(r.assignedTo || r.technician || '');
+      return '<option value="">اختر الفني</option>' + techs.map(function (a) {
+        return '<option value="' + escapeHtml(a.username) + '"' + (cur === String(a.username) ? ' selected' : '') + '>' +
+          escapeHtml(a.name || a.username) + '</option>';
+      }).join('');
+    };
 
     root.innerHTML =
       '<div class="card">' +
@@ -8496,9 +8522,12 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
       { key:'createdAt', label:'تاريخ الطلب', text: r => r.createdAt, render: r => escapeHtml(fmtDateShort(r.createdAt)) },
       { key:'actions', label:'القرار', sortable:false, exportable:false,
         render: r => {
-          var assigned = !!(r.assignedTo || r.assignedName || r.technicianName);
+          /* v12.82 - one step: pick the technician on the card and approve. The
+             server writes AssignedTo/AssignedName with RequestStatus in one save. */
           return '<div class="ap-actions">' +
-          '<button class="ap-btn ap-btn-ok"' + (assigned ? '' : ' disabled aria-disabled="true" title="' + escapeHtml(t('ap.needAssign')) + '"') +
+          '<select class="form-select ap-tech" data-tech-for="' + escapeHtml(r.id) + '" aria-label="' + escapeHtml(t('it.technician')) + '">' +
+            techOptions(r) + '</select>' +
+          '<button class="ap-btn ap-btn-ok"' +
             ' data-action="approveRequest" data-id="' + escapeHtml(r.id) + '">' +
             escapeHtml(t('req.approve')) + '</button>' +
           '<button class="ap-btn ap-btn-no" data-action="rejectRequest" data-id="' + escapeHtml(r.id) + '">' +
@@ -8532,7 +8561,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
         let head = '';
         head += '<span class="ap-code mono ltr">' + escapeHtml(codeTxt) + '</span>';
         if (has('type')) head += '<span class="ap-card-type">' + val('type') + '</span>';
-        head += '<span class="ap-need' + (assignedNow ? '' : ' ap-need-assign') + '">' + (assignedNow ? 'بانتظار الاعتماد' : 'بانتظار الإسناد') + '</span>';
+        head += '<span class="ap-need">بانتظار الاعتماد</span>';
         if (has('createdAt')) head += '<span class="ap-card-date">' + val('createdAt') + '</span>';
         return '<article class="ap-card" data-dt="approvals" data-act="row" data-row-id="' + escapeHtml(r.id) + '" tabindex="0">' +
           '<div class="ap-card-h">' + head + '</div>' +
