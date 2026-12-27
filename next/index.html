@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v12.89';
+  var BUILD = 'v12.90';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -7596,7 +7596,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
             }).join('') +
             (Permissions.canWork && Permissions.canWork()
               ? '<button class="chip' + (status === 'mine' ? ' active' : '') + '" data-status="mine">' +
-                  escapeHtml('بتاعتي') + ' <span class="chip-n">' + mineCount + '</span></button>'
+                  escapeHtml('بتاعتي') + ' <span class="chip-n">' + all.filter(mineReq).length + '</span></button>'
               : '') +
           '</div>' +
           '<div id="requestsTable"></div>' +
@@ -7616,7 +7616,6 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
           escapeHtml(t('a11y.open')) + '">👁</button>' }
     ];
 
-    const mineCount = all.filter(mineReq).length;
     const filtered = status === 'all' ? all
       : (status === 'mine' ? all.filter(mineReq) : all.filter(r => r.status === status));
 
