@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v13.14';
+  var BUILD = 'v13.16';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -1834,13 +1834,13 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
      network as-is. See SECURITY.md.
      ------------------------------------------------------------------------ */
   const DEMO_ACCOUNTS = [
-    { username:'admin',   password:'admin123',  name:'مدير النظام', employeeId:'ADMIN001', role:'admin',      pdRole:'admin',    scope:'all',     locationId:null,     active:true, protected:true },
-    { username:'tech1',   password:'tech123',   name:'أحمد محمد',   employeeId:'TECH001',  role:'technician', pdRole:'it',       scope:'all',     locationId:null,     active:true },
-    { username:'tech2',   password:'tech456',   name:'سارة علي',    employeeId:'TECH002',  role:'technician', pdRole:'it',       scope:'all',     locationId:null,     active:true },
-    { username:'user1',   password:'user123',   name:'محمد حسن',    employeeId:'EMP001',   role:'user',       pdRole:'hq',       scope:'hq',      locationId:'HQ-01',  active:true },
-    { username:'user2',   password:'user456',   name:'فاطمة أحمد',  employeeId:'EMP002',   role:'user',       pdRole:'project',  scope:'project', locationId:'PRJ-01', active:true },
-    { username:'user3',   password:'user789',   name:'عمر خالد',    employeeId:'EMP003',   role:'user',       pdRole:'hq',       scope:'hq',      locationId:'HQ-02',  active:true },
-    { username:'vendor1', password:'vendor123', name:'شركة الصيانة', employeeId:'VND001',   role:'vendor',     pdRole:'vendor',   scope:'vendor',  locationId:null,     active:true }
+    { username:'admin',   password:'disabled-contact-it-support',  name:'مدير النظام', employeeId:'ADMIN001', role:'admin',      pdRole:'admin',    scope:'all',     locationId:null,     active:true, protected:true },
+    { username:'tech1',   password:'disabled-contact-it-support',   name:'أحمد محمد',   employeeId:'TECH001',  role:'technician', pdRole:'it',       scope:'all',     locationId:null,     active:true },
+    { username:'tech2',   password:'disabled-contact-it-support',   name:'سارة علي',    employeeId:'TECH002',  role:'technician', pdRole:'it',       scope:'all',     locationId:null,     active:true },
+    { username:'user1',   password:'disabled-contact-it-support',   name:'محمد حسن',    employeeId:'EMP001',   role:'user',       pdRole:'hq',       scope:'hq',      locationId:'HQ-01',  active:true },
+    { username:'user2',   password:'disabled-contact-it-support',   name:'فاطمة أحمد',  employeeId:'EMP002',   role:'user',       pdRole:'project',  scope:'project', locationId:'PRJ-01', active:true },
+    { username:'user3',   password:'disabled-contact-it-support',   name:'عمر خالد',    employeeId:'EMP003',   role:'user',       pdRole:'hq',       scope:'hq',      locationId:'HQ-02',  active:true },
+    { username:'vendor1', password:'disabled-contact-it-support', name:'شركة الصيانة', employeeId:'VND001',   role:'vendor',     pdRole:'vendor',   scope:'vendor',  locationId:null,     active:true }
   ];
 
   /** 25 project sites + 23 head-office departments */
@@ -10962,7 +10962,8 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
       if (track.getAttribute('data-sig') === txt) return;
       track.setAttribute('data-sig', txt);
       var safe = txt.replace(/&/g, '&amp;').replace(/</g, '&lt;');
-      track.innerHTML = '<span>' + safe + '</span><span aria-hidden="true">' + safe + '</span>';
+      track.setAttribute('dir', 'rtl');
+    track.innerHTML = '<span>' + safe + '</span><span aria-hidden="true">' + safe + '</span>';
     }
     fillWallMarquee();
     if (!window.__wallMarqueeTimer) {
@@ -16637,8 +16638,8 @@ table tbody tr:last-child td{border-bottom:none!important}
         '</style>';
 
       var body = style +
-        '<div class="dsp-wrap">' +
-          '<div class="dsp-head">' +
+        '<div class="dsp-wrap" dir="rtl">' +
+          '<div class="dsp-head" dir="rtl">' +
             '<h2>' + esc(tr('dp.title')) + '</h2>' +
             '<span class="dsp-live"><span class="dsp-dot"></span>' + esc('تحديث تلقائي') + '</span>' +
             '<span class="dsp-clock" id="dspClock">' + esc(new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' })) + '</span>' +
@@ -17054,7 +17055,11 @@ table tbody tr:last-child td{border-bottom:none!important}
     background-image:linear-gradient(90deg,rgba(56,132,255,.12),rgba(56,132,255,.02) 40%,rgba(194,69,90,.12));
     padding:7px 0;margin:2px 0 4px;min-width:0;max-width:100%;width:100%}
   .dsp-marquee-track{display:flex;white-space:nowrap;will-change:transform;width:max-content;
-    animation:dspMarqueeFlow 38s linear infinite;font-size:.86rem;font-weight:700;opacity:.92}
+    animation:dspMarqueeFlow 38s linear infinite;font-size:.86rem;font-weight:700;opacity:.92;
+    direction:rtl;unicode-bidi:isolate}
+  .dsp-marquee-track>span{direction:rtl;unicode-bidi:isolate}
+  .dsp-head{direction:rtl}
+  .dsp-head h2{margin:0}
   .dsp-marquee-track>span{padding-inline-end:44px}
   @keyframes dspMarqueeFlow{from{transform:translateX(0)}to{transform:translateX(-50%)}}
 
@@ -17103,19 +17108,23 @@ table tbody tr:last-child td{border-bottom:none!important}
     var track = mq.querySelector('#dspMarquee');
     if (!track) return;
     var parts = [];
+    /* v13.16 — every number rides in a first-strong isolate so «تذاكر مفتوحة: 0»
+       keeps its digit after the colon instead of jumping to the run's far end. */
+    function iso(v){ return '\u2068' + String(v) + '\u2069'; }
     Array.prototype.forEach.call(wrap.querySelectorAll('.dsp-tile'), function(t){
       var n = t.querySelector('.dsp-tile-n'), l = t.querySelector('.dsp-tile-l');
-      if (n && l) parts.push(txt(l) + ': ' + txt(n));
+      if (n && l) parts.push(txt(l) + ': ' + iso(txt(n)));
     });
     Array.prototype.forEach.call(wrap.querySelectorAll('.dsp-card'), function(c){
       var id = c.querySelector('.dsp-id'), ti = c.querySelector('.dsp-card-t');
-      if (id && ti) parts.push(txt(id) + ' — ' + txt(ti));
+      if (id && ti) parts.push(iso(txt(id)) + ' — ' + txt(ti));
     });
     var s = parts.slice(0,18).join('   •   ');
     if (!s) s = 'شاشة العرض — لا بيانات الآن';
     if (s === lastSig) return;
     lastSig = s;
     var safe = s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+    track.setAttribute('dir', 'rtl');
     track.innerHTML = '<span>' + safe + '</span><span aria-hidden="true">' + safe + '</span>';
   }
   function popNumbers(){
