@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v13.33';
+  var BUILD = 'v13.34';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -14510,8 +14510,16 @@ table tbody tr:last-child td{border-bottom:none!important}
             /* say what actually happened and where to put it right — no phone call */
             /* a period that already holds its reading is not a failure: the
                register already has this month's number for the machine */
-            if (!(e2 && e2.code === 'reading_exists')) {
+            if (e2 && e2.code === 'reading_exists') {
+              /* the register already holds this month's number for this machine */
+            } else if (e2 && e2.code === 'below_last_reading') {
+              var lows = [];
+              try { Object.keys(e2.last || {}).forEach(function (k) { lows.push(e2.last[k]); }); } catch (x) {}
+              EMAK.Toast.error('قراءة العداد أقل من آخر قراءة مسجلة' + (lows.length ? ' (' + lows.join(' / ') + ')' : '') + ' — صحّح القراءة قبل إرسال الطلب.');
+              return;
+            } else {
               EMAK.Toast.error('قراءة العداد لم تُحفظ. سجّلها من: ماكينات التصوير ← قراءات العدادات.');
+              return;
             }
           }
         }
