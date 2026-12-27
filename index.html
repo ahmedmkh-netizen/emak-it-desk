@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v12.95';
+  var BUILD = 'v12.96';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -8656,7 +8656,10 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
         scope: String(g('scope', 'Scope') || ''),
         locationId: locId ? String(locId) : null,
         active: g('active', 'Active') !== false,
-        protected: g('protected', 'IsOwner') === true
+        /* v12.96 — 360 حساب طلع عندهم IsOwner=true من الاستيراد، فزرار إعادة
+           التعيين والتغيير والتعطيل كانوا مختفيين عن نص الموظفين. «محمي» بقى
+           معناه مالك + أدمن/مدير فعلاً. */
+        protected: g('protected', 'IsOwner') === true && /admin|manager/i.test(String(g('role', 'Role') || ''))
       };
     });
   }
