@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v13.67';
+  var BUILD = 'v13.68';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -5668,6 +5668,9 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
       var up = a.toUpperCase();
       if (up === 'LOGIN' || up === 'LOGOUT') return;
       if (!SUBSTANTIVE.test(a.trim())) return;
+      /* v13.68 — a person whose account no longer exists cannot appear in the feed:
+         the temporary test accounts are gone, so their old lines go with them. */
+      if (/^TEST[-_ ]?/i.test(String(e.user || '').trim())) return;
       out.push({ time: e.time, user: e.user, action: auditLabel(a) });
     });
     (requests || []).forEach(function (r) {
