@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v13.63';
+  var BUILD = 'v13.64';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -8100,7 +8100,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
     var approveOk = await patchRequest(id, {
       status:'approved', technician: techUser, technicianName: techName,
       approvedAt:new Date().toISOString(), approvedBy:EMAK.state.user.username
-    }, 'APPROVE_REQUEST', 'Approved', t('msg.saved'));
+    }, 'APPROVE_REQUEST', 'Approved', 'تم اعتماد الطلب');
     if (!approveOk) return;
     try {
       await EMAK.Notifications.create({
@@ -8134,12 +8134,15 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
     if (reason === null) return;
     var rejectOk = await patchRequest(id, {
       status:'rejected', rejectReason:reason, rejectedAt:new Date().toISOString(), rejectedBy:EMAK.state.user.username
-    }, 'REJECT_REQUEST', reason, t('msg.saved'));
+    }, 'REJECT_REQUEST', reason, 'تم رفض الطلب');
     if (!rejectOk) return;
-    await EMAK.Notifications.create({
-      userId: request.createdBy, title: t('notif.reqRejected'), message: (request.code || request.id) + ' — ' + reason
-    });
-    await notifyManagersOfDecision('rejected', request, reason);
+    /* v13.64 — same rule as approve: the refusal is saved; the notices are best-effort. */
+    try {
+      await EMAK.Notifications.create({
+        userId: request.createdBy, title: t('notif.reqRejected'), message: (request.code || request.id) + ' — ' + reason
+      });
+    } catch (eRejN1) {}
+    try { await notifyManagersOfDecision('rejected', request, reason); } catch (eRejN2) {}
   }
 
   async function startWork (id) {
