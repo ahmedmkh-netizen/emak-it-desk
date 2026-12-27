@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v13.29';
+  var BUILD = 'v13.30';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -14175,8 +14175,11 @@ table tbody tr:last-child td{border-bottom:none!important}
 
   async function renderNew (root, params) {
     var wanted = String((params && params.type) || '').trim();
-    var printers = await loadPrinters();
-    var reads = await loadReads();
+    /* v13.30 — the two register reads run together; one after the other kept the
+       screen on «جاري التحميل» for five to eight seconds. */
+    var _both = await Promise.all([loadPrinters(), loadReads()]);
+    var printers = _both[0];
+    var reads = _both[1];
     var me = (EMAK.state && EMAK.state.user) || {};
     var sorted = printers.filter(function (p) {
       var t = String((p.field_2 || '') + ' ' + (p.field_1 || '') + ' ' + (p.Title || ''));
@@ -14404,9 +14407,12 @@ table tbody tr:last-child td{border-bottom:none!important}
       }
     })();
 
-    qs('#spForm').addEventListener('submit', async function (ev) {
+    var spFormEl = qs('#spForm');
+    if (!spFormEl) return;   /* the supplies form is not on this screen */
+    spFormEl.addEventListener('submit', async function (ev) {
       ev.preventDefault();
-      errEl.textContent = ''; readErr.textContent = '';
+      errEl.textContent = ''; if (errEl.classList) errEl.classList.remove('show');
+      readErr.textContent = ''; if (readErr.classList) readErr.classList.remove('show');
       var p = currentPrinter();
       var k = kindOf(kindEl.value);
       if (!p) { errEl.textContent = 'اختار الطابعة الأول.'; return; }
@@ -14419,14 +14425,16 @@ table tbody tr:last-child td{border-bottom:none!important}
       if (k.supply) {
         if (reading == null || !isFinite(reading)) {
           readErr.textContent = (color ? 'قراءة أبيض وأسود مطلوبة' : 'قراءة العداد مطلوبة') + ' لطلب ' + k.ar + '.';
+        if (readErr.classList) readErr.classList.add('show');
           return;
         }
         if (color && (readingColor == null || !isFinite(readingColor))) {
           readErr.textContent = 'قراءة الألوان مطلوبة للماكينة الملوّنة.';
+        if (readErr.classList) readErr.classList.add('show');
           return;
         }
         var last = lastReading(reads, code);
-        if (last && reading < last.n) { readErr.textContent = 'يجب أن تكون القراءة ' + last.n + ' أو أكبر.'; return; }
+        if (last && reading < last.n) { readErr.textContent = 'يجب أن تكون القراءة ' + last.n + ' أو أكبر.'; if (readErr.classList) readErr.classList.add('show'); return; }
       }
       var notes = String(notesEl.value || '').trim();
       var enteredAt = fmtNow();
