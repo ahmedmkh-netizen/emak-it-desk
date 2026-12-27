@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v12.84';
+  var BUILD = 'v12.85';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -16861,7 +16861,100 @@ table tbody tr:last-child td{border-bottom:none!important}
 @media(max-width:640px){
   .ap-card .ap-card-actions .ap-actions{grid-template-columns:1fr;gap:8px}
 }
-</style></body>
+<style id="v1285-dsp-motion">
+  /* v12.85 — حركة شاشة العرض داخل التطبيق (#/display). كل القواعد هنا تأتي بعد
+     قواعد العرض المولّدة، فتغلبها بنفس التخصيص. */
+  .dsp-marquee{position:relative;overflow:hidden;border-radius:12px;border:1px solid var(--pd-border);
+    background:linear-gradient(90deg,rgba(56,132,255,.10),rgba(56,132,255,.02) 40%,rgba(194,69,90,.10));
+    padding:7px 0;margin:2px 0 4px}
+  .dsp-marquee-track{display:flex;white-space:nowrap;will-change:transform;
+    animation:dspMarqueeFlow 38s linear infinite;font-size:.86rem;font-weight:700;opacity:.92}
+  .dsp-marquee-track>span{padding-inline-end:44px}
+  @keyframes dspMarqueeFlow{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+  .dsp-card::before{background-image:linear-gradient(180deg,var(--dsp-st) 0%,var(--dsp-st) 40%,
+    rgba(255,255,255,.8) 50%,var(--dsp-st) 60%,var(--dsp-st) 100%);
+    background-size:100% 300%;background-repeat:no-repeat;animation:dspStripe 3.6s linear infinite}
+  @keyframes dspStripe{from{background-position:0 -100%}to{background-position:0 200%}}
+
+  .dsp-tile.k-late{border-inline-start-color:var(--st-rej);animation:dspTilePulse 2.4s ease-in-out infinite}
+  @keyframes dspTilePulse{0%,100%{box-shadow:0 0 0 0 rgba(194,69,90,0);background:var(--pd-card)}
+    50%{box-shadow:0 0 0 5px rgba(194,69,90,.16);background:rgba(194,69,90,.07)}}
+  .dsp-card.dsp-late{animation:dspFlash 2.4s infinite}
+  .dsp-card.dsp-late .dsp-badge{animation:dspBadge 2.4s ease-in-out infinite}
+  @keyframes dspBadge{0%,100%{opacity:1}50%{opacity:.55}}
+
+  .dsp-tile-n.dsp-num-pop{animation:dspNumPop .8s cubic-bezier(.2,.9,.25,1)}
+  @keyframes dspNumPop{0%{transform:scale(1);opacity:.45}45%{transform:scale(1.14);opacity:1}100%{transform:scale(1)}}
+  .dsp-tile-n{transition:color .5s ease}
+
+  @media (prefers-reduced-motion:reduce){
+    .dsp-marquee-track,.dsp-card::before,.dsp-tile.k-late,.dsp-card.dsp-late,
+    .dsp-card.dsp-late .dsp-badge,.dsp-alert,.dsp-dot,.dsp-tile-n{animation:none!important}
+    .dsp-tile-n.dsp-num-pop{animation:none!important}
+  }
+</style>
+<script>
+/* v12.85 — محرك الحركة لشاشة العرض داخل التطبيق. يعيد بناء الشريط بعد كل
+   إعادة رسم للشاشة، ولا يكتب فيه إلا لو النص اتغير فعلًا. */
+(function(){
+  var lastSig = '', lastNums = [], timers = {};
+  function txt(el){ return String((el && el.textContent) || '').replace(/\s+/g,' ').trim(); }
+  function buildMarquee(){
+    var wrap = document.querySelector('.dsp-wrap');
+    if (!wrap) { lastSig=''; return; }
+    var mq = wrap.querySelector('.dsp-marquee');
+    if (!mq) {
+      mq = document.createElement('div');
+      mq.className = 'dsp-marquee';
+      mq.setAttribute('aria-hidden','true');
+      mq.innerHTML = '<div class="dsp-marquee-track" id="dspMarquee"></div>';
+      var head = wrap.querySelector('.dsp-head');
+      if (head && head.nextSibling) wrap.insertBefore(mq, head.nextSibling);
+      else if (head) wrap.appendChild(mq);
+      else wrap.insertBefore(mq, wrap.firstChild);
+    }
+    var track = mq.querySelector('#dspMarquee');
+    if (!track) return;
+    var parts = [];
+    Array.prototype.forEach.call(wrap.querySelectorAll('.dsp-tile'), function(t){
+      var n = t.querySelector('.dsp-tile-n'), l = t.querySelector('.dsp-tile-l');
+      if (n && l) parts.push(txt(l) + ': ' + txt(n));
+    });
+    Array.prototype.forEach.call(wrap.querySelectorAll('.dsp-card'), function(c){
+      var id = c.querySelector('.dsp-id'), ti = c.querySelector('.dsp-card-t');
+      if (id && ti) parts.push(txt(id) + ' — ' + txt(ti));
+    });
+    var s = parts.slice(0,18).join('   •   ');
+    if (!s) s = 'شاشة العرض — لا بيانات الآن';
+    if (s === lastSig) return;
+    lastSig = s;
+    var safe = s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+    track.innerHTML = '<span>' + safe + '</span><span aria-hidden="true">' + safe + '</span>';
+  }
+  function popNumbers(){
+    var tiles = document.querySelectorAll('.dsp-wrap .dsp-tile-n');
+    if (!tiles.length) { lastNums = []; return; }
+    Array.prototype.forEach.call(tiles, function(el, i){
+      var v = txt(el);
+      if (lastNums[i] !== undefined && lastNums[i] !== v) {
+        el.classList.remove('dsp-num-pop');
+        void el.offsetWidth;
+        el.classList.add('dsp-num-pop');
+        clearTimeout(timers['n'+i]);
+        timers['n'+i] = setTimeout(function(){ el.classList.remove('dsp-num-pop'); }, 900);
+      }
+      lastNums[i] = v;
+    });
+  }
+  function tick(){ buildMarquee(); popNumbers(); }
+  if (!window.__dspMotionTimer) {
+    window.__dspMotionTimer = setInterval(tick, 3000);
+    window.addEventListener('hashchange', function(){ lastSig=''; setTimeout(tick, 400); });
+    setTimeout(tick, 800);
+  }
+})();
+</script></body>
 </html>
 <style id="pd-polish-v1182">
 /* v11.82 - presentation only: tickets table, approvals buttons, board card colours */
