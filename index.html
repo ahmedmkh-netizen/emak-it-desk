@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v12.77';
+  var BUILD = 'v12.78';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -15372,10 +15372,10 @@ table tbody tr:last-child td{border-bottom:none!important}
         var cards = rows.filter(function (r) { return String(r.status) === c; }).map(function (r) {
           var pk = EMAK.rules.priorityKey(r.priority);
           return '<article class="pd-bcard pri-' + pk + ' st-' + (ST_CLS[c] || 'new') + '"' + (writable ? ' draggable="true" data-ticket="' + esc(String(r.id)) + '"' : '') + '>' +
-            '<div class="pd-bcard-h"><span>#' + esc(String(r.id)) + '</span>' +
+            '<div class="pd-bcard-h"><span class="mono ltr">' + esc(window.emakRequestCode ? window.emakRequestCode(r) : String(r.id)) + '</span>' +
             '<span class="pd-pri pd-pri-' + pk + '">' +
             esc(EMAK.i18n.t('priority.' + pk)) + '</span></div>' +
-            '<div class="pd-bcard-t">' + esc(String(r.description || r.title || '').slice(0, 90)) + '</div>' +
+            '<div class="pd-bcard-t">' + esc(String(r.description || r.title || '')) + '</div>' +
             '<div class="pd-bcard-f">' + esc(r.employeeName || '') + '</div></article>';
         }).join('') || '<div class="pd-bempty">' + esc(tr('bd.emptyCol')) + '</div>';
         return '<section class="pd-bcol st-' + (ST_CLS[c] || 'new') + '" data-state="' + esc(c) + '"><header>' + esc(stLabel(c)) + '<span>' + counts[c] + '</span></header>' + cards + '</section>';
