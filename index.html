@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v13.60';
+  var BUILD = 'v13.61';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -7754,11 +7754,16 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
 
     const filtered = status === 'all' ? all
       : (status === 'mine' ? all.filter(mineReq) : all.filter(r => r.status === status));
+    /* v13.61 — the card face reads the row's own field, not the column's text
+       function, so the request code is put on the row before it is handed over. */
+    const coded = filtered.map(function (r) {
+      return Object.assign({}, r, { reqCode: (window.emakRequestCode ? window.emakRequestCode(r) : '') });
+    });
 
     const table = EMAK.DataTable.create({
       id: 'requests',
       columns: columns,
-      rows: filtered,
+      rows: coded,
       card: EMAK.cards.from(columns, { title:'code', badge:['status'], actions:'actions', row:'requests', rowId:function (r) { return r.id; } }),
       pageSize: 10,
       sortKey: 'createdAt',
