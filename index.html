@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v13.57';
+  var BUILD = 'v13.58';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -6294,7 +6294,9 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
       const cut = Date.now() - days * 86400000;
       rows = rows.filter(r => new Date(r.createdAt || 0).getTime() >= cut);
     }
-    rows = EMAK.rules.searchRows(rows, query, ['id', 'employeeName', 'description', 'serviceType']);
+    /* v13.58 — the screen search matches the request code (PRN-/ITD-) too. */
+    rows = rows.map(function (r) { r._code = (window.emakRequestCode ? window.emakRequestCode(r) : ''); return r; });
+    rows = EMAK.rules.searchRows(rows, query, ['id', '_code', 'employeeName', 'description', 'serviceType']);
     table.setRows(rows);
   }
 
@@ -7768,7 +7770,8 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
     let rows = view.all || [];
     if (view.status === 'mine') rows = rows.filter(mineReq);
     else if (view.status && view.status !== 'all') rows = rows.filter(r => r.status === view.status);
-    rows = EMAK.rules.searchRows(rows, query, ['id', 'code', 'printerModel', 'locationName']);
+    rows = rows.map(function (r) { r._code = (window.emakRequestCode ? window.emakRequestCode(r) : ''); return r; });
+    rows = EMAK.rules.searchRows(rows, query, ['id', '_code', 'code', 'printerModel', 'locationName']);
     view.table.setRows(rows);
   }
 
