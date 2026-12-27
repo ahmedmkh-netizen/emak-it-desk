@@ -17449,6 +17449,13 @@ body.dark-mode ::-webkit-scrollbar-thumb{background:#3C5680}
 .topbar-actions{display:flex;align-items:center;gap:10px;min-width:0}
 .topbar .search-box{flex:1 1 auto;min-width:150px;max-width:240px}
 .topbar #currentDateTime{flex:0 0 auto;white-space:nowrap;margin-inline:4px;font-variant-numeric:tabular-nums}
+/* the actions block keeps its own width, the breadcrumb takes what is left and
+   never wraps into a second row */
+.topbar{flex-wrap:nowrap}
+.topbar-actions{flex:0 0 auto}
+.topbar .breadcrumb{flex:1 1 160px;min-width:110px;white-space:nowrap;overflow:hidden}
+.topbar .search-box{max-width:200px}
+@media (max-width:1360px){ .topbar .search-box{max-width:170px} }
 @media (max-width:1180px){ .topbar .search-box{max-width:180px} }
 @media (max-width:980px){ .topbar #currentDateTime{display:none} }
 </style>
