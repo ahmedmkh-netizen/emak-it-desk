@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v13.69';
+  var BUILD = 'v13.70';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -10141,9 +10141,16 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
           hint = document.createElement('div');
           hint.id = 'loginTabHint';
           hint.setAttribute('role', 'status');
-          hint.style.cssText = 'margin:0 0 12px;padding:10px 12px;border-radius:10px;background:#FFF7E6;color:#5A3E00;border:1px solid #F5D48A;font-size:.85rem;line-height:1.6';
-          var card = document.querySelector('.login-card') || qs('#loginScreen');
-          if (card && card.insertBefore) card.insertBefore(hint, card.firstChild);
+          hint.style.cssText = 'margin:0 0 16px;padding:10px 12px;border-radius:10px;background:var(--it-field,#F2F5FA);color:var(--it-text,#1C304B);border:1px solid var(--it-line,#D6DEEA);font-size:.85rem;line-height:1.6';
+        }
+        /* v13.70 — the notice belongs inside the form column, never as a grid item of the login card
+           (it used to be inserted into .login-card and pushed the brand panel into a second row,
+           leaving a cream block on the right). */
+        var host = document.querySelector('.login-card .form-side') || qs('#loginScreen');
+        if (host && host.insertBefore && hint.parentNode !== host) {
+          var sub = host.querySelector ? host.querySelector('.login-subtitle') : null;
+          if (sub && sub.parentNode === host) host.insertBefore(hint, sub.nextSibling);
+          else host.insertBefore(hint, host.firstChild);
         }
         hint.textContent = 'لكل تاب جلسة مستقلة: إن كنت مسجّل الدخول في تاب آخر، سجّل الدخول هنا للمتابعة.';
       }
@@ -11550,6 +11557,13 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
 .login-card .brand-tint,.login-card .brand-overlay{display:none!important}
 .login-card .brand-side{background:#0B1721}
 body:not(.is-authed) .fab-container{display:none!important}
+
+/* v13.70 — pin the login columns on desktop: the brand panel is always the right half of row 1 */
+@media (min-width:761px){
+  .login-card .form-side{grid-column:1;grid-row:1}
+  .login-card .brand-side{grid-column:2;grid-row:1}
+  .login-card .brand-photo-wrap{padding:6px 16px}
+}
 
 /* v5.12 hero order: logo + title on top, photo in the middle (uncropped), icons at the bottom */
 .login-card .brand-side{display:flex;flex-direction:column;justify-content:space-between;align-items:stretch;overflow:hidden}
