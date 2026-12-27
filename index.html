@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v12.94';
+  var BUILD = 'v12.95';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -9749,8 +9749,9 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
   }
 
   function toggleLanguage () {
-    /* v12.91 — الزر ما بيقلبش اللغة خلاص: الواجهة عربية ثابتة */
-    state.lang = 'ar';
+    /* v12.95 — الزرار رجع يقلب عربي/إنجليزي ويحفظ الاختيار */
+    state.lang = state.lang === 'ar' ? 'en' : 'ar';
+    try { localStorage.setItem(EMAK.KEYS.lang, state.lang); } catch (e) {}
     EMAK.i18n.applyLanguage();
     applyTheme();
     if (state.user) {
@@ -10428,8 +10429,9 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
       applyTheme();
     },
     changeLang: el => {
-      /* v12.91 — نفس القاعدة: عربي ثابت */
-      state.lang = 'ar';
+      /* v12.95 — اختيار الشخص من الإعدادات بيتحفظ زي الزرار */
+      state.lang = el.value;
+      try { localStorage.setItem(EMAK.KEYS.lang, state.lang); } catch (e) {}
       EMAK.i18n.applyLanguage();
       applyTheme();
       /* v9.82 - the sidebar headings were painted once, so a language switch left
@@ -10671,10 +10673,9 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
 
   function restorePreferences () {
     try {
-      /* v12.91 — الواجهة عربية افتراضية وثابتة: مفيش اعتماد على أي مفتاح محفوظ
-         في المتصفح، ولا حد يقدر يقلبها إنجليزي من غير نشر جديد. */
-      state.lang = 'ar';
-      try { localStorage.setItem(EMAK.KEYS.lang, 'ar'); } catch (e) {}
+      /* v12.95 — العربي هو الافتراضي لأي متصفح جديد، والزرار بيبدّل فعليًا
+         وبيحفظ اختيار الشخص. الاختيار المحفوظ هو اللي بيحكم، مش إنجليزي مفروض. */
+      state.lang = localStorage.getItem(EMAK.KEYS.lang) || 'ar';
       state.dark = localStorage.getItem(EMAK.KEYS.dark) === '1';
       state.highContrast = localStorage.getItem(EMAK.KEYS.contrast) === '1';
       state.dashScope = localStorage.getItem(EMAK.KEYS.scope) || 'all';
