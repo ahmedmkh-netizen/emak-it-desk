@@ -17442,6 +17442,16 @@ body.dark-mode ::-webkit-scrollbar-thumb{background:#3C5680}
 .sidebar::-webkit-scrollbar,#sidebar::-webkit-scrollbar{width:0;height:0}
 </style>
 
+<style id="pd-topbar-v1313">
+/* v13.13 — the header pieces keep their distance: the clock never shrinks and
+   never wraps, the search field is what gives way, and on a narrow screen the
+   clock steps out before anything can overlap it. */
+.topbar-actions{display:flex;align-items:center;gap:10px;min-width:0}
+.topbar .search-box{flex:1 1 auto;min-width:150px;max-width:240px}
+.topbar #currentDateTime{flex:0 0 auto;white-space:nowrap;margin-inline:4px;font-variant-numeric:tabular-nums}
+@media (max-width:1180px){ .topbar .search-box{max-width:180px} }
+@media (max-width:980px){ .topbar #currentDateTime{display:none} }
+</style>
 <script>
 /* v11.84 - upgrade every existing button to the pill + icon-disc component.
    Presentation only: no handler, no permission and no data path changes. */
