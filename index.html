@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v12.90';
+  var BUILD = 'v12.91';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -9621,7 +9621,8 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
   }
 
   function toggleLanguage () {
-    state.lang = state.lang === 'ar' ? 'en' : 'ar';
+    /* v12.91 — الزر ما بيقلبش اللغة خلاص: الواجهة عربية ثابتة */
+    state.lang = 'ar';
     EMAK.i18n.applyLanguage();
     applyTheme();
     if (state.user) {
@@ -10299,7 +10300,8 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
       applyTheme();
     },
     changeLang: el => {
-      state.lang = el.value;
+      /* v12.91 — نفس القاعدة: عربي ثابت */
+      state.lang = 'ar';
       EMAK.i18n.applyLanguage();
       applyTheme();
       /* v9.82 - the sidebar headings were painted once, so a language switch left
@@ -10540,9 +10542,10 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
 
   function restorePreferences () {
     try {
-      /* v12.28 — the portal opens in English; Arabic stays one tap away on the same
-         switch, and a person's own choice is remembered in this browser. */
-      state.lang = localStorage.getItem(EMAK.KEYS.lang) || 'en';
+      /* v12.91 — الواجهة عربية افتراضية وثابتة: مفيش اعتماد على أي مفتاح محفوظ
+         في المتصفح، ولا حد يقدر يقلبها إنجليزي من غير نشر جديد. */
+      state.lang = 'ar';
+      try { localStorage.setItem(EMAK.KEYS.lang, 'ar'); } catch (e) {}
       state.dark = localStorage.getItem(EMAK.KEYS.dark) === '1';
       state.highContrast = localStorage.getItem(EMAK.KEYS.contrast) === '1';
       state.dashScope = localStorage.getItem(EMAK.KEYS.scope) || 'all';
