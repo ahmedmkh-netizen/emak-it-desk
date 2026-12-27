@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v13.22';
+  var BUILD = 'v13.23';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -9440,6 +9440,12 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
             (account.vendorCompany ? '<div><strong>' + escapeHtml(lang === 'en' ? 'Company' : 'الشركة') + ':</strong> ' + escapeHtml(account.vendorCompany) + '</div>' : '') +
             (account.email ? '<div><strong>' + escapeHtml(lang === 'en' ? 'Email' : 'البريد') + ':</strong> <span class="ltr">' + escapeHtml(account.email) + '</span></div>' : '') +
             (account.mobile ? '<div><strong>' + escapeHtml(t('it.mobile')) + ':</strong> <span class="mono ltr">' + escapeHtml(account.mobile) + '</span></div>' : '') +
+            '<div><strong>' + escapeHtml(lang === 'en' ? 'Backup e-mail' : 'الإيميل الاحتياطي') + ':</strong> ' +
+              (account.emailAlt ? '<span class="ltr">' + escapeHtml(account.emailAlt) + '</span>' : escapeHtml('—')) + '</div>' +
+            '<div><strong>' + escapeHtml(lang === 'en' ? 'Notices go to' : 'بريد الإشعارات') + ':</strong> ' +
+              escapeHtml(account.notifyEmail === 'alt'
+                ? (lang === 'en' ? 'the backup address' : 'الإيميل الاحتياطي')
+                : (lang === 'en' ? 'the main address' : 'الإيميل الأساسي')) + '</div>' +
           '</div>' +
           '</div>' +
           '<div class="form-block"><h3>' + escapeHtml(lang === 'ar' ? 'الأمان والتواصل' : 'Security & contact') + '</h3>' +
