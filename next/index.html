@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v12.82';
+  var BUILD = 'v12.83';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -16805,7 +16805,17 @@ table tbody tr:last-child td{border-bottom:none!important}
 })(window.EMAK = window.EMAK || {});
 </script>
 
-</body>
+<style id="v1283-approvals-actions">
+/* v12.83 - the v12.81 block sits early in the head, and a later .ap-actions rule
+   (display:flex + wrap) was still winning, which stacked the picker and the three
+   buttons. Three classes outrank it, and this block is last in the document. */
+.ap-card .ap-card-actions .ap-actions{display:grid;grid-template-columns:minmax(0,1.5fr) repeat(3,minmax(0,1fr));gap:10px;width:100%;align-items:center}
+.ap-card .ap-card-actions .ap-actions .ap-tech{width:100%;height:40px}
+.ap-card .ap-card-actions .ap-actions .ap-btn{width:100%;flex:none}
+@media(max-width:640px){
+  .ap-card .ap-card-actions .ap-actions{grid-template-columns:1fr;gap:8px}
+}
+</style></body>
 </html>
 <style id="pd-polish-v1182">
 /* v11.82 - presentation only: tickets table, approvals buttons, board card colours */
