@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v14.42';
+  var BUILD = 'v14.43';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -12605,7 +12605,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
       '.wk-hero{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1vw}' +
       '.wk-hero .h{position:relative;background:linear-gradient(180deg,rgba(28,44,78,.9),rgba(14,23,42,.95));' +
         'border:1px solid rgba(120,160,255,.18);border-radius:1.6vh;padding:1.6vh 1.2vw;display:flex;flex-direction:column;' +
-        'justify-content:center;gap:.5vh;min-height:12vh;overflow:hidden;padding-inline-start:1.4vw}' +
+        'align-items:center;text-align:center;justify-content:center;gap:.5vh;min-height:12vh;overflow:hidden}' +
       '.wk-hero .h:before{content:"";position:absolute;inset-block-start:0;inset-inline-start:0;inset-inline-end:0;height:.5vh;background:var(--c,#9ec2ff)}' +
       '.wk-hero .h b{font-size:clamp(46px,9.2vh,132px);font-weight:900;line-height:.95;color:var(--c,#9ec2ff);' +
         'font-variant-numeric:tabular-nums;letter-spacing:-1px}' +
