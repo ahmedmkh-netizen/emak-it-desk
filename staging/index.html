@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v14.35';
+  var BUILD = 'v14.36';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -9670,9 +9670,25 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
 
   /* ================================ accounts =============================== */
 
+  /* v14.36 — the two system accounts (the wall screen and the agent's admin) are
+     real rows an administrator must be able to see and manage. They are marked so
+     nobody mistakes them for people, and they are kept out of the employee count. */
+  function isSystemAccount (a) {
+    var r = String((a && a.role) || '').toLowerCase();
+    var e = String((a && a.employeeId) || '').toUpperCase();
+    return r === 'display' || r === 'vendor' || e.indexOf('SYS-') === 0 || e === 'CONS-01';
+  }
+  function markSystemAccounts (list) {
+    return (list || []).map(function (a) {
+      if (!isSystemAccount(a)) return a;
+      if (String(a.name || '').indexOf('حساب نظام') !== -1) return a;
+      return Object.assign({}, a, { name: String(a.name || '') + ' — حساب نظام' });
+    });
+  }
+
   async function renderAccounts (root) {
     if (!Permissions.canManageAccounts()) return;
-    const fetched = await EMAK.API.accounts.list();
+    const fetched = markSystemAccounts(await EMAK.API.accounts.list());
     var accounts = (accAuthoritative.rows && (Date.now() - accAuthoritative.ts) < 180000)
       ? accAuthoritative.rows.slice() : fetched;
 
@@ -11965,7 +11981,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
       /* v10.1 — a count beside every list a role can open */
       if (Permissions.canManageAccounts && Permissions.canManageAccounts()) {
         const accounts = await EMAK.API.accounts.list();
-        setBadge('badgeAccounts', accounts.length);
+        setBadge('badgeAccounts', accounts.filter(function (a) { return !isSystemAccount(a); }).length);
       }
       if (Permissions.canWorkOnTicket && Permissions.canWorkOnTicket()) {
         const printers = await EMAK.API.printers.list();
