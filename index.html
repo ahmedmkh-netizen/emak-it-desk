@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v14.50';
+  var BUILD = 'v14.51';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -2374,7 +2374,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
 
       /* ---- status / priority / types ---- */
       'status.pending':'بانتظار الاعتماد','ap.needAssign':'لا يمكن الاعتماد قبل إسناد التذكرة إلى موظف دعم فني','status.approved':'معتمد','status.rejected':'مرفوض','status.working':'قيد التنفيذ','status.done':'مكتمل',
-      'status.new':'جديد','status.inprogress':'قيد التنفيذ','status.completed':'مكتمل','status.clarify':'تحت التوضيح',
+      'status.new':'جديد','status.inprogress':'قيد التنفيذ','status.completed':'مكتمل','status.closed':'مكتمل','status.clarify':'تحت التوضيح',
       'priority.low':'منخفض','priority.medium':'متوسط','priority.high':'عاجل',
       'req.type.toner':'أحبار','req.type.computer':'حاسب مكتبي "ديسك توب"','req.type.laptop':'حاسب محمول "لابتوب"','req.type.printer':'طابعة','req.type.network':'شبكة / إنترنت','req.type.email':'بريد إلكتروني','req.type.software':'برمجيات','req.type.other':'أخرى','req.type.parts':'قطع غيار','req.type.maintenance':'بلاغ صيانة',
 
@@ -2680,7 +2680,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
 
       /* ---- status / priority / types ---- */
       'status.pending':'Pending Approval','ap.needAssign':'Assign the ticket to a technician before approving it','status.approved':'Approved','status.rejected':'Rejected','status.working':'In Progress','status.done':'Completed',
-      'status.new':'New','status.inprogress':'In Progress','status.completed':'Completed','status.clarify':'Needs Clarification',
+      'status.new':'New','status.inprogress':'In Progress','status.completed':'Completed','status.closed':'Completed','status.clarify':'Needs Clarification',
       'priority.low':'Low','priority.medium':'Medium','priority.high':'Urgent',
       'req.type.toner':'Toner','req.type.computer':'Computer','req.type.laptop':'Laptop','req.type.printer':'Printer','req.type.network':'Network / Internet','req.type.email':'Email','req.type.software':'Software','req.type.other':'Other','req.type.parts':'Spare Parts','req.type.maintenance':'Maintenance',
 
@@ -13983,7 +13983,7 @@ window.__emakStartSso = async function () {
     awaiting_confirm: 'بانتظار تأكيد الإغلاق' };
   var REQ_STATE_KEY = { pending: 'status.new', approved: 'status.approved', working: 'status.inprogress',
     inprogress: 'status.inprogress', done: 'status.completed', completed: 'status.completed', rejected: 'status.rejected',
-    waiting_part: 'status.waitingPart', waiting_emp: 'status.waitingEmp',
+    waiting_part: 'status.waitingPart', waiting_emp: 'status.waitingEmp', closed: 'status.completed',
     awaiting_confirm: 'status.awaitingConfirm' };
   /* v11.21 — the chip prints the dictionary label for its state, so the same row
      reads Arabic on an Arabic screen and English on an English one. The stored
