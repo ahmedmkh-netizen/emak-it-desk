@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v14.32';
+  var BUILD = 'v14.33';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -13299,7 +13299,11 @@ window.__emakStartSso = async function () {
   var demoLogin = EMAK.API.auth.login;
 
   EMAK.API.auth.login = async function (username, password, expectVendor) {
-    if (expectVendor) { return demoLogin(username, password, expectVendor); }
+    /* v14.33 — a vendor sign-in went to the in-browser demo driver, so it compared
+       the password against the seeded demo list and never reached the Worker: no
+       vendor account could ever sign in, real or test. Vendors use the same real
+       endpoint as everyone else; only the local demo mode keeps the demo driver. */
+    if (expectVendor && !window.EMAK_API) { return demoLogin(username, password, expectVendor); }
     var base = String(window.EMAK_API).replace(/\/+$/, '');
   var BUILD = window.EMAK_BUILD || 'v6.3';
     var derived = await derive(username, password);
