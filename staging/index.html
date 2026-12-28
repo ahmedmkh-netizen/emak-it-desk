@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v14.38';
+  var BUILD = 'v14.39';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -9676,7 +9676,9 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
   function isSystemAccount (a) {
     var r = String((a && a.role) || '').toLowerCase();
     var e = String((a && a.employeeId) || '').toUpperCase();
-    return r === 'display' || r === 'vendor' || e.indexOf('SYS-') === 0 || e === 'CONS-01';
+    /* cons-01 is a real person (the CEO's IT consultant) and counts as one; the
+       system rows are the wall screen, the agent admin and the vendor accounts. */
+    return r === 'display' || r === 'vendor' || e.indexOf('SYS-') === 0 || e === '9999';
   }
   try { window.emakIsSystemAccount = isSystemAccount; } catch (e) {}
   function markSystemAccounts (list) {
