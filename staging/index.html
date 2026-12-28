@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v14.37';
+  var BUILD = 'v14.38';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -9678,6 +9678,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
     var e = String((a && a.employeeId) || '').toUpperCase();
     return r === 'display' || r === 'vendor' || e.indexOf('SYS-') === 0 || e === 'CONS-01';
   }
+  try { window.emakIsSystemAccount = isSystemAccount; } catch (e) {}
   function markSystemAccounts (list) {
     return (list || []).map(function (a) {
       if (!isSystemAccount(a)) return a;
@@ -11981,7 +11982,8 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
       /* v10.1 — a count beside every list a role can open */
       if (Permissions.canManageAccounts && Permissions.canManageAccounts()) {
         const accounts = await EMAK.API.accounts.list();
-        setBadge('badgeAccounts', accounts.filter(function (a) { return !isSystemAccount(a); }).length);
+        var sysFn = window.emakIsSystemAccount || function () { return false; };
+        setBadge('badgeAccounts', accounts.filter(function (a) { return !sysFn(a); }).length);
       }
       if (Permissions.canWorkOnTicket && Permissions.canWorkOnTicket()) {
         const printers = await EMAK.API.printers.list();
