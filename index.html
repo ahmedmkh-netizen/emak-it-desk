@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v13.86';
+  var BUILD = 'v13.87';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -5577,6 +5577,14 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
   EMAK.auditDetails = function (v) {
     try {
       var s0 = String(v == null ? '' : v);
+      /* v13.87 — SharePoint hands back the editor's HTML inside some details
+         strings; the trail shows a sentence, never tags or &#58; entities. */
+      s0 = s0.replace(/<[^>]*>/g, ' ')
+             .replace(/&[a-zA-Z#0-9]{1,8};/g, function (m) {
+               var map = { '&amp;': '&', '&lt;': '<', '&gt;': '>', '&quot;': '"', '&#58;': ':', '&nbsp;': ' ' };
+               return map[m.toLowerCase()] || ' ';
+             })
+             .replace(/\s+/g, ' ').trim();
       if (!s0) return v;
       if (((EMAK.state && EMAK.state.lang) || 'ar') !== 'en') return v;
       var ST = { 'جديد':'New', 'معتمد':'Approved', 'قيد التنفيذ':'In progress', 'مكتمل':'Completed', 'مرفوض':'Rejected' };
@@ -6000,14 +6008,44 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
   EMAK.pwRule = {
     min: 8,
     hint: '٨ أحرف على الأقل، وتشمل حرفًا واحدًا ورقمًا واحدًا ورمزًا خاصًا (مثل !@#$%)',
+    /* v13.87 — one rule, checked on the value exactly as typed: nothing is
+       trimmed or rewritten, a symbol anywhere counts (first, last, middle), and
+       a non-English character is refused by name instead of being counted as a
+       missing symbol. A password that satisfies the rule is never refused. */
     check: function (pw) {
       var v = String(pw == null ? '' : pw);
       var missing = [];
+      var foreign = '';
+      for (var i = 0; i < v.length; i++) {
+        var c = v.charCodeAt(i);
+        if (c > 126 || c < 32) { foreign = v.charAt(i); break; }
+      }
+      if (foreign) {
+        return { ok: false, ascii: false, missing: ['حروف إنجليزية فقط'],
+          message: 'كلمة المرور لازم بحروف وأرقام ورموز إنجليزية فقط — «' + foreign + '» مش مسموح. غيّر لغة الكيبورد للإنجليزي.' };
+      }
+      if (/\s/.test(v)) missing.push('بدون مسافات');
       if (v.length < 8) missing.push('٨ أحرف على الأقل');
-      if (!/[A-Za-z\u0600-\u06FF]/.test(v)) missing.push('حرف واحد');
+      if (!/[A-Z]/.test(v)) missing.push('حرف كبير (A-Z)');
+      if (!/[a-z]/.test(v)) missing.push('حرف صغير (a-z)');
       if (!/[0-9]/.test(v)) missing.push('رقم واحد');
-      if (!/[^A-Za-z0-9\u0600-\u06FF\s]/.test(v)) missing.push('رمز خاص واحد');
-      return { ok: missing.length === 0, missing: missing, message: missing.length ? ('كلمة المرور ناقصة: ' + missing.join(' + ')) : '' };
+      if (!/[^A-Za-z0-9]/.test(v)) missing.push('رمز خاص واحد');
+      return { ok: missing.length === 0, missing: missing,
+        message: missing.length ? ('كلمة المرور ناقصة: ' + missing.join(' + ')) : '' };
+    },
+    /* v13.87 — the live checklist under every password field */
+    parts: function (pw) {
+      var v = String(pw == null ? '' : pw);
+      var ascii = true;
+      for (var i = 0; i < v.length; i++) { var c = v.charCodeAt(i); if (c > 126 || c < 32) { ascii = false; break; } }
+      return [
+        { key: 'len', label: '٨ أحرف على الأقل', ok: v.length >= 8 },
+        { key: 'upper', label: 'حرف كبير (A-Z)', ok: /[A-Z]/.test(v) },
+        { key: 'lower', label: 'حرف صغير (a-z)', ok: /[a-z]/.test(v) },
+        { key: 'digit', label: 'رقم واحد', ok: /[0-9]/.test(v) },
+        { key: 'sym', label: 'رمز خاص (!@#$%)', ok: /[^A-Za-z0-9]/.test(v) && !/\s/.test(v) },
+        { key: 'ascii', label: 'حروف إنجليزية فقط', ok: ascii }
+      ];
     },
     /* a temporary password that satisfies the same rule, for the admin reset */
     temp: function (len) {
