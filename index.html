@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v13.93';
+  var BUILD = 'v13.94';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -10562,7 +10562,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
          text is padded away fro/* v13.93 - the field and its eye are two flex siblings, never one on top of
        the other: overlap is impossible at any width, in either direction. */
     '.pw-wrap{display:flex;align-items:center;gap:6px;width:100%}' +
-      '.pw-wrap input{flex:1 1 auto;min-width:0;padding-left:14px;padding-right:14px}' +
+      '.pw-wrap input{flex:1 1 0% !important;width:auto !important;min-width:0;padding-left:14px;padding-right:14px}' +
       '.pw-eye{flex:0 0 auto;border:1px solid #CBD5E1;background:#F8FAFC;border-radius:8px;' +
       'font-size:1rem;cursor:pointer;padding:9px 11px;line-height:1;color:#5A6B7F}' +
       '.pw-check{list-style:none;margin:8px 0 0;padding:0;font-size:.82rem;line-height:1.7}' +
