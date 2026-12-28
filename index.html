@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v13.98';
+  var BUILD = 'v13.99';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -1308,6 +1308,7 @@ body.dark-mode .card-body>p:first-child,body.dark-mode .card-body>.form-hint{bac
 table.data td.nowrap,table.data th.nowrap{white-space:nowrap}
 .badge-need{background:#FADBD6;color:#7A1F16;border:1px solid #F2BDB4}
 .badge-work{background:#FBEBAE;color:#7A5A00;border:1px solid #F0DC8C}
+.badge-wait{background:#E4E9FF;color:#26346B;border:1px solid #B9C6F2}
 .badge-done{background:#CFE9D6;color:#1B5E20;border:1px solid #B4DBBF}
 .badge-off{background:#DCE3E6;color:#37474F;border:1px solid #C7D2D7}
 
@@ -2347,6 +2348,12 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
       'req.create':'طلب طباعة جديد','req.details':'تفاصيل طلب الطباعة','req.timeline':'سجل الأحداث',
       'req.approve':'اعتماد','req.reject':'رفض','req.rejectReason':'سبب الرفض (إلزامي)',
       'req.startWork':'بدء التنفيذ','req.addNote':'إضافة تحديث','req.complete':'إتمام',
+      'status.waitingPart':'بانتظار قطعة غيار','status.waitingEmp':'بانتظار رد الموظف',
+      'req.waitPart':'بانتظار قطعة غيار','req.waitEmp':'بانتظار رد الموظف',
+      'req.partName':'القطعة المطلوبة','req.partEta':'مدة متوقعة (اختياري)','req.partArrived':'القطعة وصلت',
+      'req.empReplied':'الموظف رد','req.waitWhy':'سبب الانتظار (اختياري)',
+      'msg.waitingPart':'التذكرة بانتظار قطعة غيار — عدّاد الـSLA متوقف','msg.waitingEmp':'التذكرة بانتظار رد الموظف — عدّاد الـSLA متوقف',
+      'notif.needInfo':'فيه سؤال مستني ردك على تذكرة',
       'req.claim':'استلام التذكرة','req.claimHint':'التذكرة غير مستلمة — استلمها الأول قبل ما تبدأ التنفيذ.',
       'msg.claimFirst':'استلم التذكرة الأول','msg.claimed':'تم استلام التذكرة',
       'req.completeDetails':'تفاصيل التوريد أو الإصلاح','req.monthlyLimit':'الرصيد الشهري',
@@ -2636,6 +2643,12 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
       'req.create':'Create Request','req.details':'Request Details','req.timeline':'Timeline',
       'req.approve':'Approve','req.reject':'Reject','req.rejectReason':'Rejection reason (required)',
       'req.startWork':'Start Work','req.addNote':'Add Update','req.complete':'Complete',
+      'status.waitingPart':'Waiting for a spare part','status.waitingEmp':'Waiting for the employee',
+      'req.waitPart':'Waiting for a spare part','req.waitEmp':'Waiting for the employee',
+      'req.partName':'Part needed','req.partEta':'Expected (optional)','req.partArrived':'The part arrived',
+      'req.empReplied':'The employee replied','req.waitWhy':'Reason (optional)',
+      'msg.waitingPart':'Waiting for a spare part — the SLA clock is paused','msg.waitingEmp':'Waiting for the employee — the SLA clock is paused',
+      'notif.needInfo':'A question is waiting for your answer on a ticket',
       'req.claim':'Claim ticket','req.claimHint':'This ticket is not claimed yet — claim it before you start work.',
       'msg.claimFirst':'Claim the ticket first','msg.claimed':'Ticket claimed',
       'req.completeDetails':'Supply or repair details','req.monthlyLimit':'Monthly Balance',
@@ -6001,13 +6014,20 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
     var start = new Date((ticket && (ticket.createdAt || ticket.created)) || Date.now()).getTime();
     var due = start + hours * 3600 * 1000;
     var done = /مكتمل|done|completed/i.test(String((ticket && ticket.status) || ''));
+    /* v13.99 - the clock stops while the ticket waits for a part or for the
+       employee: waiting on someone else must not read as a late technician. The
+       accumulated waiting time is not subtracted yet (the request list has no
+       column for it); a waiting ticket simply never shows as late. */
+    var stW = String((ticket && (ticket.serverStatus || ticket.status)) || '').toLowerCase();
+    var waiting = (stW === 'waiting_part' || stW === 'waiting_emp');
     var now = Date.now();
     var left = due - now;
     return {
       hours: hours,
       due: due,
       closed: done,
-      overdue: !done && left < 0,
+      waiting: waiting,
+      overdue: !done && !waiting && left < 0,
       hoursLeft: Math.round(left / 3600000)
     };
   };
@@ -8121,6 +8141,18 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
               (request.status === 'approved'
                 ? '<button class="btn btn-primary" style="flex:1" data-action="startWork" data-id="' + escapeHtml(request.id) + '">🔧 ' +
                   escapeHtml(t('req.startWork')) + '</button>' : '') +
+              /* v13.99 - the two waiting stages, and the way back from each */
+              (request.status === 'approved' || request.status === 'working'
+                ? '<button class="btn btn-secondary" style="flex:1" data-action="waitPart" data-id="' + escapeHtml(request.id) + '">📦 ' +
+                  escapeHtml(t('req.waitPart')) + '</button>' +
+                  '<button class="btn btn-secondary" style="flex:1" data-action="waitEmp" data-id="' + escapeHtml(request.id) + '">❓ ' +
+                  escapeHtml(t('req.waitEmp')) + '</button>' : '') +
+              (request.status === 'waiting_part'
+                ? '<button class="btn btn-primary" style="flex:1" data-action="partArrived" data-id="' + escapeHtml(request.id) + '">✅ ' +
+                  escapeHtml(t('req.partArrived')) + '</button>' : '') +
+              (request.status === 'waiting_emp'
+                ? '<button class="btn btn-primary" style="flex:1" data-action="empReplied" data-id="' + escapeHtml(request.id) + '">✅ ' +
+                  escapeHtml(t('req.empReplied')) + '</button>' : '') +
               (request.status === 'working'
                 ? '<button class="btn btn-success" style="flex:1" data-action="completeRequest" data-id="' + escapeHtml(request.id) + '">✅ ' +
                   escapeHtml(t('req.complete')) + '</button>' : '') +
@@ -8340,6 +8372,55 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
     if (!uid) return;
     await patchRequest(id, { technician: uid, technicianName: String(me.name || uid) },
       'CLAIM_REQUEST', 'claim ticket', t('msg.claimed'));
+  }
+
+  /* v13.99 - the two waiting stages. Neither one closes anything: the ticket stays
+     open, stays on the technician's queue, and only the SLA clock stops. */
+  async function waitPart (id) {
+    var part = await EMAK.Modal.prompt({
+      title: t('req.waitPart'),
+      label: t('req.partName'),
+      required: true,
+      confirmText: t('req.waitPart')
+    });
+    if (part === null || !String(part).trim()) return;
+    var eta = await EMAK.Modal.prompt({
+      title: t('req.waitPart'),
+      label: t('req.partEta'),
+      required: false,
+      confirmText: t('common.save')
+    });
+    var detail = 'القطعة المطلوبة: ' + String(part).trim() + (eta ? ' — متوقع: ' + String(eta).trim() : '');
+    await patchRequest(id, { status: 'waiting_part' }, 'WAITING_PART', detail, t('msg.waitingPart'));
+  }
+
+  async function waitEmp (id) {
+    var why = await EMAK.Modal.prompt({
+      title: t('req.waitEmp'),
+      label: t('req.waitWhy'),
+      required: false,
+      multiline: true,
+      confirmText: t('req.waitEmp')
+    });
+    if (why === null) return;
+    var requests = await EMAK.API.requests.list();
+    var request = requests.find(function (r) { return r.id === id; });
+    var ok = await patchRequest(id, { status: 'waiting_emp' }, 'WAITING_EMP', why || '', t('msg.waitingEmp'));
+    if (!ok || !request) return;
+    /* the person who raised it hears that a question is waiting for him */
+    try {
+      await EMAK.Notifications.create({
+        userId: request.createdBy, title: t('notif.needInfo'), message: request.code || request.id
+      });
+    } catch (eN) {}
+  }
+
+  async function partArrived (id) {
+    await patchRequest(id, { status: 'working' }, 'PART_ARRIVED', 'القطعة وصلت — رجع للتنفيذ', t('msg.saved'));
+  }
+
+  async function empReplied (id) {
+    await patchRequest(id, { status: 'working' }, 'EMP_REPLIED', 'رد الموظف — رجع للتنفيذ', t('msg.saved'));
   }
 
   async function startWork (id) {
@@ -8658,6 +8739,10 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
     reject: reject,
     startWork: startWork,
     claim: claim,
+    waitPart: waitPart,
+    waitEmp: waitEmp,
+    partArrived: partArrived,
+    empReplied: empReplied,
     complete: complete,
     addNote: addNote,
     openNewRequestModal: openNewRequestModal,
@@ -11469,6 +11554,10 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
     rejectRequest: el => Promise.resolve(EMAK.requestActions.reject(el.getAttribute('data-id'))).then(function () { try { refreshBadges(); } catch (x) {} }),
     startWork: el => EMAK.requestActions.startWork(el.getAttribute('data-id')),
     claimTicket: el => EMAK.requestActions.claim(el.getAttribute('data-id')),
+    waitPart: el => EMAK.requestActions.waitPart(el.getAttribute('data-id')),
+    waitEmp: el => EMAK.requestActions.waitEmp(el.getAttribute('data-id')),
+    partArrived: el => EMAK.requestActions.partArrived(el.getAttribute('data-id')),
+    empReplied: el => EMAK.requestActions.empReplied(el.getAttribute('data-id')),
     completeRequest: el => EMAK.requestActions.complete(el.getAttribute('data-id')),
     addRequestNote: el => EMAK.requestActions.addNote(el.getAttribute('data-id')),
     openNewRequestModal: () => EMAK.requestActions.openNewRequestModal(),
@@ -12791,9 +12880,13 @@ window.__emakStartSso = async function () {
      and a finished row both read «مكتمل» while their colours disagreed. One label
      per real state, and the colour rule reads the same value. */
   var REQ_STATE_AR = { pending: 'جديد', approved: 'معتمد', working: 'قيد التنفيذ', inprogress: 'قيد التنفيذ',
-    done: 'مكتمل', completed: 'مكتمل', rejected: 'مرفوض' };
+    done: 'مكتمل', completed: 'مكتمل', rejected: 'مرفوض',
+    /* v13.99 - the two waiting stages: the ticket stays open and stays on the
+       technician's queue, but nobody is working on it right now. */
+    waiting_part: 'بانتظار قطعة غيار', waiting_emp: 'بانتظار رد الموظف' };
   var REQ_STATE_KEY = { pending: 'status.new', approved: 'status.approved', working: 'status.inprogress',
-    inprogress: 'status.inprogress', done: 'status.completed', completed: 'status.completed', rejected: 'status.rejected' };
+    inprogress: 'status.inprogress', done: 'status.completed', completed: 'status.completed', rejected: 'status.rejected',
+    waiting_part: 'status.waitingPart', waiting_emp: 'status.waitingEmp' };
   /* v11.21 — the chip prints the dictionary label for its state, so the same row
      reads Arabic on an Arabic screen and English on an English one. The stored
      value is untouched: emakReqStateKey is what filters compare against. */
@@ -12907,6 +13000,9 @@ window.__emakStartSso = async function () {
   window.emakStateClass = function (status) {
     var st = String(status || '').toLowerCase();
     if (st === 'pending') return 'need';
+    /* v13.99 - the two waiting stages wear their own colour, so the list and the
+       counters tell them apart from «قيد التنفيذ» at a glance. */
+    if (st === 'waiting_part' || st === 'waiting_emp') return 'wait';
     if (st === 'approved' || st === 'working' || st === 'inprogress') return 'work';
     if (st === 'rejected') return 'off';
     return 'done';
@@ -12917,6 +13013,7 @@ window.__emakStartSso = async function () {
        waits, amber while it is under way, green when it is done, grey if it was
        rejected. A chip that disagreed with its row was the defect he caught. */
     if (st === 'pending') return 'need';
+    if (st === 'waiting_part' || st === 'waiting_emp') return 'wait';
     if (st === 'approved' || st === 'working' || st === 'inprogress') return 'work';
     if (st === 'rejected') return 'off';
     return 'done';
