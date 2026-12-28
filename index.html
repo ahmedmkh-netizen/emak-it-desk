@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v13.80';
+  var BUILD = 'v13.81';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -6049,6 +6049,18 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
      admin «تغيير كلمة السر», the forced first sign-in and «بياناتي») asks this
      one object, so the rule and its wording can never drift apart: 8 characters
      or more, with at least one letter, one digit and one symbol. */
+  /* v13.81 - one normaliser for every search box: hamza forms fold to alef, ى to
+     ي, ة to ه, diacritics and tatweel are dropped, so «إدارة» finds «ادارة» and a
+     part of a word finds the whole. */
+  EMAK.arNorm = function (v) {
+    return String(v == null ? '' : v)
+      .replace(/[\u064B-\u0652\u0670\u0640]/g, '')
+      .replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه')
+      .replace(/ؤ/g, 'و').replace(/ئ/g, 'ي')
+      .replace(/[\u200c-\u200f]/g, '')
+      .toLowerCase().trim();
+  };
+
   EMAK.pwRule = {
     min: 8,
     hint: '٨ أحرف على الأقل، وتشمل حرفًا واحدًا ورقمًا واحدًا ورمزًا خاصًا (مثل !@#$%)',
@@ -8336,8 +8348,15 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
         '<div style="background:var(--pd-bg);padding:10px 14px;border-radius:8px;margin-bottom:16px;font-size:.85rem">' +
           '<strong>' + escapeHtml(t('req.monthlyLimit')) + ':</strong> ' + balance + ' / ' + EMAK.CONFIG.monthlyTonerPartsQuota +
         '</div>' +
-        '<div class="form-group"><label class="required" for="newReqPrinter">' + escapeHtml(t('printer.code')) + '</label>' +
-          '<select class="form-select" id="newReqPrinter" aria-describedby="newReqPrinterError">' +
+        /* v13.81 - one site can carry fifty machines, so the picker is a search
+           box over the same list: code, brand, model or site, any part of a word,
+           tolerant of hamza and taa forms. The select stays as the value holder. */
+        '<div class="form-group"><label class="required" for="newReqPrinterSearch">' + escapeHtml(t('printer.code')) + '</label>' +
+          '<input class="form-control" id="newReqPrinterSearch" autocomplete="off" placeholder="' +
+            escapeHtml('اكتب كود الطابعة أو الماركة أو الموقع للبحث') + '" aria-describedby="newReqPrinterError">' +
+          '<div id="newReqPrinterHint" style="font-size:.8rem;color:var(--pd-muted);margin-top:6px"></div>' +
+          '<div id="newReqPrinterList" style="margin-top:8px;max-height:260px;overflow:auto"></div>' +
+          '<select class="form-select" id="newReqPrinter" aria-describedby="newReqPrinterError" style="display:none">' +
             '<option value="">' + escapeHtml(t('req.selectPrinter')) + '</option>' + printerOptions +
           '</select><div class="field-error" id="newReqPrinterError" role="alert"></div></div>' +
         '<div class="form-group"><label class="required" for="newReqType">' + escapeHtml(t('req.type.toner')) + '</label>' +
@@ -8349,8 +8368,55 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
         '<div id="newReqExtra"></div>' +
         '<button class="btn btn-primary btn-block btn-lg" data-action="submitNewRequest">📨 ' + escapeHtml(t('req.create')) + '</button>' +
       '</div>',
-      { onOpen: function () { renderRequestExtra(); } }
+      { onOpen: function () { renderRequestExtra(); wirePrinterSearch(); } }
     );
+  }
+
+  /* v13.81 - the searchable printer picker. It writes into #newReqPrinter, so
+     every existing reader (submit, the machine deep link) keeps working. */
+  function wirePrinterSearch () {
+    var box = qs('#newReqPrinterSearch');
+    var list = qs('#newReqPrinterList');
+    var hint = qs('#newReqPrinterHint');
+    var sel = qs('#newReqPrinter');
+    if (!box || !list || !sel) return;
+    var labels = {};
+    [].forEach.call(sel.options, function (o) { if (o.value) labels[o.value] = o.textContent; });
+    var L = function (ar, en) { return (EMAK.state && EMAK.state.lang === 'en') ? en : ar; };
+    function draw () {
+      var q = EMAK.arNorm(box.value);
+      list.innerHTML = '';
+      if (!q) { hint.textContent = L('اكتب حرفين على الأقل — أو اتركه فاضي لعرض أول الطابعات', 'Type at least two characters — or leave it empty to list the first machines'); }
+      var codes = Object.keys(labels).filter(function (code) {
+        if (!q) return true;
+        return EMAK.arNorm(labels[code]).indexOf(q) >= 0;
+      }).slice(0, 12);
+      if (!codes.length) {
+        hint.textContent = L('لا توجد طابعة مطابقة — جرّب كودًا أو اسمًا آخر', 'No matching machine — try another code or name');
+        return;
+      }
+      if (q) hint.textContent = L('اختر الطابعة', 'Pick the machine');
+      codes.forEach(function (code) {
+        var row = document.createElement('button');
+        row.type = 'button';
+        row.className = 'btn btn-sm';
+        row.style.cssText = 'display:block;width:100%;text-align:start;margin-bottom:6px;background:#fff;border:1px solid var(--pd-border);color:var(--pd-text)';
+        row.textContent = labels[code];
+        row.onclick = function () {
+          sel.value = code;
+          box.value = labels[code];
+          list.innerHTML = '';
+          hint.textContent = L('تم اختيار: ', 'Selected: ') + labels[code];
+        };
+        list.appendChild(row);
+      });
+    }
+    box.addEventListener('input', draw);
+    /* a machine preselected from its own screen fills the box */
+    if (sel.value && labels[sel.value]) {
+      box.value = labels[sel.value];
+      hint.textContent = L('تم اختيار: ', 'Selected: ') + labels[sel.value];
+    }
   }
 
   /** The per-type fields (toner qty / part name / maintenance description). */
@@ -13288,19 +13354,25 @@ table tbody tr:last-child td{border-bottom:none!important}
     }
 
     function draw (autoPick) {
-      var q = assetEl.value.trim().toLowerCase();
+      /* v13.81 - the search reads the code, the name and the site, ignores hamza
+         and taa forms, and stays inside the site chosen above it. */
+      var q = EMAK.arNorm(assetEl.value);
       listEl.innerHTML = '';
       chosen = null;
       var allow = allowedTypes();
       if (!allow.length) { hintEl.textContent = L('لا يلزم تحديد جهاز لهذا النوع', 'No device needed for this type'); return; }
       if (q.length < 2) { hintEl.textContent = L('اكتب حرفين على الأقل', 'Type at least two characters'); return; }
+      var locPick = String((document.getElementById('tkLoc') || {}).value || '').trim();
       var hits = assets.filter(function (a) {
         if (allow.indexOf(String(a.DeviceTypeEN || '')) < 0) return false;
-        var code = String(a.AssetCode || a.Title || '').toLowerCase();
-        var name = String(a.DeviceName || '').toLowerCase();
-        return code.indexOf(q) >= 0 || name.indexOf(q) >= 0;
-      }).slice(0, 10);
-      hintEl.textContent = hits.length ? L('اختر الجهاز', 'Pick the device') : L('لا توجد نتائج', 'No matches');
+        if (locPick && String(a.ProjectName || '').trim() !== locPick) return false;
+        var hay = EMAK.arNorm([a.AssetCode, a.Title, a.DeviceName, a.ProjectName, a.SerialNumber, a.SerialNo, a.Serial]
+          .filter(Boolean).join(' '));
+        return hay.indexOf(q) >= 0;
+      }).slice(0, 12);
+      hintEl.textContent = hits.length
+        ? L('اختر الجهاز', 'Pick the device')
+        : L('لا يوجد أصل مطابق — جرّب كودًا أو اسمًا آخر أو غيّر الموقع', 'No matching device — try another code or name, or change the site');
       hits.forEach(function (a) {
         var row = document.createElement('button');
         row.type = 'button';
@@ -13819,6 +13891,15 @@ table tbody tr:last-child td{border-bottom:none!important}
       try {
         var accounts = await EMAK.API.accounts.list();
         var acc = accounts.filter(function (x) { return String(x.username) === emp; })[0];
+        /* v13.81 - a just-created account is not in the cached list yet, and the
+           card then drew without its details. One fresh read closes that gap. */
+        if (!acc) {
+          try {
+            if (window.emakBustLists) window.emakBustLists();
+            var fresh = await EMAK.API.accounts.list();
+            acc = fresh.filter(function (x) { return String(x.username) === emp; })[0];
+          } catch (e) {}
+        }
         if (acc && acc.name && titleEl) titleEl.textContent = title + ' — ' + acc.name;
         /* v13.78 — the employee card: which department and project he belongs to,
            and the address a notice would really reach him on. Read-only here. */
