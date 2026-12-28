@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v13.99';
+  var BUILD = 'v14.00';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -6591,7 +6591,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
           if (!Permissions.canWorkOnTicket()) return '';
           return '<div class="u-mb-16" style="background:#FFF7E6;border:1px solid #F5D48A;border-radius:10px;padding:12px">' +
             '<div style="font-weight:600;margin-bottom:8px">' + escapeHtml(t('req.claimHint')) + '</div>' +
-            '<button class="btn btn-primary btn-block" data-action="claimTicket" data-id="' + escapeHtml(ticket.id) + '">\u270B ' +
+            '<button class="btn btn-primary btn-block" data-action="claimTicket" data-id="' + escapeHtml(ticket.id) + '">' + emakIcon('claim') + ' ' +
               escapeHtml(t('req.claim')) + '</button></div>';
         })() +
         '<div class="u-grid-2" style="margin-bottom:16px">' +
@@ -6678,7 +6678,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
               '<select class="form-select" id="itStatusUpdate">' + statusOptions + '</select></div>' +
             '<div class="form-group"><label for="itTechNotes">' + escapeHtml(t('req.notes')) + '</label>' +
               '<textarea class="form-control" id="itTechNotes" rows="3" placeholder="' + escapeHtml(t('req.addNote')) + '"></textarea></div>' +
-            '<button class="btn btn-success btn-block" data-action="saveItTicketUpdate" data-id="' + escapeHtml(ticket.id) + '">💾 ' +
+            '<button class="btn btn-success btn-block" data-action="saveItTicketUpdate" data-id="' + escapeHtml(ticket.id) + '">' + emakIcon('save') + ' ' +
               escapeHtml(t('common.save')) + '</button>'
           : '') +
         (notes ? '<div class="notes-band"><div class="notes-band-head">📝 ' + escapeHtml(t('req.timeline')) + '</div>' + notes + '</div>' : '') +
@@ -6728,13 +6728,13 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
             : '') +
           '<div style="display:flex;gap:8px;margin-top:8px;align-items:flex-start">' +
             '<textarea class="form-control" id="tkCommentInput" rows="2" placeholder="أضف ملاحظة على التذكرة…"></textarea>' +
-            '<button class="btn btn-primary tk-note-add" data-action="addItComment" data-id="' + escapeHtml(ticket.id) + '"><span class="tk-ic" aria-hidden="true">＋</span><span class="tk-lb">إضافة</span></button>' +
+            '<button class="btn btn-primary tk-note-add" data-action="addItComment" data-id="' + escapeHtml(ticket.id) + '"><span class="tk-ic" aria-hidden="true">' + emakIcon('plus') + '</span><span class="tk-lb">إضافة</span></button>' +
           '</div>' +
           '<div class="field-error" id="tkCommentErr" role="alert"></div>' +
         '</div>' +
       '</div>' +
       '<div class="modal-footer tk-modal-footer">' +
-          '<button class="btn btn-secondary" id="tkPrintBtn"><span class="tk-ic" aria-hidden="true">🖨️</span><span class="tk-lb">طباعة</span></button>' +
+          '<button class="btn btn-secondary" id="tkPrintBtn"><span class="tk-ic" aria-hidden="true">' + emakIcon('print') + '</span><span class="tk-lb">طباعة</span></button>' +
         '<div class="tk-actions" role="group" aria-label="إجراءات التذكرة">' +
           '<input type="file" id="tkFormPhoto" accept="image/*,application/pdf" style="display:none">' +
           /* v9.95c — a reader who cannot work a ticket is not offered the upload. The
@@ -6743,19 +6743,19 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
              allowed it, but the screen hid the control, so the employee who raises
              the ticket could not attach the signed form at all. */
           (canAttachToTicket(ticket)
-            ? '<button class="btn btn-primary" data-action="attachFormPhoto" data-id="' + escapeHtml(ticket.id) + '"><span class="tk-ic" aria-hidden="true">📎</span><span class="tk-lb">إرفاق الملف الموقّع</span></button>'
+            ? '<button class="btn btn-primary" data-action="attachFormPhoto" data-id="' + escapeHtml(ticket.id) + '"><span class="tk-ic" aria-hidden="true">' + emakIcon('paperclip') + '</span><span class="tk-lb">إرفاق الملف الموقّع</span></button>'
             : '') +
-          '<button class="btn btn-secondary" data-action="toggleTicketFiles" data-id="' + escapeHtml(ticket.id) + '"><span class="tk-ic" aria-hidden="true">🗂</span><span class="tk-lb">الملفات المرفقة</span><span class="tk-badge" id="tkFilesBadge" hidden>0</span></button>' +
-          '<button class="btn btn-secondary" data-action="printTicketPdf" data-id="' + escapeHtml(ticket.id) + '"><span class="tk-ic" aria-hidden="true">🧾</span><span class="tk-lb">طباعة</span></button>' +
+          '<button class="btn btn-secondary" data-action="toggleTicketFiles" data-id="' + escapeHtml(ticket.id) + '"><span class="tk-ic" aria-hidden="true">' + emakIcon('folder') + '</span><span class="tk-lb">الملفات المرفقة</span><span class="tk-badge" id="tkFilesBadge" hidden>0</span></button>' +
+          '<button class="btn btn-secondary" data-action="printTicketPdf" data-id="' + escapeHtml(ticket.id) + '"><span class="tk-ic" aria-hidden="true">' + emakIcon('file') + '</span><span class="tk-lb">طباعة</span></button>' +
           (Permissions.canUseIso()
-            ? '<button class="btn btn-secondary" data-action="printItTicket" data-id="' + escapeHtml(ticket.id) + '"><span class="tk-ic" aria-hidden="true">🖨️</span><span class="tk-lb">' + escapeHtml('طباعة الفورم') + '</span></button>'
+            ? '<button class="btn btn-secondary" data-action="printItTicket" data-id="' + escapeHtml(ticket.id) + '"><span class="tk-ic" aria-hidden="true">' + emakIcon('print') + '</span><span class="tk-lb">' + escapeHtml('طباعة الفورم') + '</span></button>'
             : '') +
           (Permissions.canHideTicket()
-            ? '<button class="btn btn-secondary" data-action="hideItTicket" data-id="' + escapeHtml(ticket.id) + '"><span class="tk-ic" aria-hidden="true">🗄</span><span class="tk-lb">إخفاء التذكرة</span></button>'
+            ? '<button class="btn btn-secondary" data-action="hideItTicket" data-id="' + escapeHtml(ticket.id) + '"><span class="tk-ic" aria-hidden="true">' + emakIcon('archive') + '</span><span class="tk-lb">إخفاء التذكرة</span></button>'
             : '') +
           '<button class="btn btn-secondary" data-action="closeModal"><span class="tk-lb">' + escapeHtml(t('common.cancel')) + '</span></button>' +
           (Permissions.canDeleteTicket()
-            ? '<button class="btn btn-danger" data-action="deleteItTicket" data-id="' + escapeHtml(ticket.id) + '"><span class="tk-ic" aria-hidden="true">🗑</span><span class="tk-lb">حذف التذكرة</span></button>'
+            ? '<button class="btn btn-danger" data-action="deleteItTicket" data-id="' + escapeHtml(ticket.id) + '"><span class="tk-ic" aria-hidden="true">' + emakIcon('trash') + '</span><span class="tk-lb">حذف التذكرة</span></button>'
             : '') +
         '</div>' +
         '<div class="notes-band" id="tkFilesBand" hidden style="margin-top:14px"><div class="notes-band-head">📎 الملفات المرفقة</div>' +
@@ -6823,7 +6823,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
       '</div>' +
       '<div class="modal-footer tk-modal-footer"><div class="tk-actions" role="group" aria-label="إجراءات الملفات">' +
         '<button class="btn btn-primary" data-action="attachFormPhoto" data-id="' + escapeHtml(String(ticket.id)) + '">' +
-          '<span class="tk-ic" aria-hidden="true">📎</span><span class="tk-lb">إرفاق الملف الموقّع</span></button>' +
+          '<span class="tk-ic" aria-hidden="true">' + emakIcon('paperclip') + '</span><span class="tk-lb">إرفاق الملف الموقّع</span></button>' +
         '<button class="btn btn-secondary" data-action="closeModal">' + escapeHtml(t('common.close')) + '</button>' +
       '</div></div>',
       { size: 'md' }
@@ -8133,30 +8133,30 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
           if (!Permissions.canWork()) return '';
           return '<div style="background:#FFF7E6;border:1px solid #F5D48A;border-radius:10px;padding:12px;margin-bottom:16px">' +
             '<div style="font-weight:600;margin-bottom:8px">' + escapeHtml(t('req.claimHint')) + '</div>' +
-            '<button class="btn btn-primary btn-block" data-action="claimTicket" data-id="' + escapeHtml(request.id) + '">\u270B ' +
+            '<button class="btn btn-primary btn-block" data-action="claimTicket" data-id="' + escapeHtml(request.id) + '">' + emakIcon('claim') + ' ' +
               escapeHtml(t('req.claim')) + '</button></div>';
         })() +
         (canWork
           ? '<div class="u-row-wrap" style="margin-top:16px">' +
               (request.status === 'approved'
-                ? '<button class="btn btn-primary" style="flex:1" data-action="startWork" data-id="' + escapeHtml(request.id) + '">🔧 ' +
+                ? '<button class="btn btn-primary" style="flex:1" data-action="startWork" data-id="' + escapeHtml(request.id) + '">' + emakIcon('wrench') + ' ' +
                   escapeHtml(t('req.startWork')) + '</button>' : '') +
               /* v13.99 - the two waiting stages, and the way back from each */
               (request.status === 'approved' || request.status === 'working'
-                ? '<button class="btn btn-secondary" style="flex:1" data-action="waitPart" data-id="' + escapeHtml(request.id) + '">📦 ' +
+                ? '<button class="btn btn-secondary" style="flex:1" data-action="waitPart" data-id="' + escapeHtml(request.id) + '">' + emakIcon('box') + ' ' +
                   escapeHtml(t('req.waitPart')) + '</button>' +
-                  '<button class="btn btn-secondary" style="flex:1" data-action="waitEmp" data-id="' + escapeHtml(request.id) + '">❓ ' +
+                  '<button class="btn btn-secondary" style="flex:1" data-action="waitEmp" data-id="' + escapeHtml(request.id) + '">' + emakIcon('help') + ' ' +
                   escapeHtml(t('req.waitEmp')) + '</button>' : '') +
               (request.status === 'waiting_part'
-                ? '<button class="btn btn-primary" style="flex:1" data-action="partArrived" data-id="' + escapeHtml(request.id) + '">✅ ' +
+                ? '<button class="btn btn-primary" style="flex:1" data-action="partArrived" data-id="' + escapeHtml(request.id) + '">' + emakIcon('check') + ' ' +
                   escapeHtml(t('req.partArrived')) + '</button>' : '') +
               (request.status === 'waiting_emp'
-                ? '<button class="btn btn-primary" style="flex:1" data-action="empReplied" data-id="' + escapeHtml(request.id) + '">✅ ' +
+                ? '<button class="btn btn-primary" style="flex:1" data-action="empReplied" data-id="' + escapeHtml(request.id) + '">' + emakIcon('check') + ' ' +
                   escapeHtml(t('req.empReplied')) + '</button>' : '') +
               (request.status === 'working'
-                ? '<button class="btn btn-success" style="flex:1" data-action="completeRequest" data-id="' + escapeHtml(request.id) + '">✅ ' +
+                ? '<button class="btn btn-success" style="flex:1" data-action="completeRequest" data-id="' + escapeHtml(request.id) + '">' + emakIcon('check') + ' ' +
                   escapeHtml(t('req.complete')) + '</button>' : '') +
-              '<button class="btn btn-secondary" style="flex:1" data-action="addRequestNote" data-id="' + escapeHtml(request.id) + '">📝 ' +
+              '<button class="btn btn-secondary" style="flex:1" data-action="addRequestNote" data-id="' + escapeHtml(request.id) + '">' + emakIcon('note') + ' ' +
                 escapeHtml(t('req.addNote')) + '</button>' +
             '</div>'
           : '') +
@@ -10763,6 +10763,34 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
       });
       box.appendChild(eye);
     }
+
+
+    /* v14.00 - one SVG set for the interface. An emoji is a font glyph: its size,
+       weight and colour belong to the operating system, so the same button looked
+       different on every machine and read as a broken picture. These are drawn
+       here, sized here, and take their colour from the button they sit in. */
+    var ICON_PATHS = {
+      plus: '<path d="M12 5v14"/><path d="M5 12h14"/>',
+      print: '<path d="M6 9V3h12v6"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v7H6z"/>',
+      paperclip: '<path d="M21 11.5l-9.2 9.2a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5"/>',
+      folder: '<path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>',
+      file: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8"/><path d="M8 17h5"/>',
+      archive: '<path d="M21 8v13H3V8"/><path d="M1 3h22v5H1z"/><path d="M10 12h4"/>',
+      trash: '<path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>',
+      save: '<path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8"/><path d="M7 3v5h8"/>',
+      wrench: '<path d="M14.5 6.5a4 4 0 0 0 5 5l-8.5 8.5a2.8 2.8 0 0 1-4-4z"/>',
+      check: '<path d="M20 6L9 17l-5-5"/>',
+      note: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+      box: '<path d="M21 16V8a2 2 0 0 0-1-1.7l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.7l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="M3.3 7L12 12l8.7-5"/><path d="M12 22V12"/>',
+      help: '<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 2.5-3 4"/><path d="M12 17h.01"/>',
+      claim: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M17 11l2 2 4-4"/>'
+    };
+    window.emakIcon = function (name) {
+      var d = ICON_PATHS[String(name || '')];
+      if (!d) return '';
+      return '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" ' +
+             'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + d + '</svg>';
+    };
 
     EMAK.pwEyeSvg = function (visible) {
       var open = '<path d="M1.5 12S5 5.5 12 5.5 22.5 12 22.5 12 19 18.5 12 18.5 1.5 12 1.5 12Z"/>' +
