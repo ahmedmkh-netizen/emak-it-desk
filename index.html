@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v13.94';
+  var BUILD = 'v13.95';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -10518,37 +10518,60 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
         var tok = '';
         try { tok = sessionStorage.getItem('emakToken') || localStorage.getItem('emakToken') || ''; } catch (e) {}
         /* v13.92 - a call that never answers used to leave «حفظ ومتابعة» disabled
-           for ever with no message. Twenty seconds, then a clear answer. */
-        var ctl = (typeof AbortController === 'function') ? new AbortController() : null;
-        var timer = ctl ? setTimeout(function () { ctl.abort(); }, 20000) : null;
-        var resp;
+           for ever with no message. v13.95 - the write itself can take half a
+           minute (the accounts read, the row patch, the other sessions revoked),
+           so the ceiling is 90s; and whatever the answer, the page confirms the
+           change by signing in with the new password before it says anything.
+           The old branch also called an undefined show() and threw, which is why
+           the person saw a dead button and no words. */
+        var base = String(window.EMAK_API || '').replace(/\/+$/, '');
+        var callApi = async function (url, opts, ms) {
+          var ctl = (typeof AbortController === 'function') ? new AbortController() : null;
+          var timer = ctl ? setTimeout(function () { ctl.abort(); }, ms) : null;
+          try { return await fetch(url, Object.assign({}, opts, { signal: ctl ? ctl.signal : undefined })); }
+          finally { if (timer) clearTimeout(timer); }
+        };
+        var confirmChanged = async function () {
+          try {
+            var d2 = await window.emakDerive(emp, nw);
+            var r2 = await callApi(base + '/login?b=' + (window.EMAK_BUILD || ''), {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ employeeId: emp, password: nw, derived: d2,
+                clientRequestId: (crypto.randomUUID ? crypto.randomUUID() : String(Date.now())) })
+            }, 60000);
+            var j2 = await r2.json().catch(function () { return {}; });
+            return !!(j2 && j2.ok);
+          } catch (e4) { return false; }
+        };
+        var doneOk = function () {
+          window.__emakLoginPw = '';
+          window.__emakMustChangePw = false;
+          if (state.user) state.user.temp = false;
+          try { EMAK.Modal.close(); } catch (e6) {}
+          EMAK.Toast.success(L('تم تغيير كلمة المرور', 'Password changed'));
+          enterApp();
+        };
+        var resp = null, out = null;
         try {
-          resp = await fetch(String(window.EMAK_API || '').replace(/\/+$/, '') + '/api', {
+          resp = await callApi(base + '/api', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + tok },
-            body: JSON.stringify({ list: 'accounts', action: 'changePassword', employeeId: emp, current: cur, currentDerived: derived, next: nw }),
-            signal: ctl ? ctl.signal : undefined
-          });
-        } finally {
-          if (timer) clearTimeout(timer);
-        }
-        var out = await resp.json().catch(function () { return {}; });
-        if (!out || !out.ok) {
-          go.disabled = false;
-          var code = String((out && out.error) || resp.status);
-          if (code === 'pw_weak') return showAt('fpNewErr', chk.message);
-          if (code === 'bad_credentials') return showAt('fpCurErr', L('كلمة المرور المؤقتة غير صحيحة', 'The temporary password is not correct'));
-          return show(L('تعذّر الحفظ — جرّب تاني', 'Could not save — try again'));
-        }
-        window.__emakLoginPw = '';
-        window.__emakMustChangePw = false;
-        if (state.user) state.user.temp = false;
-        try { EMAK.Modal.close(); } catch (e2) {}
-        EMAK.Toast.success(L('تم تغيير كلمة المرور', 'Password changed'));
-        enterApp();
+            body: JSON.stringify({ list: 'accounts', action: 'changePassword', employeeId: emp, current: cur, currentDerived: derived, next: nw })
+          }, 90000);
+          out = await resp.json().catch(function () { return {}; });
+        } catch (e5) { out = null; }
+        if (out && out.ok) return doneOk();
+        /* no clean answer: ask the server which password this account now has */
+        if (await confirmChanged()) return doneOk();
+        go.disabled = false;
+        var code = String((out && out.error) || '');
+        if (code === 'pw_weak') return showAt('fpNewErr', chk.message);
+        if (code === 'bad_credentials') return showAt('fpCurErr', L('كلمة المرور المؤقتة غير صحيحة', 'The temporary password is not correct'));
+        return showAt('fpErr', L('تعذّر الحفظ — جرّب تاني', 'Could not save — try again'));
       } catch (e) {
         go.disabled = false;
-        show(L('تعذّر الحفظ — تحقق من الاتصال', 'Could not save — check the connection'));
+        showAt('fpErr', L('تعذّر الحفظ — تحقق من الاتصال', 'Could not save — check the connection'));
       }
     });
   }
