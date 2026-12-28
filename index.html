@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v14.03';
+  var BUILD = 'v14.04';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -10602,7 +10602,9 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
           if (sub && sub.parentNode === host) host.insertBefore(hint, sub.nextSibling);
           else host.insertBefore(hint, host.firstChild);
         }
-        hint.textContent = 'لكل تاب جلسة مستقلة: إن كنت مسجّل الدخول في تاب آخر، سجّل الدخول هنا للمتابعة.';
+        /* v14.04 - it read like a warning. It only appears when this browser has
+           signed in before, and it greets instead of warning. */
+        hint.textContent = 'أهلًا بيك تاني — سجّل الدخول عشان نكمل';
       }
     } catch (eHint) {}
     const login = qs('#loginScreen');
@@ -10745,9 +10747,11 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
     st.textContent = /* v13.91 - the eye sits on the physical right of an LTR password field and the
          text is padded away fro/* v13.93 - the field and its eye are two flex siblings, never one on top of
        the other: overlap is impossible at any width, in either direction. */
-    '.pw-wrap{display:flex;align-items:center;gap:6px;width:100%}' +
+      /* v14.04 - the eye is a sibling of the field with real space between them, so it
+         can never sit on the field's border at any width. */
+      '.pw-wrap{display:flex;align-items:center;gap:10px;width:100%}' +
       '.pw-wrap input{flex:1 1 0% !important;width:auto !important;min-width:0;padding-left:14px;padding-right:14px}' +
-      '.pw-eye{position:relative;flex:0 0 auto;border:1px solid #CBD5E1;background:#F8FAFC;border-radius:8px;' +
+      '.pw-eye{position:relative;flex:0 0 auto;margin:0!important;min-width:42px;min-height:42px;border:1px solid #CBD5E1;background:#F8FAFC;border-radius:10px;' +
       'font-size:1rem;cursor:pointer;padding:9px 11px;line-height:1;color:#5A6B7F}' +
       '.pw-eye{color:#64748B;display:inline-flex;align-items:center;justify-content:center}' +
       '.pw-eye svg{width:18px;height:18px;display:block}' +
