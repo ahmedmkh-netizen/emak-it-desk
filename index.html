@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v14.19';
+  var BUILD = 'v14.21';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -2288,7 +2288,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
       'pj.sub':'من سجل الأصول: عدد الأجهزة وأنواعها لكل مشروع.',
       'as.title':'مراجعة حصر الأصول','as.all':'إجمالي الأصول','as.complete':'مكتمل البيانات',
       'as.partial':'ناقص بيانات','as.noProject':'بلا مشروع','as.code':'كود الأصل','as.device':'الجهاز',
-      'as.type':'النوع','as.project':'المشروع','as.serial':'السيريال','as.state':'الحالة',
+      'as.type':'النوع','as.project':'المشروع','as.holder':'الحائز','as.serial':'السيريال','as.state':'الحالة',
       'as.missing':'ناقص','as.done':'مكتمل',
       'as.empty':'سجل الأصول فارغ','as.emptySub':'تُراجع الأصول بمجرد وجود سجلات في حصر الأصول.',
       'as.sub':'ما هو مسجّل وما هو ناقص في سجل الأصول، بلا تعديل.',
@@ -2599,7 +2599,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
       'pj.sub':'From the asset register: the number of devices and their types for each project.',
       'as.title':'Asset audit','as.all':'Total assets','as.complete':'Complete records',
       'as.partial':'Incomplete records','as.noProject':'No project','as.code':'Asset code','as.device':'Device',
-      'as.type':'Type','as.project':'Project','as.serial':'Serial','as.state':'Status',
+      'as.type':'Type','as.project':'Project','as.holder':'Holder','as.serial':'Serial','as.state':'Status',
       'as.missing':'Missing','as.done':'Complete',
       'as.empty':'The asset register is empty','as.emptySub':'Assets are audited as soon as the asset audit holds records.',
       'as.sub':'What is recorded and what is missing in the asset register, with nothing changed.',
@@ -9398,6 +9398,10 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
        now carries the requester, the reason and the date, and the actions are
        written out in words. */
     const pending = (await EMAK.API.requests.list()).filter(r => r.status === 'pending');
+    /* v14.20 — the second section: tickets the technician has finished and the
+       employee has not confirmed yet. Until now the admin had to open each
+       ticket to find the two buttons; here they are in one list. */
+    const awaiting = (await EMAK.API.requests.list()).filter(r => String(r.status || '') === 'بانتظار تأكيد الإغلاق');
     /* v12.82 - approving and assigning became one step, so the queue needs the
        technicians it can hand a request to. Same rule as the assignment screen:
        «technician» and «it» are one role. */
@@ -9420,6 +9424,12 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
           '<span class="badge badge-pending" style="margin-inline-start:auto">' + pending.length + '</span>' +
         '</div>' +
         '<div class="card-body"><div id="approvalsTable"></div></div>' +
+      '</div>' +
+      '<div class="card" style="margin-top:16px">' +
+        '<div class="card-header">🔒 ' + escapeHtml(t('req.awaitingConfirm')) +
+          '<span class="badge badge-pending" style="margin-inline-start:auto">' + awaiting.length + '</span>' +
+        '</div>' +
+        '<div class="card-body"><div id="approvalsConfirm"></div></div>' +
       '</div>';
 
     const columns = [
@@ -9499,6 +9509,40 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
       empty: { icon: '✅', text: t('common.noData') }
     });
     table.mount(qs('#approvalsTable'));
+
+    /* v14.20 — the confirm-close list: the same two actions the ticket carries */
+    var confirmBox = qs('#approvalsConfirm');
+    if (confirmBox) {
+      if (!awaiting.length) {
+        confirmBox.innerHTML = '<div style="padding:18px;text-align:center;opacity:.75">' +
+          escapeHtml('لا توجد طلبات بانتظار تأكيد الإغلاق') + '</div>';
+      } else {
+        confirmBox.innerHTML = awaiting.map(function (r) {
+          var code = window.emakRequestCode ? window.emakRequestCode(r) : ('#' + String(r.id));
+          var tech = r.technicianName || r.assignedName || r.assignedTo || r.technician || '—';
+          return '<article class="ap-card" style="margin-bottom:12px">' +
+            '<div class="ap-card-h">' +
+              '<span class="ap-code mono ltr">' + escapeHtml(code) + '</span>' +
+              '<span class="ap-card-type">' + escapeHtml(t('req.type.' + r.type)) + '</span>' +
+              '<span class="ap-need">' + escapeHtml(t('req.awaitingConfirm')) + '</span>' +
+              '<span class="ap-card-date">' + escapeHtml(fmtDateShort(r.createdAt)) + '</span>' +
+            '</div>' +
+            '<div class="ap-card-meta">' +
+              '<div class="ap-m"><span class="ap-mk">' + escapeHtml('مقدّم الطلب') + '</span>' + escapeHtml(r.employeeName || r.requester || '—') + '</div>' +
+              '<div class="ap-m"><span class="ap-mk">' + escapeHtml(t('it.technician')) + '</span>' + escapeHtml(tech) + '</div>' +
+            '</div>' +
+            '<div class="ap-card-actions">' +
+              '<button class="ap-btn ap-btn-ok" data-action="confirmClose" data-id="' + escapeHtml(r.id) + '">✓ ' +
+                escapeHtml(t('req.confirmClose')) + '</button>' +
+              '<button class="ap-btn ap-btn-no" data-action="rejectClose" data-id="' + escapeHtml(r.id) + '">✕ ' +
+                escapeHtml(t('req.rejectClose')) + '</button>' +
+              '<button class="ap-btn ap-btn-open" data-action="openRequestDetails" data-id="' + escapeHtml(r.id) + '">' +
+                escapeHtml(t('a11y.open')) + '</button>' +
+            '</div>' +
+          '</article>';
+        }).join('');
+      }
+    }
   }
 
   EMAK.views = EMAK.views || {};
@@ -18176,6 +18220,10 @@ window.__emakStartSso = async function () {
           name: String(a.DeviceName || '').trim(),
           type: String(a.DeviceTypeAR || a.DeviceTypeEN || '').trim(),
           project: assetProject(a),
+          /* v14.21 — the holder field was used by the custody check and by
+             «أجهزتي» but never shown; a field nobody can see is a field nobody
+             can check. */
+          holder: String(a.HolderName || '').trim(),
           serial: String(a.SerialNumber || '').trim(),
           missing: missing
         };
@@ -18195,6 +18243,7 @@ window.__emakStartSso = async function () {
         { key:'name', label:tr('as.device'), text:function (r) { return r.name; }, render:function (r) { return esc(r.name || '—'); } },
         { key:'type', label:tr('as.type'), text:function (r) { return r.type; }, render:function (r) { return esc(r.type || '—'); } },
         { key:'project', label:tr('as.project'), text:function (r) { return r.project; }, render:function (r) { return esc(r.project || '—'); } },
+        { key:'holder', label:tr('as.holder'), text:function (r) { return r.holder; }, render:function (r) { return esc(r.holder || '—'); } },
         { key:'serial', label:tr('as.serial'), text:function (r) { return r.serial; }, render:function (r) { return r.serial ? '<span class="mono ltr">' + esc(r.serial) + '</span>' : '—'; } },
         { key:'state', label:tr('as.state'),
           text:function (r) { return r.missing.length ? tr('as.missing') : tr('as.done'); },
