@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v14.11';
+  var BUILD = 'v14.12';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -9439,7 +9439,104 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
             '<span id="accSearchCount" style="font-size:.9rem;opacity:.8"></span>' +
           '</div>' +
           '<div id="accountsTable"></div></div>' +
+      '</div>' +
+      /* v14.12 — the address worklist: everyone the portal cannot reach, grouped by
+         department and section, so the addresses are filled by a person who knows
+         who is who. Nothing is filled by matching. */
+      '<div class="card" style="margin-top:14px" id="addrWorkCard">' +
+        '<div class="card-header">✉️ ' + escapeHtml('عناوين الإشعارات الناقصة') +
+          '<span id="addrWorkCount" style="margin-inline-start:auto;font-size:.9rem;font-weight:700"></span>' +
+        '</div>' +
+        '<div class="card-body">' +
+          '<div style="font-size:.86rem;opacity:.85;margin-bottom:10px">' +
+            escapeHtml('كل حساب هنا لا يملك عنوانًا صالحًا، فلن يصله أي إشعار حتى يُضاف له عنوان على دومين الشركة. اكتب العنوان الاحتياطي بجانب الاسم واضغط حفظ، وسيختفي السطر من القائمة.') +
+          '</div>' +
+          '<div class="u-row" style="gap:10px;align-items:center;margin-bottom:10px;flex-wrap:wrap">' +
+            '<label for="addrWorkDept" style="font-size:.86rem;font-weight:600">' + escapeHtml('الإدارة') + '</label>' +
+            '<select id="addrWorkDept" class="form-select" style="max-width:320px"></select>' +
+            '<span id="addrWorkHint" style="font-size:.85rem;opacity:.8"></span>' +
+          '</div>' +
+          '<div id="addrWorkList"></div>' +
+        '</div>' +
       '</div>';
+
+    /* v14.12 — the worklist itself */
+    (function () {
+      var host = document.getElementById('addrWorkList');
+      var sel = document.getElementById('addrWorkDept');
+      var countEl = document.getElementById('addrWorkCount');
+      var hintEl = document.getElementById('addrWorkHint');
+      if (!host || !sel) return;
+      var list = accounts.slice();
+      function usable(a) {
+        var em = String(a.email || '').trim().toLowerCase();
+        var alt = String(a.emailAlt || '').trim().toLowerCase();
+        var ok = function (v) { return v && v.split('@')[1] === 'kharafi-egypt.com'; };
+        return ok(em) || ok(alt);
+      }
+      function groups() {
+        var out = {};
+        list.filter(function (a) { return a.active !== false && !usable(a); }).forEach(function (a) {
+          var d = String(a.department || '').trim() || 'بدون إدارة';
+          var sct = String(a.section || '').trim() || 'بدون قسم';
+          out[d] = out[d] || {};
+          (out[d][sct] = out[d][sct] || []).push(a);
+        });
+        return out;
+      }
+      function draw() {
+        var g = groups();
+        var depts = Object.keys(g).sort();
+        var total = depts.reduce(function (n, d) {
+          return n + Object.keys(g[d]).reduce(function (m, s2) { return m + g[d][s2].length; }, 0);
+        }, 0);
+        if (countEl) countEl.textContent = 'باقي ' + total + ' حساب';
+        var keep = sel.value;
+        sel.innerHTML = '<option value="">كل الإدارات</option>' + depts.map(function (d) {
+          var n = Object.keys(g[d]).reduce(function (m, s2) { return m + g[d][s2].length; }, 0);
+          return '<option value="' + escapeHtml(d) + '">' + escapeHtml(d) + ' (' + n + ')</option>';
+        }).join('');
+        if (keep) sel.value = keep;
+        var show = sel.value ? [sel.value] : depts;
+        if (hintEl) hintEl.textContent = show.length ? '' : 'لا يوجد حساب بلا عنوان — تم.';
+        host.innerHTML = show.map(function (d) {
+          var secs = Object.keys(g[d]).sort();
+          var head = '<div style="margin:14px 0 6px;font-weight:700">' + escapeHtml(d) +
+            ' <span style="font-weight:400;opacity:.7">(' + secs.reduce(function (m, s2) { return m + g[d][s2].length; }, 0) + ')</span></div>';
+          return head + secs.map(function (s2) {
+            return '<div style="margin:8px 0 4px;font-size:.86rem;opacity:.75">' + escapeHtml(s2) + '</div>' +
+              '<div class="tbl-wrap"><table class="data" style="width:100%"><tbody>' +
+              g[d][s2].map(function (a) {
+                return '<tr><td>' + escapeHtml(a.name || '') + '<div class="mono ltr" style="font-size:.8rem;opacity:.7">' + escapeHtml(a.employeeId || '') + '</div></td>' +
+                  '<td style="width:46%"><input class="form-control" dir="ltr" style="max-width:320px" placeholder="name@kharafi-egypt.com" ' +
+                    'data-alt-for="' + escapeHtml(a.employeeId || '') + '"></td>' +
+                  '<td style="width:1%"><button class="btn btn-sm btn-primary" data-action="saveAltAddr" data-id="' + escapeHtml(a.employeeId || '') + '">' + escapeHtml('حفظ') + '</button></td></tr>';
+              }).join('') + '</tbody></table></div>';
+          }).join('');
+        }).join('');
+      }
+      sel.addEventListener('change', draw);
+      window.emakSaveAltAddr = async function (emp) {
+        var inp = document.querySelector('[data-alt-for="' + emp + '"]');
+        if (!inp) return;
+        var val = String(inp.value || '').trim().toLowerCase();
+        if (!val) { EMAK.Toast.error('اكتب العنوان الأول'); return; }
+        if (val.split('@')[1] !== 'kharafi-egypt.com') {
+          EMAK.Toast.error('العنوان لازم يكون على دومين الشركة kharafi-egypt.com');
+          return;
+        }
+        try {
+          await EMAK.API.accounts.update(emp, { emailAlt: val, notifyEmail: 'alt' });
+          list = list.map(function (a) { return String(a.employeeId) === String(emp) ? Object.assign({}, a, { emailAlt: val, notifyEmail: 'alt' }) : a; });
+          EMAK.Toast.success('تم حفظ العنوان');
+          draw();
+        } catch (e) {
+          var code = String((e && e.code) || '');
+          EMAK.Toast.error(code === 'alt_domain' ? 'العنوان لازم يكون على دومين الشركة' : 'تعذّر الحفظ — حاول تاني');
+        }
+      };
+      draw();
+    })();
 
     const columns = [
       { key:'name', label:t('accounts.name'), text: a => a.name,
@@ -11703,6 +11800,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
     partArrived: el => EMAK.requestActions.partArrived(el.getAttribute('data-id')),
     empReplied: el => EMAK.requestActions.empReplied(el.getAttribute('data-id')),
     completeRequest: el => EMAK.requestActions.complete(el.getAttribute('data-id')),
+    saveAltAddr: el => window.emakSaveAltAddr(el.getAttribute('data-id')),
     confirmClose: el => Promise.resolve(EMAK.requestActions.confirmClose(el.getAttribute('data-id'))).then(function () { try { refreshBadges(); } catch (x) {} }),
     rejectClose: el => Promise.resolve(EMAK.requestActions.rejectClose(el.getAttribute('data-id'))).then(function () { try { refreshBadges(); } catch (x) {} }),
     addRequestNote: el => EMAK.requestActions.addNote(el.getAttribute('data-id')),
