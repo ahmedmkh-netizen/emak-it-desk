@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v14.21';
+  var BUILD = 'v14.23';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -1580,7 +1580,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
                    data-i18n-placeholder="login.passwordPh" placeholder="أدخل كلمة المرور"
                    aria-describedby="loginPassError">
             <button type="button" class="toggle-pw" data-action="togglePassword" data-target="loginPass"
-                    aria-label="إظهار كلمة المرور" aria-pressed="false">👁</button>
+                    aria-label="إظهار كلمة المرور" aria-pressed="false">👁️</button>
           </div>
           <div class="field-error" id="loginPassError" role="alert"></div>
         </div>
@@ -5582,7 +5582,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
           '<td>' + escapeHtml(r.printerModel || '—') + '</td>' +
           '<td>' + escapeHtml(r.locationName || '—') + '</td>' +
           '<td><span class="badge badge-' + escapeHtml(window.emakStateClass(r.status)) + '">' + escapeHtml(t('status.' + r.status)) + '</span></td>' +
-          '<td><button class="btn-icon" data-action="openRequestDetails" data-id="' + escapeHtml(r.id) + '" aria-label="' + escapeHtml(t('a11y.open')) + '">👁</button></td>' +
+          '<td><button class="btn-icon" data-action="openRequestDetails" data-id="' + escapeHtml(r.id) + '" aria-label="' + escapeHtml(t('a11y.open')) + '">👁️</button></td>' +
         '</tr>';
       }).join('') + '</tbody></table></div>';
   }
@@ -6274,10 +6274,10 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
             '<button class="chip" data-status="مكتمل" data-action="setItFilter">' + escapeHtml(t('status.completed')) + '</button>' +
             '<button class="chip" data-status="مرفوض" data-action="setItFilter">' + escapeHtml(t('status.rejected')) + '</button>' +
             (Permissions.canHideTicket()
-              ? '<button class="chip' + (showHidden ? ' active' : '') + '" data-action="toggleHiddenTickets">🗄 ' + escapeHtml(t('it.hidden')) + ' (' + hiddenRows.length + ')</button>'
+              ? '<button class="chip' + (showHidden ? ' active' : '') + '" data-action="toggleHiddenTickets">🗄️ ' + escapeHtml(t('it.hidden')) + ' (' + hiddenRows.length + ')</button>'
               : '') +
             '</div>' +
-            '<details class="tk-adv"><summary class="tk-adv-sum">فلاتر متقدمة ⚙</summary><div class="tk-adv-body">' + '<select class="form-select form-select-sm tk-filter" id="itTypeFilter" aria-label="' + escapeHtml(t('it.serviceType')) + '" data-action="filterTickets" data-on="change"><option value="">' + escapeHtml(t('it.serviceType')) + '</option></select>' +
+            '<details class="tk-adv"><summary class="tk-adv-sum">فلاتر متقدمة ⚙️</summary><div class="tk-adv-body">' + '<select class="form-select form-select-sm tk-filter" id="itTypeFilter" aria-label="' + escapeHtml(t('it.serviceType')) + '" data-action="filterTickets" data-on="change"><option value="">' + escapeHtml(t('it.serviceType')) + '</option></select>' +
             /* v9.67 - an employee filters by a technician he cannot pick and cannot see */
             (Permissions.canViewAllIt()
               ? '<select class="form-select form-select-sm tk-filter" id="itTechFilter" aria-label="' + escapeHtml(t('it.technician')) + '" data-action="filterTickets" data-on="change"><option value="">' + escapeHtml(t('it.technician')) + '</option></select>'
@@ -6378,7 +6378,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
           '<b>' + value + '</b><span>' + sub + '</span></div>';
       }
       return '<div class="tk-kpis">' +
-        tile('🗂', ((EMAK.state && EMAK.state.lang) === 'en') ? 'Open' : 'مفتوحة', open, ((EMAK.state && EMAK.state.lang) === 'en') ? 'Not closed yet' : 'لم تُغلق بعد') +
+        tile('🗂️', ((EMAK.state && EMAK.state.lang) === 'en') ? 'Open' : 'مفتوحة', open, ((EMAK.state && EMAK.state.lang) === 'en') ? 'Not closed yet' : 'لم تُغلق بعد') +
         tile('✍️', ((EMAK.state && EMAK.state.lang) === 'en') ? 'Awaiting assignment' : 'بانتظار الإسناد', waitAssign, ((EMAK.state && EMAK.state.lang) === 'en') ? 'Needs an assignee first' : 'تحتاج إسنادًا أولًا') +
         tile('⚙️', ((EMAK.state && EMAK.state.lang) === 'en') ? 'In progress' : 'قيد التنفيذ', working, ((EMAK.state && EMAK.state.lang) === 'en') ? 'With the team' : 'لدى الفريق') +
         tile('✅', ((EMAK.state && EMAK.state.lang) === 'en') ? 'Completed' : 'مكتملة', done, (((EMAK.state && EMAK.state.lang) === 'en') ? 'of ' : 'من إجمالي ') + all.length + (((EMAK.state && EMAK.state.lang) === 'en') ? ' total' : '')) +
@@ -6873,7 +6873,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
       box.innerHTML = files.map(function (f) {
         return '<div class="tk-note"><div class="tk-note-head">' +
           '<a href="' + escapeHtml(f.url || '#') + '" target="_blank" rel="noopener">' + escapeHtml(f.name || '') + '</a>' +
-          '<button class="btn-icon" data-action="deleteTicketFile" data-id="' + escapeHtml(ticketId) + '" data-name="' + escapeHtml(f.name || '') + '" title="حذف الملف">🗑</button>' +
+          '<button class="btn-icon" data-action="deleteTicketFile" data-id="' + escapeHtml(ticketId) + '" data-name="' + escapeHtml(f.name || '') + '" title="حذف الملف">🗑️</button>' +
           '</div></div>';
       }).join('');
     } catch (e) { box.innerHTML = '<span style="opacity:.7">تعذر تحميل الملفات.</span>'; }
@@ -8055,7 +8055,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
       { key:'createdAt', label:t('printer.at'), text: r => r.createdAt, render: r => escapeHtml(fmtDateShort(r.createdAt)) },
       { key:'actions', label:'', sortable:false, exportable:false,
         render: r => '<button class="btn-icon" data-action="openRequestDetails" data-id="' + escapeHtml(r.id) + '" aria-label="' +
-          escapeHtml(t('a11y.open')) + '">👁</button>' }
+          escapeHtml(t('a11y.open')) + '">👁️</button>' }
     ];
 
     const filtered = status === 'all' ? all
@@ -9075,7 +9075,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
         render: p => '<span class="badge badge-' + (TYPE_BADGE[p.type] || 'new') + '">' + escapeHtml(t('printer.type.' + p.type)) + '</span>' },
       { key:'actions', label:'', sortable:false, exportable:false,
         render: p => '<button class="btn-icon" data-action="openPrinterCard" data-id="' + escapeHtml(p.id) + '" aria-label="' +
-          escapeHtml(t('a11y.open')) + '">👁</button>' }
+          escapeHtml(t('a11y.open')) + '">👁️</button>' }
     ];
 
     const table = EMAK.DataTable.create({
@@ -9402,6 +9402,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
        employee has not confirmed yet. Until now the admin had to open each
        ticket to find the two buttons; here they are in one list. */
     const awaiting = (await EMAK.API.requests.list()).filter(r => String(r.status || '') === 'بانتظار تأكيد الإغلاق');
+    const isAwaiting = r => String(r.status || '') === 'بانتظار تأكيد الإغلاق';
     /* v12.82 - approving and assigning became one step, so the queue needs the
        technicians it can hand a request to. Same rule as the assignment screen:
        «technician» and «it» are one role. */
@@ -9512,37 +9513,56 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
 
     /* v14.20 — the confirm-close list: the same two actions the ticket carries */
     var confirmBox = qs('#approvalsConfirm');
-    if (confirmBox) {
-      if (!awaiting.length) {
+    /* v14.22 — a quiet refresh: the list redraws itself every minute in place,
+       with no spinner and no blank table, so an admin who confirms a closure
+       does not keep reading a stale queue. It only redraws when the set of
+       rows actually changed. */
+    function paintConfirm (list) {
+      if (!confirmBox) return;
+      if (!list.length) {
         confirmBox.innerHTML = '<div style="padding:18px;text-align:center;opacity:.75">' +
           escapeHtml('لا توجد طلبات بانتظار تأكيد الإغلاق') + '</div>';
-      } else {
-        confirmBox.innerHTML = awaiting.map(function (r) {
-          var code = window.emakRequestCode ? window.emakRequestCode(r) : ('#' + String(r.id));
-          var tech = r.technicianName || r.assignedName || r.assignedTo || r.technician || '—';
-          return '<article class="ap-card" style="margin-bottom:12px">' +
-            '<div class="ap-card-h">' +
-              '<span class="ap-code mono ltr">' + escapeHtml(code) + '</span>' +
-              '<span class="ap-card-type">' + escapeHtml(t('req.type.' + r.type)) + '</span>' +
-              '<span class="ap-need">' + escapeHtml(t('req.awaitingConfirm')) + '</span>' +
-              '<span class="ap-card-date">' + escapeHtml(fmtDateShort(r.createdAt)) + '</span>' +
-            '</div>' +
-            '<div class="ap-card-meta">' +
-              '<div class="ap-m"><span class="ap-mk">' + escapeHtml('مقدّم الطلب') + '</span>' + escapeHtml(r.employeeName || r.requester || '—') + '</div>' +
-              '<div class="ap-m"><span class="ap-mk">' + escapeHtml(t('it.technician')) + '</span>' + escapeHtml(tech) + '</div>' +
-            '</div>' +
-            '<div class="ap-card-actions">' +
-              '<button class="ap-btn ap-btn-ok" data-action="confirmClose" data-id="' + escapeHtml(r.id) + '">✓ ' +
-                escapeHtml(t('req.confirmClose')) + '</button>' +
-              '<button class="ap-btn ap-btn-no" data-action="rejectClose" data-id="' + escapeHtml(r.id) + '">✕ ' +
-                escapeHtml(t('req.rejectClose')) + '</button>' +
-              '<button class="ap-btn ap-btn-open" data-action="openRequestDetails" data-id="' + escapeHtml(r.id) + '">' +
-                escapeHtml(t('a11y.open')) + '</button>' +
-            '</div>' +
-          '</article>';
-        }).join('');
+        return;
       }
+      confirmBox.innerHTML = list.map(function (r) {
+        var code = window.emakRequestCode ? window.emakRequestCode(r) : ('#' + String(r.id));
+        var tech = r.technicianName || r.assignedName || r.assignedTo || r.technician || '—';
+        return '<article class="ap-card" style="margin-bottom:12px">' +
+          '<div class="ap-card-h">' +
+            '<span class="ap-code mono ltr">' + escapeHtml(code) + '</span>' +
+            '<span class="ap-card-type">' + escapeHtml(t('req.type.' + r.type)) + '</span>' +
+            '<span class="ap-need">' + escapeHtml(t('req.awaitingConfirm')) + '</span>' +
+            '<span class="ap-card-date">' + escapeHtml(fmtDateShort(r.createdAt)) + '</span>' +
+          '</div>' +
+          '<div class="ap-card-meta">' +
+            '<div class="ap-m"><span class="ap-mk">' + escapeHtml('مقدّم الطلب') + '</span>' + escapeHtml(r.employeeName || r.requester || '—') + '</div>' +
+            '<div class="ap-m"><span class="ap-mk">' + escapeHtml(t('it.technician')) + '</span>' + escapeHtml(tech) + '</div>' +
+          '</div>' +
+          '<div class="ap-card-actions">' +
+            '<button class="ap-btn ap-btn-ok" data-action="confirmClose" data-id="' + escapeHtml(r.id) + '">✓ ' +
+              escapeHtml(t('req.confirmClose')) + '</button>' +
+            '<button class="ap-btn ap-btn-no" data-action="rejectClose" data-id="' + escapeHtml(r.id) + '">✕ ' +
+              escapeHtml(t('req.rejectClose')) + '</button>' +
+            '<button class="ap-btn ap-btn-open" data-action="openRequestDetails" data-id="' + escapeHtml(r.id) + '">' +
+              escapeHtml(t('a11y.open')) + '</button>' +
+          '</div>' +
+        '</article>';
+      }).join('');
     }
+    var lastKey = awaiting.map(function (r) { return r.id; }).join(',');
+    paintConfirm(awaiting);
+    try { if (window.__emakConfirmTimer) clearInterval(window.__emakConfirmTimer); } catch (eT0) {}
+    window.__emakConfirmTimer = setInterval(async function () {
+      try {
+        if (EMAK.state.route !== 'approvals' || !document.getElementById('approvalsConfirm')) {
+          clearInterval(window.__emakConfirmTimer); window.__emakConfirmTimer = null; return;
+        }
+        if (window.emakBustLists) window.emakBustLists('requests');
+        var fresh = (await EMAK.API.requests.list()).filter(isAwaiting);
+        var key = fresh.map(function (r) { return r.id; }).join(',');
+        if (key !== lastKey) { lastKey = key; paintConfirm(fresh); }
+      } catch (eTick) { /* a quiet refresh never reports a failure */ }
+    }, 60000);
   }
 
   EMAK.views = EMAK.views || {};
@@ -12935,7 +12955,7 @@ window.__emakStartSso = async function () {
         var has = String(scp).indexOf('Sites.ReadWrite.All') >= 0;
         show('<b>نتيجة القراءة الفعلية</b>' + rows.join('') +
           '<div style="margin-top:10px"><b>claims (access token)</b>' +
-          '<div>scp: <code>' + esc(scp) + '</code> ' + (has ? '<b class="sso-ok">✔</b>' : '<b class="sso-bad">✖</b>') + '</div>' +
+          '<div>scp: <code>' + esc(scp) + '</code> ' + (has ? '<b class="sso-ok">✔️</b>' : '<b class="sso-bad">✖</b>') + '</div>' +
           '<div>roles: <code>' + esc(roles) + '</code></div>' +
           '<div>aud: <code>' + esc(ac.aud || '') + '</code></div>' +
           '<div>tid: <code>' + esc(ac.tid || '') + '</code></div>' +
