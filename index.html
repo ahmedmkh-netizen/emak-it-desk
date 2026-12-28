@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v13.73';
+  var BUILD = 'v13.74';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -9206,6 +9206,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
         if (resp.status === 409) throw new EMAK.API.ApiError('conflict', 'username-taken', 409);
         if (!resp.ok || !jr || !jr.ok) throw new EMAK.API.ApiError('http', 'create_failed', resp.status);
         accRemember(jr);
+        if (window.emakBustLists) window.emakBustLists();
       }
       EMAK.Modal.close();
       EMAK.Toast.success(t('msg.saved'));
@@ -12815,6 +12816,9 @@ table tbody tr:last-child td{border-bottom:none!important}
     return j;
   }
   window.emakApiWrite = apiWrite;
+  /* v13.74 - the accounts screen writes through its own fetch, so it needs a way to
+     drop the read cache afterwards: a new account used to stay invisible until reload. */
+  window.emakBustLists = bust;
 
   EMAK.API.requests.create = async function (dto) {
     var me = (EMAK.state && EMAK.state.user) || {};
