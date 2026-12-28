@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v14.36';
+  var BUILD = 'v14.37';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -12755,7 +12755,14 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
     if (WALL.timer) clearInterval(WALL.timer);
     /* 60s, and never two refreshes in flight: a slow Worker answer must not stack
        requests on top of each other. */
-    WALL.timer = setInterval(function () { if (!WALL.busy) wallRefresh(); }, 60000);
+    /* v14.37 — a wall board does not need a one-minute heartbeat. Two minutes, and
+       nothing at all while the tab is hidden or the machine is asleep: an office
+       screen left open all day must not spend the day reading SharePoint. */
+    WALL.timer = setInterval(function () {
+      if (WALL.busy) return;
+      try { if (document.hidden) return; } catch (e) {}
+      wallRefresh();
+    }, 120000);
     wallHiddenExit();
     wallAutoScroll();
   }
