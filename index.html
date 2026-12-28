@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v13.81';
+  var BUILD = 'v13.82';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -14957,8 +14957,15 @@ table tbody tr:last-child td{border-bottom:none!important}
                     }).join('') +
                   '</select></div>'
               : '') +
-            '<div class="form-group"><label class="required" for="spPrinter">الطابعة</label>' +
-              '<select class="form-control" id="spPrinter"><option value="">— اختار الطابعة —</option>' +
+            /* v13.82 - one site carries fifty machines, so the picker searches:
+               code, model or site, any part of a word, hamza-tolerant. The select
+               stays as the value holder for everything that already reads it. */
+            '<div class="form-group"><label class="required" for="spPrinterSearch">الطابعة</label>' +
+              '<input class="form-control" id="spPrinterSearch" autocomplete="off" placeholder="' +
+                esc('اكتب كود الطابعة أو الماركة أو الموقع للبحث') + '">' +
+              '<div id="spPrinterHint" style="font-size:.8rem;color:var(--pd-muted);margin-top:6px"></div>' +
+              '<div id="spPrinterList" style="margin-top:8px;max-height:280px;overflow:auto"></div>' +
+              '<select class="form-control" id="spPrinter" style="display:none"><option value="">— اختار الطابعة —</option>' +
                 sorted.map(function (p) {
                   var code = String(p.field_1 || p.Title || '');
                   return '<option value="' + esc(code) + '">' + esc(printerLabel(p)) + '</option>';
@@ -15019,6 +15026,49 @@ table tbody tr:last-child td{border-bottom:none!important}
           return '<option value="' + esc(code) + '">' + esc(printerLabel(p)) + '</option>';
         }).join('');
     }
+
+    /* v13.82 - the search box over the printer select. It reads the options the
+       project filter just put there, so the two always agree. */
+    (function wirePrinterSearch () {
+      var box = qs('#spPrinterSearch');
+      var list = qs('#spPrinterList');
+      var hint = qs('#spPrinterHint');
+      if (!box || !list || !hint || !printerEl) return;
+      function draw () {
+        var q = EMAK.arNorm(box.value);
+        list.innerHTML = '';
+        var rows = [].slice.call(printerEl.options).filter(function (o) { return o.value; });
+        var hits = rows.filter(function (o) {
+          return !q || EMAK.arNorm(o.textContent).indexOf(q) >= 0;
+        }).slice(0, 15);
+        if (!hits.length) {
+          hint.textContent = 'لا توجد طابعة مطابقة — جرّب كودًا أو اسمًا آخر أو غيّر المشروع';
+          return;
+        }
+        hint.textContent = q ? 'اختر الطابعة' : ('الطابعات المتاحة: ' + rows.length + ' — اكتب للبحث');
+        hits.forEach(function (o) {
+          var row = document.createElement('button');
+          row.type = 'button';
+          row.className = 'btn btn-sm';
+          row.style.cssText = 'display:block;width:100%;text-align:start;margin-bottom:6px;background:#fff;border:1px solid var(--pd-border);color:var(--pd-text)';
+          row.textContent = o.textContent;
+          row.onclick = function () {
+            printerEl.value = o.value;
+            box.value = o.textContent;
+            list.innerHTML = '';
+            hint.textContent = 'تم اختيار: ' + o.textContent;
+            try { printerEl.dispatchEvent(new Event('change', { bubbles: true })); } catch (e) {}
+          };
+          list.appendChild(row);
+        });
+      }
+      box.addEventListener('input', draw);
+      /* the project filter rewrites the select's options: redraw with them */
+      try {
+        new MutationObserver(function () { if (!box.value) draw(); }).observe(printerEl, { childList: true });
+      } catch (e) {}
+      draw();
+    })();
 
     try {
       var locs = await EMAK.API.printers.locations();
