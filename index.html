@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v14.10';
+  var BUILD = 'v14.11';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -8497,9 +8497,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
        reason in it, instead of «بدء تنفيذ» */
     await patchRequest(id, {
       status: 'working',
-      RejectReason: String(why).trim(),
-      RejectedAt: new Date().toISOString(),
-      RejectedBy: EMAK.state.user.username
+      rejectReason: String(why).trim()
     }, 'REJECT_CLOSE', 'رفض الإغلاق: ' + String(why).trim(), t('msg.closeRejected'));
   }
 
