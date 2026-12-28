@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v14.18';
+  var BUILD = 'v14.19';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -8800,6 +8800,11 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
       if (t !== 'Laptop' && t !== 'Desktop') return;
       var proj = String(a.projectName || a.ProjectName || '').trim();
       var hold = String(a.holderName || a.HolderName || '').trim();
+      var ht = String(a.holderType || a.HolderType || '').trim();
+      /* v14.19 — only machines NOT held by a named employee count as pool:
+         employee rows carry their project name too, so filtering on the project
+         alone counted 119 instead of the 108 that are actually on the pool. */
+      if (ht === 'موظف') return;
       if (proj === 'الادارة' || hold === 'الادارة') n++;
     });
     return n;
