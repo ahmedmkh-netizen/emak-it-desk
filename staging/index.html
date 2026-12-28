@@ -12937,7 +12937,14 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
     try {
       var hdrs = { 'Content-Type': 'application/json' };
       if (WALL.token) hdrs['Authorization'] = 'Bearer ' + WALL.token; else hdrs['X-Display-Key'] = WALL.key;
-      var r = await fetch(wallApi() + '/display', { method: 'POST', headers: hdrs, body: '{}' });
+      /* a hung Worker answer must not freeze the board: give up after 40s and let
+         the next tick try again, keeping the last known numbers on screen */
+      var ctl = (typeof AbortController === 'function') ? new AbortController() : null;
+      var tmr = ctl ? setTimeout(function () { ctl.abort(); }, 40000) : null;
+      var r;
+      try {
+        r = await fetch(wallApi() + '/display', { method: 'POST', headers: hdrs, body: '{}', signal: ctl ? ctl.signal : undefined });
+      } finally { if (tmr) clearTimeout(tmr); }
       if (r.status === 401 || r.status === 403) {
         if (WALL.key && WALL.token) { WALL.token = ''; return wallRefresh(); }
         WALL.running = false;
