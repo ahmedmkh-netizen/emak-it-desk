@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v14.45';
+  var BUILD = 'v14.47';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -12823,7 +12823,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
   ];
 
   var WALL_COLS = [
-    ['new', 'جديدة / بانتظار الاعتماد', '#9ec2ff'],
+    ['new', 'جديدة / معتمدة', '#9ec2ff'],
     ['working', 'قيد التنفيذ', '#ffcf5c'],
     ['waiting_part', 'بانتظار قطعة غيار', '#c9a6ff'],
     ['waiting_emp', 'بانتظار رد الموظف', '#7fd7ff'],
@@ -12842,7 +12842,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
     cols.innerHTML = WALL_COLS.map(function (c) {
       return '<div class="wk-col empty" data-k="' + c[0] + '" style="--c:' + c[2] + '">' +
         '<div class="wk-col-h"><h3>' + c[1] + '</h3><b id="wk-c-' + c[0] + '">0</b></div>' +
-        '<div class="wk-col-b" id="wk-b-' + c[0] + '"><div class="wk-empty" style="color:#4a5b78;font-weight:800">لا توجد عناصر</div></div>' +
+        '<div class="wk-col-b" id="wk-b-' + c[0] + '"></div>' +
         '</div>';
     }).join('');
     WALL.seen = {};
@@ -12852,9 +12852,9 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
   function wallCardNode (c) {
     var el = document.createElement('div');
     el.className = 'wk-card' + (c.late ? ' late' : '');
-    el.innerHTML = '<div class="wk-card-top"><span class="wk-code"></span><span class="wk-st"></span></div>' +
+    el.innerHTML = '<div class="wk-card-top"><span class="wk-code"></span><span class="wk-since"></span></div>' +
       '<div class="wk-site"></div>' +
-      '<div class="wk-card-bot"><span class="wk-tech"></span><span class="wk-since"></span></div>';
+      '<div class="wk-card-bot"><span class="wk-tech"></span></div>';
     return el;
   }
 
@@ -12871,7 +12871,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
       if (!el) { el = wallCardNode(c); bag[id] = el; }
       var late = !!c.late;
       if (el.classList.contains('late') !== late) el.classList.toggle('late', late);
-      var code = el.querySelector('.wk-code'), st = el.querySelector('.wk-st'),
+      var code = el.querySelector('.wk-code'),
           site = el.querySelector('.wk-site'), tech = el.querySelector('.wk-tech'), since = el.querySelector('.wk-since');
       var codeTxt = String(c.code || '') || 'بدون كود';
       var siteTxt = String(c.site || '').trim();
@@ -12881,7 +12881,6 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
       var sinceTxt = wallSince(c.since);
       if (code.textContent !== codeTxt) code.textContent = codeTxt;
       code.classList.toggle('nocode', !c.code);
-      if (st.textContent !== String(c.st || '')) st.textContent = String(c.st || '');
       if (site.textContent !== siteTxt) site.textContent = siteTxt;
       if (tech.textContent !== techTxt) tech.textContent = techTxt;
       if (since.textContent !== sinceTxt) since.textContent = sinceTxt;
@@ -12902,10 +12901,12 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
     }
     while (host.children.length > order.length) host.removeChild(host.lastChild);
     if (!order.length) {
+      /* an empty state prints nothing but a short dash: on a wall a wrapped
+         «لا توجد عناصر» inside a narrow strip reads as broken text */
       var e2 = document.createElement('div');
       e2.className = 'wk-empty';
-      e2.style.cssText = 'color:#4a5b78;font-weight:800;display:flex;align-items:center;justify-content:center;height:100%';
-      e2.textContent = 'لا توجد عناصر';
+      e2.style.cssText = 'color:#3f5070;font-weight:900;text-align:center;padding-top:1vh';
+      e2.textContent = '—';
       host.appendChild(e2);
     }
   }
