@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v14.43';
+  var BUILD = 'v14.44';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -12916,13 +12916,22 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
     }
   }
 
+  /* The age on a card is read from across the room, so it says the word, not a
+     letter: «منذ 9 ساعات», not «9 س». Arabic counts switch form at 2, 3-10 and 11. */
+  function wallAr (n, one, two, few, many) {
+    if (n === 1) return one;
+    if (n === 2) return two;
+    if (n >= 3 && n <= 10) return few;
+    return many;
+  }
   function wallSince (min) {
-    var m = Number(min || 0);
-    if (!m) return '';
-    if (m < 60) return m + ' د';
+    var m = Math.round(Number(min || 0));
+    if (!m || m < 1) return '';
+    if (m < 60) return 'منذ ' + m + ' ' + wallAr(m, 'دقيقة', 'دقيقتين', 'دقائق', 'دقيقة');
     var h = Math.floor(m / 60);
-    if (h < 24) return h + ' س';
-    return Math.floor(h / 24) + ' ي';
+    if (h < 24) return 'منذ ' + h + ' ' + wallAr(h, 'ساعة', 'ساعتين', 'ساعات', 'ساعة');
+    var dd = Math.floor(h / 24);
+    return 'منذ ' + dd + ' ' + wallAr(dd, 'يوم', 'يومين', 'أيام', 'يوم');
   }
 
   function wallRender (d) {
