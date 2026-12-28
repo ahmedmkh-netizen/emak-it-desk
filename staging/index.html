@@ -11384,7 +11384,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
       /* v14.34 — the display account lands on the kiosk itself, not on a layer
          inside the portal: keep the token where the kiosk reads it and reload into
          #display. */
-      try { if (dtok) localStorage.setItem('emakToken', dtok); } catch (e2) {}
+      try { if (dtok) localStorage.setItem('emak_wall_token', dtok); } catch (e2) {}
       try { location.hash = '#display'; } catch (e3) {}
       location.reload();
       return;
@@ -12534,7 +12534,10 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
     var m = q.match(/[?&]display=([^&]+)/);
     if (m) { wallWrite('emak_display_key', decodeURIComponent(m[1])); }
     if (String(location.hash || '') !== '#display') return false;
-    WALL.token = wallRead('emakToken') || wallRead('emakToken', window.sessionStorage);
+    /* The kiosk keeps its own token, never the portal's: opening #display in a
+       browser where an admin is signed in must not borrow his session, and the
+       display account must not replace it either. */
+    WALL.token = wallRead('emak_wall_token');
     WALL.key = wallRead('emak_display_key');
     wallBoot();
     return true;
@@ -12660,7 +12663,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
           if (err) err.textContent = (j && j.error === 'inactive') ? 'الحساب موقوف' : 'بيانات الدخول غير صحيحة';
           return;
         }
-        wallWrite('emakToken', j.token);
+        wallWrite('emak_wall_token', j.token);
         WALL.token = j.token;
         wallBoot();
       } catch (e2) {
