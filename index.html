@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v13.95';
+  var BUILD = 'v13.96';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -2347,6 +2347,8 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
       'req.create':'طلب طباعة جديد','req.details':'تفاصيل طلب الطباعة','req.timeline':'سجل الأحداث',
       'req.approve':'اعتماد','req.reject':'رفض','req.rejectReason':'سبب الرفض (إلزامي)',
       'req.startWork':'بدء التنفيذ','req.addNote':'إضافة تحديث','req.complete':'إتمام',
+      'req.claim':'استلام التذكرة','req.claimHint':'التذكرة غير مستلمة — استلمها الأول قبل ما تبدأ التنفيذ.',
+      'msg.claimFirst':'استلم التذكرة الأول','msg.claimed':'تم استلام التذكرة',
       'req.completeDetails':'تفاصيل التوريد أو الإصلاح','req.monthlyLimit':'الرصيد الشهري',
       'req.limitReached':'وصلت للحد الشهري — يمكنك تقديم بلاغ صيانة',
       'req.toner.k':'أسود K','req.toner.c':'سماوي C','req.toner.m':'أرجواني M','req.toner.y':'أصفر Y',
@@ -2634,6 +2636,8 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
       'req.create':'Create Request','req.details':'Request Details','req.timeline':'Timeline',
       'req.approve':'Approve','req.reject':'Reject','req.rejectReason':'Rejection reason (required)',
       'req.startWork':'Start Work','req.addNote':'Add Update','req.complete':'Complete',
+      'req.claim':'Claim ticket','req.claimHint':'This ticket is not claimed yet — claim it before you start work.',
+      'msg.claimFirst':'Claim the ticket first','msg.claimed':'Ticket claimed',
       'req.completeDetails':'Supply or repair details','req.monthlyLimit':'Monthly Balance',
       'req.limitReached':'Monthly limit reached — maintenance still available',
       'req.toner.k':'Black K','req.toner.c':'Cyan C','req.toner.m':'Magenta M','req.toner.y':'Yellow Y',
@@ -6551,6 +6555,17 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
           '<span class="tk-meta">' + escapeHtml(fmtDate(ticket.createdAt)) + '</span>' +
           '<span class="tk-meta">' + escapeHtml(ticket.assignedName || ticket.technicianName || t('it.unassigned')) + '</span>' +
         '</div>' +
+        (function () {
+          /* v13.96 - same rule on the technician's ticket card. */
+          var heldC = String(ticket.assignedTo || ticket.technician || ticket.assignedName || ticket.technicianName || '').trim();
+          var stC = String(ticket.serverStatus || ticket.status || '').toLowerCase();
+          if (heldC || ['done', 'closed'].indexOf(stC) >= 0) return '';
+          if (!Permissions.canWorkOnTicket()) return '';
+          return '<div class="u-mb-16" style="background:#FFF7E6;border:1px solid #F5D48A;border-radius:10px;padding:12px">' +
+            '<div style="font-weight:600;margin-bottom:8px">' + escapeHtml(t('req.claimHint')) + '</div>' +
+            '<button class="btn btn-primary btn-block" data-action="claimTicket" data-id="' + escapeHtml(ticket.id) + '">\u270B ' +
+              escapeHtml(t('req.claim')) + '</button></div>';
+        })() +
         '<div class="u-grid-2" style="margin-bottom:16px">' +
           field(t('it.employeeName'), ticket.employeeName) +
           field(t('it.employeeId'), ticket.employeeId) +
@@ -8080,6 +8095,19 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
                 escapeHtml(t('req.reject')) + '</button>' +
             '</div>'
           : '') +
+        /* v13.96 - claiming is mandatory: the technician claims the ticket first,
+           and only then may move it to working or done. The button sits here and
+           on the ticket card. */
+        (function () {
+          var heldD = String(request.assignedTo || request.technician || request.assignedName || request.technicianName || '').trim();
+          var stD = String(request.status || '').toLowerCase();
+          if (heldD || ['done', 'closed'].indexOf(stD) >= 0) return '';
+          if (!Permissions.canWork()) return '';
+          return '<div style="background:#FFF7E6;border:1px solid #F5D48A;border-radius:10px;padding:12px;margin-bottom:16px">' +
+            '<div style="font-weight:600;margin-bottom:8px">' + escapeHtml(t('req.claimHint')) + '</div>' +
+            '<button class="btn btn-primary btn-block" data-action="claimTicket" data-id="' + escapeHtml(request.id) + '">\u270B ' +
+              escapeHtml(t('req.claim')) + '</button></div>';
+        })() +
         (canWork
           ? '<div class="u-row-wrap" style="margin-top:16px">' +
               (request.status === 'approved'
@@ -8201,8 +8229,10 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
         if (row) Object.assign(row, previous);
         if (view.table) view.table.refresh();
       }
-      EMAK.Toast.error(t('msg.saveFailed'));
-      return false;
+            /* v13.96 - 'claim_first' is the server's own answer for a technician who
+         tries to work or close a ticket nobody claimed. */
+      if (error && error.code === 'claim_first') { EMAK.Toast.error(t('msg.claimFirst')); return false; }
+      EMAK.Toast.error(t('msg.saveFailed')); return false;
     }
   }
 
@@ -8292,6 +8322,16 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
       });
     } catch (eRejN1) {}
     try { await notifyManagersOfDecision('rejected', request, reason); } catch (eRejN2) {}
+  }
+
+  /* v13.96 - claiming a ticket: writes only the two assignment columns, the one
+     shape the Worker accepts from a technician on a ticket that is not his yet. */
+  async function claim (id) {
+    var me = EMAK.state.user || {};
+    var uid = String(me.employeeId || me.username || '');
+    if (!uid) return;
+    await patchRequest(id, { technician: uid, technicianName: String(me.name || uid) },
+      'CLAIM_REQUEST', 'claim ticket', t('msg.claimed'));
   }
 
   async function startWork (id) {
@@ -8609,6 +8649,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
     approve: approve,
     reject: reject,
     startWork: startWork,
+    claim: claim,
     complete: complete,
     addNote: addNote,
     openNewRequestModal: openNewRequestModal,
@@ -11394,6 +11435,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
     approveRequest: el => Promise.resolve(EMAK.requestActions.approve(el.getAttribute('data-id'))).then(function () { try { refreshBadges(); } catch (x) {} }),
     rejectRequest: el => Promise.resolve(EMAK.requestActions.reject(el.getAttribute('data-id'))).then(function () { try { refreshBadges(); } catch (x) {} }),
     startWork: el => EMAK.requestActions.startWork(el.getAttribute('data-id')),
+    claimTicket: el => EMAK.requestActions.claim(el.getAttribute('data-id')),
     completeRequest: el => EMAK.requestActions.complete(el.getAttribute('data-id')),
     addRequestNote: el => EMAK.requestActions.addNote(el.getAttribute('data-id')),
     openNewRequestModal: () => EMAK.requestActions.openNewRequestModal(),
