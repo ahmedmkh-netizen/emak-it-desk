@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v13.75';
+  var BUILD = 'v13.76';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -6328,6 +6328,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
      already exist (the audit list, written by the server on every vendor action)
      and from the ticket's own timestamps. No second log of our own. */
   var vendorTrailCache = null;
+  window.emakResetVendorTrail = function () { vendorTrailCache = null; };
   async function loadVendorTrail () {
     if (vendorTrailCache) return vendorTrailCache;
     var map = {};
@@ -10164,6 +10165,8 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
 
   function enterApp () {
     if (!state.user) { EMAK.Toast.error('تعذر إكمال الدخول — جرّب تاني'); return; }
+    /* v13.76 — never inherit the previous session's cached records */
+    resetSessionCaches();
     /* v11.57 — a «display» account has one screen and nothing else: the wall.
        It signs in once, the session lasts a year, and the app shell never opens. */
     if (String(state.user.pdRole || state.user.role || '').toLowerCase() === 'display') {
@@ -10598,11 +10601,25 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
     try { sessionStorage.removeItem('emakToken'); } catch (e) {}
     try { localStorage.removeItem('emakToken'); } catch (e) {}
     EMAK.Session.clear();
+    /* v13.76 — drop everything the signed-in session left in memory */
+    resetSessionCaches();
     EMAK.Modal.close();
     showLogin();
     const login = qs('#loginUser');
     if (login) login.focus();
   }
+
+  /* v13.76 - one switch that drops every cache holding signed-in data. Called on
+     sign-in and on sign-out, so a shared office PC never shows one person's record
+     to the next person who signs in on the same tab. */
+  function resetSessionCaches () {
+    try { if (window.emakBustLists) window.emakBustLists(); } catch (e) {}
+    try { if (window.emakResetMyAccount) window.emakResetMyAccount(); } catch (e) {}
+    try { if (window.emakResetVendorTrail) window.emakResetVendorTrail(); } catch (e) {}
+    try { if (window.emakResetAssets) window.emakResetAssets(); } catch (e) {}
+    try { EMAK.Permissions.invalidate(); } catch (e) {}
+  }
+  window.emakResetSessionCaches = resetSessionCaches;
 
   /* ================================ badges ================================= */
 
@@ -12818,6 +12835,9 @@ table tbody tr:last-child td{border-bottom:none!important}
   /* v13.74 - the accounts screen writes through its own fetch, so it needs a way to
      drop the read cache afterwards: a new account used to stay invisible until reload. */
   window.emakBustLists = bust;
+  /* v13.76 - «بياناتي» read the /me answer from a module cache that survived a logout,
+     so a second sign-in in the same tab showed the PREVIOUS user's record. */
+  window.emakResetMyAccount = function () { myAccountCache = null; };
 
   EMAK.API.requests.create = async function (dto) {
     var me = (EMAK.state && EMAK.state.user) || {};
@@ -12930,6 +12950,7 @@ table tbody tr:last-child td{border-bottom:none!important}
   function base () { return String(window.EMAK_API || '').replace(/\/+$/, ''); }
 
   var assetsCache = null;
+  window.emakResetAssets = function () { assetsCache = null; };
   async function loadAssets () {
     if (assetsCache) return assetsCache;
     try { assetsCache = await window.emakData('assets'); } catch (e) { assetsCache = []; }
