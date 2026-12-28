@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v14.30';
+  var BUILD = 'v14.31';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -11676,6 +11676,13 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
         bad_credentials: t('login.errBad'),
         locked_try_later: t('login.errLocked'),
         inactive: t('login.errInactive'),
+        /* v14.31 — the API answers `invalid-credentials` (with a hyphen); it was
+           missing from this map, so a wrong password on the vendor door was
+           reported as «تعذّر تشغيل تسجيل الدخول في الصفحة» — a page fault that
+           did not happen. */
+        'invalid-credentials': t('msg.loginFail'),
+        'invalid_credentials': t('msg.loginFail'),
+        bad_credentials: t('msg.loginFail'),
         account_locked: t('login.errAccountLocked'),
         could_not_run: t('login.errCouldNotRun')
       };
