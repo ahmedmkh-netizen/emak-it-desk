@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v14.08';
+  var BUILD = 'v14.09';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -6044,7 +6044,11 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
     var type = String((ticket && (ticket.serviceType || ticket.type)) || 'other').toLowerCase();
     var hours = EMAK.SLA_HOURS[type] || 24;
     var start = new Date((ticket && (ticket.createdAt || ticket.created)) || Date.now()).getTime();
-    var due = start + hours * 3600 * 1000;
+    /* v14.09 - the waiting time the Worker computes from the transition rows is
+       added to the deadline: a ticket that waited is not late because it waited.
+       An open wait counts up to now, so a ticket still waiting slides with it. */
+    var pausedMs = Math.max(0, Number((ticket && ticket.waitingMinutes) || 0)) * 60000;
+    var due = start + hours * 3600 * 1000 + pausedMs;
     var done = /مكتمل|done|completed/i.test(String((ticket && ticket.status) || ''));
     /* v13.99 - the clock stops while the ticket waits for a part or for the
        employee: waiting on someone else must not read as a late technician. The
@@ -6057,6 +6061,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
     return {
       hours: hours,
       due: due,
+      pausedMinutes: Math.round(pausedMs / 60000),
       closed: done,
       waiting: waiting,
       overdue: !done && !waiting && left < 0,
@@ -13456,6 +13461,9 @@ window.__emakStartSso = async function () {
       : 'مكتمل';
     return {
       id: String(r.__id || r.Id || (i + 1)),
+      /* v14.09 - minutes this ticket has spent waiting, computed by the Worker from
+         its transition rows; the SLA adds them to the deadline */
+      waitingMinutes: Number(r.WaitingMinutes || 0),
       serverId: String(r.__id || ''),
       type: String(r.RequestType || ''),
       status: st,
