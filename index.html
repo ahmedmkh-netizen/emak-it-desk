@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v13.77';
+  var BUILD = 'v13.78';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -5172,6 +5172,8 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
 
   /** Render the current route. */
   async function handle () {
+    /* v13.78 — no screen opens while a temporary password is still in force */
+    if (window.__emakMustChangePw === true) return;
     const parsed = parseHash();
     const def = routes[parsed.route];
 
@@ -6040,6 +6042,96 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
       overdue: !done && left < 0,
       hoursLeft: Math.round(left / 3600000)
     };
+  };
+
+  /* ===================== v13.78 — one password rule ========================
+     Every place that sets a password (the account form, the admin reset, the
+     admin «تغيير كلمة السر», the forced first sign-in and «بياناتي») asks this
+     one object, so the rule and its wording can never drift apart: 8 characters
+     or more, with at least one letter, one digit and one symbol. */
+  EMAK.pwRule = {
+    min: 8,
+    hint: '٨ أحرف على الأقل، وتشمل حرفًا واحدًا ورقمًا واحدًا ورمزًا خاصًا (مثل !@#$%)',
+    check: function (pw) {
+      var v = String(pw == null ? '' : pw);
+      var missing = [];
+      if (v.length < 8) missing.push('٨ أحرف على الأقل');
+      if (!/[A-Za-z\u0600-\u06FF]/.test(v)) missing.push('حرف واحد');
+      if (!/[0-9]/.test(v)) missing.push('رقم واحد');
+      if (!/[^A-Za-z0-9\u0600-\u06FF\s]/.test(v)) missing.push('رمز خاص واحد');
+      return { ok: missing.length === 0, missing: missing, message: missing.length ? ('كلمة المرور ناقصة: ' + missing.join(' + ')) : '' };
+    },
+    /* a temporary password that satisfies the same rule, for the admin reset */
+    temp: function (len) {
+      var letters = 'ABCDEFGHJKMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz';
+      var digits = '23456789';
+      var syms = '!@#$%&*?';
+      var all = letters + digits + syms;
+      var pick = function (str) {
+        var a = new Uint32Array(1);
+        if (window.crypto && window.crypto.getRandomValues) window.crypto.getRandomValues(a);
+        else a[0] = Math.floor(Math.random() * 1e9);
+        return str.charAt(a[0] % str.length);
+      };
+      var out = [pick(letters), pick(digits), pick(syms)];
+      for (var i = 3; i < (len || 12); i++) out.push(pick(all));
+      for (var j = out.length - 1; j > 0; j--) {
+        var k = (function () { var a = new Uint32Array(1); if (window.crypto && window.crypto.getRandomValues) window.crypto.getRandomValues(a); else a[0] = Math.floor(Math.random() * 1e9); return a[0] % (j + 1); })();
+        var tmp = out[j]; out[j] = out[k]; out[k] = tmp;
+      }
+      return out.join('');
+    }
+  };
+
+  /* ================= v13.78 — how the system reaches a person ==============
+     One answer for the employee card and for «بياناتي»: the department and the
+     section, the site/project behind the location code, the company address, the
+     alternate address and who approved it, and the address a notice would really
+     go to. An address outside the company domain is never a send target here. */
+  EMAK.contactInfo = async function (acc) {
+    var out = {
+      department: String((acc && acc.department) || ''),
+      section: String((acc && acc.section) || ''),
+      project: '', projectType: '',
+      email: String((acc && acc.email) || ''),
+      alt: String((acc && acc.emailAlt) || ''),
+      altBy: '', altAt: '',
+      channel: '', channelKind: 'none'
+    };
+    var loc = String((acc && acc.locationId) || '');
+    if (loc) {
+      out.project = loc;
+      try {
+        var locs = await EMAK.API.printers.locations();
+        var hit = (locs || []).filter(function (l) {
+          return String(l.id) === loc || String(l.code) === loc || String(l.name) === loc;
+        })[0];
+        if (hit) { out.project = String(hit.name || loc); out.projectType = String(hit.type || ''); }
+      } catch (e) {}
+    }
+    try {
+      var rows = await window.emakData('profileChanges');
+      var best = null;
+      (rows || []).forEach(function (r) {
+        if (String(r.Field || '') !== 'EmailAlt') return;
+        if (String(r.Status || '').toLowerCase() !== 'approved') return;
+        if (String(r.EmployeeId || '') !== String((acc && acc.employeeId) || '')) return;
+        var at = Date.parse(r.ReviewedAt || r.RequestedAt || '') || 0;
+        if (!best || at >= best.at) best = { at: at, by: String(r.ReviewedBy || ''), val: String(r.NewValue || '') };
+      });
+      if (best) {
+        out.altBy = best.by;
+        out.altAt = best.at ? new Date(best.at).toISOString() : '';
+        if (best.val) out.alt = best.val;
+      }
+    } catch (e) {}
+    var ours = function (a) { return /@kharafi-egypt\.com$/i.test(String(a || '').trim()); };
+    var pick = String((acc && acc.notifyEmail) || 'primary').toLowerCase();
+    var primaryOk = ours(out.email), altOk = ours(out.alt);
+    if (pick === 'alt' && altOk) { out.channel = out.alt; out.channelKind = 'alt'; }
+    else if (primaryOk) { out.channel = out.email; out.channelKind = 'primary'; }
+    else if (altOk) { out.channel = out.alt; out.channelKind = 'alt'; }
+    return out;
   };
 
   EMAK.views = EMAK.views || {};
@@ -8973,6 +9065,8 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
         name: String(g('name', 'Name') || '') || emp,
         nameEN: String(g('nameEN', 'NameEN') || ''),
         jobAR: String(g('jobAR', 'JobAR') || ''), jobEN: String(g('jobEN', 'JobEN') || ''),
+        department: String(g('department', 'Department') || ''), section: String(g('section', 'Section') || ''),
+        emailAlt: String(g('emailAlt', 'EmailAlt') || ''), notifyEmail: String(g('notifyEmail', 'NotifyEmail') || 'primary'),
         email: String(g('email', 'Email') || ''),
         role: String(g('role', 'Role') || ''), pdRole: String(g('role', 'Role') || ''),
         scope: String(g('scope', 'Scope') || ''),
@@ -9133,6 +9227,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
           (!isEdit
             ? '<div class="form-group"><label class="required" for="accPassword">' + escapeHtml(t('login.password')) + '</label>' +
                 '<input class="form-control" id="accPassword" type="password" minlength="8" autocomplete="new-password" aria-describedby="accPasswordError">' +
+                '<small style="display:block;margin-top:6px;font-size:.8rem;opacity:.8">' + escapeHtml(EMAK.pwRule.hint) + '</small>' +
                 '<div class="field-error" id="accPasswordError" role="alert"></div></div>'
             : '') +
           '<div class="form-group"><label for="accEmployeeId">' + escapeHtml(t('it.employeeId')) + '</label>' +
@@ -9207,7 +9302,8 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
         accRemember(await EMAK.API.accounts.update(account.username, payload));
       } else {
         const password = qs('#accPassword').value;
-        if (password.length < 8) { EMAK.Toast.error(t('msg.pwMin8')); return; }
+        const pwCheck = EMAK.pwRule.check(password);
+        if (!pwCheck.ok) { EMAK.Toast.error(pwCheck.message); return; }
         /* v9.87 — the account is written to the server account list with the same
            derived password value the sign-in path compares against. The plaintext
            never leaves this page and is never returned by any route. */
@@ -9262,12 +9358,9 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
     });
     if (!ok) return;
 
-    // 12 random chars, no ambiguous ones (0/O, 1/l)
-    const alphabet = 'ABCDEFGHJKMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789';
-    let temporary = '';
-    const random = new Uint32Array(12);
-    (window.crypto || {}).getRandomValues ? window.crypto.getRandomValues(random) : random.forEach((v, i) => { random[i] = Math.random() * 1e9; });
-    for (let i = 0; i < 12; i++) temporary += alphabet[random[i] % alphabet.length];
+    /* v13.78 - the temporary password is generated by the very rule the person is
+       then asked to follow: 12 characters, a letter, a digit and a symbol. */
+    const temporary = EMAK.pwRule.temp(12);
 
     try {
       /* v11.61 — the reset goes to the Worker's resetPassword action. The old call
@@ -9313,7 +9406,8 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
       '<div class="modal-body">' +
         '<p style="margin:0 0 10px;font-size:.9rem;opacity:.8">الرقم الوظيفي: <span class="mono ltr">' + escapeHtml(String(account.employeeId || username)) + '</span></p>' +
         '<div class="form-group"><label for="selPwNew">كلمة المرور الجديدة</label>' +
-          '<input class="form-control" id="selPwNew" type="password" autocomplete="new-password"></div>' +
+          '<input class="form-control" id="selPwNew" type="password" autocomplete="new-password">' +
+          '<small style="display:block;margin-top:6px;font-size:.8rem;opacity:.8">' + escapeHtml(EMAK.pwRule.hint) + '</small></div>' +
         '<div class="form-group"><label for="selPwTwo">تأكيد كلمة المرور</label>' +
           '<input class="form-control" id="selPwTwo" type="password" autocomplete="new-password"></div>' +
         '<div class="field-error" id="selPwErr" role="alert"></div>' +
@@ -9328,7 +9422,8 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
       const nw = String((a1 && a1.value) || ''), nw2 = String((a2 && a2.value) || '');
       const bad = function (m) { if (err) { err.textContent = m; err.classList.add('show'); } };
       if (err) { err.textContent = ''; err.classList.remove('show'); }
-      if (nw.length < 8) return bad(t('msg.pwMin8'));
+      var pwcA = EMAK.pwRule.check(nw);
+      if (!pwcA.ok) return bad(pwcA.message);
       if (nw !== nw2) return bad(t('msg.pwMismatch'));
       go.disabled = true;
       try {
@@ -9642,6 +9737,34 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
     const lang = (EMAK.state && EMAK.state.lang) || 'ar';
     if (!account) return;
     setTimeout(function () {
+      /* v13.78 — the site behind the location code, the department and section, and
+         the address a notice would really use. Painted into the rows above. */
+      (async function () {
+        try {
+          var info = await EMAK.contactInfo(account);
+          var set = function (id, v) { var e = root.querySelector('#' + id); if (e) e.textContent = v; };
+          set('profLoc', info.project || account.locationId || '—');
+          set('profDept', info.department || '—');
+          set('profSect', info.section || '—');
+          if (info.channelKind === 'none') {
+            set('profChannel', lang === 'en' ? 'No address — internal notices only' : 'لا يوجد عنوان — إشعارات داخلية فقط');
+          } else {
+            set('profChannel', info.channel + (info.channelKind === 'alt'
+              ? (lang === 'en' ? '  (approved alternate)' : '  (البديل المعتمد)') : ''));
+          }
+          var by = root.querySelector('#profAltBy');
+          if (by) {
+            if (!info.alt) by.textContent = '';
+            else if (info.altBy) {
+              var d = info.altAt ? new Date(info.altAt) : null;
+              var when = d ? (d.toLocaleDateString('ar-EG') + ' ' + d.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' })) : '';
+              by.textContent = (lang === 'en' ? 'Approved by ' : 'اعتمده ') + info.altBy + (when ? ' — ' + when : '');
+            } else {
+              by.textContent = lang === 'en' ? 'Recorded by IT — not yet approved' : 'مُسجَّل من الإدارة — غير معتمد بعد';
+            }
+          }
+        } catch (e) {}
+      })();
       var btn = root.querySelector('#notifySave');
       if (!btn) return;
       var err = root.querySelector('#notifyErr');
@@ -9711,12 +9834,18 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
             '<div><strong>' + escapeHtml(t('accounts.role')) + ':</strong> ' + escapeHtml(t('role.' + account.pdRole)) + '</div>' +
             '<div><strong>' + escapeHtml(t('accounts.scope')) + ':</strong> ' +
               escapeHtml(({ all: 'كل الإدارات', printer: 'موقع واحد', location: 'موقع واحد' })[String(account.scope || '')] || account.scope || '—') + '</div>' +
-            '<div><strong>' + escapeHtml(t('accounts.location')) + ':</strong> ' + escapeHtml(account.locationId || '—') + '</div>' +
+            '<div><strong>' + escapeHtml(t('accounts.location')) + ':</strong> <span id="profLoc">' + escapeHtml(account.locationId || '—') + '</span></div>' +
+            /* v13.78 — the department and the section the person actually belongs to */
+            '<div><strong>' + escapeHtml(lang === 'en' ? 'Department' : 'الإدارة') + ':</strong> <span id="profDept">' + escapeHtml(account.department || '—') + '</span></div>' +
+            '<div><strong>' + escapeHtml(lang === 'en' ? 'Section' : 'القسم') + ':</strong> <span id="profSect">' + escapeHtml(account.section || '—') + '</span></div>' +
             (account.vendorCompany ? '<div><strong>' + escapeHtml(lang === 'en' ? 'Company' : 'الشركة') + ':</strong> ' + escapeHtml(account.vendorCompany) + '</div>' : '') +
             (account.email ? '<div><strong>' + escapeHtml(lang === 'en' ? 'Email' : 'البريد') + ':</strong> <span class="ltr">' + escapeHtml(account.email) + '</span></div>' : '') +
             (account.mobile ? '<div><strong>' + escapeHtml(t('it.mobile')) + ':</strong> <span class="mono ltr">' + escapeHtml(account.mobile) + '</span></div>' : '') +
-            '<div><strong>' + escapeHtml(lang === 'en' ? 'Backup e-mail' : 'الإيميل الاحتياطي') + ':</strong> ' +
-              (account.emailAlt ? '<span class="ltr">' + escapeHtml(account.emailAlt) + '</span>' : escapeHtml('—')) + '</div>' +
+            '<div><strong>' + escapeHtml(lang === 'en' ? 'Backup e-mail' : 'الإيميل الاحتياطي') + ':</strong> <span id="profAlt">' +
+              (account.emailAlt ? '<span class="ltr">' + escapeHtml(account.emailAlt) + '</span>' : escapeHtml('—')) + '</span>' +
+              '<span id="profAltBy" style="display:block;font-size:.8rem;opacity:.8"></span></div>' +
+            /* v13.78 — the one line that answers «على أي عنوان هيوصلني النظام» */
+            '<div><strong>' + escapeHtml(lang === 'en' ? 'The system reaches you on' : 'هيتواصل معاك النظام على') + ':</strong> <span id="profChannel">…</span></div>' +
             '<div id="notifyPrefBlock"><strong>' + escapeHtml(lang === 'en' ? 'Notices go to' : 'بريد الإشعارات') + ':</strong>' +
               '<span id="notifyPending" hidden class="chip" style="margin-inline-start:8px;background:#FFF7E6;color:#5A3E00;border:1px solid #F5D48A">' +
                 escapeHtml(lang === 'en' ? 'A change request is pending' : 'فيه طلب تعديل معلّق') + '</span>' +
@@ -9745,7 +9874,8 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
             '<div class="form-group"><label for="pwCur">كلمة المرور الحالية</label>' +
               '<input class="form-control" id="pwCur" type="password" autocomplete="current-password"></div>' +
             '<div class="form-group"><label for="pwNew">كلمة المرور الجديدة</label>' +
-              '<input class="form-control" id="pwNew" type="password" autocomplete="new-password"></div>' +
+              '<input class="form-control" id="pwNew" type="password" autocomplete="new-password">' +
+              '<small style="display:block;margin-top:6px;font-size:.8rem;opacity:.8">' + escapeHtml(EMAK.pwRule.hint) + '</small></div>' +
             '<div class="form-group"><label for="pwNew2">تأكيد كلمة المرور الجديدة</label>' +
               '<input class="form-control" id="pwNew2" type="password" autocomplete="new-password"></div>' +
             '<div class="field-error" id="pwErr" role="alert"></div>' +
@@ -9769,7 +9899,8 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
         if (errEl) { errEl.textContent = ''; errEl.classList.remove('show'); }
         var cur = val('#pwCur'), nw = val('#pwNew'), nw2 = val('#pwNew2');
         if (!cur || !nw) return fail('اكتب كلمة المرور الحالية والجديدة');
-        if (nw.length < 8) return fail(t('msg.pwMin8'));
+        var pwcB = EMAK.pwRule.check(nw);
+        if (!pwcB.ok) return fail(pwcB.message);
         if (nw !== nw2) return fail(t('msg.pwMismatch'));
         var emp = String(account.employeeId || account.username || '');
         pwBtn.disabled = true;
@@ -10188,10 +10319,102 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
     if (shell) shell.classList.remove('show');
   }
 
+  /* ============== v13.78 — the forced password change ======================
+     A temporary password (set when an account is created, or by an admin reset)
+     must be replaced before anything else opens. The dialog has no close button,
+     no cancel and no skip; Escape and a backdrop click do nothing, and the router
+     refuses to render while the flag is up. The change goes to the Worker, which
+     clears the flag on the row and closes the account's other sessions. */
+  function showForcedPasswordChange () {
+    window.__emakMustChangePw = true;
+    var me = (state.user || {});
+    var emp = String(me.employeeId || me.username || '');
+    var known = String(window.__emakLoginPw || '');
+    var en = (state.lang === 'en');
+    var L = function (ar, txt) { return en ? txt : ar; };
+    EMAK.Modal.open(
+      '<div class="modal-header accent-warn">' +
+        '<span class="modal-title">🔒 ' + L('تغيير كلمة المرور — خطوة إلزامية', 'Change your password — required') + '</span>' +
+      '</div>' +
+      '<div class="modal-body">' +
+        '<p style="margin:0 0 14px;font-size:.92rem;line-height:1.7">' +
+          L('الحساب داخل بكلمة مرور مؤقتة. لازم تحدد كلمة مرور خاصة بك قبل ما تفتح أي شاشة.',
+            'This account signed in with a temporary password. Set your own password before any screen opens.') +
+        '</p>' +
+        '<div class="form-group"><label class="required" for="fpNew">' + L('كلمة المرور الجديدة', 'New password') + '</label>' +
+          '<input class="form-control" id="fpNew" type="password" autocomplete="new-password" dir="ltr">' +
+          '<small style="display:block;margin-top:6px;font-size:.8rem;opacity:.8">' + escapeHtml(EMAK.pwRule.hint) + '</small></div>' +
+        '<div class="form-group"><label class="required" for="fpTwo">' + L('تأكيد كلمة المرور', 'Confirm password') + '</label>' +
+          '<input class="form-control" id="fpTwo" type="password" autocomplete="new-password" dir="ltr"></div>' +
+        '<div id="fpCurBox"' + (known ? ' hidden' : '') + '>' +
+          '<div class="form-group"><label class="required" for="fpCur">' + L('كلمة المرور المؤقتة الحالية', 'Current temporary password') + '</label>' +
+            '<input class="form-control" id="fpCur" type="password" autocomplete="current-password" dir="ltr"></div>' +
+        '</div>' +
+        '<div class="field-error" id="fpErr" role="alert"></div>' +
+      '</div>' +
+      '<div class="modal-footer"><button type="button" class="btn btn-primary btn-block" id="fpGo">' +
+        L('حفظ ومتابعة', 'Save and continue') + '</button></div>',
+      { focus: '#fpNew', closable: false });
+
+    var err = document.getElementById('fpErr');
+    var go = document.getElementById('fpGo');
+    if (!go) return;
+    go.addEventListener('click', async function () {
+      var nw = String((document.getElementById('fpNew') || {}).value || '');
+      var nw2 = String((document.getElementById('fpTwo') || {}).value || '');
+      var curEl = document.getElementById('fpCur');
+      var cur = known || String((curEl && curEl.value) || '');
+      var show = function (m) { if (err) { err.textContent = m; err.classList.add('show'); } };
+      if (err) { err.textContent = ''; err.classList.remove('show'); }
+      var chk = EMAK.pwRule.check(nw);
+      if (!chk.ok) return show(chk.message);
+      if (nw !== nw2) return show(L('كلمتا المرور غير متطابقتين', 'The two passwords do not match'));
+      if (!cur) return show(L('اكتب كلمة المرور المؤقتة الحالية', 'Enter the current temporary password'));
+      go.disabled = true;
+      try {
+        var derived = await window.emakDerive(emp, cur);
+        var tok = '';
+        try { tok = sessionStorage.getItem('emakToken') || localStorage.getItem('emakToken') || ''; } catch (e) {}
+        var resp = await fetch(String(window.EMAK_API || '').replace(/\/+$/, '') + '/api', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + tok },
+          body: JSON.stringify({ list: 'accounts', action: 'changePassword', employeeId: emp, current: cur, currentDerived: derived, next: nw })
+        });
+        var out = await resp.json().catch(function () { return {}; });
+        if (!out || !out.ok) {
+          go.disabled = false;
+          var code = String((out && out.error) || resp.status);
+          if (code === 'pw_weak') return show(chk.message);
+          if (code === 'bad_credentials') return show(L('كلمة المرور المؤقتة غير صحيحة', 'The temporary password is not correct'));
+          return show(L('تعذّر الحفظ — جرّب تاني', 'Could not save — try again'));
+        }
+        window.__emakLoginPw = '';
+        window.__emakMustChangePw = false;
+        if (state.user) state.user.temp = false;
+        try { EMAK.Modal.close(); } catch (e2) {}
+        EMAK.Toast.success(L('تم تغيير كلمة المرور', 'Password changed'));
+        enterApp();
+      } catch (e) {
+        go.disabled = false;
+        show(L('تعذّر الحفظ — تحقق من الاتصال', 'Could not save — check the connection'));
+      }
+    });
+  }
+
   function enterApp () {
     if (!state.user) { EMAK.Toast.error('تعذر إكمال الدخول — جرّب تاني'); return; }
     /* v13.76 — never inherit the previous session's cached records */
     resetSessionCaches();
+    /* v13.78 — a temporary password stops everything here: no shell, no router and
+       no data call until the person sets his own password. */
+    if (state.user.temp === true) {
+      var fpLogin = qs('#loginScreen');
+      if (fpLogin) fpLogin.style.display = 'none';
+      var fpShell = qs('#appShell');
+      if (fpShell) fpShell.classList.remove('show');
+      showForcedPasswordChange();
+      return;
+    }
     /* v11.57 — a «display» account has one screen and nothing else: the wall.
        It signs in once, the session lasts a year, and the app shell never opens. */
     if (String(state.user.pdRole || state.user.role || '').toLowerCase() === 'display') {
@@ -10628,6 +10851,9 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
     EMAK.Session.clear();
     /* v13.76 — drop everything the signed-in session left in memory */
     resetSessionCaches();
+    /* v13.78 — nothing of the temporary-password flow survives a sign-out */
+    window.__emakMustChangePw = false;
+    window.__emakLoginPw = '';
     EMAK.Modal.close();
     showLogin();
     const login = qs('#loginUser');
@@ -11937,6 +12163,9 @@ table tbody tr:last-child td{border-bottom:none!important}
       err.code = code;
       throw err;
     }
+    /* v13.78 — the forced change needs the password that just signed in; it is
+       kept in memory only, never in storage, and dropped once it is used. */
+    try { window.__emakLoginPw = (j.mustChangePassword === true) ? String(password || '') : ''; } catch (e) {}
     try { sessionStorage.setItem('emakToken', j.token); } catch (e) {}
     try { localStorage.setItem('emak_had_session', '1'); } catch (e) {}
     /* C4: with "remember me" the user object survives a browser restart, so the
@@ -12426,6 +12655,9 @@ table tbody tr:last-child td{border-bottom:none!important}
         name: a.name || a.nameEN || a.employeeId,
         nameEN: a.nameEN || '', jobAR: a.jobAR || '', jobEN: a.jobEN || '',
         email: a.email || '',
+        /* v13.78 — the department and the section the person belongs to: the
+           employee card and his own screen both show them now. */
+        department: a.department || '', section: a.section || '',
         /* v13.24 — the two e-mail fields the form edits; without them the form
            opened empty and a save would have wiped them. */
         emailAlt: a.emailAlt || '', notifyEmail: a.notifyEmail || 'primary',
@@ -12467,6 +12699,7 @@ table tbody tr:last-child td{border-bottom:none!important}
           name: j.name || out.name, nameEN: j.nameEN || '', jobAR: j.jobAR || '', jobEN: j.jobEN || '',
           email: j.email || '', mobile: j.mobile || '',
           emailAlt: j.emailAlt || '', notifyEmail: j.notifyEmail || 'primary',
+          department: j.department || '', section: j.section || '',
           role: out.role, pdRole: j.role || out.pdRole, scope: j.scope || out.scope,
           locationId: j.locationId || null, vendorCompany: j.vendorCompany || '',
           active: j.active !== false
@@ -13583,6 +13816,38 @@ table tbody tr:last-child td{border-bottom:none!important}
         var accounts = await EMAK.API.accounts.list();
         var acc = accounts.filter(function (x) { return String(x.username) === emp; })[0];
         if (acc && acc.name && titleEl) titleEl.textContent = title + ' — ' + acc.name;
+        /* v13.78 — the employee card: which department and project he belongs to,
+           and the address a notice would really reach him on. Read-only here. */
+        if (acc) {
+          var info = await EMAK.contactInfo(acc);
+          var host = grid && grid.parentNode;
+          if (host) {
+            var en = lang() === 'en';
+            var row = function (label, value) {
+              return '<div><strong>' + esc(label) + ':</strong> ' + (value ? esc(value) : '—') + '</div>';
+            };
+            var strip = document.createElement('div');
+            strip.className = 'card';
+            strip.style.cssText = 'margin-bottom:14px';
+            strip.innerHTML = '<div class="card-body" style="padding:12px 14px;font-size:.9rem;line-height:2">' +
+              '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:2px 18px">' +
+                row(en ? 'Name' : 'الاسم', acc.name) +
+                row(en ? 'Employee no.' : 'الرقم الوظيفي', acc.employeeId) +
+                row(en ? 'Role' : 'الدور', (EMAK.i18n && EMAK.i18n.t) ? EMAK.i18n.t('role.' + (acc.pdRole || 'project')) : (acc.pdRole || '')) +
+                row(en ? 'Department' : 'الإدارة', info.department) +
+                row(en ? 'Section' : 'القسم', info.section) +
+                row(en ? 'Project / site' : 'المشروع / الموقع', info.project || acc.locationId || '') +
+                row(en ? 'Company e-mail' : 'بريد الشركة', info.email) +
+                row(en ? 'Approved alternate' : 'البريد البديل المعتمد', info.alt
+                  ? (info.alt + (info.altBy ? (en ? '  — approved by ' + info.altBy : '  — اعتمده ' + info.altBy) : (en ? '  — not yet approved' : '  — غير معتمد بعد')))
+                  : (en ? 'none' : 'لا يوجد')) +
+                row(en ? 'Notices go to' : 'هيتواصل معاه النظام على', info.channelKind === 'none'
+                  ? (en ? 'no address — internal notices only' : 'لا يوجد عنوان — إشعارات داخلية فقط')
+                  : (info.channel + (info.channelKind === 'alt' ? (en ? '  (approved alternate)' : '  (البديل المعتمد)') : ''))) +
+              '</div></div>';
+            host.insertBefore(strip, grid);
+          }
+        }
       } catch (e) {}
     }
 
