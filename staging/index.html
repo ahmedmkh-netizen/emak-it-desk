@@ -9914,7 +9914,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
             '<input class="form-control" id="accEmployeeId" value="' + escapeHtml(account ? account.employeeId : '') + '"></div>' +
           '<div class="form-group"><label class="required" for="accRole">' + escapeHtml(t('accounts.role')) + '</label>' +
             '<select class="form-select" id="accRole">' +
-              ROLES.map(r => '<option value="' + r + '"' + (account && account.pdRole === r ? ' selected' : '') + '>' +
+              ROLES.map(r => '<option value="' + r + '"' + ((account ? account.pdRole === r : r === 'project') ? ' selected' : '') + '>' +
                 escapeHtml(t('role.' + r)) + '</option>').join('') +
             '</select></div>' +
           '<div class="form-group"><label for="accEmailAlt">' + escapeHtml('الإيميل الاحتياطي') + '</label>' +
