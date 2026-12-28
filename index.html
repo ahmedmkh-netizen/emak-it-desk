@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v13.88';
+  var BUILD = 'v13.89';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -13198,6 +13198,11 @@ window.__emakStartSso = async function () {
   function netBannerEl () { return document.getElementById('offlineBanner'); }
   function netIsDown () { var b = netBannerEl(); return !!(b && b.classList.contains('show')); }
   function setNetDown (on) {
+    /* v13.89 — the sign-in screen never wears the red bar: a call that fails
+       before anyone is signed in says nothing about the bridge, and the banner
+       there only frightened the person who was logging in successfully. */
+    var signedIn = !!(window.EMAK && EMAK.state && EMAK.state.user);
+    if (on && !signedIn) return;
     var b = netBannerEl();
     if (b) b.classList.toggle('show', !!on);
     try { document.body.classList.toggle('net-down', !!on); } catch (e) {}
