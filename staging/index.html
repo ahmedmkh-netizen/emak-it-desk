@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v14.58';
+  var BUILD = 'v14.59';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -2271,7 +2271,10 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
       'au.act.create':'إنشاء تذكرة','au.act.update':'تحديث تذكرة',
       'au.act.vendorStart':'المورد بدأ التنفيذ','au.act.vendorDone':'المورد أنهى الطلب',
       'au.act.mailSent':'إرسال بريد','au.act.mailPrime':'بريد إلى شركة برايم','au.act.mailRefused':'منع إرسال بريد',
-      'au.act.mailClosed':'إغلاق تذكرة (بريد)',
+      'au.act.mailClosed':'إغلاق تذكرة (بريد)','au.act.mailWorking':'بريد بدء التنفيذ',
+      'au.act.mailPart':'بريد انتظار قطعة غيار','au.act.mailDone':'بريد إنهاء الطلب',
+      'au.act.mailAccept':'بريد قبول الطلب','au.act.mailFailed':'تعذّر إرسال بريد',
+      'au.act.mailTestBlocked':'بريد اختبار (لم يُرسل)','au.act.mailAuto':'بريد تلقائي',
       'au.act.statusChange':'تغيير حالة تذكرة',
       'au.act.assign':'إسناد تذكرة','au.act.note':'إضافة ملاحظة',
       'act.reqNew':'طلب {type}','act.machine':' — ماكينة {code}','act.reqStatus':'الطلب {id} بقى {status}',
@@ -2822,7 +2825,10 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
       'chart.total':'Total','chart.requests':'requests',
       /* ---- v12.36 batch 3: audit actions and activity lines ---- */
       'au.act.mailSent':'Email sent','au.act.mailPrime':'Email to Prime','au.act.mailRefused':'Email blocked',
-      'au.act.mailClosed':'Ticket closed (email)',
+      'au.act.mailClosed':'Ticket closed (email)','au.act.mailWorking':'Email: work started',
+      'au.act.mailPart':'Email: waiting for a part','au.act.mailDone':'Email: request done',
+      'au.act.mailAccept':'Email: request accepted','au.act.mailFailed':'Email failed',
+      'au.act.mailTestBlocked':'Test email (not sent)','au.act.mailAuto':'Automatic email',
       'au.act.statusChange':'Ticket status changed',
       'au.act.assign':'Ticket assigned','au.act.note':'Note added',
       'act.reqNew':'{type} request','act.machine':' — machine {code}',
@@ -5694,9 +5700,14 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
        audit screen showed «mail.sent» and «ticket.status» on the chrome. */
     'mail.sent': 'إرسال بريد', 'mail.prime': 'بريد إلى شركة برايم',
     'mail.refused': 'منع إرسال بريد', 'ticket.status': 'تغيير حالة تذكرة',
-    /* v14.58 — the worker writes mail.closed when a ticket closes and mails the
+    /* v14.59 — the worker writes mail.closed when a ticket closes and mails the
        requester; the map never had it, so «mail.closed» printed on the audit card. */
     'mail.closed': 'إغلاق تذكرة (بريد)',
+    /* v14.59 — the worker writes «mail.» + the mail kind, so the set is open-ended:
+       working, waiting_part, done, failed, test.blocked all reached the card raw. */
+    'mail.working': 'بريد بدء التنفيذ', 'mail.waiting_part': 'بريد انتظار قطعة غيار',
+    'mail.done': 'بريد إنهاء الطلب', 'mail.accept': 'بريد قبول الطلب',
+    'mail.failed': 'تعذّر إرسال بريد', 'mail.test.blocked': 'بريد اختبار (لم يُرسل)',
     /* v12.36 — these two were reaching the audit cards as raw codes */
     'ticket.assign': 'إسناد تذكرة', 'ticket.note': 'إضافة ملاحظة' };
   /* v11.27 - the stored action is data; the word shown is a display label, so it
@@ -5707,11 +5718,21 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
     /* v12.36 — these four were reaching the chrome as Arabic in English mode */
     'mail.sent': 'au.act.mailSent', 'mail.prime': 'au.act.mailPrime',
     'mail.refused': 'au.act.mailRefused', 'ticket.status': 'au.act.statusChange',
-    'mail.closed': 'au.act.mailClosed',
+    'mail.closed': 'au.act.mailClosed', 'mail.working': 'au.act.mailWorking',
+    'mail.waiting_part': 'au.act.mailPart', 'mail.done': 'au.act.mailDone',
+    'mail.accept': 'au.act.mailAccept', 'mail.failed': 'au.act.mailFailed',
+    'mail.test.blocked': 'au.act.mailTestBlocked',
     'ticket.assign': 'au.act.assign', 'ticket.note': 'au.act.note' };
   function auditLabel (a) {
     var k = AUDIT_KEY[String(a || '')];
     if (k) { try { var lab = t(k); if (lab && lab !== k) return lab; } catch (err) {} }
+    /* v14.59 — an action the map has never seen still must not print as a raw
+       machine code on the chrome. Known families fall back to a family word. */
+    var raw = String(a == null ? '' : a);
+    var fam = { mail: 'au.act.mailAuto', ticket: 'au.act.statusChange', status: 'au.act.statusChange',
+      req: 'au.act.update', nav: 'au.act.update' };
+    var pre = raw.split('.')[0];
+    if (fam[pre]) { try { var f = t(fam[pre]); if (f && f !== fam[pre]) return f; } catch (err) {} }
     return AUDIT_AR[a] || a;
   }
   window.emakAuditLabel = auditLabel;
