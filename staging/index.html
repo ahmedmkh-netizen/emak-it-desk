@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v14.27';
+  var BUILD = 'v14.28';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -1588,13 +1588,38 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
           <label for="rememberMe" class="remember"><input type="checkbox" id="rememberMe" class="checkbox-lg"> <span data-i18n="login.remember">تذكر بيانات الدخول</span></label>
           <a href="#" class="forgot-link" data-action="showForgotPassword" data-i18n="login.forgot">نسيت كلمة المرور؟</a>
         </div>
+        <div class="login-meta">
+          <a href="#" class="forgot-link" data-action="showVendorLogin">دخول الموردين</a>
+          <a href="#" class="forgot-link" data-action="showInternalLogin" hidden>دخول الموظفين</a>
+        </div>
         <button type="submit" class="btn btn-primary btn-block btn-lg" id="loginSubmitBtn">
           <span class="btn-text">→ <span data-i18n="login.submit">دخول إلى النظام</span></span>
           <span class="btn-loading" style="display:none"><span class="spinner"></span> <span data-i18n="common.loading">جاري التحميل...</span></span>
         </button>
       </form>
 
-
+      <!-- v14.28 — the vendor's door. handleLogin already understood kind='vendor'
+           but the form itself had been removed, so a vendor account had no way in. -->
+      <form id="vendorLoginForm" class="login-form" role="tabpanel" hidden
+            autocomplete="on" novalidate data-form="vendorLogin">
+        <div class="form-group">
+          <label for="vendorUser" class="required"><span aria-hidden="true">👤</span>رقم المورد</label>
+          <input type="text" class="form-control" id="vendorUser" required autocomplete="username"
+                 placeholder="أدخل رقم المورد" aria-describedby="vendorUserError">
+          <div class="field-error" id="vendorUserError" role="alert"></div>
+        </div>
+        <div class="form-group">
+          <label for="vendorPass" class="required"><span aria-hidden="true">🔑</span>كلمة المرور</label>
+          <input type="password" class="form-control" id="vendorPass" required autocomplete="current-password"
+                 placeholder="أدخل كلمة المرور" aria-describedby="vendorPassError">
+          <div class="field-error" id="vendorPassError" role="alert"></div>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block btn-lg" id="vendorSubmitBtn">
+          <span class="btn-text">→ دخول الموردين</span>
+          <span class="btn-loading" style="display:none"><span class="spinner"></span> جاري التحميل...</span>
+        </button>
+        <p style="margin:12px 0 0;font-size:.85rem;opacity:.75">للموردين المعتمدين فقط. لو حسابك موظف، استخدم «دخول الموظفين».</p>
+      </form>
 
       <div class="login-footer">
         <span data-i18n="login.footer">جميع الحقوق محفوظة © 2026</span><br>
@@ -12120,6 +12145,24 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
     switchLoginTab: el => switchLoginTab(el.getAttribute('data-tab')),
     togglePassword: el => togglePassword(el.getAttribute('data-target')),
     showForgotPassword: () => showForgotPassword(),
+    showVendorLogin: () => {
+      var f1 = document.getElementById('internalLoginForm'), f2 = document.getElementById('vendorLoginForm');
+      if (f1) f1.hidden = true;
+      if (f2) f2.hidden = false;
+      var a1 = document.querySelector('[data-action="showVendorLogin"]'), a2 = document.querySelector('[data-action="showInternalLogin"]');
+      if (a1) a1.hidden = true;
+      if (a2) a2.hidden = false;
+      var u = document.getElementById('vendorUser'); if (u) u.focus();
+    },
+    showInternalLogin: () => {
+      var f1 = document.getElementById('internalLoginForm'), f2 = document.getElementById('vendorLoginForm');
+      if (f1) f1.hidden = false;
+      if (f2) f2.hidden = true;
+      var a1 = document.querySelector('[data-action="showVendorLogin"]'), a2 = document.querySelector('[data-action="showInternalLogin"]');
+      if (a1) a1.hidden = false;
+      if (a2) a2.hidden = true;
+      var u = document.getElementById('loginUser'); if (u) u.focus();
+    },
     /* v14.25 — the two halves of the reset, reachable from the screens above */
     sendResetLink: () => (window.emakSendResetLink ? window.emakSendResetLink() : null),
     consumeReset: () => (window.emakConsumeReset ? window.emakConsumeReset() : null),
