@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v14.21';
+  var BUILD = 'v14.22';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -9402,6 +9402,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
        employee has not confirmed yet. Until now the admin had to open each
        ticket to find the two buttons; here they are in one list. */
     const awaiting = (await EMAK.API.requests.list()).filter(r => String(r.status || '') === 'بانتظار تأكيد الإغلاق');
+    const isAwaiting = r => String(r.status || '') === 'بانتظار تأكيد الإغلاق';
     /* v12.82 - approving and assigning became one step, so the queue needs the
        technicians it can hand a request to. Same rule as the assignment screen:
        «technician» and «it» are one role. */
@@ -9512,37 +9513,56 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
 
     /* v14.20 — the confirm-close list: the same two actions the ticket carries */
     var confirmBox = qs('#approvalsConfirm');
-    if (confirmBox) {
-      if (!awaiting.length) {
+    /* v14.22 — a quiet refresh: the list redraws itself every minute in place,
+       with no spinner and no blank table, so an admin who confirms a closure
+       does not keep reading a stale queue. It only redraws when the set of
+       rows actually changed. */
+    function paintConfirm (list) {
+      if (!confirmBox) return;
+      if (!list.length) {
         confirmBox.innerHTML = '<div style="padding:18px;text-align:center;opacity:.75">' +
           escapeHtml('لا توجد طلبات بانتظار تأكيد الإغلاق') + '</div>';
-      } else {
-        confirmBox.innerHTML = awaiting.map(function (r) {
-          var code = window.emakRequestCode ? window.emakRequestCode(r) : ('#' + String(r.id));
-          var tech = r.technicianName || r.assignedName || r.assignedTo || r.technician || '—';
-          return '<article class="ap-card" style="margin-bottom:12px">' +
-            '<div class="ap-card-h">' +
-              '<span class="ap-code mono ltr">' + escapeHtml(code) + '</span>' +
-              '<span class="ap-card-type">' + escapeHtml(t('req.type.' + r.type)) + '</span>' +
-              '<span class="ap-need">' + escapeHtml(t('req.awaitingConfirm')) + '</span>' +
-              '<span class="ap-card-date">' + escapeHtml(fmtDateShort(r.createdAt)) + '</span>' +
-            '</div>' +
-            '<div class="ap-card-meta">' +
-              '<div class="ap-m"><span class="ap-mk">' + escapeHtml('مقدّم الطلب') + '</span>' + escapeHtml(r.employeeName || r.requester || '—') + '</div>' +
-              '<div class="ap-m"><span class="ap-mk">' + escapeHtml(t('it.technician')) + '</span>' + escapeHtml(tech) + '</div>' +
-            '</div>' +
-            '<div class="ap-card-actions">' +
-              '<button class="ap-btn ap-btn-ok" data-action="confirmClose" data-id="' + escapeHtml(r.id) + '">✓ ' +
-                escapeHtml(t('req.confirmClose')) + '</button>' +
-              '<button class="ap-btn ap-btn-no" data-action="rejectClose" data-id="' + escapeHtml(r.id) + '">✕ ' +
-                escapeHtml(t('req.rejectClose')) + '</button>' +
-              '<button class="ap-btn ap-btn-open" data-action="openRequestDetails" data-id="' + escapeHtml(r.id) + '">' +
-                escapeHtml(t('a11y.open')) + '</button>' +
-            '</div>' +
-          '</article>';
-        }).join('');
+        return;
       }
+      confirmBox.innerHTML = list.map(function (r) {
+        var code = window.emakRequestCode ? window.emakRequestCode(r) : ('#' + String(r.id));
+        var tech = r.technicianName || r.assignedName || r.assignedTo || r.technician || '—';
+        return '<article class="ap-card" style="margin-bottom:12px">' +
+          '<div class="ap-card-h">' +
+            '<span class="ap-code mono ltr">' + escapeHtml(code) + '</span>' +
+            '<span class="ap-card-type">' + escapeHtml(t('req.type.' + r.type)) + '</span>' +
+            '<span class="ap-need">' + escapeHtml(t('req.awaitingConfirm')) + '</span>' +
+            '<span class="ap-card-date">' + escapeHtml(fmtDateShort(r.createdAt)) + '</span>' +
+          '</div>' +
+          '<div class="ap-card-meta">' +
+            '<div class="ap-m"><span class="ap-mk">' + escapeHtml('مقدّم الطلب') + '</span>' + escapeHtml(r.employeeName || r.requester || '—') + '</div>' +
+            '<div class="ap-m"><span class="ap-mk">' + escapeHtml(t('it.technician')) + '</span>' + escapeHtml(tech) + '</div>' +
+          '</div>' +
+          '<div class="ap-card-actions">' +
+            '<button class="ap-btn ap-btn-ok" data-action="confirmClose" data-id="' + escapeHtml(r.id) + '">✓ ' +
+              escapeHtml(t('req.confirmClose')) + '</button>' +
+            '<button class="ap-btn ap-btn-no" data-action="rejectClose" data-id="' + escapeHtml(r.id) + '">✕ ' +
+              escapeHtml(t('req.rejectClose')) + '</button>' +
+            '<button class="ap-btn ap-btn-open" data-action="openRequestDetails" data-id="' + escapeHtml(r.id) + '">' +
+              escapeHtml(t('a11y.open')) + '</button>' +
+          '</div>' +
+        '</article>';
+      }).join('');
     }
+    var lastKey = awaiting.map(function (r) { return r.id; }).join(',');
+    paintConfirm(awaiting);
+    try { if (window.__emakConfirmTimer) clearInterval(window.__emakConfirmTimer); } catch (eT0) {}
+    window.__emakConfirmTimer = setInterval(async function () {
+      try {
+        if (EMAK.state.route !== 'approvals' || !document.getElementById('approvalsConfirm')) {
+          clearInterval(window.__emakConfirmTimer); window.__emakConfirmTimer = null; return;
+        }
+        if (window.emakBustLists) window.emakBustLists('requests');
+        var fresh = (await EMAK.API.requests.list()).filter(isAwaiting);
+        var key = fresh.map(function (r) { return r.id; }).join(',');
+        if (key !== lastKey) { lastKey = key; paintConfirm(fresh); }
+      } catch (eTick) { /* a quiet refresh never reports a failure */ }
+    }, 60000);
   }
 
   EMAK.views = EMAK.views || {};
