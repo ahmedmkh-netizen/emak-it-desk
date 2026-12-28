@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v14.01';
+  var BUILD = 'v14.02';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -10741,7 +10741,13 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
       '.pw-check li.ok{color:#0F7B3F}' +
       '.modal-footer .btn-block{width:100%;display:flex;align-items:center;justify-content:center;gap:8px}' +
       '.btn .tk-ic{width:auto!important;height:auto!important;background:transparent!important;border-radius:0!important;box-shadow:none!important;font-size:1.05em;line-height:1;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto}' +
-      '.btn[aria-busy="true"]{color:transparent!important}';
+      '.btn[aria-busy="true"]{color:transparent!important}' +
+      /* v14.02 - the pale disc the design system drew inside every pill read as a
+         stray circle around the chevron («حفظ ومتابعة»). The glyph stays, the disc
+         goes: the button is one clean pill with an icon that belongs to it. */
+      '.btn .btn-ico{width:auto!important;height:auto!important;background:transparent!important;' +
+      'box-shadow:none!important;border-radius:0!important;font-size:1em;line-height:1;opacity:.9;' +
+      'display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto}';
     document.head.appendChild(st);
 
     function wrap (inp) {
