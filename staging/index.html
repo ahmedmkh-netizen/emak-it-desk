@@ -12717,7 +12717,9 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
     wallBuildShell();
     wallRefresh();
     if (WALL.timer) clearInterval(WALL.timer);
-    WALL.timer = setInterval(wallRefresh, 30000);
+    /* 60s, and never two refreshes in flight: a slow Worker answer must not stack
+       requests on top of each other. */
+    WALL.timer = setInterval(function () { if (!WALL.busy) wallRefresh(); }, 60000);
     wallHiddenExit();
     wallAutoScroll();
   }
@@ -12929,6 +12931,8 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
   }
 
   async function wallRefresh () {
+    if (WALL.busy) return;
+    WALL.busy = true;
     WALL.lastTry = Date.now();
     try {
       var hdrs = { 'Content-Type': 'application/json' };
@@ -12951,6 +12955,8 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
     } catch (e) {
       WALL.failed = true;
       wallStamp();
+    } finally {
+      WALL.busy = false;
     }
   }
 
