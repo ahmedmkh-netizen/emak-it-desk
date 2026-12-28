@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v14.44';
+  var BUILD = 'v14.45';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -12586,7 +12586,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
       'body.wk-on{overflow:hidden;cursor:none;user-select:none;-webkit-user-select:none}' +
       'body.wk-on *{cursor:none!important}' +
       'body.wk-on #app,body.wk-on #sidebar,body.wk-on .sidebar,body.wk-on #pwaInstall{display:none!important}' +
-      '.wk{position:fixed;inset:0;display:grid;grid-template-rows:auto auto auto minmax(0,1fr) auto;gap:1.1vh;' +
+      '.wk{position:fixed;inset:0;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;gap:1.1vh;' +
         'padding:1.4vh 1.4vw;box-sizing:border-box;background:radial-gradient(1200px 600px at 20% -10%,#0e2a5c 0%,#050b17 60%);' +
         'color:#e9eefb;font-family:system-ui,"Segoe UI",Tahoma,sans-serif;direction:rtl}' +
       '.wk-head{display:flex;align-items:center;justify-content:space-between;gap:2vw}' +
@@ -12614,11 +12614,12 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
       '.wk-hero .h.alert b{color:#ff8a8a}' +
       '.wk-hero .h.alert span{color:#ffc9c9}' +
       '.wk-hero .h.calm b{color:#63e6a4}' +
-      '.wk-chips{display:flex;gap:1vw;flex-wrap:nowrap;justify-content:flex-start}' +
-      '.wk-chip{display:flex;align-items:baseline;gap:.6vw;background:rgba(18,29,52,.85);border:1px solid rgba(120,160,255,.14);' +
-        'border-radius:999px;padding:.8vh 1.4vw;font-weight:800;color:#a9bcd8;font-size:clamp(12px,1.85vh,24px);flex:0 0 auto}' +
-      '.wk-chip b{font-size:clamp(18px,2.8vh,38px);color:var(--c,#9ec2ff);font-variant-numeric:tabular-nums}' +
-      '.wk-cols{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.9vw;min-height:0}' +
+      '.wk-cols{display:flex;gap:.9vw;min-height:0;align-items:stretch}' +
+      '.wk-col{flex:1 1 0;min-width:0;display:flex;flex-direction:column;min-height:0}' +
+      '.wk-col.empty{flex:0 0 13vw}' +
+      '.wk-col.empty .wk-col-h{flex-direction:column;align-items:flex-start;gap:.5vh;padding:1vh .7vw}' +
+      '.wk-col.empty .wk-col-h h3{font-size:clamp(11px,1.65vh,21px);line-height:1.25;font-weight:800;color:#8fa6cc}' +
+      '.wk-col.empty .wk-col-h b{font-size:clamp(16px,2.4vh,32px);color:#5d7ba6}' +
       '.wk-col{background:rgba(12,22,42,.72);border:1px solid rgba(120,160,255,.14);border-radius:1.4vh;display:grid;' +
         'grid-template-rows:auto minmax(0,1fr);min-height:0;overflow:hidden}' +
       '.wk-col-h{display:flex;align-items:center;justify-content:space-between;gap:.6vw;padding:1.1vh 1vw;' +
@@ -12755,7 +12756,6 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
           '<div class="wk-live" id="wkLive"><i></i> مباشر</div>' +
         '</header>' +
         '<section class="wk-hero" id="wkHero"></section>' +
-        '<section class="wk-chips" id="wkChips"></section>' +
         '<section class="wk-cols" id="wkCols"></section>' +
         '<footer class="wk-foot">' +
           '<div class="wk-tick"><span class="wk-tick-label">آخر ما أُغلق</span><div class="wk-tick-wrap"><div class="wk-tick-track" id="wkTick"></div></div></div>' +
@@ -12810,7 +12810,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
     var d = new Date(), t = document.getElementById('wkTime'), dt = document.getElementById('wkDate');
     function two (n) { return (n < 10 ? '0' : '') + n; }
     if (t) t.textContent = two(d.getHours()) + ':' + two(d.getMinutes()) + ':' + two(d.getSeconds());
-    if (dt) dt.textContent = d.toLocaleDateString('ar-EG', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    if (dt) dt.textContent = d.toLocaleDateString('ar-EG-u-nu-latn', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
   }
 
   /* Four numbers a person reads from across the room, then the waiting states as
@@ -12821,11 +12821,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
     ['late', 'متأخرة عن المهل', '#ff7b7b'],
     ['closedToday', 'أُغلقت اليوم', '#63e6a4']
   ];
-  var WALL_CHIPS = [
-    ['waiting_part', 'بانتظار قطعة غيار', '#c9a6ff'],
-    ['waiting_emp', 'بانتظار رد الموظف', '#7fd7ff'],
-    ['awaiting_confirm', 'بانتظار تأكيد الإغلاق', '#8fe3b0']
-  ];
+
   var WALL_COLS = [
     ['new', 'جديدة / بانتظار الاعتماد', '#9ec2ff'],
     ['working', 'قيد التنفيذ', '#ffcf5c'],
@@ -12842,13 +12838,9 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
       return '<div class="h' + (x[0] === 'late' ? ' alert' : '') + (x[0] === 'closedToday' ? ' calm' : '') + '" style="--c:' + x[2] + '">' +
         '<b id="wk-t-' + x[0] + '">0</b><span>' + x[1] + '</span></div>';
     }).join('');
-    var chips = document.getElementById('wkChips');
-    chips.innerHTML = WALL_CHIPS.map(function (x) {
-      return '<div class="wk-chip" style="--c:' + x[2] + '"><b id="wk-t-' + x[0] + '">0</b><span>' + x[1] + '</span></div>';
-    }).join('');
     var cols = document.getElementById('wkCols');
     cols.innerHTML = WALL_COLS.map(function (c) {
-      return '<div class="wk-col" style="--c:' + c[2] + '">' +
+      return '<div class="wk-col empty" data-k="' + c[0] + '" style="--c:' + c[2] + '">' +
         '<div class="wk-col-h"><h3>' + c[1] + '</h3><b id="wk-c-' + c[0] + '">0</b></div>' +
         '<div class="wk-col-b" id="wk-b-' + c[0] + '"><div class="wk-empty" style="color:#4a5b78;font-weight:800">لا توجد عناصر</div></div>' +
         '</div>';
@@ -12882,7 +12874,9 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
       var code = el.querySelector('.wk-code'), st = el.querySelector('.wk-st'),
           site = el.querySelector('.wk-site'), tech = el.querySelector('.wk-tech'), since = el.querySelector('.wk-since');
       var codeTxt = String(c.code || '') || 'بدون كود';
-      var siteTxt = String(c.site || '');
+      var siteTxt = String(c.site || '').trim();
+      /* «الادارة» reads like a placeholder, not a place: drop it rather than print it. */
+      if (/^(الادارة|الإدارة|ادارة|إدارة|الاداره|الإداره|عام|general|n\/a|-)$/i.test(siteTxt)) siteTxt = '';
       var techTxt = String(c.tech || '');
       var sinceTxt = wallSince(c.since);
       if (code.textContent !== codeTxt) code.textContent = codeTxt;
@@ -12937,7 +12931,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
   function wallRender (d) {
     var i, key;
     var tiles = d.tiles || {};
-    var ALL_T = WALL_HERO.concat(WALL_CHIPS);
+    var ALL_T = WALL_HERO;
     for (i = 0; i < ALL_T.length; i++) {
       key = ALL_T[i][0];
       var tEl = document.getElementById('wk-t-' + key);
@@ -12952,6 +12946,13 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
       if (cEl) {
         var n = String(d.colCounts && d.colCounts[key] != null ? d.colCounts[key] : list.length);
         if (cEl.textContent !== n) cEl.textContent = n;
+      }
+      /* an empty state keeps its header but folds to a strip, so the states that
+         carry work take the room instead of five equal boxes with four holes */
+      var colEl = document.querySelector('.wk-col[data-k="' + key + '"]');
+      if (colEl) {
+        var isEmpty = !list.length && !(d.colCounts && d.colCounts[key]);
+        if (colEl.classList.contains('empty') !== isEmpty) colEl.classList.toggle('empty', isEmpty);
       }
       var body = document.getElementById('wk-b-' + key);
       if (body) {
