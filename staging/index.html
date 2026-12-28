@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v14.49';
+  var BUILD = 'v14.50';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -12751,7 +12751,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
       document.body.className = 'wk-on';
       document.body.innerHTML = '<div class="wk" style="display:flex;align-items:center;justify-content:center;text-align:center;padding:8vw">' +
         '<div><div style="font-size:1.6rem;font-weight:900;color:#dfe9fb">شاشة العرض</div>' +
-        '<p style="color:#a9bcd8;font-size:1rem;line-height:1.9;margin-top:1.2rem">شاشة الحيطة — تُفتح على جهاز العرض بمقاس 1920×1080.</p></div></div>';
+        '<p style="color:#a9bcd8;font-size:1rem;line-height:1.9;margin-top:1.2rem">شاشة الحيطة — تُفتح على جهاز العرض بمقاس <bdi dir="ltr" style="unicode-bidi:isolate;white-space:nowrap">1920×1080</bdi>.</p></div></div>';
       return;
     }
     if (!WALL.token && !WALL.key) { wallCss(); wallSetup(''); return; }
