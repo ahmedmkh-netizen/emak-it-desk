@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v14.06';
+  var BUILD = 'v14.07';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -6212,7 +6212,9 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
   const t = function (key, params) { return EMAK.i18n.t(key, params); };
   const Permissions = EMAK.Permissions;
 
-  const STATUS_VALUES = ['جديد', 'قيد التنفيذ', 'مكتمل'];
+  /* v14.07 — the waiting states are selectable too, so the current value is
+     always a real option and the select never has to invent one */
+  const STATUS_VALUES = ['جديد', 'قيد التنفيذ', 'بانتظار قطعة غيار', 'بانتظار رد الموظف', 'بانتظار تأكيد الإغلاق', 'مكتمل'];
   /* responsibility acknowledgement — the user will send the officially approved ISO wording */
   EMAK.ACK_TEXT = 'بالضغط على إرسال التذكرة بعد معاينة البيانات، أقر بأن ما ورد فيها صحيح، وأتحمل مسؤولية الجهاز والطلب المذكورين.';
   const SERVICE_TYPES = ['Software', 'Hardware', 'Network', 'Internet', 'Email', 'Printing', 'Consultation'];
@@ -6700,6 +6702,18 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
             '<div style="margin-top:6px">' + stars + '</div>' +
             '<div class="field-error" id="tkRateErr" role="alert"></div></div>';
         })() +
+        /* v14.07 — the same decision the printer-request dialog carries: the admin
+           confirms the close or sends it back with a reason. */
+        (Permissions.canViewApprovals() && String(ticket.status || '') === 'بانتظار تأكيد الإغلاق'
+          ? '<div style="background:#FFF7E6;border:1px solid #F5D48A;border-radius:10px;padding:12px;margin-bottom:16px">' +
+              '<div style="font-weight:600;margin-bottom:8px">' + escapeHtml(t('req.awaitingConfirm')) + '</div>' +
+              '<div class="u-row">' +
+                '<button class="btn btn-success" style="flex:1" data-action="confirmClose" data-id="' + escapeHtml(ticket.id) + '">' + emakIcon('check') + ' ' +
+                  escapeHtml(t('req.confirmClose')) + '</button>' +
+                '<button class="btn btn-danger" style="flex:1" data-action="rejectClose" data-id="' + escapeHtml(ticket.id) + '">✕ ' +
+                  escapeHtml(t('req.rejectClose')) + '</button>' +
+              '</div></div>'
+          : '') +
         (attachments ? '<div class="u-mb-16"><strong>' + escapeHtml(t('it.attachments')) + ':</strong> ' + attachments + '</div>' : '') +
         (canEdit
           ? (canAssign
@@ -13425,10 +13439,16 @@ window.__emakStartSso = async function () {
     /* v12.26 — the label follows the stored status. An approved ticket used to be
        labelled «مكتمل» (completed): the details screen showed a finished ticket, and
        the save button compared its own label with itself and wrote nothing. */
+    /* v14.07 — every state the server can store has its own label. Before this,
+       the three waiting states fell through to «مكتمل», so a waiting ticket read as
+       finished on screen and the status select wrote «مكتمل» back on any save. */
     var ticketStatus = st === 'pending' ? 'جديد'
       : (st === 'approved') ? 'معتمد'
       : (st === 'rejected') ? 'مرفوض'
       : (st === 'working' || st === 'inprogress') ? 'قيد التنفيذ'
+      : (st === 'waiting_part') ? 'بانتظار قطعة غيار'
+      : (st === 'waiting_emp') ? 'بانتظار رد الموظف'
+      : (st === 'awaiting_confirm') ? 'بانتظار تأكيد الإغلاق'
       : 'مكتمل';
     return {
       id: String(r.__id || r.Id || (i + 1)),
@@ -13518,6 +13538,8 @@ window.__emakStartSso = async function () {
   /* C2: every write goes to the Worker now. The local driver is kept only as a
      fallback for the demo login path. */
   var STATUS_TO_SERVER = { 'جديد': 'pending', 'معتمد': 'approved', 'مرفوض': 'rejected', 'قيد التنفيذ': 'working', 'مكتمل': 'done',
+    'بانتظار قطعة غيار': 'waiting_part', 'بانتظار رد الموظف': 'waiting_emp', 'بانتظار تأكيد الإغلاق': 'awaiting_confirm',
+    'closed': 'closed',
     'new': 'pending', 'inprogress': 'working', 'completed': 'done',
     'pending': 'pending', 'working': 'working', 'done': 'done' };
 
