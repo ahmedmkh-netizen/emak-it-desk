@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v13.79';
+  var BUILD = 'v13.80';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -6104,7 +6104,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
       try {
         var locs = await EMAK.API.printers.locations();
         var hit = (locs || []).filter(function (l) {
-          return String(l.id) === loc || String(l.code) === loc || String(l.name) === loc;
+          return String(l.id) === loc || String(l.code) === loc || String(l.name) === loc || String(l.spId) === loc;
         })[0];
         if (hit) { out.project = String(hit.name || loc); out.projectType = String(hit.type || ''); }
       } catch (e) {}
@@ -12663,6 +12663,8 @@ table tbody tr:last-child td{border-bottom:none!important}
         emailAlt: a.emailAlt || '', notifyEmail: a.notifyEmail || 'primary',
         role: legacyRole(val(a.role)), pdRole: val(a.role) || 'project',
         scope: val(a.scope) || 'all', locationId: a.locationId || null,
+        /* v13.80 — the site column is a Lookup; its item id comes alongside the code */
+        locationItemId: a.locationItemId || '',
         /* v12.97 — نفس قاعدة v12.96 على مسار الـ Worker: 360 حساب عندهم IsOwner
            من الاستيراد، فكانت أزرار كلمة السر والتعطيل مختفية عن نص الموظفين. */
         active: a.active !== false,
@@ -12742,7 +12744,9 @@ table tbody tr:last-child td{border-bottom:none!important}
     var rows;
     try { rows = await data('locations'); } catch (e) { fail(e); return []; }
     var out = rows.map(function (l) {
-      return { id: String(l.Title || ''), code: String(l.Title || ''), name: l.field_1 || l.Name || '', type: l.field_2 || l.LocationType || '' };
+      return { id: String(l.Title || ''), code: String(l.Title || ''), name: l.field_1 || l.Name || '', type: l.field_2 || l.LocationType || '',
+        /* v13.80 — the SharePoint item id, so an account's lookup value resolves to a name */
+        spId: String(l.__id || '') };
     });
     /* The register stores the location as a name, so make sure every printer
        location resolves to a label even when it is not in EMAK_Locations. */
