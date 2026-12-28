@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v14.02';
+  var BUILD = 'v14.03';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -2159,6 +2159,15 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
       'login.footer':'جميع الحقوق محفوظة © 2026',
       'login.brand.title':'الدعم الفني — إيماك','login.brand.subtitle':'إدارة نظم المعلومات — EMAK CONTRACTING Co. S.A.E',
       'login.errUserRequired':'أدخل اسم المستخدم','login.errPassRequired':'أدخل كلمة المرور',
+      /* v14.03 - the sign-in errors were Arabic strings written into the handler, so an
+         English screen answered in Arabic. They are dictionary entries now. */
+      'login.errNetwork':'تعذر الاتصال بخدمة الدخول — تحقق من الشبكة',
+      'login.errInsecure':'يجب فتح الصفحة عبر رابط https — تسجيل الدخول غير متاح عبر http',
+      'login.errBad':'رقم الموظف أو كلمة المرور غير صحيحة',
+      'login.errLocked':'محاولات كثيرة — انتظر ١٥ دقيقة وحاول تاني',
+      'login.errInactive':'هذا الحساب موقوف — راجع الدعم الفني',
+      'login.errAccountLocked':'الحساب مقفول مؤقتًا — راجع الدعم الفني',
+      'login.errCouldNotRun':'تعذّر تشغيل تسجيل الدخول في الصفحة — حدّث الصفحة وحاول تاني',
       'login.contact.title':'استعادة كلمة المرور',
       'login.contact.body':'للحصول على كلمة مرور جديدة تواصل مع قسم نظم المعلومات:',
       'login.signingIn':'جارٍ التحقق...',
@@ -2484,6 +2493,13 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
       'login.footer':'All rights reserved © 2026',
       'login.brand.title':'EMAK IT Service Desk','login.brand.subtitle':'Information Systems — EMAK CONTRACTING Co. S.A.E',
       'login.errUserRequired':'Enter your username','login.errPassRequired':'Enter your password',
+      'login.errNetwork':'Could not reach the sign-in service — check the network',
+      'login.errInsecure':'Open the page over https — sign-in is not available over http',
+      'login.errBad':'The employee number or the password is not correct',
+      'login.errLocked':'Too many attempts — wait 15 minutes and try again',
+      'login.errInactive':'This account is suspended — contact IT support',
+      'login.errAccountLocked':'The account is temporarily locked — contact IT support',
+      'login.errCouldNotRun':'Sign-in could not run on this page — reload the page and try again',
       'login.contact.title':'Password reset',
       'login.contact.body':'To get a new password, contact the IT department:',
       'login.signingIn':'Checking...',
@@ -10745,7 +10761,11 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
       /* v14.02 - the pale disc the design system drew inside every pill read as a
          stray circle around the chevron («حفظ ومتابعة»). The glyph stays, the disc
          goes: the button is one clean pill with an icon that belongs to it. */
-      '.btn .btn-ico{width:auto!important;height:auto!important;background:transparent!important;' +
+      /* v14.03 - with the white disc gone the glyph took the accent colour, which is
+         the button's own background, so the chevron was drawn in invisible ink. It
+         takes the button's text colour instead. */
+      '.btn .btn-ico{color:inherit!important;' +
+      'width:auto!important;height:auto!important;background:transparent!important;' +
       'box-shadow:none!important;border-radius:0!important;font-size:1em;line-height:1;opacity:.9;' +
       'display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto}';
     document.head.appendChild(st);
@@ -11151,16 +11171,17 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
       await EMAK.Session.login(userInput.value.trim(), passInput.value, isVendor, remember);
       signedIn = true;
     } catch (error) {
+      /* v14.03 - every one of these comes from the dictionary, so an English screen
+         answers in English. v14.01: a failure inside the page is not a wrong
+         password, and it says so rather than blaming the person's password. */
       var CODE_MSG = {
-        network: 'تعذر الاتصال بخدمة الدخول — تحقق من الشبكة',
-        insecure_origin: 'يجب فتح الصفحة عبر رابط https — تسجيل الدخول غير متاح عبر http. افتح: https://itdesk.kharafi-egypt.com/',
-        bad_credentials: 'رقم الموظف أو كلمة المرور غير صحيحة',
-        locked_try_later: 'محاولات كثيرة — انتظر ١٥ دقيقة وحاول تاني',
-        inactive: 'هذا الحساب موقوف — راجع الدعم الفني',
-        account_locked: 'الحساب مقفول مؤقتًا — راجع الدعم الفني',
-        /* v14.01 - a failure inside the page is not a wrong password. Saying it was
-           sent everyone hunting for a password problem that did not exist. */
-        could_not_run: 'تعذّر تشغيل تسجيل الدخول في الصفحة — حدّث الصفحة وحاول تاني'
+        network: t('login.errNetwork'),
+        insecure_origin: t('login.errInsecure') + ' — https://itdesk.kharafi-egypt.com/',
+        bad_credentials: t('login.errBad'),
+        locked_try_later: t('login.errLocked'),
+        inactive: t('login.errInactive'),
+        account_locked: t('login.errAccountLocked'),
+        could_not_run: t('login.errCouldNotRun')
       };
       if (error && CODE_MSG[error.code]) {
         setLoginError(prefix + 'Pass', errorPrefix + 'PassError', CODE_MSG[error.code]);
