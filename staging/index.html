@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v14.17';
+  var BUILD = 'v14.18';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -6731,9 +6731,15 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
             '</div>'
           : '') +
         /* v14.13 — the technician and the admin see the custody line on the ticket */
-        (window.emakIsPcType(ticket.serviceType || ticket.type) && window.emakHasPcCustody && window.emakHasPcCustody(ticket.createdByName) === false
+        /* v14.18 — information, not a warning: no device in the person's own
+           name, and the IT department's pool is named so the technician knows
+           where to look. The requester is not told anything while the pool has
+           machines available. */
+        (window.emakIsPcType && window.emakIsPcType(ticket.serviceType || ticket.type) &&
+         window.emakHasPcCustody && window.emakHasPcCustody(ticket.createdByName) === false
           ? '<div style="background:#FFF7E6;border:1px solid #F5D48A;border-radius:10px;padding:10px 12px;margin-bottom:16px;font-size:.9rem">' +
-              escapeHtml('الجهاز غير مسجّل باسم مقدّم الطلب') + ' — ' + escapeHtml(String(ticket.createdByName || '')) +
+              escapeHtml('لا يوجد جهاز مسجّل باسم مقدّم الطلب') + ' — ' + escapeHtml(String(ticket.createdByName || '')) +
+              (window.emakPoolPcCount() ? ' · ' + escapeHtml('عهدة الإدارة فيها ' + window.emakPoolPcCount() + ' جهاز حاسب/لابتوب متاح') : '') +
             '</div>'
           : '') +
         (attachments ? '<div class="u-mb-16"><strong>' + escapeHtml(t('it.attachments')) + ':</strong> ' + attachments + '</div>' : '') +
@@ -7467,7 +7473,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
     if (custodyApplies) {
       await window.emakLoadAssets();
       custodyHas = window.emakHasPcCustody(qs('#itEmployeeName').value);
-      if (custodyHas === false && window.EMAK_CUSTODY_MODE === 'block') {
+      if (custodyHas === false && window.EMAK_CUSTODY_MODE === 'block' && window.emakPoolPcCount() === 0) {
         submitBtn.removeAttribute('aria-busy');
         submitBtn.disabled = false;
         EMAK.Modal.open(
@@ -7517,7 +7523,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
       EMAK.Toast.success(t('msg.ticketSaved'));
       /* v14.13 — warned, not refused: the ticket stands, and the person is told
          once, with the two ways forward. */
-      if (custodyApplies && custodyHas === false) {
+      if (custodyApplies && custodyHas === false && window.emakPoolPcCount() === 0) {
         EMAK.Toast.warning('الجهاز غير مسجّل باسمك — الفني هيتأكد من الجهاز. لو الجهاز مش بتاعك، افتح طلب جهاز أو غيّر نوع الطلب.');
       }
       try { EMAK.Router.navigate('it-tickets'); } catch (eNavTk) {}
@@ -8779,6 +8785,25 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
      to live on window: v14.15 called it as a bare name from the ticket view and
      from the submit gate, threw "isPcType is not defined", and broke the ticket
      screen for everyone. */
+  /* v14.18 — عهدة الإدارة: 108 جهاز مسجّلة على «الادارة» بلا حائز مسمّى، وهي
+     أجهزة احتياطية ومعارة. مفيش في صف الأصل أي بيانات إعارة (HolderCode في
+     صفوف المشاريع فيه تاريخ)، فمش ممكن نعرف مين شايل جهاز منها. القاعدة اللي
+     بنيت عليها: التحذير لمقدّم الطلب مبيظهرش غير لما يكون مفيش أي جهاز متاح
+     أصلًا (لا باسمه ولا في عهدة الإدارة). طول ما في أجهزة في عهدة الإدارة،
+     مفيش تحذير — وسطر التذكرة بيبقى معلومة محايدة للفني والأدمن. */
+  window.emakPoolPcCount = function () {
+    var rows = custodyCache.rows;
+    if (!rows) return null;
+    var n = 0;
+    rows.forEach(function (a) {
+      var t = String(a.deviceTypeEN || a.DeviceTypeEN || '');
+      if (t !== 'Laptop' && t !== 'Desktop') return;
+      var proj = String(a.projectName || a.ProjectName || '').trim();
+      var hold = String(a.holderName || a.HolderName || '').trim();
+      if (proj === 'الادارة' || hold === 'الادارة') n++;
+    });
+    return n;
+  };
   window.emakIsPcType = function (v) { return isPcType(v); };
   var PC_TYPES = ['computer', 'desktop', 'laptop', 'حاسب', 'حاسب مكتبي', 'حاسب محمول'];
   function isPcType (v) {
