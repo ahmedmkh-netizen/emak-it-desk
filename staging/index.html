@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v14.57';
+  var BUILD = 'v14.58';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -2271,6 +2271,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
       'au.act.create':'إنشاء تذكرة','au.act.update':'تحديث تذكرة',
       'au.act.vendorStart':'المورد بدأ التنفيذ','au.act.vendorDone':'المورد أنهى الطلب',
       'au.act.mailSent':'إرسال بريد','au.act.mailPrime':'بريد إلى شركة برايم','au.act.mailRefused':'منع إرسال بريد',
+      'au.act.mailClosed':'إغلاق تذكرة (بريد)',
       'au.act.statusChange':'تغيير حالة تذكرة',
       'au.act.assign':'إسناد تذكرة','au.act.note':'إضافة ملاحظة',
       'act.reqNew':'طلب {type}','act.machine':' — ماكينة {code}','act.reqStatus':'الطلب {id} بقى {status}',
@@ -2821,6 +2822,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
       'chart.total':'Total','chart.requests':'requests',
       /* ---- v12.36 batch 3: audit actions and activity lines ---- */
       'au.act.mailSent':'Email sent','au.act.mailPrime':'Email to Prime','au.act.mailRefused':'Email blocked',
+      'au.act.mailClosed':'Ticket closed (email)',
       'au.act.statusChange':'Ticket status changed',
       'au.act.assign':'Ticket assigned','au.act.note':'Note added',
       'act.reqNew':'{type} request','act.machine':' — machine {code}',
@@ -5692,6 +5694,9 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
        audit screen showed «mail.sent» and «ticket.status» on the chrome. */
     'mail.sent': 'إرسال بريد', 'mail.prime': 'بريد إلى شركة برايم',
     'mail.refused': 'منع إرسال بريد', 'ticket.status': 'تغيير حالة تذكرة',
+    /* v14.58 — the worker writes mail.closed when a ticket closes and mails the
+       requester; the map never had it, so «mail.closed» printed on the audit card. */
+    'mail.closed': 'إغلاق تذكرة (بريد)',
     /* v12.36 — these two were reaching the audit cards as raw codes */
     'ticket.assign': 'إسناد تذكرة', 'ticket.note': 'إضافة ملاحظة' };
   /* v11.27 - the stored action is data; the word shown is a display label, so it
@@ -5702,6 +5707,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
     /* v12.36 — these four were reaching the chrome as Arabic in English mode */
     'mail.sent': 'au.act.mailSent', 'mail.prime': 'au.act.mailPrime',
     'mail.refused': 'au.act.mailRefused', 'ticket.status': 'au.act.statusChange',
+    'mail.closed': 'au.act.mailClosed',
     'ticket.assign': 'au.act.assign', 'ticket.note': 'au.act.note' };
   function auditLabel (a) {
     var k = AUDIT_KEY[String(a || '')];
