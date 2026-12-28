@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v14.23';
+  var BUILD = 'v14.24';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -5224,8 +5224,26 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
     const main = qs('#mainContent');
     if (!main) return;
 
-    const view = EMAK.views[def.view];
-    if (!view) return;
+    /* v14.24 — a full page load with a deep link (#approvals, #it-tickets) used to
+       land on an empty screen: the router ran while the later view scripts had not
+       executed yet, EMAK.views[def.view] was undefined, and this returned in
+       silence. Now it waits for the view to register, and if it never does it says
+       so with a retry instead of leaving a blank page. */
+    let view = EMAK.views[def.view];
+    if (!view) {
+      for (let wait = 0; wait < 30 && !view; wait++) {
+        await new Promise(function (r) { setTimeout(r, 100); });
+        view = EMAK.views[def.view];
+      }
+      if (window.console) console.warn('[route] view ' + def.view + ' ' + (view ? 'arrived late' : 'never registered') + ' for ' + parsed.route);
+    }
+    if (!view) {
+      main.innerHTML = '<div class="card"><div class="card-body" style="text-align:center;padding:28px 16px">' +
+        escapeHtml(t('msg.error')) +
+        '<div style="margin-top:12px"><button class="btn btn-secondary btn-sm" data-action="reloadRoute">' +
+        escapeHtml(t('common.retry')) + '</button></div></div></div>';
+      return;
+    }
 
     try {
       await view.render(main, parsed.params);
