@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v14.05';
+  var BUILD = 'v14.06';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -9151,7 +9151,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
             return '<tr><td class="mono ltr">' + escapeHtml(r.id || r.__id || '') + '</td><td>' +
               escapeHtml(r.serviceType || r.requestType || '—') + '</td><td>' +
               escapeHtml(r.status || r.requestStatus || '—') + '</td><td>' +
-              escapeHtml(String(r.createdAt || r.created || '').slice(0, 10)) + '</td></tr>';
+              escapeHtml(window.emakDateOnly(r.createdAt || r.created)) + '</td></tr>';
           }).join('') + '</tbody></table></div>';
       }).catch(function () { box.innerHTML = '<p style="opacity:.7;margin:0">تعذّر تحميل التذاكر.</p>'; });
     }
@@ -13117,6 +13117,16 @@ window.__emakStartSso = async function () {
   };
   /* one place decides the chip colour for any state string, so every table
      and panel wears the same colour the row does */
+  /* v14.06 — a stored timestamp is UTC. Two tables printed its first ten
+     characters, which is the UTC date, so anything opened between midnight and
+     02:00 Cairo was shown on the previous day. This reads the value and prints
+     the Cairo calendar day in the same shape the tables already used. */
+  window.emakDateOnly = function (v) {
+    var d = new Date(String(v == null ? '' : v));
+    if (isNaN(d.getTime())) return '—';
+    var p = function (n) { return ('0' + n).slice(-2); };
+    return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate());
+  };
   window.emakStateClass = function (status) {
     var st = String(status || '').toLowerCase();
     if (st === 'pending') return 'need';
@@ -14424,7 +14434,7 @@ window.__emakStartSso = async function () {
     var serial = a.SerialNumber || a.SerialNo || a.Serial || a.SN || a.IMEI || '';
     rows += '<div class="dev-row"><span>' + esc(L('السيريال', 'Serial')) + '</span><b class="mono ltr">' + (serial ? esc(serial) : '—') + '</b></div>';
     if (a.ProjectName) rows += '<div class="dev-row"><span>' + esc(L('الموقع', 'Location')) + '</span><b>' + esc(a.ProjectName) + '</b></div>';
-    if (a.LastReceived) rows += '<div class="dev-row"><span>' + esc(L('تاريخ التسليم', 'Delivered')) + '</span><b class="ltr">' + esc(String(a.LastReceived).slice(0, 10)) + '</b></div>';
+    if (a.LastReceived) rows += '<div class="dev-row"><span>' + esc(L('تاريخ التسليم', 'Delivered')) + '</span><b class="ltr">' + esc(window.emakDateOnly(a.LastReceived)) + '</b></div>';
     return '<div class="dev-card">' +
       '<div class="dev-top"><span class="dev-ico" aria-hidden="true">' + iconFor(a.DeviceTypeEN) + '</span>' +
         '<div><div class="dev-name">' + esc(a.DeviceName || '') + '</div>' +
