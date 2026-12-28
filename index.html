@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v13.97';
+  var BUILD = 'v13.98';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -10640,8 +10640,9 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
       '.pw-wrap input{flex:1 1 0% !important;width:auto !important;min-width:0;padding-left:14px;padding-right:14px}' +
       '.pw-eye{position:relative;flex:0 0 auto;border:1px solid #CBD5E1;background:#F8FAFC;border-radius:8px;' +
       'font-size:1rem;cursor:pointer;padding:9px 11px;line-height:1;color:#5A6B7F}' +
-      '.pw-eye.is-on::after{content:"";position:absolute;left:14%;right:14%;top:50%;height:2px;' +
-      'background:#B03A47;border-radius:2px;transform:rotate(-45deg)}' +
+      '.pw-eye{color:#64748B;display:inline-flex;align-items:center;justify-content:center}' +
+      '.pw-eye svg{width:18px;height:18px;display:block}' +
+      '.pw-eye.is-on{color:var(--pd-accent);border-color:var(--pd-accent);background:#EEF3FF}' +
       '.pw-check{list-style:none;margin:8px 0 0;padding:0;font-size:.82rem;line-height:1.7}' +
       '.pw-check li{display:flex;gap:6px;align-items:center;color:#B00020}' +
       '.pw-check li.ok{color:#0F7B3F}' +
@@ -10662,19 +10663,33 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
         box.appendChild(inp);
       }
       var eye = document.createElement('button');
-      eye.type = 'button'; eye.className = 'pw-eye'; eye.textContent = '👁';
+      /* v13.98 - a real icon, not an emoji: a struck-through eye while the password
+         is hidden, an open eye while it shows. Same component for every password
+         field, because every one of them is dressed here. */
+      eye.type = 'button'; eye.className = 'pw-eye'; eye.innerHTML = EMAK.pwEyeSvg(false);
       eye.setAttribute('aria-label', 'إظهار كلمة المرور'); eye.setAttribute('aria-pressed', 'false');
       eye.addEventListener('click', function () {
         var on = inp.type === 'password';
         inp.type = on ? 'text' : 'password';
         eye.setAttribute('aria-pressed', on ? 'true' : 'false');
-        /* v13.97 - the visible state is the same eye with a slash over it, not a
-           monkey: the icon says what the button does at a glance. */
         eye.classList.toggle('is-on', !!on);
+        eye.innerHTML = EMAK.pwEyeSvg(!!on);
         eye.setAttribute('aria-label', on ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور');
       });
       box.appendChild(eye);
     }
+
+    EMAK.pwEyeSvg = function (visible) {
+      var open = '<path d="M1.5 12S5 5.5 12 5.5 22.5 12 22.5 12 19 18.5 12 18.5 1.5 12 1.5 12Z"/>' +
+                 '<circle cx="12" cy="12" r="3.2"/>';
+      if (!visible) {
+        return '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" ' +
+               'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + open +
+               '<path d="M3 3l18 18"/></svg>';
+      }
+      return '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" ' +
+             'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + open + '</svg>';
+    };
 
     function paintCheck (inp) {
       var list = document.getElementById(inp.getAttribute('data-pw-target') || 'fpCheck');
@@ -11919,7 +11934,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
         var tmr = ctl ? setTimeout(function () { ctl.abort(); }, 8000) : null;
         var r = null;
         try {
-          r = await fetch(base + '/me', { headers: { 'Authorization': 'Bearer ' + tok }, signal: ctl ? ctl.signal : undefined });
+          r = await fetch(base + '/me', { method: 'POST', headers: { 'Authorization': 'Bearer ' + tok }, signal: ctl ? ctl.signal : undefined });
         } finally { if (tmr) clearTimeout(tmr); }
         var j = await r.json().catch(function () { return null; });
         if (j && j.ok && typeof j.mustChangePassword === 'boolean') {
