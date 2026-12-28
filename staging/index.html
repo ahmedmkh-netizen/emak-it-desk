@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v14.26';
+  var BUILD = 'v14.27';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -9788,6 +9788,8 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
             '<button class="btn btn-sm btn-secondary" data-action="setAccountPassword" data-id="' + escapeHtml(a.username) + '" aria-label="تغيير كلمة السر" title="تغيير كلمة السر">🔐 ' + ((EMAK.state && EMAK.state.lang === 'en') ? 'Change password' : 'تغيير كلمة السر') + '</button>' +
             '<button class="btn btn-sm btn-secondary" data-action="resetAccountPassword" data-id="' + escapeHtml(a.username) + '" aria-label="' +
               escapeHtml(t('accounts.resetPw')) + '" title="' + escapeHtml(t('accounts.resetPw')) + '">🔑</button>' +
+            /* v14.27 — force the change without handing out a temporary password */
+            '<button class="btn btn-sm btn-secondary" data-action="forceAccountReset" data-id="' + escapeHtml(a.username) + '" aria-label="إلزام تغيير كلمة المرور" title="إلزام تغيير كلمة المرور">🔁</button>' +
             '<button class="btn btn-sm ' + (a.active !== false ? 'btn-danger' : 'btn-success') + '" data-action="toggleAccount" data-id="' +
               escapeHtml(a.username) + '" aria-label="' + escapeHtml(a.active !== false ? t('a11y.disable') : t('a11y.enable')) + '" title="' +
               escapeHtml(a.active !== false ? t('a11y.disable') : t('a11y.enable')) + '">' + (a.active !== false ? '🚫' : '✅') + '</button>') +
@@ -10000,6 +10002,35 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
 
   /** Admin resets a password: a temporary one is generated, the user must change
    *  it at next sign-in, and every existing session is dropped. */
+  /* v14.27 — «إلزام تغيير كلمة المرور»: the flag only. No temporary password is
+     generated and none is shown; the person sets his own at next sign-in. */
+  async function forceAccountReset (username) {
+    const accounts = await EMAK.API.accounts.list();
+    const account = accounts.find(a => a.username === username);
+    if (!account) return;
+    const ok = await EMAK.Modal.confirm({
+      title: 'إلزام تغيير كلمة المرور',
+      message: 'هيتطلب من ' + (account.name || username) + ' يغيّر كلمة المرور أول ما يدخل، قبل أي شاشة تانية. كلمة مروره الحالية تفضل زي ما هي لحد ما يغيّرها بنفسه.',
+      confirmText: 'إلزام التغيير',
+      icon: '🔁'
+    });
+    if (!ok) return;
+    try {
+      var authTok = '';
+      try { authTok = sessionStorage.getItem('emakToken') || ''; } catch (e) {}
+      var rr = await fetch(String(window.EMAK_API || '') + '/api', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + authTok },
+        body: JSON.stringify({ list: 'accounts', action: 'forceReset', employeeId: username })
+      });
+      var out = await rr.json().catch(function () { return {}; });
+      if (!out || !out.ok) throw new Error((out && out.error) || 'force_failed');
+      EMAK.Toast.success('اتفعّل إلزام التغيير على ' + (account.name || username));
+    } catch (e) {
+      EMAK.Toast.error('تعذّر تفعيل إلزام التغيير');
+    }
+  }
+
   async function resetAccountPassword (username) {
     const accounts = await EMAK.API.accounts.list();
     const account = accounts.find(a => a.username === username);
@@ -10909,6 +10940,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
     openAccountModal: openAccountModal,
     toggleAccount: toggleAccount,
     resetAccountPassword: resetAccountPassword,
+    forceAccountReset: forceAccountReset,
     setAccountPassword: setAccountPassword,
     removeAssignment: removeAssignment
   };
@@ -12218,6 +12250,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
     ticketForAsset: el => EMAK.Router.navigate('it-new', { asset: el.getAttribute('data-asset'), type: el.getAttribute('data-type') }),
     toggleAccount: el => EMAK.adminActions.toggleAccount(el.getAttribute('data-id')),
     resetAccountPassword: el => EMAK.adminActions.resetAccountPassword(el.getAttribute('data-id')),
+    forceAccountReset: el => EMAK.adminActions.forceAccountReset(el.getAttribute('data-id')),
     setAccountPassword: el => EMAK.adminActions.setAccountPassword(el.getAttribute('data-id')),
     removeAssignment: el => EMAK.adminActions.removeAssignment(el.getAttribute('data-dept')),
     exportUnifiedExcel: () => exportUnified(),
