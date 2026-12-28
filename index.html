@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v14.14';
+  var BUILD = 'v14.15';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -8727,7 +8727,13 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
   window.emakLoadAssets = async function () {
     if (custodyCache.rows && (Date.now() - custodyCache.ts) < 300000) return custodyCache.rows;
     try {
-      var rows = await EMAK.API.assets.list();
+      /* v14.15 — EMAK.API has no `assets` module: the assets list comes from
+         emakData('assets'), the same reader the asset screens use. v14.13 called
+         a function that did not exist, the error was swallowed, and the check
+         stayed silent for every ticket. */
+      var rows = (typeof window.emakData === 'function')
+        ? await window.emakData('assets')
+        : (EMAK.API.assets && EMAK.API.assets.list ? await EMAK.API.assets.list() : []);
       custodyCache = { rows: rows || [], ts: Date.now() };
       return custodyCache.rows;
     } catch (e) { return custodyCache.rows || []; }
