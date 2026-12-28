@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v14.41';
+  var BUILD = 'v14.42';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -12614,9 +12614,9 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
       '.wk-hero .h.alert b{color:#ff8a8a}' +
       '.wk-hero .h.alert span{color:#ffc9c9}' +
       '.wk-hero .h.calm b{color:#63e6a4}' +
-      '.wk-chips{display:flex;gap:1vw;flex-wrap:nowrap;justify-content:space-between}' +
+      '.wk-chips{display:flex;gap:1vw;flex-wrap:nowrap;justify-content:flex-start}' +
       '.wk-chip{display:flex;align-items:baseline;gap:.6vw;background:rgba(18,29,52,.85);border:1px solid rgba(120,160,255,.14);' +
-        'border-radius:999px;padding:.8vh 1.4vw;font-weight:800;color:#a9bcd8;font-size:clamp(12px,1.85vh,24px);flex:1;justify-content:center}' +
+        'border-radius:999px;padding:.8vh 1.4vw;font-weight:800;color:#a9bcd8;font-size:clamp(12px,1.85vh,24px);flex:0 0 auto}' +
       '.wk-chip b{font-size:clamp(18px,2.8vh,38px);color:var(--c,#9ec2ff);font-variant-numeric:tabular-nums}' +
       '.wk-cols{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.9vw;min-height:0}' +
       '.wk-col{background:rgba(12,22,42,.72);border:1px solid rgba(120,160,255,.14);border-radius:1.4vh;display:grid;' +
@@ -12634,6 +12634,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
       '.wk-code{font-size:clamp(17px,2.9vh,40px);font-weight:900;color:#fff;letter-spacing:.5px;font-variant-numeric:tabular-nums}' +
       '.wk-st{font-size:clamp(11px,1.55vh,20px);font-weight:800;color:#a9bcd8;white-space:nowrap}' +
       '.wk-card.late .wk-st{color:#ffb3b3}' +
+      '.wk-code.nocode{font-size:clamp(13px,1.9vh,26px);color:#8fa6cc;font-weight:800}' +
       '.wk-site{font-size:clamp(13px,2.05vh,28px);font-weight:700;color:#dbe6f8;margin-top:.4vh;line-height:1.25}' +
       '.wk-card-bot{display:flex;align-items:center;justify-content:space-between;gap:.5vw;margin-top:.5vh;' +
         'font-size:clamp(12px,1.7vh,22px);color:#93aacd;font-weight:700;margin-top:.5vh}' +
@@ -12880,11 +12881,12 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
       if (el.classList.contains('late') !== late) el.classList.toggle('late', late);
       var code = el.querySelector('.wk-code'), st = el.querySelector('.wk-st'),
           site = el.querySelector('.wk-site'), tech = el.querySelector('.wk-tech'), since = el.querySelector('.wk-since');
-      var codeTxt = String(c.code || '') || '—';
+      var codeTxt = String(c.code || '') || 'بدون كود';
       var siteTxt = String(c.site || '');
       var techTxt = String(c.tech || '');
       var sinceTxt = wallSince(c.since);
       if (code.textContent !== codeTxt) code.textContent = codeTxt;
+      code.classList.toggle('nocode', !c.code);
       if (st.textContent !== String(c.st || '')) st.textContent = String(c.st || '');
       if (site.textContent !== siteTxt) site.textContent = siteTxt;
       if (tech.textContent !== techTxt) tech.textContent = techTxt;
