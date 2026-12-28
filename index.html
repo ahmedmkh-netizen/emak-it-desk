@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v14.55';
+  var BUILD = 'v14.57';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -16286,10 +16286,12 @@ window.__emakStartSso = async function () {
   function vendorActionsHtml (t) {
     var st = String(t.serverStatus || '').toLowerCase();
     if (st === 'approved') {
-      return '<button class="btn btn-primary btn-block" data-action="vendorSetStatus" data-id="' + esc(t.id) + '" data-status="working">▶️ بدء التنفيذ</button>';
+      return '<button class="btn btn-secondary btn-block" data-action="vendorSetStatus" data-id="' + esc(t.id) + '" data-status="accept">✋ قبول الطلب</button>' +
+             '<button class="btn btn-primary btn-block" style="margin-top:8px" data-action="vendorSetStatus" data-id="' + esc(t.id) + '" data-status="working">▶️ بدء التنفيذ</button>';
     }
     if (st === 'working') {
-      return '<button class="btn btn-success btn-block" data-action="vendorSetStatus" data-id="' + esc(t.id) + '" data-status="done">✅ تمت</button>';
+      return '<button class="btn btn-warning btn-block" data-action="vendorSetStatus" data-id="' + esc(t.id) + '" data-status="partial">🟡 تم جزئيًا — بانتظار قطعة</button>' +
+             '<button class="btn btn-success btn-block" style="margin-top:8px" data-action="vendorSetStatus" data-id="' + esc(t.id) + '" data-status="done">✅ تمت</button>';
     }
     return '<div style="text-align:center;color:#37474F;font-size:.9rem">الطلب مغلق — لا يوجد إجراء مطلوب.</div>';
   }
@@ -16300,19 +16302,40 @@ window.__emakStartSso = async function () {
     var btn = document.querySelector('[data-action="vendorSetStatus"][data-id="' + String(id) + '"]');
     if (btn) { btn.disabled = true; btn.textContent = '... جارٍ التسجيل'; }
     var when = vendorNow();
+    if (status === 'accept') {
+      try {
+        await window.emakApiWrite('audit', 'create', null, {
+          Action: 'vendor-accept', RefId: String(id),
+          Details: 'Prime Advantage Technology — قبل الطلب'
+        });
+        var act0 = qs('#vnActions');
+        if (act0) act0.innerHTML =
+          '<div style="background:#E8F5E9;border:1px solid #A5D6A7;color:#1B5E20;border-radius:10px;padding:12px 14px;line-height:1.9">' +
+            '<div style="font-weight:800;font-size:1rem">✅ تم تسجيل القبول</div>' +
+            '<div>الوقت: ' + esc(when) + '</div>' +
+            '<div>بواسطة: <strong>Prime Advantage Technology</strong></div>' +
+          '</div>' +
+          '<button class="btn btn-primary btn-block" style="margin-top:10px" data-action="vendorSetStatus" data-id="' + esc(id) + '" data-status="working">▶️ بدء التنفيذ</button>';
+      } catch (e0) {
+        if (err) err.textContent = 'تعذر تسجيل القبول — حاول مرة أخرى.';
+        if (btn) { btn.disabled = false; btn.textContent = '✋ قبول الطلب'; }
+      }
+      return;
+    }
+    var wire = status === 'partial' ? 'waiting_part' : status;
     try {
-      await EMAK.API.requests.update(String(id), { status: status });
+      await EMAK.API.requests.update(String(id), { status: wire });
       /* the trail: an append-only audit row, stamped by the server with the time
          and the caller, so the action is on record after the page closes */
       try {
         await window.emakApiWrite('audit', 'create', null, {
-          Action: status === 'working' ? 'vendor-start' : 'vendor-done',
+          Action: status === 'working' ? 'vendor-start' : (status === 'partial' ? 'vendor-partial' : 'vendor-done'),
           RefId: String(id),
           Details: 'Prime Advantage Technology — ' + (status === 'working' ? 'بدء التنفيذ' : 'تمت')
         });
       } catch (e2) { /* the status change stands even if the trail row fails */ }
 
-      var label = status === 'working' ? 'قيد التنفيذ' : 'تمت';
+      var label = status === 'working' ? 'قيد التنفيذ' : (status === 'partial' ? 'بانتظار قطعة غيار' : 'تمت');
       var act = qs('#vnActions');
       if (act) {
         act.innerHTML =
@@ -16322,8 +16345,11 @@ window.__emakStartSso = async function () {
             '<div>الوقت: ' + esc(when) + '</div>' +
             '<div>بواسطة: <strong>Prime Advantage Technology</strong></div>' +
           '</div>' +
-          (status === 'working'
-            ? '<button class="btn btn-success btn-block" style="margin-top:10px" data-action="vendorSetStatus" data-id="' + esc(id) + '" data-status="done">✅ تمت</button>'
+          ((status === 'working' || status === 'partial')
+            ? ((status === 'working')
+                ? '<button class="btn btn-warning btn-block" style="margin-top:10px" data-action="vendorSetStatus" data-id="' + esc(id) + '" data-status="partial">🟡 تم جزئيًا — بانتظار قطعة</button>'
+                : '') +
+              '<button class="btn btn-success btn-block" style="margin-top:8px" data-action="vendorSetStatus" data-id="' + esc(id) + '" data-status="done">✅ تمت</button>'
             : '');
       }
       var chip = qs('#vnStatus');
