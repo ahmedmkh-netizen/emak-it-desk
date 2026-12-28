@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v13.96';
+  var BUILD = 'v13.97';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -2915,6 +2915,14 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
     /** Persisted for the current tab only. */
     readTab: function () { return readJson(session, KEYS.userSession, null); },
     saveTab: function (user) { return writeJson(session, KEYS.userSession, user); },
+    /* v13.97 - the stored session carried the temporary-password flag for ever: a
+       person who had already set his own password still met the forced dialog on
+       every reopen, because the app restored the old copy instead of asking the
+       server. This keeps the stored copy in step with the live one. */
+    update: function (user) {
+      try { if (readJson(local, KEYS.user, null)) writeJson(local, KEYS.user, user); } catch (e1) {}
+      try { if (readJson(session, KEYS.userSession, null)) writeJson(session, KEYS.userSession, user); } catch (e2) {}
+    },
     clearTab: function () { try { session.removeItem(KEYS.userSession); } catch (e) {} }
   };
 
@@ -4086,7 +4094,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
     EMAK.Permissions.invalidate();
   }
 
-  EMAK.Session = { login: login, restore: restore, clear: clear, isExpired: isExpired };
+  EMAK.Session = { login: login, restore: restore, clear: clear, isExpired: isExpired, update: sessionStore.update };
 })(window.EMAK = window.EMAK || {});
 
 </script>
@@ -10589,6 +10597,9 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
           window.__emakLoginPw = '';
           window.__emakMustChangePw = false;
           if (state.user) state.user.temp = false;
+          /* v13.97 - the stored session must learn it too, or the next open shows
+             the same dialog again from the old copy. */
+          try { EMAK.Session.update(state.user); } catch (e3) {}
           try { EMAK.Modal.close(); } catch (e6) {}
           EMAK.Toast.success(L('تم تغيير كلمة المرور', 'Password changed'));
           enterApp();
@@ -10627,12 +10638,16 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
        the other: overlap is impossible at any width, in either direction. */
     '.pw-wrap{display:flex;align-items:center;gap:6px;width:100%}' +
       '.pw-wrap input{flex:1 1 0% !important;width:auto !important;min-width:0;padding-left:14px;padding-right:14px}' +
-      '.pw-eye{flex:0 0 auto;border:1px solid #CBD5E1;background:#F8FAFC;border-radius:8px;' +
+      '.pw-eye{position:relative;flex:0 0 auto;border:1px solid #CBD5E1;background:#F8FAFC;border-radius:8px;' +
       'font-size:1rem;cursor:pointer;padding:9px 11px;line-height:1;color:#5A6B7F}' +
+      '.pw-eye.is-on::after{content:"";position:absolute;left:14%;right:14%;top:50%;height:2px;' +
+      'background:#B03A47;border-radius:2px;transform:rotate(-45deg)}' +
       '.pw-check{list-style:none;margin:8px 0 0;padding:0;font-size:.82rem;line-height:1.7}' +
       '.pw-check li{display:flex;gap:6px;align-items:center;color:#B00020}' +
       '.pw-check li.ok{color:#0F7B3F}' +
-      '.modal-footer .btn-block{width:100%;display:flex;align-items:center;justify-content:center;gap:8px}';
+      '.modal-footer .btn-block{width:100%;display:flex;align-items:center;justify-content:center;gap:8px}' +
+      '.btn .tk-ic{width:auto!important;height:auto!important;background:transparent!important;border-radius:0!important;box-shadow:none!important;font-size:1.05em;line-height:1;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto}' +
+      '.btn[aria-busy="true"]{color:transparent!important}';
     document.head.appendChild(st);
 
     function wrap (inp) {
@@ -10653,7 +10668,10 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
         var on = inp.type === 'password';
         inp.type = on ? 'text' : 'password';
         eye.setAttribute('aria-pressed', on ? 'true' : 'false');
-        eye.textContent = on ? '🙈' : '👁';
+        /* v13.97 - the visible state is the same eye with a slash over it, not a
+           monkey: the icon says what the button does at a glance. */
+        eye.classList.toggle('is-on', !!on);
+        eye.setAttribute('aria-label', on ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور');
       });
       box.appendChild(eye);
     }
@@ -11888,6 +11906,31 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
     refresh(); setInterval(refresh, 60000);
   }
 
+  /* v13.97 - the forced-password dialog follows the server, never a cached copy:
+     one /me on load, then the app opens. A failed /me changes nothing, so an
+     offline open behaves exactly as before. */
+  async function refreshTempFlagThenEnter () {
+    try {
+      var base = String(window.EMAK_API || '').replace(/\/+$/, '');
+      var tok = '';
+      try { tok = sessionStorage.getItem('emakToken') || localStorage.getItem('emakToken') || ''; } catch (e0) {}
+      if (base && tok) {
+        var ctl = (typeof AbortController === 'function') ? new AbortController() : null;
+        var tmr = ctl ? setTimeout(function () { ctl.abort(); }, 8000) : null;
+        var r = null;
+        try {
+          r = await fetch(base + '/me', { headers: { 'Authorization': 'Bearer ' + tok }, signal: ctl ? ctl.signal : undefined });
+        } finally { if (tmr) clearTimeout(tmr); }
+        var j = await r.json().catch(function () { return null; });
+        if (j && j.ok && typeof j.mustChangePassword === 'boolean') {
+          if (state.user) state.user.temp = j.mustChangePassword;
+          try { EMAK.Session.update(state.user); } catch (e1) {}
+        }
+      }
+    } catch (e2) { /* offline: keep what we have */ }
+    enterApp();
+  }
+
   function init () {
     if (startWallDisplayIfRequested()) return;
     restorePreferences();
@@ -11901,7 +11944,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
 
     const restored = EMAK.Session.restore();
     if (restored) {
-      enterApp();
+      refreshTempFlagThenEnter();
     } else {
       showLogin();
       const first = qs('#loginUser');
