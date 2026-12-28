@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v14.27';
+  var BUILD = 'v14.34';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -1554,7 +1554,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
       </div>
 
       <div class="login-logo">
-        <img src="img/logo-feb7bbdc.png" alt="EMAK" width="56" height="56">
+        <img src="/img/logo-feb7bbdc.png" alt="EMAK" width="56" height="56">
         <div class="login-logo-text">EMAK IT Desk</div>
       </div>
 
@@ -1587,6 +1587,8 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
         <div class="login-meta">
           <label for="rememberMe" class="remember"><input type="checkbox" id="rememberMe" class="checkbox-lg"> <span data-i18n="login.remember">تذكر بيانات الدخول</span></label>
           <a href="#" class="forgot-link" data-action="showForgotPassword" data-i18n="login.forgot">نسيت كلمة المرور؟</a>
+          <a href="#" class="forgot-link" data-action="showVendorLogin" style="margin-inline-start:10px">دخول الموردين</a>
+          <a href="#" class="forgot-link" data-action="showInternalLogin" style="margin-inline-start:10px" hidden>دخول الموظفين</a>
         </div>
         <button type="submit" class="btn btn-primary btn-block btn-lg" id="loginSubmitBtn">
           <span class="btn-text">→ <span data-i18n="login.submit">دخول إلى النظام</span></span>
@@ -1594,7 +1596,28 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
         </button>
       </form>
 
-
+      <!-- v14.28 — the vendor's door. handleLogin already understood kind='vendor'
+           but the form itself had been removed, so a vendor account had no way in. -->
+      <form id="vendorLoginForm" class="login-form" role="tabpanel" hidden
+            autocomplete="on" novalidate data-form="vendorLogin">
+        <div class="form-group">
+          <label for="vendorUser" class="required"><span aria-hidden="true">👤</span>رقم المورد</label>
+          <input type="text" class="form-control" id="vendorUser" required autocomplete="username"
+                 placeholder="أدخل رقم المورد" aria-describedby="vendorUserError">
+          <div class="field-error" id="vendorUserError" role="alert"></div>
+        </div>
+        <div class="form-group">
+          <label for="vendorPass" class="required"><span aria-hidden="true">🔑</span>كلمة المرور</label>
+          <input type="password" class="form-control" id="vendorPass" required autocomplete="current-password"
+                 placeholder="أدخل كلمة المرور" aria-describedby="vendorPassError">
+          <div class="field-error" id="vendorPassError" role="alert"></div>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block btn-lg" id="vendorSubmitBtn">
+          <span class="btn-text">→ دخول الموردين</span>
+          <span class="btn-loading" style="display:none"><span class="spinner"></span> جاري التحميل...</span>
+        </button>
+        <p style="margin:12px 0 0;font-size:.85rem;opacity:.75">للموردين المعتمدين فقط. لو حسابك موظف، استخدم «دخول الموظفين».</p>
+      </form>
 
       <div class="login-footer">
         <span data-i18n="login.footer">جميع الحقوق محفوظة © 2026</span><br>
@@ -1608,7 +1631,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
       
       <div class="brand-overlay"></div>
       <div class="brand-content brand-head">
-        <img class="brand-logo" src="img/logo-feb7bbdc.png" alt="EMAK" width="76" height="76">
+        <img class="brand-logo" src="/img/logo-feb7bbdc.png" alt="EMAK" width="76" height="76">
         <h3 data-i18n="login.brand.title">الدعم الفني — إيماك</h3>
         <p data-i18n="login.brand.subtitle">إدارة نظم المعلومات — EMAK CONTRACTING Co. S.A.E</p>
       </div>
@@ -1627,7 +1650,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
 
   <aside class="sidebar" id="sidebar" aria-label="القائمة الرئيسية">
     <div class="sidebar-brand">
-      <img src="img/logo-feb7bbdc.png" alt="EMAK" width="40" height="40">
+      <img src="/img/logo-feb7bbdc.png" alt="EMAK" width="40" height="40">
       <div><strong>EMAK IT Desk</strong><small data-i18n="app.brand.sub">نظم المعلومات</small></div>
     </div>
 
@@ -9891,7 +9914,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
             '<input class="form-control" id="accEmployeeId" value="' + escapeHtml(account ? account.employeeId : '') + '"></div>' +
           '<div class="form-group"><label class="required" for="accRole">' + escapeHtml(t('accounts.role')) + '</label>' +
             '<select class="form-select" id="accRole">' +
-              ROLES.map(r => '<option value="' + r + '"' + (account && account.pdRole === r ? ' selected' : '') + '>' +
+              ROLES.map(r => '<option value="' + r + '"' + ((account ? account.pdRole === r : r === 'project') ? ' selected' : '') + '>' +
                 escapeHtml(t('role.' + r)) + '</option>').join('') +
             '</select></div>' +
           '<div class="form-group"><label for="accEmailAlt">' + escapeHtml('الإيميل الاحتياطي') + '</label>' +
@@ -11357,8 +11380,13 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
        It signs in once, the session lasts a year, and the app shell never opens. */
     if (String(state.user.pdRole || state.user.role || '').toLowerCase() === 'display') {
       var dtok = '';
-      try { dtok = sessionStorage.getItem('emakToken') || ''; } catch (e) {}
-      wallDisplay('', dtok);
+      try { dtok = sessionStorage.getItem('emakToken') || sessionStorage.getItem('emak_token') || ''; } catch (e) {}
+      /* v14.34 — the display account lands on the kiosk itself, not on a layer
+         inside the portal: keep the token where the kiosk reads it and reload into
+         #display. */
+      try { if (dtok) localStorage.setItem('emak_wall_token', dtok); } catch (e2) {}
+      try { location.hash = '#display'; } catch (e3) {}
+      location.reload();
       return;
     }
     const login = qs('#loginScreen');
@@ -11402,7 +11430,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
     updateClock();
     refreshBadges();
     EMAK.Toast.success(t('msg.loginOk') + ' ' + displayName);
-    logAudit('LOGIN', null, 'User logged in');
+    /* v14.34 — the Worker records the sign-in; the page no longer writes it. */
     setTimeout(function () { showSupportInstructions(false); }, 600);
     setTimeout(function () { if (EMAK.showContactCapture) EMAK.showContactCapture(false); }, 1600);
   }
@@ -11653,12 +11681,23 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
         bad_credentials: t('login.errBad'),
         locked_try_later: t('login.errLocked'),
         inactive: t('login.errInactive'),
+        /* v14.31 — the API answers `invalid-credentials` (with a hyphen); it was
+           missing from this map, so a wrong password on the vendor door was
+           reported as «تعذّر تشغيل تسجيل الدخول في الصفحة» — a page fault that
+           did not happen. */
+        'invalid-credentials': t('msg.loginFail'),
+        'invalid_credentials': t('msg.loginFail'),
+        bad_credentials: t('msg.loginFail'),
         account_locked: t('login.errAccountLocked'),
         could_not_run: t('login.errCouldNotRun')
       };
-      if (error && CODE_MSG[error.code]) {
-        setLoginError(prefix + 'Pass', errorPrefix + 'PassError', CODE_MSG[error.code]);
-        EMAK.Toast.error(CODE_MSG[error.code]);
+      /* v14.32 — ApiError carries code 'http' and puts the server's own word in
+         the message, so looking up error.code alone never matched and every
+         refusal was reported as a page fault. */
+      const errKey = error && (error.code === 'http' ? String(error.message || '') : error.code);
+      if (errKey && CODE_MSG[errKey]) {
+        setLoginError(prefix + 'Pass', errorPrefix + 'PassError', CODE_MSG[errKey]);
+        EMAK.Toast.error(CODE_MSG[errKey]);
         passInput.select();
       } else if (error && error.code === 'offline') {
         EMAK.Toast.error(t('msg.offline'));
@@ -12120,6 +12159,26 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
     switchLoginTab: el => switchLoginTab(el.getAttribute('data-tab')),
     togglePassword: el => togglePassword(el.getAttribute('data-target')),
     showForgotPassword: () => showForgotPassword(),
+    showVendorLogin: () => {
+      /* v14.30 — the forms are switched by the .active class: `hidden` alone left
+         both of them invisible, because .login-form is display:none without it. */
+      var f1 = document.getElementById('internalLoginForm'), f2 = document.getElementById('vendorLoginForm');
+      if (f1) { f1.hidden = true; f1.classList.remove('active'); }
+      if (f2) { f2.hidden = false; f2.classList.add('active'); }
+      var a1 = document.querySelector('[data-action="showVendorLogin"]'), a2 = document.querySelector('[data-action="showInternalLogin"]');
+      if (a1) a1.hidden = true;
+      if (a2) a2.hidden = false;
+      var u = document.getElementById('vendorUser'); if (u) u.focus();
+    },
+    showInternalLogin: () => {
+      var f1 = document.getElementById('internalLoginForm'), f2 = document.getElementById('vendorLoginForm');
+      if (f1) { f1.hidden = false; f1.classList.add('active'); }
+      if (f2) { f2.hidden = true; f2.classList.remove('active'); }
+      var a1 = document.querySelector('[data-action="showVendorLogin"]'), a2 = document.querySelector('[data-action="showInternalLogin"]');
+      if (a1) a1.hidden = false;
+      if (a2) a2.hidden = true;
+      var u = document.getElementById('loginUser'); if (u) u.focus();
+    },
     /* v14.25 — the two halves of the reset, reachable from the screens above */
     sendResetLink: () => (window.emakSendResetLink ? window.emakSendResetLink() : null),
     consumeReset: () => (window.emakConsumeReset ? window.emakConsumeReset() : null),
@@ -12457,188 +12516,484 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
      no session to expire. The link carries a display key once (?display=KEY) and the
      screen keeps it; the Worker's /display endpoint answers with aggregate numbers
      only — no names, no employee numbers, no ticket text. Refresh is every minute. */
+  /* v14.34 — the wall display, rebuilt as a real kiosk.
+     What the old screen did wrong: it was a layer inside the portal, its "password"
+     was compared in the browser (readable in the page source), and its session was
+     a local timestamp that authorised nothing. This one signs in once with the
+     display account against the Worker, keeps the token on the machine, and after
+     that shows the board and nothing else. Nothing here writes anything except the
+     audit line that records the hidden exit. */
+  var WALL = { token: '', key: '', timer: null, clock: null, lastOk: 0, lastTry: 0, seen: {}, failed: false, running: false };
+
+  function wallApi () { return String(window.EMAK_API || '').replace(/\/+$/, ''); }
+
+  /* The sign-in path compares against a PBKDF2 value the page derives before
+     sending. The kiosk derives the same one itself, so it never depends on the
+     portal's code having loaded. */
+  async function wallDerive (id, pass) {
+    var enc = new TextEncoder();
+    var key = await crypto.subtle.importKey('raw', enc.encode(pass), 'PBKDF2', false, ['deriveBits']);
+    var bits = await crypto.subtle.deriveBits(
+      { name: 'PBKDF2', hash: 'SHA-256', salt: enc.encode('emak-itdesk|' + id), iterations: 120000 },
+      key, 256);
+    var b = new Uint8Array(bits), out = '';
+    for (var i = 0; i < b.length; i++) out += ('0' + b[i].toString(16)).slice(-2);
+    return out;
+  }
+  function wallRead (k, store) { try { return (store || window.localStorage).getItem(k) || ''; } catch (e) { return ''; } }
+  function wallWrite (k, v) { try { window.localStorage.setItem(k, v); } catch (e) {} }
+
   function startWallDisplayIfRequested () {
     var q = String(location.search || '');
     var m = q.match(/[?&]display=([^&]+)/);
-    var key = m ? decodeURIComponent(m[1]) : '';
-    if (key) { try { localStorage.setItem('emak_display_key', key); } catch (e) {} }
+    if (m) { wallWrite('emak_display_key', decodeURIComponent(m[1])); }
     if (String(location.hash || '') !== '#display') return false;
-    var stored = key;
-    try { stored = stored || localStorage.getItem('emak_display_key') || ''; } catch (e) {}
-    if (!stored) return false;
-    wallDisplay(stored);
+    /* The kiosk keeps its own token, never the portal's: opening #display in a
+       browser where an admin is signed in must not borrow his session, and the
+       display account must not replace it either. */
+    WALL.token = wallRead('emak_wall_token');
+    WALL.key = wallRead('emak_display_key');
+    wallBoot();
     return true;
   }
 
-  function wallDisplay (key, token) {
-    var api = window.EMAK_API || '';
-    document.title = 'شاشة المتابعة — EMAK IT Desk';
-    document.body.className = 'wall-display';
-    document.body.innerHTML =
-      '<div class="wall">' +
-        '<header class="wall-head">' +
-          '<div class="wall-brand"><span class="wall-dot"></span> EMAK IT Desk — شاشة المتابعة</div>' +
-          '<div class="wall-clock"><span id="wallTime">--:--:--</span><span id="wallDate"></span></div>' +
-          '<div class="wall-live">● مباشر</div>' +
-        '</header>' +
-        '<div class="wall-marquee" aria-hidden="true"><div class="wall-marquee-track" id="wallMarquee"></div></div>' +
-        '<section class="wall-cards" id="wallCards"></section>' +
-        '<section class="wall-cols" id="wallCols"></section>' +
-        '<footer class="wall-foot"><div class="wall-tick" id="wallTick">—</div>' +
-          '<div class="wall-note" id="wallNote"></div></footer>' +
-      '</div>';
+  function wallCss () {
+    if (document.getElementById('wk-css')) return;
     var css = document.createElement('style');
-    css.id = 'wall-style-v128';
+    css.id = 'wk-css';
     css.textContent =
-      'body.wall-display{margin:0;background:#07101f;color:#e8eefc;font-family:system-ui,"Segoe UI",Tahoma,sans-serif;overflow:hidden}' +
-      'body.wall-display #pwaInstall{display:none!important}' +
-      '.wall{display:flex;flex-direction:column;height:100vh;padding:22px 30px 16px;box-sizing:border-box;gap:16px}' +
-      '.wall-head{display:flex;justify-content:space-between;align-items:center;gap:20px}' +
-      '.wall-brand{font-size:30px;font-weight:800;display:flex;align-items:center;gap:12px}' +
-      '.wall-dot{display:inline-block;width:15px;height:15px;border-radius:50%;background:#22c55e;box-shadow:0 0 16px #22c55e}' +
-      '.wall-clock{display:flex;gap:18px;align-items:baseline}' +
-      '#wallTime{font-size:58px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:1px}' +
-      '#wallDate{font-size:20px;color:#93a6c6}' +
-      '.wall-live{font-size:19px;font-weight:700;color:#22c55e;background:rgba(34,197,94,.12);border:1px solid rgba(34,197,94,.35);padding:8px 18px;border-radius:999px;white-space:nowrap}' +
-      '.wall-cards{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}' +
-      '.wcard{background:#0e1a2e;border:1px solid #1e3050;border-radius:20px;padding:16px 20px;display:flex;align-items:center;justify-content:space-between;position:relative;overflow:hidden;color:#e8eefc}' +
-      '.wcard:before{content:"";position:absolute;inset-inline-start:0;top:0;bottom:0;width:7px;background:var(--c)}' +
-      '.wcard .k{font-size:21px;font-weight:700;color:#cfdcf2}' +
-      '.wcard .v{font-size:48px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--c);line-height:1}' +
-      '.wall-cols{display:flex;gap:14px;flex:1;min-height:0;align-items:stretch}' +
-      '.wcol{background:#0b1526;border:1px solid #1a2a45;border-radius:20px;display:flex;flex-direction:column;min-height:0;min-width:230px;overflow:hidden;flex:1 1 0}' +
-      '.wcol h3{margin:0;padding:13px 18px;font-size:23px;font-weight:800;display:flex;justify-content:space-between;align-items:center;gap:10px;border-bottom:1px solid #1a2a45;color:#e6eefc;white-space:nowrap}' +
-      '.wcol h3 b{font-size:18px;font-weight:800;color:#0b1526;background:#93c5fd;border-radius:999px;padding:2px 13px;min-width:34px;text-align:center}' +
-      '.wcol .vp{flex:1;overflow:hidden;position:relative;padding:2px 0}' +
-      '.wcol .track{position:absolute;left:0;right:0;top:0}' +
-      '@keyframes wallup{from{transform:translateY(0)}to{transform:translateY(-50%)}}' +
-      '.witem{background:#13223b;border:1px solid #1e3050;border-inline-start:7px solid #2b6cb0;border-radius:14px;margin:10px 12px;padding:13px 15px;font-size:22px;line-height:1.35;color:#eef4ff;font-weight:600;word-break:break-word}' +
-      '.witem.u{border-inline-start-color:#ef4444}.witem.i{border-inline-start-color:#f59e0b}.witem.d{border-inline-start-color:#22c55e}.witem.p{border-inline-start-color:#60a5fa}' +
-      '.witem .wname{display:block;margin-top:8px;font-size:17px;color:#9fb2d1;font-weight:600}' +
-      '.wempty{color:#8294b3;text-align:center;padding:26px 12px;font-size:19px}' +
-      '.wall-foot{border-top:1px solid #1a2a45;padding-top:12px;display:flex;justify-content:space-between;gap:20px;font-size:18px;color:#8ea1c0;align-items:center}' +
-      '.wall-tick{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}' +
-      '.wall-note{white-space:nowrap}' +
-      '.wall-marquee{overflow:hidden;background:#0b1526;border:1px solid #1a2a45;border-radius:14px;height:54px;display:flex;align-items:center;position:relative}' +
-      '.wall-marquee-track{display:flex;white-space:nowrap;will-change:transform;animation:marqueeFlow 42s linear infinite}' +
-      '.wall-marquee-track span{padding-inline-end:64px;font-size:20px;font-weight:600;color:#cfdcf2}' +
-      '@keyframes marqueeFlow{from{transform:translateX(0)}to{transform:translateX(-50%)}}' +
-      '.wcard{animation:wcardIn .5s ease-out both}' +
-      '.wcard:nth-child(1){animation-delay:.02s}.wcard:nth-child(2){animation-delay:.08s}.wcard:nth-child(3){animation-delay:.14s}.wcard:nth-child(4){animation-delay:.2s}.wcard:nth-child(5){animation-delay:.26s}' +
-      '@keyframes wcardIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}' +
-      '.wcard .v{animation:numPop .7s cubic-bezier(.2,.8,.3,1) both}' +
-      '@keyframes numPop{0%{transform:scale(.9);opacity:.4}60%{transform:scale(1.04)}100%{transform:scale(1);opacity:1}}' +
-      '.wcard:before{background:linear-gradient(180deg,var(--c) 0%,rgba(255,255,255,.12) 45%,var(--c) 100%);background-size:100% 220%;animation:stripeFlow 5s linear infinite}' +
-      '@keyframes stripeFlow{from{background-position:0 0}to{background-position:0 -220%}}' +
-      '.wall-dot{animation:dotPulse 1.9s ease-in-out infinite}' +
-      '@keyframes dotPulse{0%,100%{box-shadow:0 0 10px #22c55e;transform:scale(1)}50%{box-shadow:0 0 26px #22c55e;transform:scale(1.18)}}' +
-      '.wall-live{animation:liveBreath 3s ease-in-out infinite}' +
-      '@keyframes liveBreath{0%,100%{border-color:rgba(34,197,94,.35)}50%{border-color:rgba(34,197,94,.75)}}' +
-      '.witem.u{border-inline-start-color:#ef4444;animation:urgentPulse 2.4s ease-in-out infinite}' +
-      '@keyframes urgentPulse{0%,100%{box-shadow:inset 0 0 0 0 rgba(239,68,68,0);background:#13223b}50%{box-shadow:inset 0 0 0 2px rgba(239,68,68,.55);background:#1b1c33}}' +
-      '.witem{animation:witemIn .45s ease-out both}' +
-      '@keyframes witemIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}' +
-      '@media(prefers-reduced-motion:reduce){body.wall-display *{animation:none!important;transition:none!important}}' +
-      '@media(max-width:1200px){.wall-brand{font-size:24px}#wallTime{font-size:44px}.wcard .v{font-size:38px}.witem{font-size:19px}.wall-marquee{height:46px}.wall-marquee-track span{font-size:17px}}' +
-      '@media(max-width:900px){.wall-cards{grid-template-columns:repeat(3,1fr)}.wall-cols{flex-wrap:wrap}}' +
-      '@media(max-width:640px){' +
-        'body.wall-display{overflow:auto}' +
-        '.wall{height:auto;min-height:100vh;padding:14px 14px 22px;gap:12px}' +
-        '.wall-head{flex-wrap:wrap;gap:10px}' +
-        '.wall-brand{font-size:20px}' +
-        '#wallTime{font-size:36px}#wallDate{font-size:15px}.wall-live{font-size:15px;padding:6px 14px}' +
-        '.wall-cards{grid-template-columns:repeat(2,1fr);gap:10px}' +
-        '.wcard{padding:12px 14px;border-radius:16px}.wcard .k{font-size:16px}.wcard .v{font-size:34px}' +
-        '.wall-cols{flex-direction:column;gap:12px}' +
-        '.wcol{flex:none!important;width:100%}' +
-        '.wcol h3{font-size:19px;padding:12px 14px}' +
-        '.wcol .vp{position:static;overflow:visible}' +
-        '.wcol .track{position:static;animation:none!important}' +
-        '.witem{font-size:17px;margin:8px 10px;padding:11px 12px}.witem .wname{font-size:14px}' +
-        '.wempty{font-size:16px;padding:18px 10px}' +
-        '.wall-foot{font-size:14px;flex-wrap:wrap}.wall-tick{white-space:normal;text-overflow:clip}' +
-      '}';
+      'html,body{margin:0;padding:0;height:100%;background:#050b17}' +
+      'body.wk-on{overflow:hidden;cursor:none;user-select:none;-webkit-user-select:none}' +
+      'body.wk-on *{cursor:none!important}' +
+      'body.wk-on #app,body.wk-on #sidebar,body.wk-on .sidebar,body.wk-on #pwaInstall{display:none!important}' +
+      '.wk{position:fixed;inset:0;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;gap:1.1vh;' +
+        'padding:1.4vh 1.4vw;box-sizing:border-box;background:radial-gradient(1200px 600px at 20% -10%,#0e2a5c 0%,#050b17 60%);' +
+        'color:#e9eefb;font-family:system-ui,"Segoe UI",Tahoma,sans-serif;direction:rtl}' +
+      '.wk-head{display:flex;align-items:center;justify-content:space-between;gap:2vw}' +
+      '.wk-brand{display:flex;align-items:center;gap:1vw}' +
+      '.wk-brand img{width:6.2vh;height:6.2vh;object-fit:contain;background:#fff;border-radius:1.2vh;padding:.5vh}' +
+      '.wk-brand b{display:block;font-size:clamp(18px,2.6vh,34px);font-weight:900;letter-spacing:.3px}' +
+      '.wk-brand span{display:block;font-size:clamp(12px,1.7vh,22px);color:#8fa6cc;font-weight:700}' +
+      '.wk-clock{text-align:center;line-height:1}' +
+      '.wk-clock b{display:block;font-size:clamp(30px,7.2vh,96px);font-weight:900;font-variant-numeric:tabular-nums;letter-spacing:2px}' +
+      '.wk-clock em{display:block;font-style:normal;font-size:clamp(13px,2vh,26px);color:#9db4d6;font-weight:700;margin-top:.6vh}' +
+      '.wk-live{display:flex;align-items:center;gap:.7vw;font-size:clamp(14px,2vh,26px);font-weight:800;color:#3ddc84;' +
+        'background:rgba(61,220,132,.1);border:1px solid rgba(61,220,132,.35);border-radius:999px;padding:.7vh 1.4vw;white-space:nowrap}' +
+      '.wk-live i{width:1.3vh;height:1.3vh;border-radius:50%;background:#3ddc84;box-shadow:0 0 1.6vh #3ddc84;display:inline-block}' +
+      '.wk-live.off{color:#ff6b6b;background:rgba(255,107,107,.1);border-color:rgba(255,107,107,.4)}' +
+      '.wk-live.off i{background:#ff6b6b;box-shadow:0 0 1.6vh #ff6b6b}' +
+      '.wk-tiles{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:.9vw}' +
+      '.wk-tile{background:linear-gradient(180deg,rgba(30,46,82,.85),rgba(16,26,48,.9));border:1px solid rgba(120,160,255,.16);' +
+        'border-radius:1.4vh;padding:1.1vh 1vw;display:flex;flex-direction:column;justify-content:center;gap:.4vh;min-height:11vh;' +
+        'box-shadow:0 .6vh 2vh rgba(0,0,0,.35)}' +
+      '.wk-tile b{font-size:clamp(26px,5.4vh,76px);font-weight:900;line-height:1;font-variant-numeric:tabular-nums;color:var(--c,#9ec2ff)}' +
+      '.wk-tile span{font-size:clamp(11px,1.65vh,22px);font-weight:800;color:#a9bcd8;line-height:1.25}' +
+      '.wk-tile.hot{border-color:rgba(255,90,90,.5);background:linear-gradient(180deg,rgba(90,22,32,.75),rgba(40,10,16,.9))}' +
+      '.wk-cols{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.9vw;min-height:0}' +
+      '.wk-col{background:rgba(12,22,42,.72);border:1px solid rgba(120,160,255,.14);border-radius:1.4vh;display:grid;' +
+        'grid-template-rows:auto minmax(0,1fr);min-height:0;overflow:hidden}' +
+      '.wk-col-h{display:flex;align-items:center;justify-content:space-between;gap:.6vw;padding:1.1vh 1vw;' +
+        'border-bottom:1px solid rgba(120,160,255,.14);background:rgba(24,40,74,.6)}' +
+      '.wk-col-h h3{margin:0;font-size:clamp(14px,2.1vh,28px);font-weight:900;color:#dfe9fb}' +
+      '.wk-col-h b{font-size:clamp(18px,3vh,42px);font-weight:900;color:var(--c,#9ec2ff);font-variant-numeric:tabular-nums}' +
+      '.wk-col-b{overflow-y:hidden;overflow-x:hidden;padding:.9vh .7vw;scrollbar-width:none}' +
+      '.wk-card{background:rgba(28,44,78,.85);border:1px solid rgba(130,170,255,.16);border-radius:1.1vh;' +
+        'padding:.9vh .8vw;margin-bottom:.8vh;position:relative}' +
+      '.wk-card.late{background:rgba(72,18,26,.85);border-color:rgba(255,90,90,.55)}' +
+      '.wk-card.late:before{content:"";position:absolute;inset-inline-start:0;top:0;bottom:0;width:.5vw;background:#ff5a5a;border-radius:1.1vh 0 0 1.1vh}' +
+      '.wk-card-top{display:flex;align-items:baseline;justify-content:space-between;gap:.5vw}' +
+      '.wk-code{font-size:clamp(16px,2.4vh,32px);font-weight:900;color:#fff;letter-spacing:.5px}' +
+      '.wk-st{font-size:clamp(11px,1.55vh,20px);font-weight:800;color:#a9bcd8;white-space:nowrap}' +
+      '.wk-card.late .wk-st{color:#ffb3b3}' +
+      '.wk-site{font-size:clamp(13px,1.8vh,24px);font-weight:700;color:#c9d8f2;margin-top:.3vh;line-height:1.3}' +
+      '.wk-card-bot{display:flex;align-items:center;justify-content:space-between;gap:.5vw;margin-top:.5vh;' +
+        'font-size:clamp(12px,1.55vh,20px);color:#8fa6cc;font-weight:700}' +
+      '.wk-card.late .wk-since{color:#ff8a8a}' +
+      '.wk-more{text-align:center;font-size:clamp(11px,1.5vh,19px);color:#8fa6cc;font-weight:800;padding:.6vh 0}' +
+      '.wk-empty{display:flex;align-items:center;justify-content:center;height:100%;color:#5d7ba6}' +
+      '.wk-foot{display:flex;align-items:center;justify-content:space-between;gap:1.4vw;font-size:clamp(12px,1.6vh,21px);color:#a9bcd8}' +
+      '.wk-tick{display:flex;align-items:center;gap:1vw;min-width:0;flex:1}' +
+      '.wk-tick-label{font-weight:900;color:#9ec2ff;white-space:nowrap}' +
+      '.wk-tick-wrap{overflow:hidden;white-space:nowrap;flex:1}' +
+      '.wk-tick-track{display:inline-block;white-space:nowrap}' +
+      '.wk-stamp{white-space:nowrap;font-weight:800;color:#7d93b5}' +
+      '.wk-stamp.stale{color:#ffcf5c}' +
+      '.wk-stamp.bad{color:#ff6b6b}' +
+      '@keyframes wk-tick{from{transform:translateX(0)}to{transform:translateX(-100%)}}' +
+      '.wk-pop{position:fixed;inset-inline-start:2vw;bottom:2vh;max-width:38vw;background:linear-gradient(135deg,#8e1220,#4a0a12);' +
+        'border:1px solid rgba(255,120,120,.6);border-radius:1.4vh;padding:1.4vh 1.4vw;box-shadow:0 1.2vh 4vh rgba(0,0,0,.6);' +
+        'color:#fff;font-weight:900;font-size:clamp(14px,2vh,26px);line-height:1.35;z-index:9}' +
+      '.wk-pop small{display:block;font-size:clamp(12px,1.7vh,20px);font-weight:800;color:#ffd7d7;margin-top:.4vh}' +
+      '.wk-exit{position:fixed;inset-inline-start:0;top:0;width:64px;height:64px;opacity:0;z-index:10}' +
+      '.wk-setup{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#050b17;direction:rtl;' +
+        'font-family:system-ui,"Segoe UI",Tahoma,sans-serif;padding:4vh 4vw}' +
+      '.wk-setup-card{background:rgba(16,26,48,.96);border:1px solid rgba(120,160,255,.25);border-radius:2vh;padding:5vh 3vw;' +
+        'text-align:center;width:min(46vw,620px);box-shadow:0 4vh 12vh rgba(0,0,0,.7)}' +
+      '.wk-setup-card img{width:12vh;height:12vh;object-fit:contain;background:#fff;border-radius:2vh;padding:1vh;margin-bottom:2vh}' +
+      '.wk-setup-card h1{margin:0 0 .6vh;font-size:clamp(22px,3.4vh,44px);font-weight:900;color:#e9eefb}' +
+      '.wk-setup-card p{margin:0 0 2.4vh;color:#8fa6cc;font-size:clamp(13px,1.9vh,24px);font-weight:700}' +
+      '.wk-setup-card input{width:100%;box-sizing:border-box;padding:1.6vh 1vw;margin-bottom:1.2vh;border-radius:1.2vh;' +
+        'border:1px solid rgba(120,160,255,.3);background:rgba(30,46,82,.8);color:#fff;font-size:clamp(15px,2.2vh,28px);' +
+        'font-family:inherit;text-align:center;font-weight:800;outline:none}' +
+      '.wk-setup-card button{width:100%;padding:1.6vh 1vw;border:0;border-radius:1.2vh;background:linear-gradient(135deg,#368aff,#143ed6);' +
+        'color:#fff;font-size:clamp(15px,2.2vh,28px);font-weight:900;font-family:inherit}' +
+      '.wk-err{min-height:3vh;margin-top:1.2vh;color:#ff8a8a;font-weight:800;font-size:clamp(12px,1.8vh,22px)}' +
+      '@media(prefers-reduced-motion:reduce){.wk-tick-track{animation:none!important}}';
     document.head.appendChild(css);
-    function two (n) { return (n < 10 ? '0' : '') + n; }
-    function tick () {
-      var d = new Date();
-      var t = document.getElementById('wallTime'), dt = document.getElementById('wallDate');
-      if (t) t.textContent = two(d.getHours()) + ':' + two(d.getMinutes()) + ':' + two(d.getSeconds());
-      if (dt) dt.textContent = d.toLocaleDateString('ar-EG', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
-    }
-    tick(); setInterval(tick, 1000);
-    /* Five tiles, as he chose. Urgent and important live in the column headers,
-       so they are not repeated here. */
-    var CARDS = [
-      ['مفتوحة', 'open', '#60a5fa'], ['جاري العمل', 'progress', '#fbbf24'],
-      ['بانتظار الإسناد', 'pending', '#a78bfa'], ['مكتملة', 'done', '#34d399'],
-      ['إجمالي اليوم', 'total', '#93c5fd']
-    ];
-    /* His order: priority columns first, then completed, then mine. */
-    var COLS = [
-      ['عاجل', 'urgent', 'u'], ['مهم', 'important', 'i'], ['عادية', 'normal', ''],
-      ['مكتمل', 'done', 'd'], ['عندي', 'progress', 'p']
-    ];
-    function wallCard (it, cls) {
-      var t = String(it.t || '').replace(/[<>&]/g, '');
-      var n = String(it.n || '').replace(/[<>&]/g, '');
-      return '<div class="witem ' + cls + '">' + t + (n ? '<span class="wname">' + n + '</span>' : '') + '</div>';
-    }
-    function fitColumn (col, track, count) {
-      /* A quiet column gets a narrow share of the width, a busy one a wide share,
-         so an empty priority never leaves half the wall blank. */
-      if (window.innerWidth > 640) col.style.flex = Math.max(1, count) + ' 1 0';
-      var vp = track.parentNode;
-      if (window.innerWidth <= 640) { track.style.animation = 'none'; return; }
-      track.style.animation = 'none';
-      var need = track.scrollHeight, have = vp.clientHeight;
-      if (need > have + 4 && count > 1) {
-        var dur = Math.max(16, Math.round(count * 7));
-        track.innerHTML = track.innerHTML + track.innerHTML;
-        track.style.animation = 'wallup ' + dur + 's linear infinite';
-      }
-    }
-    function render (d) {
-      var c = d.counts || {};
-      document.getElementById('wallCards').innerHTML = CARDS.map(function (x) {
-        return '<div class="wcard" style="--c:' + x[2] + '"><span class="k">' + x[0] + '</span><span class="v">' + (c[x[1]] || 0) + '</span></div>';
-      }).join('');
-      var items = d.items || {};
-      var host = document.getElementById('wallCols');
-      host.innerHTML = COLS.map(function (col) {
-        var list = items[col[1]] || [];
-        var body = list.length
-          ? '<div class="track">' + list.map(function (it) { return wallCard(it, col[2]); }).join('') + '</div>'
-          : '<div class="wempty">لا توجد عناصر</div>';
-        return '<div class="wcol" data-col="' + col[1] + '"><h3><span>' + col[0] + '</span><b>' + list.length + '</b></h3>' +
-          '<div class="vp">' + body + '</div></div>';
-      }).join('');
-      Array.prototype.forEach.call(host.querySelectorAll('.wcol'), function (col) {
-        var tr = col.querySelector('.track');
-        if (tr) fitColumn(col, tr, (items[col.getAttribute('data-col')] || []).length);
-      });
-      var tk = (d.ticker || []).map(function (x) { return x.type + ' — ' + x.status; }).join('   •   ');
-      document.getElementById('wallTick').textContent = tk || 'لا توجد طلبات مكتملة اليوم';
-      var n = document.getElementById('wallNote');
-      if (n) n.textContent = 'آخر تحديث ' + two(new Date().getHours()) + ':' + two(new Date().getMinutes());
-    }
-    window.emakWallRender = render;
-    async function refresh () {
-      try {
-        var hdrs = { 'Content-Type': 'application/json' };
-        if (token) hdrs['Authorization'] = 'Bearer ' + token; else hdrs['X-Display-Key'] = key;
-        var r = await fetch(api + '/display', { method: 'POST', headers: hdrs, body: '{}' });
-        var d = await r.json();
-        if (!d || !d.ok) throw new Error('failed');
-        render(d);
-      } catch (e) {
-        var n = document.getElementById('wallNote');
-        if (n) n.textContent = 'تعذر التحديث — تُعرض آخر أرقام معروفة';
-      }
-    }
-    refresh(); setInterval(refresh, 60000);
   }
 
+  function wallSetup (msg) {
+    document.body.className = 'wk-on';
+    var host = document.getElementById('wk-root') || document.body;
+    host.innerHTML =
+      '<div class="wk-setup"><div class="wk-setup-card">' +
+        '<img src="/img/logo-feb7bbdc.png" alt="EMAK">' +
+        '<h1>EMAK IT Desk</h1>' +
+        '<p>شاشة المتابعة — دخول مرة واحدة على هذا الجهاز</p>' +
+        '<form id="wkForm" autocomplete="off">' +
+          '<input id="wkEmp" type="text" placeholder="رقم الموظف" autocapitalize="none" spellcheck="false">' +
+          '<input id="wkPass" type="password" placeholder="كلمة المرور" autocomplete="off">' +
+          '<button type="submit">دخول</button>' +
+        '</form>' +
+        '<div class="wk-err" id="wkErr"></div>' +
+        '<p style="margin-top:2vh;color:#5f7ba6">كلمة السر متوفرة لدى مدير النظام</p>' +
+      '</div></div>';
+    var err = document.getElementById('wkErr');
+    if (err && msg) err.textContent = msg;
+    var form = document.getElementById('wkForm');
+    if (form) form.addEventListener('submit', async function (e) {
+      e.preventDefault();
+      var emp = String((document.getElementById('wkEmp') || {}).value || '').trim();
+      var pass = String((document.getElementById('wkPass') || {}).value || '');
+      if (!emp || !pass) { if (err) err.textContent = 'أدخل رقم الموظف وكلمة المرور'; return; }
+      if (err) err.textContent = 'جارٍ الدخول…';
+      try {
+        var dv = '';
+        try { dv = await wallDerive(emp, pass); } catch (e0) { dv = ''; }
+        var r = await fetch(wallApi() + '/login', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ employeeId: emp, password: pass, derived: dv })
+        });
+        var j = await r.json().catch(function () { return null; });
+        if (!j || !j.ok || !j.token) {
+          if (err) err.textContent = (j && j.error === 'inactive') ? 'الحساب موقوف' : 'بيانات الدخول غير صحيحة';
+          return;
+        }
+        wallWrite('emak_wall_token', j.token);
+        WALL.token = j.token;
+        wallBoot();
+      } catch (e2) {
+        if (err) err.textContent = 'تعذر الوصول إلى الخادم';
+      }
+    });
+  }
+
+  function wallBoot () {
+    if (WALL.running) return;
+    if (!WALL.token && !WALL.key) { wallCss(); wallSetup(''); return; }
+    WALL.running = true;
+    wallCss();
+    document.title = 'شاشة المتابعة — EMAK IT Desk';
+    document.body.className = 'wk-on';
+    document.body.innerHTML =
+      '<div class="wk" id="wk-root">' +
+        '<header class="wk-head">' +
+          '<div class="wk-brand"><img src="/img/logo-feb7bbdc.png" alt="EMAK"><div><b>EMAK IT Desk</b><span>شاشة المتابعة</span></div></div>' +
+          '<div class="wk-clock"><b id="wkTime">--:--:--</b><em id="wkDate">—</em></div>' +
+          '<div class="wk-live" id="wkLive"><i></i> مباشر</div>' +
+        '</header>' +
+        '<section class="wk-tiles" id="wkTiles"></section>' +
+        '<section class="wk-cols" id="wkCols"></section>' +
+        '<footer class="wk-foot">' +
+          '<div class="wk-tick"><span class="wk-tick-label">آخر ما أُغلق</span><div class="wk-tick-wrap"><div class="wk-tick-track" id="wkTick"></div></div></div>' +
+          '<div class="wk-stamp" id="wkStamp">—</div>' +
+        '</footer>' +
+      '</div>' +
+      '<div class="wk-pop" id="wkPop" hidden></div>' +
+      '<div class="wk-exit" id="wkExit"></div>';
+    wallClock();
+    if (WALL.clock) clearInterval(WALL.clock);
+    WALL.clock = setInterval(wallClock, 1000);
+    wallBuildShell();
+    wallRefresh();
+    if (WALL.timer) clearInterval(WALL.timer);
+    /* 60s, and never two refreshes in flight: a slow Worker answer must not stack
+       requests on top of each other. */
+    WALL.timer = setInterval(function () { if (!WALL.busy) wallRefresh(); }, 60000);
+    wallHiddenExit();
+    wallAutoScroll();
+  }
+
+  /* A column with more cards than fit scrolls itself slowly, pauses at the end and
+     returns to the top: everything is readable, nothing is cut, nothing is hidden. */
+  function wallAutoScroll () {
+    if (WALL.scroll) clearInterval(WALL.scroll);
+    var reduced = false;
+    try { reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) {}
+    if (reduced) return;
+    var hold = {};
+    WALL.scroll = setInterval(function () {
+      for (var i = 0; i < WALL_COLS.length; i++) {
+        var key = WALL_COLS[i][0];
+        var el = document.getElementById('wk-b-' + key);
+        if (!el) continue;
+        var max = el.scrollHeight - el.clientHeight;
+        if (max <= 4) { if (el.scrollTop) el.scrollTop = 0; hold[key] = 0; continue; }
+        if (hold[key]) { if (Date.now() >= hold[key]) { hold[key] = 0; el.scrollTop = 0; } continue; }
+        el.scrollTop = el.scrollTop + 1;
+        if (el.scrollTop >= max - 1) hold[key] = Date.now() + 4000;
+      }
+    }, 90);
+  }
+
+  function wallClock () {
+    var d = new Date(), t = document.getElementById('wkTime'), dt = document.getElementById('wkDate');
+    function two (n) { return (n < 10 ? '0' : '') + n; }
+    if (t) t.textContent = two(d.getHours()) + ':' + two(d.getMinutes()) + ':' + two(d.getSeconds());
+    if (dt) dt.textContent = d.toLocaleDateString('ar-EG', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+  }
+
+  var WALL_TILES = [
+    ['open', 'مفتوحة', '#9ec2ff'], ['working', 'قيد التنفيذ', '#ffcf5c'],
+    ['waiting_part', 'بانتظار قطعة غيار', '#c9a6ff'], ['waiting_emp', 'بانتظار رد الموظف', '#7fd7ff'],
+    ['awaiting_confirm', 'بانتظار تأكيد الإغلاق', '#8fe3b0'], ['late', 'متأخرة', '#ff7b7b'],
+    ['closedToday', 'مغلقة اليوم', '#3ddc84']
+  ];
+  var WALL_COLS = [
+    ['new', 'جديدة / بانتظار الاعتماد', '#9ec2ff'],
+    ['working', 'قيد التنفيذ', '#ffcf5c'],
+    ['waiting_part', 'بانتظار قطعة غيار', '#c9a6ff'],
+    ['waiting_emp', 'بانتظار رد الموظف', '#7fd7ff'],
+    ['awaiting_confirm', 'بانتظار تأكيد الإغلاق', '#8fe3b0']
+  ];
+
+  /* The shell is built once; after that only text changes, so the wall never
+     blinks and never shows an empty frame between refreshes. */
+  function wallBuildShell () {
+    var tiles = document.getElementById('wkTiles');
+    tiles.innerHTML = WALL_TILES.map(function (x) {
+      return '<div class="wk-tile' + (x[0] === 'late' ? ' hot' : '') + '" style="--c:' + x[2] + '">' +
+        '<b id="wk-t-' + x[0] + '">0</b><span>' + x[1] + '</span></div>';
+    }).join('');
+    var cols = document.getElementById('wkCols');
+    cols.innerHTML = WALL_COLS.map(function (c) {
+      return '<div class="wk-col" style="--c:' + c[2] + '">' +
+        '<div class="wk-col-h"><h3>' + c[1] + '</h3><b id="wk-c-' + c[0] + '">0</b></div>' +
+        '<div class="wk-col-b" id="wk-b-' + c[0] + '"><div class="wk-empty" style="color:#4a5b78;font-weight:800">لا توجد عناصر</div></div>' +
+        '</div>';
+    }).join('');
+    WALL.seen = {};
+    WALL.nodes = {};
+  }
+
+  function wallCardNode (c) {
+    var el = document.createElement('div');
+    el.className = 'wk-card' + (c.late ? ' late' : '');
+    el.innerHTML = '<div class="wk-card-top"><span class="wk-code"></span><span class="wk-st"></span></div>' +
+      '<div class="wk-site"></div>' +
+      '<div class="wk-card-bot"><span class="wk-tech"></span><span class="wk-since"></span></div>';
+    return el;
+  }
+
+  function wallPatch (host, list, colKey) {
+    var i, c, el, want = {}, order = [];
+    if (!WALL.nodes[colKey]) WALL.nodes[colKey] = {};
+    var bag = WALL.nodes[colKey];
+    for (i = 0; i < list.length; i++) {
+      c = list[i];
+      var id = String(c.id || ('x' + i));
+      want[id] = true;
+      order.push(id);
+      el = bag[id];
+      if (!el) { el = wallCardNode(c); bag[id] = el; }
+      var late = !!c.late;
+      if (el.classList.contains('late') !== late) el.classList.toggle('late', late);
+      var code = el.querySelector('.wk-code'), st = el.querySelector('.wk-st'),
+          site = el.querySelector('.wk-site'), tech = el.querySelector('.wk-tech'), since = el.querySelector('.wk-since');
+      var codeTxt = String(c.code || '') || '—';
+      var siteTxt = String(c.site || '');
+      var techTxt = String(c.tech || '');
+      var sinceTxt = wallSince(c.since);
+      if (code.textContent !== codeTxt) code.textContent = codeTxt;
+      if (st.textContent !== String(c.st || '')) st.textContent = String(c.st || '');
+      if (site.textContent !== siteTxt) site.textContent = siteTxt;
+      if (tech.textContent !== techTxt) tech.textContent = techTxt;
+      if (since.textContent !== sinceTxt) since.textContent = sinceTxt;
+    }
+    /* drop the cards that left the column */
+    Object.keys(bag).forEach(function (k) {
+      if (want[k]) return;
+      var n = bag[k];
+      if (n && n.parentNode) n.parentNode.removeChild(n);
+      delete bag[k];
+    });
+    /* place them in order, moving a node only when it is out of place */
+    var empty = host.querySelector('.wk-empty');
+    if (empty) host.removeChild(empty);
+    for (i = 0; i < order.length; i++) {
+      el = bag[order[i]];
+      if (host.children[i] !== el) host.insertBefore(el, host.children[i] || null);
+    }
+    while (host.children.length > order.length) host.removeChild(host.lastChild);
+    if (!order.length) {
+      var e2 = document.createElement('div');
+      e2.className = 'wk-empty';
+      e2.style.cssText = 'color:#4a5b78;font-weight:800;display:flex;align-items:center;justify-content:center;height:100%';
+      e2.textContent = 'لا توجد عناصر';
+      host.appendChild(e2);
+    }
+  }
+
+  function wallSince (min) {
+    var m = Number(min || 0);
+    if (!m) return '';
+    if (m < 60) return m + ' د';
+    var h = Math.floor(m / 60);
+    if (h < 24) return h + ' س';
+    return Math.floor(h / 24) + ' ي';
+  }
+
+  function wallRender (d) {
+    var i, key;
+    var tiles = d.tiles || {};
+    for (i = 0; i < WALL_TILES.length; i++) {
+      key = WALL_TILES[i][0];
+      var tEl = document.getElementById('wk-t-' + key);
+      var v = String(tiles[key] == null ? 0 : tiles[key]);
+      if (tEl && tEl.textContent !== v) tEl.textContent = v;
+    }
+    var cols = d.cols || {}, more = d.more || {};
+    for (i = 0; i < WALL_COLS.length; i++) {
+      key = WALL_COLS[i][0];
+      var list = cols[key] || [];
+      var cEl = document.getElementById('wk-c-' + key);
+      if (cEl) {
+        var n = String(d.colCounts && d.colCounts[key] != null ? d.colCounts[key] : list.length);
+        if (cEl.textContent !== n) cEl.textContent = n;
+      }
+      var body = document.getElementById('wk-b-' + key);
+      if (body) {
+        wallPatch(body, list, key);
+        if (more[key]) {
+          var mEl = document.getElementById('wk-m-' + key);
+          if (!mEl) { mEl = document.createElement('div'); mEl.className = 'wk-more'; mEl.id = 'wk-m-' + key; body.appendChild(mEl); }
+          var mt = '+' + more[key] + ' أخرى';
+          if (mEl.textContent !== mt) mEl.textContent = mt;
+        } else {
+          var old = document.getElementById('wk-m-' + key);
+          if (old) old.parentNode.removeChild(old);
+        }
+      }
+    }
+    var tick = (d.recent || []).map(function (x) {
+      return (x.code || x.st || '') + (x.site ? ' — ' + x.site : '') + ' — ' + (x.st || '');
+    }).join('   •   ');
+    var tickEl = document.getElementById('wkTick');
+    if (tickEl && tickEl.textContent !== (tick || 'لا شيء بعد')) tickEl.textContent = tick || 'لا شيء بعد';
+    wallStamp();
+    wallUrgent(d);
+  }
+
+  function wallStamp () {
+    var el = document.getElementById('wkStamp');
+    if (!el) return;
+    var live = document.getElementById('wkLive');
+    function two (n) { return (n < 10 ? '0' : '') + n; }
+    if (!WALL.lastOk) { el.textContent = 'لم يصل تحديث بعد'; el.className = 'wk-stamp bad'; return; }
+    var d = new Date(WALL.lastOk);
+    var age = Math.round((Date.now() - WALL.lastOk) / 60000);
+    var txt = 'آخر تحديث ناجح ' + two(d.getHours()) + ':' + two(d.getMinutes()) + ':' + two(d.getSeconds());
+    if (WALL.failed) { el.textContent = 'تعذر التحديث — ' + txt; el.className = 'wk-stamp bad'; }
+    else if (age >= 5) { el.textContent = txt + ' — الأرقام قديمة'; el.className = 'wk-stamp stale'; }
+    else { el.textContent = txt; el.className = 'wk-stamp'; }
+    if (live) {
+      var off = WALL.failed || age >= 5;
+      live.className = 'wk-live' + (off ? ' off' : '');
+      live.innerHTML = '<i></i> ' + (off ? 'غير متصل' : 'مباشر');
+    }
+  }
+
+  /* One quiet card when an urgent request lands while the screen is up. No sound,
+     no button, nothing to click: it leaves on its own. */
+  function wallUrgent (d) {
+    var pop = document.getElementById('wkPop');
+    if (!pop) return;
+    var fresh = (d.cols && d.cols['new'] ? d.cols['new'] : []).filter(function (c) {
+      return /عاجل|urgent|high/i.test(String(c.p || '')) && Number(c.since || 999) <= 5;
+    });
+    var newest = null;
+    fresh.forEach(function (c) { if (!WALL.seen[c.id]) { WALL.seen[c.id] = 1; if (!newest) newest = c; } });
+    (d.cols && d.cols['new'] ? d.cols['new'] : []).forEach(function (c) { WALL.seen[c.id] = 1; });
+    if (!newest) return;
+    pop.innerHTML = 'طلب عاجل جديد<small>' + String(newest.code || '') + (newest.site ? ' — ' + newest.site : '') + '</small>';
+    pop.hidden = false;
+    setTimeout(function () { pop.hidden = true; }, 45000);
+  }
+
+  async function wallRefresh () {
+    if (WALL.busy) return;
+    WALL.busy = true;
+    WALL.lastTry = Date.now();
+    try {
+      var hdrs = { 'Content-Type': 'application/json' };
+      if (WALL.token) hdrs['Authorization'] = 'Bearer ' + WALL.token; else hdrs['X-Display-Key'] = WALL.key;
+      /* a hung Worker answer must not freeze the board: give up after 40s and let
+         the next tick try again, keeping the last known numbers on screen */
+      var ctl = (typeof AbortController === 'function') ? new AbortController() : null;
+      var tmr = ctl ? setTimeout(function () { ctl.abort(); }, 40000) : null;
+      var r;
+      try {
+        r = await fetch(wallApi() + '/display', { method: 'POST', headers: hdrs, body: '{}', signal: ctl ? ctl.signal : undefined });
+      } finally { if (tmr) clearTimeout(tmr); }
+      if (r.status === 401 || r.status === 403) {
+        if (WALL.key && WALL.token) { WALL.token = ''; return wallRefresh(); }
+        WALL.running = false;
+        if (WALL.timer) clearInterval(WALL.timer);
+        if (WALL.clock) clearInterval(WALL.clock);
+        wallCss();
+        wallSetup('انتهت الجلسة — أدخل كلمة السر مرة أخرى');
+        return;
+      }
+      var d = await r.json();
+      if (!d || !d.ok) throw new Error('bad');
+      WALL.lastOk = Date.now();
+      WALL.failed = false;
+      wallRender(d);
+    } catch (e) {
+      WALL.failed = true;
+      wallStamp();
+    } finally {
+      WALL.busy = false;
+    }
+  }
+
+  /* The exit nobody sees: Ctrl+Shift+Q, or a long press in the top corner for a
+     touch screen. Using it is written to the audit trail. */
+  function wallHiddenExit () {
+    function leave (how) {
+      try {
+        fetch(wallApi() + '/api', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + WALL.token },
+          body: JSON.stringify({ list: 'audit', action: 'create', fields: { Title: 'kiosk exit', Action: 'KIOSK_EXIT', RefId: how, Details: JSON.stringify({ how: how, at: new Date().toISOString() }) } })
+        });
+      } catch (e) {}
+      try { if (WALL.timer) clearInterval(WALL.timer); if (WALL.clock) clearInterval(WALL.clock); } catch (e2) {}
+      try { location.hash = ''; } catch (e3) {}
+      setTimeout(function () { location.reload(); }, 400);
+    }
+    document.addEventListener('keydown', function (e) {
+      if (e.ctrlKey && e.shiftKey && (e.key === 'Q' || e.key === 'q')) { e.preventDefault(); leave('keyboard'); }
+    });
+    var corner = document.getElementById('wkExit');
+    if (corner) {
+      var tmr = null;
+      corner.addEventListener('pointerdown', function () { tmr = setTimeout(function () { leave('long-press'); }, 3000); });
+      ['pointerup', 'pointerleave', 'pointercancel'].forEach(function (ev) {
+        corner.addEventListener(ev, function () { if (tmr) { clearTimeout(tmr); tmr = null; } });
+      });
+    }
+  }
   /* v13.97 - the forced-password dialog follows the server, never a cached copy:
      one /me on load, then the app opens. A failed /me changes nothing, so an
      offline open behaves exactly as before. */
@@ -13245,7 +13600,11 @@ window.__emakStartSso = async function () {
   var demoLogin = EMAK.API.auth.login;
 
   EMAK.API.auth.login = async function (username, password, expectVendor) {
-    if (expectVendor) { return demoLogin(username, password, expectVendor); }
+    /* v14.33 — a vendor sign-in went to the in-browser demo driver, so it compared
+       the password against the seeded demo list and never reached the Worker: no
+       vendor account could ever sign in, real or test. Vendors use the same real
+       endpoint as everyone else; only the local demo mode keeps the demo driver. */
+    if (expectVendor && !window.EMAK_API) { return demoLogin(username, password, expectVendor); }
     var base = String(window.EMAK_API).replace(/\/+$/, '');
   var BUILD = window.EMAK_BUILD || 'v6.3';
     var derived = await derive(username, password);
