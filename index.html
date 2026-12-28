@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v13.76';
+  var BUILD = 'v13.77';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -5905,12 +5905,19 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
        claims what actually happened. */
     var meP = (EMAK.state && EMAK.state.user) || {};
     var empP = String(meP.employeeId || meP.username || '');
+    /* v13.77 — a first-time entry is a change too. Until now the test needed an
+       existing stored value before it would send anything, so the very first
+       sign-in took the mobile and the e-mail, said «تم الحفظ» and sent nothing:
+       the row stayed empty and the person believed it was saved. An empty stored
+       value now counts as the old value, so the request really goes out. */
+    var oldEmail = String(contactCtx.email || '').trim();
+    var oldMobile = String(contactCtx.mobile || '').trim();
     var wants = [];
-    if (ev && contactCtx.email && ev !== contactCtx.email) {
-      wants.push({ field: 'Email', old: String(contactCtx.email || ''), val: ev });
+    if (ev && ev !== oldEmail) {
+      wants.push({ field: 'Email', old: oldEmail, val: ev });
     }
-    if (contactCtx.mobile && mv !== contactCtx.mobile) {
-      wants.push({ field: 'Mobile', old: String(contactCtx.mobile || ''), val: mv });
+    if (mv && mv !== oldMobile) {
+      wants.push({ field: 'Mobile', old: oldMobile, val: mv });
     }
     /* v12.79 — the alternate address is its own request, and it is only ever
        on the company domain; anything else is refused before it is sent. */
@@ -5928,9 +5935,18 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
     if (!wants.length) {
       try { localStorage.setItem(CONTACT_KEY, 'done'); } catch (e) {}
       EMAK.Modal.close();
-      EMAK.Toast.success(t('msg.saved'));
+      /* v13.77 — say what actually happened: nothing needed sending. */
+      EMAK.Toast.success('بياناتك محدّثة بالفعل — لا يوجد تعديل للإرسال');
       return;
     }
+    /* v13.77 — one request per changed field, and the screen reports exactly what
+       landed. A failure never reads as «تم الحفظ», and the fields that already
+       went through are remembered so a second press sends only what is left
+       instead of filing the same request twice. */
+    var sentFields = [];
+    var errBoxFor = function (f) {
+      return f === 'Email' ? emailErr : (f === 'Mobile' ? mobileErr : document.getElementById('contactAltErr'));
+    };
     for (var wi = 0; wi < wants.length; wi++) {
       var w = wants[wi];
       try {
@@ -5944,10 +5960,19 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
           Status: 'pending',
           RequestedAt: new Date().toISOString()
         });
+        sentFields.push(w.field);
       } catch (err) {
-        var box = w.field === 'Email' ? emailErr : mobileErr;
-        if (box) box.textContent = 'تعذر إرسال الطلب — لم يُحفظ.';
-        EMAK.Toast.error('تعذر إرسال طلب التعديل — لم يُحفظ');
+        sentFields.forEach(function (f) {
+          if (f === 'Email') contactCtx.email = ev;
+          if (f === 'Mobile') contactCtx.mobile = mv;
+          if (f === 'EmailAlt') contactCtx.alt = av;
+        });
+        var failMsg = sentFields.length
+          ? 'تم إرسال بعض التعديلات ولم يُرسل الباقي — أعد المحاولة لإكمالها.'
+          : 'تعذر إرسال الطلب — لم يُحفظ شيء. تحقق من الاتصال وأعد المحاولة.';
+        var fbox = errBoxFor(w.field);
+        if (fbox) fbox.textContent = failMsg;
+        EMAK.Toast.error(failMsg);
         return;
       }
     }
