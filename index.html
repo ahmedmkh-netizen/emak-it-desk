@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v14.12';
+  var BUILD = 'v14.13';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -1994,6 +1994,10 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
       timer = setTimeout(function () { fn.apply(ctx, args); }, wait === undefined ? 300 : wait);
     };
   }
+
+  /* v14.13 — the assets list is read once in the background so the custody line
+     can render without a spinner the first time a ticket is opened */
+  setTimeout(function () { try { if (window.emakLoadAssets) window.emakLoadAssets(); } catch (e) {} }, 4000);
 
   /* --------------------------------- dates --------------------------------- */
 
@@ -6719,6 +6723,12 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
                   escapeHtml(t('req.rejectClose')) + '</button>' +
               '</div></div>'
           : '') +
+        /* v14.13 — the technician and the admin see the custody line on the ticket */
+        (isPcType(ticket.serviceType || ticket.type) && window.emakHasPcCustody && window.emakHasPcCustody(ticket.createdByName) === false
+          ? '<div style="background:#FFF7E6;border:1px solid #F5D48A;border-radius:10px;padding:10px 12px;margin-bottom:16px;font-size:.9rem">' +
+              escapeHtml('الجهاز غير مسجّل باسم مقدّم الطلب') + ' — ' + escapeHtml(String(ticket.createdByName || '')) +
+            '</div>'
+          : '') +
         (attachments ? '<div class="u-mb-16"><strong>' + escapeHtml(t('it.attachments')) + ':</strong> ' + attachments + '</div>' : '') +
         (canEdit
           ? (canAssign
@@ -7443,6 +7453,28 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
       }
     } catch (e) { /* defaults are optional */ }
 
+    /* v14.13 — the custody check, before the ticket is written */
+    var custodyApplies = isPcType(qs('#itServiceType').value);
+    var custodyHas = null;
+    if (custodyApplies) {
+      await window.emakLoadAssets();
+      custodyHas = window.emakHasPcCustody(qs('#itEmployeeName').value);
+      if (custodyHas === false && window.EMAK_CUSTODY_MODE === 'block') {
+        submitBtn.removeAttribute('aria-busy');
+        submitBtn.disabled = false;
+        EMAK.Modal.open(
+          '<div class="modal-header"><span class="modal-title">' + escapeHtml('الجهاز غير مسجّل باسم مقدّم الطلب') + '</span>' +
+            '<button class="icon-btn" data-action="closeModal" aria-label="إغلاق">✕</button></div>' +
+          '<div class="modal-body"><p style="line-height:1.9">' +
+            escapeHtml('مفيش جهاز من نوع حاسب أو لابتوب مسجّل باسم ' + qs('#itEmployeeName').value + '. اختار واحد من البدائل:') +
+          '</p><div class="u-row" style="gap:8px;flex-wrap:wrap">' +
+            '<button class="btn btn-primary" data-action="closeModal">' + escapeHtml('فتح طلب جهاز بدلًا من ذلك') + '</button>' +
+            '<button class="btn btn-secondary" data-action="closeModal">' + escapeHtml('تغيير نوع الطلب') + '</button>' +
+          '</div></div>');
+        return;
+      }
+    }
+
     try {
       const ticket = await EMAK.API.tickets.create({
         employeeId: qs('#itEmployeeId').value,
@@ -7475,6 +7507,11 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
       } catch (eNotifTk) {}
       if (EMAK.Net) EMAK.Net.sentOk();
       EMAK.Toast.success(t('msg.ticketSaved'));
+      /* v14.13 — warned, not refused: the ticket stands, and the person is told
+         once, with the two ways forward. */
+      if (custodyApplies && custodyHas === false) {
+        EMAK.Toast.warning('الجهاز غير مسجّل باسمك — الفني هيتأكد من الجهاز. لو الجهاز مش بتاعك، افتح طلب جهاز أو غيّر نوع الطلب.');
+      }
       try { EMAK.Router.navigate('it-tickets'); } catch (eNavTk) {}
     } catch (error) {
       /* v13.85 — same rule on the IT ticket form: the row is the truth, not the
@@ -8669,6 +8706,43 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
         '<textarea class="form-control" id="maintDesc" rows="3" aria-describedby="maintDescError"></textarea>' +
         '<div class="field-error" id="maintDescError" role="alert"></div></div>';
     }
+  }
+
+  /* v14.13 — a PC or laptop ticket should name a machine the person actually
+     holds. The assets list records custody by name only (no employee number), so
+     the check compares the exact normalised Arabic name, which is how the two
+     lists already agree. Today this WARNS: CUSTODY_MODE = 'warn'. Flipping it to
+     'block' turns the same check into a refusal — one word, no rewrite. */
+  window.EMAK_CUSTODY_MODE = 'warn';
+  var custodyCache = { rows: null, ts: 0 };
+  window.emakLoadAssets = async function () {
+    if (custodyCache.rows && (Date.now() - custodyCache.ts) < 300000) return custodyCache.rows;
+    try {
+      var rows = await EMAK.API.assets.list();
+      custodyCache = { rows: rows || [], ts: Date.now() };
+      return custodyCache.rows;
+    } catch (e) { return custodyCache.rows || []; }
+  };
+  function custodyNorm (v) {
+    return String(v || '').replace(/[\u064B-\u0652\u0670\u0640]/g, '')
+      .replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه')
+      .replace(/\s+/g, ' ').trim();
+  }
+  window.emakHasPcCustody = function (personName) {
+    var rows = custodyCache.rows;
+    if (!rows) return null;                     // unknown yet: never warn on a guess
+    var who = custodyNorm(personName);
+    if (!who) return null;
+    return rows.some(function (a) {
+      var t = String(a.deviceTypeEN || a.DeviceTypeEN || '');
+      if (t !== 'Laptop' && t !== 'Desktop') return false;
+      return custodyNorm(a.holderName || a.HolderName) === who;
+    });
+  };
+  var PC_TYPES = ['computer', 'desktop', 'laptop', 'حاسب', 'حاسب مكتبي', 'حاسب محمول'];
+  function isPcType (v) {
+    var t = String(v || '').toLowerCase();
+    return PC_TYPES.some(function (k) { return t === String(k).toLowerCase(); });
   }
 
   async function submitNewRequest () {
