@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v14.54';
+  var BUILD = 'v14.55';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -5293,6 +5293,17 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
       return;
     }
 
+    /* v14.55 — the screen must follow the click. The view render is async (it
+       awaits its data), and until it resolved the previous screen stayed on
+       display: the breadcrumb and the title said one thing and the page showed
+       another, which reads as a dead click on a slow line. The content area now
+       says it is loading the moment the route changes, so the old screen can
+       never stand in for the new one. */
+    if (!isSameRoute) {
+      main.innerHTML = '<div class="card"><div class="card-body" style="text-align:center;padding:34px 16px">' +
+        '<div class="spinner" style="margin:0 auto 10px"></div>' +
+        '<div style="opacity:.7">' + escapeHtml(t('common.loading')) + '</div></div></div>';
+    }
     try {
       await view.render(main, parsed.params);
     } catch (error) {
