@@ -12633,9 +12633,18 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
       '.wk-setup-card h1{margin:0 0 .6vh;font-size:clamp(22px,3.4vh,44px);font-weight:900;color:#e9eefb}' +
       '.wk-setup-card p{margin:0 0 2.4vh;color:#8fa6cc;font-size:clamp(13px,1.9vh,24px);font-weight:700}' +
       '.wk-setup-card input{width:100%;box-sizing:border-box;padding:1.6vh 1vw;margin-bottom:1.2vh;border-radius:1.2vh;' +
-        'border:1px solid rgba(120,160,255,.3);background:rgba(30,46,82,.8);color:#fff;font-size:clamp(15px,2.2vh,28px);' +
-        'font-family:inherit;text-align:center;font-weight:800;outline:none}' +
-      '.wk-setup-card button{width:100%;padding:1.6vh 1vw;border:0;border-radius:1.2vh;background:linear-gradient(135deg,#368aff,#143ed6);' +
+        'border:1px solid rgba(120,160,255,.3);background:#101a2e;color:#fff;-webkit-text-fill-color:#fff;' +
+        'font-size:clamp(15px,2.2vh,28px);font-family:inherit;text-align:center;font-weight:800;outline:none}' +
+      '.wk-setup-card input:-webkit-autofill,.wk-setup-card input:-webkit-autofill:hover,.wk-setup-card input:-webkit-autofill:focus' +
+        '{-webkit-box-shadow:0 0 0 1000px #101a2e inset!important;-webkit-text-fill-color:#fff!important;caret-color:#fff}' +
+      '.wk-setup-card input::-webkit-credentials-auto-fill-button{display:none!important;visibility:hidden}' +
+      '.wk-setup-card input::-ms-reveal,.wk-setup-card input::-ms-clear{display:none}' +
+      '.wk-pw{position:relative;margin-bottom:1.2vh}' +
+      '.wk-pw input{margin-bottom:0;padding-inline-end:3.4vw}' +
+      '.wk-eye{position:absolute;inset-inline-end:.9vw;top:50%;transform:translateY(-50%);width:2.2vw;height:2.2vw;' +
+        'min-width:26px;min-height:26px;border:0;background:transparent;color:#9db4d6;font-size:clamp(14px,2vh,24px);' +
+        'line-height:1;padding:0;cursor:pointer}' +
+      '.wk-setup-card button[type=submit]{width:100%;padding:1.6vh 1vw;border:0;border-radius:1.2vh;background:linear-gradient(135deg,#368aff,#143ed6);' +
         'color:#fff;font-size:clamp(15px,2.2vh,28px);font-weight:900;font-family:inherit}' +
       '.wk-err{min-height:3vh;margin-top:1.2vh;color:#ff8a8a;font-weight:800;font-size:clamp(12px,1.8vh,22px)}' +
       '@media(prefers-reduced-motion:reduce){.wk-tick-track{animation:none!important}}';
@@ -12652,7 +12661,8 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
         '<p>شاشة المتابعة — دخول مرة واحدة على هذا الجهاز</p>' +
         '<form id="wkForm" autocomplete="off">' +
           '<input id="wkEmp" type="text" placeholder="رقم الموظف" autocapitalize="none" spellcheck="false">' +
-          '<input id="wkPass" type="password" placeholder="كلمة المرور" autocomplete="off">' +
+          '<div class="wk-pw"><input id="wkPass" type="password" placeholder="كلمة المرور" autocomplete="new-password">' +
+          '<button type="button" class="wk-eye" id="wkEye" aria-label="إظهار كلمة المرور">👁</button></div>' +
           '<button type="submit">دخول</button>' +
         '</form>' +
         '<div class="wk-err" id="wkErr"></div>' +
@@ -12660,6 +12670,12 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
       '</div></div>';
     var err = document.getElementById('wkErr');
     if (err && msg) err.textContent = msg;
+    var eye = document.getElementById('wkEye');
+    if (eye) eye.addEventListener('click', function () {
+      var p = document.getElementById('wkPass');
+      if (!p) return;
+      p.type = p.type === 'password' ? 'text' : 'password';
+    });
     var form = document.getElementById('wkForm');
     if (form) form.addEventListener('submit', async function (e) {
       e.preventDefault();
