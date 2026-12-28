@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v14.29';
+  var BUILD = 'v14.30';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -12144,9 +12144,11 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
     togglePassword: el => togglePassword(el.getAttribute('data-target')),
     showForgotPassword: () => showForgotPassword(),
     showVendorLogin: () => {
+      /* v14.30 — the forms are switched by the .active class: `hidden` alone left
+         both of them invisible, because .login-form is display:none without it. */
       var f1 = document.getElementById('internalLoginForm'), f2 = document.getElementById('vendorLoginForm');
-      if (f1) f1.hidden = true;
-      if (f2) f2.hidden = false;
+      if (f1) { f1.hidden = true; f1.classList.remove('active'); }
+      if (f2) { f2.hidden = false; f2.classList.add('active'); }
       var a1 = document.querySelector('[data-action="showVendorLogin"]'), a2 = document.querySelector('[data-action="showInternalLogin"]');
       if (a1) a1.hidden = true;
       if (a2) a2.hidden = false;
@@ -12154,8 +12156,8 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
     },
     showInternalLogin: () => {
       var f1 = document.getElementById('internalLoginForm'), f2 = document.getElementById('vendorLoginForm');
-      if (f1) f1.hidden = false;
-      if (f2) f2.hidden = true;
+      if (f1) { f1.hidden = false; f1.classList.add('active'); }
+      if (f2) { f2.hidden = true; f2.classList.remove('active'); }
       var a1 = document.querySelector('[data-action="showVendorLogin"]'), a2 = document.querySelector('[data-action="showInternalLogin"]');
       if (a1) a1.hidden = false;
       if (a2) a2.hidden = true;
