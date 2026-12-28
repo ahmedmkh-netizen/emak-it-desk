@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v14.31';
+  var BUILD = 'v14.32';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -11686,9 +11686,13 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
         account_locked: t('login.errAccountLocked'),
         could_not_run: t('login.errCouldNotRun')
       };
-      if (error && CODE_MSG[error.code]) {
-        setLoginError(prefix + 'Pass', errorPrefix + 'PassError', CODE_MSG[error.code]);
-        EMAK.Toast.error(CODE_MSG[error.code]);
+      /* v14.32 — ApiError carries code 'http' and puts the server's own word in
+         the message, so looking up error.code alone never matched and every
+         refusal was reported as a page fault. */
+      const errKey = error && (error.code === 'http' ? String(error.message || '') : error.code);
+      if (errKey && CODE_MSG[errKey]) {
+        setLoginError(prefix + 'Pass', errorPrefix + 'PassError', CODE_MSG[errKey]);
+        EMAK.Toast.error(CODE_MSG[errKey]);
         passInput.select();
       } else if (error && error.code === 'offline') {
         EMAK.Toast.error(t('msg.offline'));
