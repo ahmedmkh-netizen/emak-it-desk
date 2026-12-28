@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v13.89';
+  var BUILD = 'v13.90';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -5574,6 +5574,18 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
   /* v12.36 — an audit detail line is stored Arabic ("الحالة: جديد ← مكتمل",
      "إسناد إلى: …"). The record keeps its stored text; this only decides what the
      English screen prints, so nothing is written back. */
+  /* v13.90 — descriptions written before the worker started stripping the rich
+     editor's wrapper still carry <div class="ExternalClass..."> and &#58;. The
+     screen shows the sentence, never the markup, and no stored row is touched. */
+  window.emakPlain = function (v) {
+    return String(v == null ? '' : v)
+      .replace(/<br\s*\/?>/gi, ' ')
+      .replace(/<[^>]*>/g, ' ')
+      .replace(/&nbsp;/gi, ' ').replace(/&amp;/gi, '&').replace(/&lt;/gi, '<')
+      .replace(/&gt;/gi, '>').replace(/&quot;/gi, '"').replace(/&#58;/gi, ':')
+      .replace(/\s+/g, ' ').trim();
+  };
+
   EMAK.auditDetails = function (v) {
     try {
       var s0 = String(v == null ? '' : v);
@@ -6216,7 +6228,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
       { key:'serviceType', label:t('it.serviceType'), width:'11%', className:'tk-type', text: r => window.emakServiceTypeAr(r.serviceType),
         render: r => escapeHtml(window.emakServiceTypeAr(r.serviceType)) },
       { key:'description', label:t('it.problem'), width:'26%', text: r => r.description || '',
-        render: r => '<span class="tk-desc">' + escapeHtml(r.description || '') + '</span>' },
+        render: r => '<span class="tk-desc">' + escapeHtml(window.emakPlain(r.description || '')) + '</span>' },
       { key:'technician', label:t('it.technician'), width:'10%', text: r => r.assignedName || r.technicianName || t('it.unassigned'),
         render: r => escapeHtml(r.assignedName || r.technicianName || t('it.unassigned')) },
       { key:'priority', label:t('it.priority'), width:'9%', text: r => t('priority.' + EMAK.rules.priorityKey(r.priority)),
@@ -6558,7 +6570,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
         (missing.length > 3 ? '<div class="tk-missing">' + escapeHtml(t('it.missing') + ': ' + missing.join(' · ')) + '</div>' : '') +
         '<div class="u-mb-16"><strong>' + escapeHtml(t('it.description')) + ':</strong>' +
           '<div style="background:var(--pd-bg);padding:12px;border-radius:8px;margin-top:6px;white-space:pre-wrap;line-height:1.9">' +
-          escapeHtml(ticket.description || '').split(' — ').join('<br>') + '</div></div>' +
+          escapeHtml(window.emakPlain(ticket.description || '')).split(' — ').join('<br>') + '</div></div>' +
         (function () {
           /* v9.59 - the total is shown, never stored: it is the sum of the two
              readings written in the ticket text. */
@@ -7651,7 +7663,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
         '</table>' +
 
         '<div class="hd-box hd-details"><div class="hd-boxttl">Details:</div>' +
-          '<div class="hd-boxtxt">' + escapeHtml(ticket.description || '') + '</div></div>' +
+          '<div class="hd-boxtxt">' + escapeHtml(window.emakPlain(ticket.description || '')) + '</div></div>' +
         '<div class="hd-box hd-reason"><div class="hd-boxttl">Reason (if any):</div>' +
           '<div class="hd-boxtxt"></div></div>' +
 
@@ -8028,7 +8040,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
           row(t('req.by'), escapeHtml(request.createdByName || '—')) +
         '</div>' +
         '<div style="background:var(--pd-bg);padding:12px;border-radius:8px;margin-bottom:16px">' +
-          escapeHtml(request.description || detailsText(request)).split(' — ').join('<br>') + '</div>' +
+          escapeHtml(window.emakPlain(request.description || detailsText(request))).split(' — ').join('<br>') + '</div>' +
         (canEditMine
           ? '<div class="u-row" style="margin:-6px 0 14px">' +
               '<button class="btn btn-secondary" style="flex:1" data-action="editMyRequest" data-id="' + escapeHtml(request.id) + '">✏️ تعديل الطلب</button>' +
@@ -9215,7 +9227,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
           ? '<span class="badge badge-done">' + escapeHtml(t('accounts.active')) + '</span>'
           : '<span class="badge badge-rejected">' + escapeHtml(t('accounts.disabled')) + '</span>' },
       { key:'actions', label:'', sortable:false, exportable:false,
-        render: a => '<div class="u-row" style="gap:6px">' +
+        render: a => '<div class="u-row" style="gap:6px;flex-wrap:wrap;justify-content:flex-end">' +
           '<button class="btn btn-sm btn-secondary" data-action="openEmployeeDevices" data-id="' + escapeHtml(a.username) + '" aria-label="' +
             escapeHtml(t('nav.myDevices')) + '" title="' + escapeHtml(t('nav.myDevices')) + '">🖥️</button>' +
           '<button class="btn btn-sm btn-secondary" data-action="openAccountModal" data-id="' + escapeHtml(a.username) + '" aria-label="' +
