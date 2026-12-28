@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v14.52';
+  var BUILD = 'v14.53';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -16893,6 +16893,14 @@ window.__emakStartSso = async function () {
         'القائمة غير متاحة حالياً.</div></div>';
       return;
     }
+    /* v14.53 — a test account's profile changes sat in the reviewer's queue: two
+       of the three pending rows were TEST-EMP-05, «حساب اختبار أمني». Same rule
+       as the wall: a test pattern is never shown to the person doing the work.
+       The rows stay where they are; only this screen stops listing them. */
+    list = list.filter(function (r) {
+      var id = String(r.EmployeeId || ''), nm = String(r.EmployeeName || '');
+      return !/^\s*\[?TEST/i.test(id) && !/^\s*\[?TEST/i.test(nm) && !/اختبار|تجريب/.test(nm);
+    });
     list = list.slice().sort(function (a, b) {
       var pa = String(a.Status || 'pending').toLowerCase() === 'pending' ? 0 : 1;
       var pb = String(b.Status || 'pending').toLowerCase() === 'pending' ? 0 : 1;
