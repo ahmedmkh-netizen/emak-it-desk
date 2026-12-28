@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v14.13';
+  var BUILD = 'v14.14';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -7456,6 +7456,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
     /* v14.13 — the custody check, before the ticket is written */
     var custodyApplies = isPcType(qs('#itServiceType').value);
     var custodyHas = null;
+    if (custodyApplies && window.EMAK_CUSTODY_EXEMPT && window.EMAK_CUSTODY_EXEMPT()) custodyApplies = false;
     if (custodyApplies) {
       await window.emakLoadAssets();
       custodyHas = window.emakHasPcCustody(qs('#itEmployeeName').value);
@@ -8714,6 +8715,14 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
      lists already agree. Today this WARNS: CUSTODY_MODE = 'warn'. Flipping it to
      'block' turns the same check into a refusal — one word, no rewrite. */
   window.EMAK_CUSTODY_MODE = 'warn';
+  /* v14.14 — one override, written once here and used by every call site: an
+     admin can always open a ticket on someone's behalf. The check never warns,
+     never refuses and never shows the requester line to an admin, in warn mode
+     and in block mode alike. The ticket's own custody line is unaffected: it
+     states a fact about the employee, and the technician still needs it. */
+  window.EMAK_CUSTODY_EXEMPT = function () {
+    try { return !!(EMAK.Permissions && EMAK.Permissions.isAdmin()); } catch (e) { return false; }
+  };
   var custodyCache = { rows: null, ts: 0 };
   window.emakLoadAssets = async function () {
     if (custodyCache.rows && (Date.now() - custodyCache.ts) < 300000) return custodyCache.rows;
