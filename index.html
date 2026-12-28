@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v13.74';
+  var BUILD = 'v13.75';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -6156,8 +6156,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
         '<div class="tk-body">' +
           '<div class="tk-head">' +
             '<span class="tk-num">تذكرة ' + escapeHtml(window.emakRequestCode ? window.emakRequestCode(r) : ('#' + String(r.id))) + '</span>' +
-            (window.EMAK && EMAK.isTestTicket && EMAK.isTestTicket(r)
-              ? '<span class="chip" style="background:#FFF3D6;border-color:#F0C36D;color:#8A5B00">تجريبي</span>' : '') +
+            /* v13.75 — the «تجريبي» chip is gone */ '' +
             '<span class="chip chip-' + chip + '">' + escapeHtml(window.emakReqStateAr(r)) + '</span>' +
             '<span class="tk-pri tk-pri-' + pk + '"><i aria-hidden="true"></i>' + escapeHtml(t('priority.' + pk)) + '</span>' +
           '</div>' +
@@ -12955,12 +12954,8 @@ table tbody tr:last-child td{border-bottom:none!important}
               '</select></div>' +
             '<div class="form-group"><label class="required" for="tkDesc">' + esc(L('وصف المشكلة', 'Problem description')) + '</label>' +
               '<textarea class="form-control" id="tkDesc" rows="4" placeholder="' + esc(L('اكتب وصف واضح للمشكلة', 'Describe the problem')) + '"></textarea>' +
-              /* v12.54 — the test flag is an internal tool; only admin ticks it */
-              (EMAK.Permissions.roleKind() === 'admin'
-                ? '<label style="display:flex;align-items:center;gap:8px;margin-top:8px;font-size:.85rem;cursor:pointer">' +
-                    '<input type="checkbox" id="tkIsTest"> ' + esc(L('طلب تجريبي (اختبار) — سيُعلَّم في كل إشعار بريدي', 'Test request — marked in every email notice')) +
-                  '</label>'
-                : '') +
+              /* v13.75 — no «test request» marker anywhere: the option is gone from the form */
+              '' +
               '</div>' +
             '<div class="form-group"><label for="tkLoc">' + esc(L('الموقع', 'Location')) + '</label>' +
               '<select class="form-control" id="tkLoc"><option value="">— ' + esc(L('بدون', 'None')) + ' —</option>' +
@@ -13261,7 +13256,7 @@ table tbody tr:last-child td{border-bottom:none!important}
       sendBtn.style.opacity = '.5';
       try {
         if (!window.emakApiWrite) throw new Error('api_unavailable');
-        var isTest = !!(document.getElementById('tkIsTest') && document.getElementById('tkIsTest').checked);
+        var isTest = false; /* v13.75 — nothing is marked as a test request any more */
         var j = await window.emakApiWrite('requests', 'create', null, {
           IsTest: isTest,
           Title: (isTest ? '[TEST] ' : '') + typeEl.value + ' - ' + ((EMAK.state && EMAK.state.user && EMAK.state.user.employeeId) || '') +
@@ -14599,12 +14594,8 @@ table tbody tr:last-child td{border-bottom:none!important}
               '<div id="spLocAuto" style="font-size:.78rem;color:#2E7D32;margin-top:4px;display:none">تم تحديد الموقع تلقائيًا من بياناتك — تقدر تغيّره.</div></div>' +
             '<div class="form-group"><label for="spNotes">ملاحظات</label>' +
               '<textarea class="form-control" id="spNotes" rows="3" placeholder="أي تفاصيل تساعد الفني"></textarea>' +
-              /* v12.54 — the test flag is an internal tool; only admin ticks it */
-              (EMAK.Permissions.roleKind() === 'admin'
-                ? '<label style="display:flex;align-items:center;gap:8px;margin-top:8px;font-size:.85rem;cursor:pointer">' +
-                    '<input type="checkbox" id="spIsTest"> طلب تجريبي (اختبار) — سيُعلَّم في كل إشعار بريدي' +
-                  '</label>'
-                : '') +
+              /* v13.75 — the test-request option is removed from this form too */
+              '' +
               '</div>' +
             '<div class="field-error" id="spErr" role="alert"></div>' +
             '<button type="submit" class="btn btn-primary btn-block" id="spSubmit">📤 إرسال الطلب</button>' +
@@ -14786,7 +14777,7 @@ table tbody tr:last-child td{border-bottom:none!important}
            the reading has to exist before the request notification is composed. */
         var monoV = reading != null ? Number(reading) : (readingColor != null ? Number(readingColor) : null);
         var colV = readingColor != null ? Number(readingColor) : null;
-        var spTest = !!(document.getElementById('spIsTest') && document.getElementById('spIsTest').checked);
+        var spTest = false; /* v13.75 — nothing is marked as a test request any more */
         var created = await window.emakApiWrite('requests', 'create', null, {
           IsTest: spTest,
           Title: (spTest ? '[TEST] ' : '') + (k.v === 'labels' || k.supply ? 'toner' : 'printer') + ' - ' + emp + ' - ' + stamp,
