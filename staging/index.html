@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v14.24';
+  var BUILD = 'v14.25';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -11264,6 +11264,49 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
     setInterval(scan, 1200);
   })();
 
+  /* v14.25 — completing the reset: set the password, then sign the person in and
+     put them on the screen they expect. */
+  window.emakConsumeReset = async function () {
+    var t1 = document.getElementById('resetNew');
+    var t2 = document.getElementById('resetNew2');
+    var err = document.getElementById('resetErr');
+    var btn = document.getElementById('resetBtn');
+    var next = String((t1 && t1.value) || '');
+    var again = String((t2 && t2.value) || '');
+    if (err) err.textContent = '';
+    if (next.length < 6) { if (err) err.textContent = 'كلمة المرور قصيرة'; return; }
+    if (next !== again) { if (err) err.textContent = 'كلمتا المرور غير متطابقتين'; return; }
+    if (btn) { btn.disabled = true; btn.textContent = '...'; }
+    var res = null;
+    try {
+      var r = await fetch(String(window.EMAK_API || '').replace(/\/+$/, '') + '/reset-consume', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ token: window.__emakResetToken, next: next })
+      });
+      res = await r.json().catch(function () { return null; });
+    } catch (e) { res = null; }
+    if (!res || res.ok !== true) {
+      if (btn) { btn.disabled = false; btn.textContent = 'حفظ كلمة المرور والدخول'; }
+      if (err) {
+        err.textContent = (res && res.error === 'pw_weak')
+          ? 'كلمة المرور ما زالت لا تحقق الشروط'
+          : 'اللينك انتهى أو استُخدم من قبل — اطلب لينك جديد من شاشة الدخول';
+      }
+      return;
+    }
+    try {
+      await EMAK.Session.login(window.__emakResetEmp, next, false, false);
+      try { history.replaceState(null, '', location.pathname); } catch (eH) {}
+      enterApp();
+      var home = (EMAK.Nav && EMAK.Nav.homeRoute) ? EMAK.Nav.homeRoute() : 'my-devices';
+      try { EMAK.Router.navigate(home); } catch (eN) {}
+      try { EMAK.Toast.success('تم تغيير كلمة المرور ودخلت على حسابك'); } catch (eT) {}
+    } catch (eLogin) {
+      if (btn) { btn.disabled = false; btn.textContent = 'حفظ كلمة المرور والدخول'; }
+      if (err) err.textContent = 'اتغيرت كلمة المرور — سجّل الدخول بها من الشاشة';
+    }
+  };
+
   function enterApp () {
     if (!state.user) { EMAK.Toast.error('تعذر إكمال الدخول — جرّب تاني'); return; }
     /* v13.76 — never inherit the previous session's cached records */
@@ -11636,7 +11679,84 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
     if (btn) btn.setAttribute('aria-pressed', show ? 'true' : 'false');
   }
 
+  /* v14.25 — «نسيت كلمة المرور؟» asks for the employee number and sends a
+     single-use link. The screen says the same sentence whatever happened: it
+     never reveals whether the number exists or which address is on it. */
+  function emakApiBase () { return String(window.EMAK_API || '').replace(/\/+$/, ''); }
+  async function emakPublicPost (path, payload) {
+    var r = await fetch(emakApiBase() + path, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload || {})
+    });
+    return await r.json().catch(function () { return null; });
+  }
   function showForgotPassword () {
+    var oneAnswer = (EMAK.state && EMAK.state.lang === 'en')
+      ? 'If a company address is on your account, a reset link is on its way. If not, contact IT support and we will set it for you.'
+      : 'لو في بريد شركة مسجّل على حسابك، لينك إعادة التعيين في طريقه إليك. لو مفيش، كلّم الدعم الفني ونظبطها معاك.';
+    EMAK.Modal.open(
+      '<div class="modal-header accent-info">' +
+        '<span class="modal-title">🔑 ' + escapeHtml(t('login.forgot')) + '</span>' +
+        '<button class="icon-btn" data-action="closeModal" aria-label="' + escapeHtml(t('a11y.close')) + '">✕</button>' +
+      '</div>' +
+      '<div class="modal-body">' +
+        '<div class="form-group"><label class="required" for="forgotEmp">' + escapeHtml(t('login.username')) + '</label>' +
+          '<input class="form-control" id="forgotEmp" inputmode="numeric" autocomplete="username" placeholder="' + escapeHtml(t('login.usernamePh')) + '">' +
+          '<div class="field-error" id="forgotEmpError" role="alert"></div></div>' +
+        '<div id="forgotMsg" role="status" style="display:none;margin-top:4px;padding:10px 12px;border-radius:10px;background:var(--it-field,#F2F5FA);font-size:.9rem;line-height:1.7"></div>' +
+        '<p style="margin:12px 0 0;font-size:.85rem;opacity:.75">' + escapeHtml('الدعم الفني: ') +
+          '<a href="mailto:it.support@kharafi-egypt.com" style="color:var(--pd-accent);font-weight:700">it.support@kharafi-egypt.com</a>' +
+          ' · <a href="tel:01200003193" style="color:var(--pd-accent);font-weight:700">01200003193</a></p>' +
+      '</div>' +
+      '<div class="modal-footer">' +
+        '<button class="btn btn-secondary" data-action="closeModal">' + escapeHtml(t('common.close')) + '</button>' +
+        '<button class="btn btn-primary" data-action="sendResetLink">' + escapeHtml('أرسل لينك إعادة التعيين') + '</button>' +
+      '</div>'
+    );
+    window.__emakForgotAnswer = oneAnswer;
+  }
+  async function sendResetLink () {
+    var inp = document.getElementById('forgotEmp');
+    var err = document.getElementById('forgotEmpError');
+    var msg = document.getElementById('forgotMsg');
+    var btn = document.querySelector('[data-action="sendResetLink"]');
+    var emp = String((inp && inp.value) || '').trim();
+    if (err) err.textContent = '';
+    if (!emp) { if (err) err.textContent = 'اكتب رقم الموظف'; if (inp) inp.focus(); return; }
+    if (btn) { btn.disabled = true; btn.textContent = '...'; }
+    try { await emakPublicPost('/reset-request', { employeeId: emp }); } catch (e) {}
+    if (btn) { btn.disabled = false; btn.textContent = 'أرسل لينك إعادة التعيين'; }
+    if (msg) { msg.style.display = 'block'; msg.textContent = window.__emakForgotAnswer || 'لو في بريد شركة مسجّل على حسابك، لينك إعادة التعيين في طريقه إليك.'; }
+    if (inp) { inp.value = ''; inp.disabled = true; }
+  }
+  window.emakSendResetLink = sendResetLink;
+
+  /* v14.25 — the screen a link opens: new password, then straight into the app. */
+  window.emakShowResetScreen = function (token) {
+    var login = document.getElementById('loginScreen');
+    if (!login) return false;
+    var emp = '';
+    try { emp = decodeURIComponent(String(token).split('~')[2] || ''); } catch (e) { emp = ''; }
+    login.innerHTML =
+      '<div class="login-card" style="max-width:460px;margin:0 auto">' +
+        '<h2 class="login-title">إعادة تعيين كلمة المرور</h2>' +
+        '<p class="login-subtitle">' + escapeHtml(emp ? ('الحساب: ' + emp) : '') + '</p>' +
+        '<div class="form-group"><label class="required" for="resetNew">كلمة المرور الجديدة</label>' +
+          '<input type="password" class="form-control" id="resetNew" autocomplete="new-password"></div>' +
+        '<div class="form-group"><label class="required" for="resetNew2">تأكيد كلمة المرور</label>' +
+          '<input type="password" class="form-control" id="resetNew2" autocomplete="new-password">' +
+          '<div class="field-error" id="resetErr" role="alert"></div></div>' +
+        '<button class="btn btn-primary btn-block btn-lg" id="resetBtn" data-action="consumeReset">حفظ كلمة المرور والدخول</button>' +
+        '<p style="margin:14px 0 0;font-size:.85rem;opacity:.75;line-height:1.7">اللينك شغال مرة واحدة ولمدة ٣٠ دقيقة. لو انتهى، اطلب لينك جديد من شاشة الدخول.</p>' +
+      '</div>';
+    login.style.display = '';
+    var shell = document.getElementById('appShell');
+    if (shell) shell.classList.remove('show');
+    window.__emakResetToken = token;
+    window.__emakResetEmp = emp;
+    return true;
+  };
+
+  function showForgotPasswordLegacy () {
     EMAK.Modal.open(
       '<div class="modal-header accent-info">' +
         '<span class="modal-title">🔑 ' + escapeHtml(t('login.contact.title')) + '</span>' +
@@ -11966,6 +12086,9 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
     switchLoginTab: el => switchLoginTab(el.getAttribute('data-tab')),
     togglePassword: el => togglePassword(el.getAttribute('data-target')),
     showForgotPassword: () => showForgotPassword(),
+    /* v14.25 — the two halves of the reset, reachable from the screens above */
+    sendResetLink: () => (window.emakSendResetLink ? window.emakSendResetLink() : null),
+    consumeReset: () => (window.emakConsumeReset ? window.emakConsumeReset() : null),
     showLogoutConfirm: () => { EMAK.Dropdown.closeAll(); showLogoutConfirm(); },
     performLogout: () => performLogout(),
 
@@ -12516,6 +12639,11 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
 
     const internalForm = qs('#internalLoginForm');
     if (internalForm) internalForm.setAttribute('novalidate', 'novalidate');
+
+    /* v14.25 — a reset link opens the reset screen, whether or not a session exists */
+    var resetTok = '';
+    try { resetTok = new URLSearchParams(location.search).get('reset') || ''; } catch (eRT) { resetTok = ''; }
+    if (resetTok && window.emakShowResetScreen && window.emakShowResetScreen(resetTok)) return;
 
     const restored = EMAK.Session.restore();
     if (restored) {
