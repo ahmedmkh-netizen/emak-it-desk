@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v14.34';
+  var BUILD = 'v14.35';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -12523,7 +12523,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
      display account against the Worker, keeps the token on the machine, and after
      that shows the board and nothing else. Nothing here writes anything except the
      audit line that records the hidden exit. */
-  var WALL = { token: '', key: '', timer: null, clock: null, lastOk: 0, lastTry: 0, seen: {}, failed: false, running: false };
+  var WALL = { token: '', key: '', timer: null, clock: null, lastOk: 0, lastTry: 0, seen: {}, failed: false, running: false, hadData: false };
 
   function wallApi () { return String(window.EMAK_API || '').replace(/\/+$/, ''); }
 
@@ -12976,6 +12976,13 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
       }
       var d = await r.json();
       if (!d || !d.ok) throw new Error('bad');
+      /* v14.35 — a 200 that carries the wrong shape, or an empty board where there
+         were rows a minute ago, is a failure, not a real zero. Keep the last good
+         numbers and say they are old; never show zeros under a green «مباشر». */
+      if (!d.tiles || !d.cols) throw new Error('shape');
+      var totalNow = Number((d.tiles || {}).open || 0) + Number((d.tiles || {}).closedToday || 0);
+      if (WALL.hadData && totalNow === 0) throw new Error('empty');
+      WALL.hadData = totalNow > 0;
       WALL.lastOk = Date.now();
       WALL.failed = false;
       wallRender(d);
