@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v14.07';
+  var BUILD = 'v14.08';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -6708,7 +6708,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
           ? '<div style="background:#FFF7E6;border:1px solid #F5D48A;border-radius:10px;padding:12px;margin-bottom:16px">' +
               '<div style="font-weight:600;margin-bottom:8px">' + escapeHtml(t('req.awaitingConfirm')) + '</div>' +
               '<div class="u-row">' +
-                '<button class="btn btn-success" style="flex:1" data-action="confirmClose" data-id="' + escapeHtml(ticket.id) + '">' + emakIcon('check') + ' ' +
+                '<button class="btn btn-success" style="flex:1" data-action="confirmClose" data-id="' + escapeHtml(ticket.id) + '">✓ ' +
                   escapeHtml(t('req.confirmClose')) + '</button>' +
                 '<button class="btn btn-danger" style="flex:1" data-action="rejectClose" data-id="' + escapeHtml(ticket.id) + '">✕ ' +
                   escapeHtml(t('req.rejectClose')) + '</button>' +
@@ -8173,7 +8173,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
           ? '<div style="background:#FFF7E6;border:1px solid #F5D48A;border-radius:10px;padding:12px;margin-top:16px">' +
               '<div style="font-weight:600;margin-bottom:8px">' + escapeHtml(t('req.awaitingConfirm')) + '</div>' +
               '<div class="u-row">' +
-                '<button class="btn btn-success" style="flex:1" data-action="confirmClose" data-id="' + escapeHtml(request.id) + '">' + emakIcon('check') + ' ' +
+                '<button class="btn btn-success" style="flex:1" data-action="confirmClose" data-id="' + escapeHtml(request.id) + '">✓ ' +
                   escapeHtml(t('req.confirmClose')) + '</button>' +
                 '<button class="btn btn-danger" style="flex:1" data-action="rejectClose" data-id="' + escapeHtml(request.id) + '">✕ ' +
                   escapeHtml(t('req.rejectClose')) + '</button>' +
@@ -8823,6 +8823,10 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
     partArrived: partArrived,
     empReplied: empReplied,
     complete: complete,
+    /* v14.08 — the two the admin's decision calls; without them the buttons threw
+       «is not a function» and nothing happened */
+    confirmClose: confirmClose,
+    rejectClose: rejectClose,
     addNote: addNote,
     openNewRequestModal: openNewRequestModal,
     renderRequestExtra: renderRequestExtra,
