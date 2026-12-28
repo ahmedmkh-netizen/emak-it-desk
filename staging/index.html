@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v14.56';
+  var BUILD = 'v14.57';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -16345,8 +16345,11 @@ window.__emakStartSso = async function () {
             '<div>الوقت: ' + esc(when) + '</div>' +
             '<div>بواسطة: <strong>Prime Advantage Technology</strong></div>' +
           '</div>' +
-          (status === 'working' || status === 'partial'
-            ? '<button class="btn btn-success btn-block" style="margin-top:10px" data-action="vendorSetStatus" data-id="' + esc(id) + '" data-status="done">✅ تمت</button>'
+          ((status === 'working' || status === 'partial')
+            ? ((status === 'working')
+                ? '<button class="btn btn-warning btn-block" style="margin-top:10px" data-action="vendorSetStatus" data-id="' + esc(id) + '" data-status="partial">🟡 تم جزئيًا — بانتظار قطعة</button>'
+                : '') +
+              '<button class="btn btn-success btn-block" style="margin-top:8px" data-action="vendorSetStatus" data-id="' + esc(id) + '" data-status="done">✅ تمت</button>'
             : '');
       }
       var chip = qs('#vnStatus');
