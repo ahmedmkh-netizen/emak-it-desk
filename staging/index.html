@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v14.47';
+  var BUILD = 'v14.48';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -12676,11 +12676,16 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
       '.wk-setup-card input::-webkit-credentials-auto-fill-button{display:none!important;visibility:hidden}' +
       '.wk-setup-card input::-ms-reveal,.wk-setup-card input::-ms-clear{display:none}' +
       '.wk-pw{position:relative!important;display:block!important;margin-bottom:1.2vh}' +
-      '.wk-pw input{margin-bottom:0;padding-inline-end:3.4vw}' +
-      '.wk-eye{position:absolute!important;inset-inline-end:.9vw!important;top:50%!important;transform:translateY(-50%)!important;' +
-        'width:2.2vw!important;height:2.2vw!important;min-width:26px!important;min-height:26px!important;border:0!important;' +
-        'background:transparent!important;box-shadow:none!important;color:#9db4d6!important;font-size:clamp(14px,2vh,24px)!important;' +
-        'line-height:1!important;padding:0!important;cursor:pointer!important}' +
+      '.wk-pw input{margin-bottom:0;padding-inline-end:3.6vw}' +
+      /* the portal dresses every password field with .pw-wrap + .pw-eye (side by
+         side). On the gate the eye belongs inside the field, so the wrap becomes
+         the positioning box and the eye floats at its reading end. */
+      '.wk-pw .pw-wrap{position:relative!important;display:block!important;width:100%!important}' +
+      '.wk-pw .pw-wrap input{width:100%!important;flex:1 1 auto!important}' +
+      '.wk-pw .pw-eye{position:absolute!important;inset-inline-end:.7vw!important;top:50%!important;transform:translateY(-50%)!important;' +
+        'width:2.2vw!important;height:2.2vw!important;min-width:24px!important;min-height:24px!important;border:0!important;' +
+        'background:transparent!important;box-shadow:none!important;color:#9db4d6!important;margin:0!important}' +
+      '.wk-pw .pw-eye svg{width:1.6vw!important;height:1.6vw!important;min-width:16px;min-height:16px}' +
       '.wk-setup-card button[type=submit]{width:100%;padding:1.6vh 1vw;border:0;border-radius:1.2vh;background:linear-gradient(135deg,#368aff,#143ed6);' +
         'color:#fff;font-size:clamp(15px,2.2vh,28px);font-weight:900;font-family:inherit}' +
       '.wk-err{min-height:3vh;margin-top:1.2vh;color:#ff8a8a;font-weight:800;font-size:clamp(12px,1.8vh,22px)}' +
@@ -12698,8 +12703,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
         '<p>شاشة المتابعة — دخول مرة واحدة على هذا الجهاز</p>' +
         '<form id="wkForm" autocomplete="off">' +
           '<input id="wkEmp" type="text" placeholder="رقم الموظف" autocapitalize="none" spellcheck="false">' +
-          '<div class="wk-pw"><input id="wkPass" type="password" placeholder="كلمة المرور" autocomplete="new-password">' +
-          '<button type="button" class="wk-eye" id="wkEye" aria-label="إظهار كلمة المرور">👁</button></div>' +
+          '<div class="wk-pw"><input id="wkPass" type="password" placeholder="كلمة المرور" autocomplete="new-password"></div>' +
           '<button type="submit">دخول</button>' +
         '</form>' +
         '<div class="wk-err" id="wkErr"></div>' +
@@ -12707,12 +12711,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
       '</div></div>';
     var err = document.getElementById('wkErr');
     if (err && msg) err.textContent = msg;
-    var eye = document.getElementById('wkEye');
-    if (eye) eye.addEventListener('click', function () {
-      var p = document.getElementById('wkPass');
-      if (!p) return;
-      p.type = p.type === 'password' ? 'text' : 'password';
-    });
+
     var form = document.getElementById('wkForm');
     if (form) form.addEventListener('submit', async function (e) {
       e.preventDefault();
