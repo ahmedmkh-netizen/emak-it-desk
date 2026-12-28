@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v14.25';
+  var BUILD = 'v14.26';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -11737,7 +11737,8 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
     var emp = '';
     try { emp = decodeURIComponent(String(token).split('~')[2] || ''); } catch (e) { emp = ''; }
     login.innerHTML =
-      '<div class="login-card" style="max-width:460px;margin:0 auto">' +
+      '<div class="login-card" style="max-width:460px;margin:0 auto;grid-template-columns:1fr">' +
+       '<div class="form-side">' +
         '<h2 class="login-title">إعادة تعيين كلمة المرور</h2>' +
         '<p class="login-subtitle">' + escapeHtml(emp ? ('الحساب: ' + emp) : '') + '</p>' +
         '<div class="form-group"><label class="required" for="resetNew">كلمة المرور الجديدة</label>' +
@@ -11747,6 +11748,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
           '<div class="field-error" id="resetErr" role="alert"></div></div>' +
         '<button class="btn btn-primary btn-block btn-lg" id="resetBtn" data-action="consumeReset">حفظ كلمة المرور والدخول</button>' +
         '<p style="margin:14px 0 0;font-size:.85rem;opacity:.75;line-height:1.7">اللينك شغال مرة واحدة ولمدة ٣٠ دقيقة. لو انتهى، اطلب لينك جديد من شاشة الدخول.</p>' +
+       '</div>' +
       '</div>';
     login.style.display = '';
     var shell = document.getElementById('appShell');
