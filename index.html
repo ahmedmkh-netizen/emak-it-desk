@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v14.39';
+  var BUILD = 'v14.50';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -1579,8 +1579,6 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
             <input type="password" class="form-control" id="loginPass" required autocomplete="current-password"
                    data-i18n-placeholder="login.passwordPh" placeholder="أدخل كلمة المرور"
                    aria-describedby="loginPassError">
-            <button type="button" class="toggle-pw" data-action="togglePassword" data-target="loginPass"
-                    aria-label="إظهار كلمة المرور" aria-pressed="false">👁️</button>
           </div>
           <div class="field-error" id="loginPassError" role="alert"></div>
         </div>
@@ -6407,13 +6405,17 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
       '</article>';
     }
     function tkKpis (all) {
-      var open = all.filter(function (r) { var k = window.emakReqStateKey ? window.emakReqStateKey(r) : ''; return k !== 'done' && k !== 'completed' && k !== 'rejected'; }).length;
+      /* 28 Dec 20:12 — 'closed' was missing from this list, so a closed ticket was
+         counted as «مفتوحة» and the list disagreed with the wall (5 vs 4). One
+         definition of finished, and the wall and the list read the same rows. */
+      var FIN = ['done', 'completed', 'rejected', 'closed', 'cancelled', 'canceled', 'rated'];
+      var open = all.filter(function (r) { var k = window.emakReqStateKey ? window.emakReqStateKey(r) : ''; return FIN.indexOf(k) < 0; }).length;
       var waitAssign = all.filter(function (r) {
         var k = window.emakReqStateKey ? window.emakReqStateKey(r) : '';
         return k === 'pending' && !(r.assignedName || r.technicianName);
       }).length;
       var working = all.filter(function (r) { var k = window.emakReqStateKey ? window.emakReqStateKey(r) : ''; return k === 'working' || k === 'inprogress'; }).length;
-      var done = all.filter(function (r) { var k = window.emakReqStateKey ? window.emakReqStateKey(r) : ''; return k === 'done' || k === 'completed'; }).length;
+      var done = all.filter(function (r) { var k = window.emakReqStateKey ? window.emakReqStateKey(r) : ''; return FIN.indexOf(k) >= 0; }).length;
       function tile (icon, label, value, sub) {
         return '<div class="tk-kpi"><div class="tk-kpi-top"><span class="disc" aria-hidden="true">' + icon + '</span>' + label + '</div>' +
           '<b>' + value + '</b><span>' + sub + '</span></div>';
@@ -12602,14 +12604,24 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
       '.wk-live i{width:1.3vh;height:1.3vh;border-radius:50%;background:#3ddc84;box-shadow:0 0 1.6vh #3ddc84;display:inline-block}' +
       '.wk-live.off{color:#ff6b6b;background:rgba(255,107,107,.1);border-color:rgba(255,107,107,.4)}' +
       '.wk-live.off i{background:#ff6b6b;box-shadow:0 0 1.6vh #ff6b6b}' +
-      '.wk-tiles{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:.9vw}' +
-      '.wk-tile{background:linear-gradient(180deg,rgba(30,46,82,.85),rgba(16,26,48,.9));border:1px solid rgba(120,160,255,.16);' +
-        'border-radius:1.4vh;padding:1.1vh 1vw;display:flex;flex-direction:column;justify-content:center;gap:.4vh;min-height:11vh;' +
-        'box-shadow:0 .6vh 2vh rgba(0,0,0,.35)}' +
-      '.wk-tile b{font-size:clamp(26px,5.4vh,76px);font-weight:900;line-height:1;font-variant-numeric:tabular-nums;color:var(--c,#9ec2ff)}' +
-      '.wk-tile span{font-size:clamp(11px,1.65vh,22px);font-weight:800;color:#a9bcd8;line-height:1.25}' +
-      '.wk-tile.hot{border-color:rgba(255,90,90,.5);background:linear-gradient(180deg,rgba(90,22,32,.75),rgba(40,10,16,.9))}' +
-      '.wk-cols{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.9vw;min-height:0}' +
+      '.wk-hero{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1vw}' +
+      '.wk-hero .h{position:relative;background:linear-gradient(180deg,rgba(28,44,78,.9),rgba(14,23,42,.95));' +
+        'border:1px solid rgba(120,160,255,.18);border-radius:1.6vh;padding:1.6vh 1.2vw;display:flex;flex-direction:column;' +
+        'align-items:center;text-align:center;justify-content:center;gap:.5vh;min-height:12vh;overflow:hidden}' +
+      '.wk-hero .h:before{content:"";position:absolute;inset-block-start:0;inset-inline-start:0;inset-inline-end:0;height:.5vh;background:var(--c,#9ec2ff)}' +
+      '.wk-hero .h b{font-size:clamp(46px,9.2vh,132px);font-weight:900;line-height:.95;color:var(--c,#9ec2ff);' +
+        'font-variant-numeric:tabular-nums;letter-spacing:-1px}' +
+      '.wk-hero .h span{font-size:clamp(14px,2.1vh,28px);font-weight:800;color:#b9c9e4;letter-spacing:.2px}' +
+      '.wk-hero .h.alert{background:linear-gradient(180deg,rgba(96,20,28,.92),rgba(46,10,16,.96));border-color:rgba(255,90,90,.5)}' +
+      '.wk-hero .h.alert b{color:#ff8a8a}' +
+      '.wk-hero .h.alert span{color:#ffc9c9}' +
+      '.wk-hero .h.calm b{color:#63e6a4}' +
+      '.wk-cols{display:flex;gap:.9vw;min-height:0;align-items:stretch}' +
+      '.wk-col{flex:1 1 0;min-width:0;display:flex;flex-direction:column;min-height:0}' +
+      '.wk-col.empty{flex:0 0 13vw}' +
+      '.wk-col.empty .wk-col-h{flex-direction:column;align-items:flex-start;gap:.5vh;padding:1vh .7vw}' +
+      '.wk-col.empty .wk-col-h h3{font-size:clamp(11px,1.65vh,21px);line-height:1.25;font-weight:800;color:#8fa6cc}' +
+      '.wk-col.empty .wk-col-h b{font-size:clamp(16px,2.4vh,32px);color:#5d7ba6}' +
       '.wk-col{background:rgba(12,22,42,.72);border:1px solid rgba(120,160,255,.14);border-radius:1.4vh;display:grid;' +
         'grid-template-rows:auto minmax(0,1fr);min-height:0;overflow:hidden}' +
       '.wk-col-h{display:flex;align-items:center;justify-content:space-between;gap:.6vw;padding:1.1vh 1vw;' +
@@ -12618,17 +12630,20 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
       '.wk-col-h b{font-size:clamp(18px,3vh,42px);font-weight:900;color:var(--c,#9ec2ff);font-variant-numeric:tabular-nums}' +
       '.wk-col-b{overflow-y:hidden;overflow-x:hidden;padding:.9vh .7vw;scrollbar-width:none}' +
       '.wk-card{background:rgba(28,44,78,.85);border:1px solid rgba(130,170,255,.16);border-radius:1.1vh;' +
-        'padding:.9vh .8vw;margin-bottom:.8vh;position:relative}' +
+        'padding:1vh .9vw;margin-bottom:.85vh;position:relative}' +
       '.wk-card.late{background:rgba(72,18,26,.85);border-color:rgba(255,90,90,.55)}' +
-      '.wk-card.late:before{content:"";position:absolute;inset-inline-start:0;top:0;bottom:0;width:.5vw;background:#ff5a5a;border-radius:1.1vh 0 0 1.1vh}' +
+      '.wk-card.late:before{content:"";position:absolute;right:0;top:0;bottom:0;width:.45vw;background:#ff5a5a;border-radius:0 1.1vh 1.1vh 0}' +
       '.wk-card-top{display:flex;align-items:baseline;justify-content:space-between;gap:.5vw}' +
-      '.wk-code{font-size:clamp(16px,2.4vh,32px);font-weight:900;color:#fff;letter-spacing:.5px}' +
+      '.wk-code{font-size:clamp(17px,2.9vh,40px);font-weight:900;color:#fff;letter-spacing:.5px;font-variant-numeric:tabular-nums}' +
       '.wk-st{font-size:clamp(11px,1.55vh,20px);font-weight:800;color:#a9bcd8;white-space:nowrap}' +
       '.wk-card.late .wk-st{color:#ffb3b3}' +
-      '.wk-site{font-size:clamp(13px,1.8vh,24px);font-weight:700;color:#c9d8f2;margin-top:.3vh;line-height:1.3}' +
+      '.wk-code.nocode{font-size:clamp(13px,1.9vh,26px);color:#8fa6cc;font-weight:800}' +
+      '.wk-site{font-size:clamp(13px,2.05vh,28px);font-weight:700;color:#dbe6f8;margin-top:.4vh;line-height:1.25}' +
       '.wk-card-bot{display:flex;align-items:center;justify-content:space-between;gap:.5vw;margin-top:.5vh;' +
-        'font-size:clamp(12px,1.55vh,20px);color:#8fa6cc;font-weight:700}' +
-      '.wk-card.late .wk-since{color:#ff8a8a}' +
+        'font-size:clamp(12px,1.7vh,22px);color:#93aacd;font-weight:700;margin-top:.5vh}' +
+      '.wk-card.late .wk-since{color:#ff9d9d}' +
+      '.wk-since{background:rgba(255,255,255,.06);border-radius:999px;padding:.25vh .7vw;white-space:nowrap}' +
+      '.wk-card.late .wk-since{background:rgba(255,90,90,.16)}' +
       '.wk-more{text-align:center;font-size:clamp(11px,1.5vh,19px);color:#8fa6cc;font-weight:800;padding:.6vh 0}' +
       '.wk-empty{display:flex;align-items:center;justify-content:center;height:100%;color:#5d7ba6}' +
       '.wk-foot{display:flex;align-items:center;justify-content:space-between;gap:1.4vw;font-size:clamp(12px,1.6vh,21px);color:#a9bcd8}' +
@@ -12663,11 +12678,16 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
       '.wk-setup-card input::-webkit-credentials-auto-fill-button{display:none!important;visibility:hidden}' +
       '.wk-setup-card input::-ms-reveal,.wk-setup-card input::-ms-clear{display:none}' +
       '.wk-pw{position:relative!important;display:block!important;margin-bottom:1.2vh}' +
-      '.wk-pw input{margin-bottom:0;padding-inline-end:3.4vw}' +
-      '.wk-eye{position:absolute!important;inset-inline-end:.9vw!important;top:50%!important;transform:translateY(-50%)!important;' +
-        'width:2.2vw!important;height:2.2vw!important;min-width:26px!important;min-height:26px!important;border:0!important;' +
-        'background:transparent!important;box-shadow:none!important;color:#9db4d6!important;font-size:clamp(14px,2vh,24px)!important;' +
-        'line-height:1!important;padding:0!important;cursor:pointer!important}' +
+      '.wk-pw input{margin-bottom:0;padding-inline-end:3.6vw}' +
+      /* the portal dresses every password field with .pw-wrap + .pw-eye (side by
+         side). On the gate the eye belongs inside the field, so the wrap becomes
+         the positioning box and the eye floats at its reading end. */
+      '.wk-pw .pw-wrap{position:relative!important;display:block!important;width:100%!important}' +
+      '.wk-pw .pw-wrap input{width:100%!important;flex:1 1 auto!important}' +
+      '.wk-pw .pw-eye{position:absolute!important;inset-inline-end:.7vw!important;top:50%!important;transform:translateY(-50%)!important;' +
+        'width:2.2vw!important;height:2.2vw!important;min-width:24px!important;min-height:24px!important;border:0!important;' +
+        'background:transparent!important;box-shadow:none!important;color:#9db4d6!important;margin:0!important}' +
+      '.wk-pw .pw-eye svg{width:1.6vw!important;height:1.6vw!important;min-width:16px;min-height:16px}' +
       '.wk-setup-card button[type=submit]{width:100%;padding:1.6vh 1vw;border:0;border-radius:1.2vh;background:linear-gradient(135deg,#368aff,#143ed6);' +
         'color:#fff;font-size:clamp(15px,2.2vh,28px);font-weight:900;font-family:inherit}' +
       '.wk-err{min-height:3vh;margin-top:1.2vh;color:#ff8a8a;font-weight:800;font-size:clamp(12px,1.8vh,22px)}' +
@@ -12685,8 +12705,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
         '<p>شاشة المتابعة — دخول مرة واحدة على هذا الجهاز</p>' +
         '<form id="wkForm" autocomplete="off">' +
           '<input id="wkEmp" type="text" placeholder="رقم الموظف" autocapitalize="none" spellcheck="false">' +
-          '<div class="wk-pw"><input id="wkPass" type="password" placeholder="كلمة المرور" autocomplete="new-password">' +
-          '<button type="button" class="wk-eye" id="wkEye" aria-label="إظهار كلمة المرور">👁</button></div>' +
+          '<div class="wk-pw"><input id="wkPass" type="password" placeholder="كلمة المرور" autocomplete="new-password"></div>' +
           '<button type="submit">دخول</button>' +
         '</form>' +
         '<div class="wk-err" id="wkErr"></div>' +
@@ -12694,12 +12713,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
       '</div></div>';
     var err = document.getElementById('wkErr');
     if (err && msg) err.textContent = msg;
-    var eye = document.getElementById('wkEye');
-    if (eye) eye.addEventListener('click', function () {
-      var p = document.getElementById('wkPass');
-      if (!p) return;
-      p.type = p.type === 'password' ? 'text' : 'password';
-    });
+
     var form = document.getElementById('wkForm');
     if (form) form.addEventListener('submit', async function (e) {
       e.preventDefault();
@@ -12730,6 +12744,16 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
 
   function wallBoot () {
     if (WALL.running) return;
+    /* 28 Dec 20:12 — the board is a 1920x1080 wall screen: at phone width its grid
+       is clipped with no way to reach what is cut. Say so instead of drawing it. */
+    if (window.innerWidth < 720) {
+      wallCss();
+      document.body.className = 'wk-on';
+      document.body.innerHTML = '<div class="wk" style="display:flex;align-items:center;justify-content:center;text-align:center;padding:8vw">' +
+        '<div><div style="font-size:1.6rem;font-weight:900;color:#dfe9fb">شاشة العرض</div>' +
+        '<p style="color:#a9bcd8;font-size:1rem;line-height:1.9;margin-top:1.2rem">شاشة الحيطة — تُفتح على جهاز العرض بمقاس <bdi dir="ltr" style="unicode-bidi:isolate;white-space:nowrap">1920×1080</bdi>.</p></div></div>';
+      return;
+    }
     if (!WALL.token && !WALL.key) { wallCss(); wallSetup(''); return; }
     WALL.running = true;
     wallCss();
@@ -12742,7 +12766,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
           '<div class="wk-clock"><b id="wkTime">--:--:--</b><em id="wkDate">—</em></div>' +
           '<div class="wk-live" id="wkLive"><i></i> مباشر</div>' +
         '</header>' +
-        '<section class="wk-tiles" id="wkTiles"></section>' +
+        '<section class="wk-hero" id="wkHero"></section>' +
         '<section class="wk-cols" id="wkCols"></section>' +
         '<footer class="wk-foot">' +
           '<div class="wk-tick"><span class="wk-tick-label">آخر ما أُغلق</span><div class="wk-tick-wrap"><div class="wk-tick-track" id="wkTick"></div></div></div>' +
@@ -12797,17 +12821,20 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
     var d = new Date(), t = document.getElementById('wkTime'), dt = document.getElementById('wkDate');
     function two (n) { return (n < 10 ? '0' : '') + n; }
     if (t) t.textContent = two(d.getHours()) + ':' + two(d.getMinutes()) + ':' + two(d.getSeconds());
-    if (dt) dt.textContent = d.toLocaleDateString('ar-EG', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    if (dt) dt.textContent = d.toLocaleDateString('ar-EG-u-nu-latn', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
   }
 
-  var WALL_TILES = [
-    ['open', 'مفتوحة', '#9ec2ff'], ['working', 'قيد التنفيذ', '#ffcf5c'],
-    ['waiting_part', 'بانتظار قطعة غيار', '#c9a6ff'], ['waiting_emp', 'بانتظار رد الموظف', '#7fd7ff'],
-    ['awaiting_confirm', 'بانتظار تأكيد الإغلاق', '#8fe3b0'], ['late', 'متأخرة', '#ff7b7b'],
-    ['closedToday', 'مغلقة اليوم', '#3ddc84']
+  /* Four numbers a person reads from across the room, then the waiting states as
+     quiet chips: what is open, what is being worked, what is late, what closed. */
+  var WALL_HERO = [
+    ['open', 'تذاكر مفتوحة', '#7fb2ff'],
+    ['working', 'قيد التنفيذ', '#ffc74d'],
+    ['late', 'متأخرة عن المهل', '#ff7b7b'],
+    ['closedToday', 'أُغلقت اليوم', '#63e6a4']
   ];
+
   var WALL_COLS = [
-    ['new', 'جديدة / بانتظار الاعتماد', '#9ec2ff'],
+    ['new', 'جديدة / معتمدة', '#9ec2ff'],
     ['working', 'قيد التنفيذ', '#ffcf5c'],
     ['waiting_part', 'بانتظار قطعة غيار', '#c9a6ff'],
     ['waiting_emp', 'بانتظار رد الموظف', '#7fd7ff'],
@@ -12817,16 +12844,16 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
   /* The shell is built once; after that only text changes, so the wall never
      blinks and never shows an empty frame between refreshes. */
   function wallBuildShell () {
-    var tiles = document.getElementById('wkTiles');
-    tiles.innerHTML = WALL_TILES.map(function (x) {
-      return '<div class="wk-tile' + (x[0] === 'late' ? ' hot' : '') + '" style="--c:' + x[2] + '">' +
+    var hero = document.getElementById('wkHero');
+    hero.innerHTML = WALL_HERO.map(function (x) {
+      return '<div class="h' + (x[0] === 'late' ? ' alert' : '') + (x[0] === 'closedToday' ? ' calm' : '') + '" style="--c:' + x[2] + '">' +
         '<b id="wk-t-' + x[0] + '">0</b><span>' + x[1] + '</span></div>';
     }).join('');
     var cols = document.getElementById('wkCols');
     cols.innerHTML = WALL_COLS.map(function (c) {
-      return '<div class="wk-col" style="--c:' + c[2] + '">' +
+      return '<div class="wk-col empty" data-k="' + c[0] + '" style="--c:' + c[2] + '">' +
         '<div class="wk-col-h"><h3>' + c[1] + '</h3><b id="wk-c-' + c[0] + '">0</b></div>' +
-        '<div class="wk-col-b" id="wk-b-' + c[0] + '"><div class="wk-empty" style="color:#4a5b78;font-weight:800">لا توجد عناصر</div></div>' +
+        '<div class="wk-col-b" id="wk-b-' + c[0] + '"></div>' +
         '</div>';
     }).join('');
     WALL.seen = {};
@@ -12836,9 +12863,9 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
   function wallCardNode (c) {
     var el = document.createElement('div');
     el.className = 'wk-card' + (c.late ? ' late' : '');
-    el.innerHTML = '<div class="wk-card-top"><span class="wk-code"></span><span class="wk-st"></span></div>' +
+    el.innerHTML = '<div class="wk-card-top"><span class="wk-code"></span><span class="wk-since"></span></div>' +
       '<div class="wk-site"></div>' +
-      '<div class="wk-card-bot"><span class="wk-tech"></span><span class="wk-since"></span></div>';
+      '<div class="wk-card-bot"><span class="wk-tech"></span></div>';
     return el;
   }
 
@@ -12855,14 +12882,16 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
       if (!el) { el = wallCardNode(c); bag[id] = el; }
       var late = !!c.late;
       if (el.classList.contains('late') !== late) el.classList.toggle('late', late);
-      var code = el.querySelector('.wk-code'), st = el.querySelector('.wk-st'),
+      var code = el.querySelector('.wk-code'),
           site = el.querySelector('.wk-site'), tech = el.querySelector('.wk-tech'), since = el.querySelector('.wk-since');
-      var codeTxt = String(c.code || '') || '—';
-      var siteTxt = String(c.site || '');
+      var codeTxt = String(c.code || '') || 'بدون كود';
+      var siteTxt = String(c.site || '').trim();
+      /* «الادارة» reads like a placeholder, not a place: drop it rather than print it. */
+      if (/^(الادارة|الإدارة|ادارة|إدارة|الاداره|الإداره|عام|general|n\/a|-)$/i.test(siteTxt)) siteTxt = '';
       var techTxt = String(c.tech || '');
       var sinceTxt = wallSince(c.since);
       if (code.textContent !== codeTxt) code.textContent = codeTxt;
-      if (st.textContent !== String(c.st || '')) st.textContent = String(c.st || '');
+      code.classList.toggle('nocode', !c.code);
       if (site.textContent !== siteTxt) site.textContent = siteTxt;
       if (tech.textContent !== techTxt) tech.textContent = techTxt;
       if (since.textContent !== sinceTxt) since.textContent = sinceTxt;
@@ -12883,28 +12912,40 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
     }
     while (host.children.length > order.length) host.removeChild(host.lastChild);
     if (!order.length) {
+      /* an empty state prints nothing but a short dash: on a wall a wrapped
+         «لا توجد عناصر» inside a narrow strip reads as broken text */
       var e2 = document.createElement('div');
       e2.className = 'wk-empty';
-      e2.style.cssText = 'color:#4a5b78;font-weight:800;display:flex;align-items:center;justify-content:center;height:100%';
-      e2.textContent = 'لا توجد عناصر';
+      e2.style.cssText = 'color:#3f5070;font-weight:900;text-align:center;padding-top:1vh';
+      e2.textContent = '—';
       host.appendChild(e2);
     }
   }
 
+  /* The age on a card is read from across the room, so it says the word, not a
+     letter: «منذ 9 ساعات», not «9 س». Arabic counts switch form at 2, 3-10 and 11. */
+  function wallAr (n, one, two, few, many) {
+    if (n === 1) return one;
+    if (n === 2) return two;
+    if (n >= 3 && n <= 10) return few;
+    return many;
+  }
   function wallSince (min) {
-    var m = Number(min || 0);
-    if (!m) return '';
-    if (m < 60) return m + ' د';
+    var m = Math.round(Number(min || 0));
+    if (!m || m < 1) return '';
+    if (m < 60) return 'منذ ' + m + ' ' + wallAr(m, 'دقيقة', 'دقيقتين', 'دقائق', 'دقيقة');
     var h = Math.floor(m / 60);
-    if (h < 24) return h + ' س';
-    return Math.floor(h / 24) + ' ي';
+    if (h < 24) return 'منذ ' + h + ' ' + wallAr(h, 'ساعة', 'ساعتين', 'ساعات', 'ساعة');
+    var dd = Math.floor(h / 24);
+    return 'منذ ' + dd + ' ' + wallAr(dd, 'يوم', 'يومين', 'أيام', 'يوم');
   }
 
   function wallRender (d) {
     var i, key;
     var tiles = d.tiles || {};
-    for (i = 0; i < WALL_TILES.length; i++) {
-      key = WALL_TILES[i][0];
+    var ALL_T = WALL_HERO;
+    for (i = 0; i < ALL_T.length; i++) {
+      key = ALL_T[i][0];
       var tEl = document.getElementById('wk-t-' + key);
       var v = String(tiles[key] == null ? 0 : tiles[key]);
       if (tEl && tEl.textContent !== v) tEl.textContent = v;
@@ -12917,6 +12958,13 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
       if (cEl) {
         var n = String(d.colCounts && d.colCounts[key] != null ? d.colCounts[key] : list.length);
         if (cEl.textContent !== n) cEl.textContent = n;
+      }
+      /* an empty state keeps its header but folds to a strip, so the states that
+         carry work take the room instead of five equal boxes with four holes */
+      var colEl = document.querySelector('.wk-col[data-k="' + key + '"]');
+      if (colEl) {
+        var isEmpty = !list.length && !(d.colCounts && d.colCounts[key]);
+        if (colEl.classList.contains('empty') !== isEmpty) colEl.classList.toggle('empty', isEmpty);
       }
       var body = document.getElementById('wk-b-' + key);
       if (body) {
@@ -19960,6 +20008,27 @@ body.dark-mode ::-webkit-scrollbar-thumb{background:#3C5680}
 @media (max-width:1360px){ .topbar .search-box{max-width:170px} }
 @media (max-width:1180px){ .topbar .search-box{max-width:180px} }
 @media (max-width:980px){ .topbar #currentDateTime{display:none} }
+
+/* v14.49 — 390px. The header's actions block was 532px wide and never wrapped, so
+   every screen's body measured 694px on a 390px phone and the whole page scrolled
+   sideways. Under 640 the bar wraps, the hero and the quick services stack, and
+   the menu button is big enough to hit. */
+@media (max-width:640px){
+  .topbar{flex-wrap:wrap!important;row-gap:8px}
+  .topbar-actions{flex:1 1 100%!important;flex-wrap:wrap!important;max-width:100%!important;justify-content:flex-start!important;gap:8px}
+  .topbar .search-box{flex:1 1 100%!important;max-width:100%!important;min-width:0!important}
+  .topbar .breadcrumb{flex:1 1 auto;min-width:0;white-space:normal}
+  .topbar-actions .btn{flex:0 0 auto}
+  .menu-toggle{width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;display:inline-flex;align-items:center;justify-content:center}
+  .pd-hero{grid-template-columns:1fr!important;padding:18px 16px!important}
+  .pd-hero-art{display:none!important}
+  .pd-hero-copy h2{font-size:1.35rem!important;line-height:1.45!important;margin:6px 0 8px!important}
+  .pd-hero-copy p{font-size:.95rem!important;line-height:1.75!important}
+  .pd-hero-cta{display:flex!important;flex-wrap:wrap!important;gap:8px!important}
+  .pd-hero-cta .btn{flex:1 1 100%!important;justify-content:center}
+  .pd-quick-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+  .pd-qcard{min-width:0!important}
+}
 </style>
 <script>
 /* v11.84 - upgrade every existing button to the pill + icon-disc component.
