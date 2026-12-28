@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v13.85';
+  var BUILD = 'v13.86';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -9809,6 +9809,8 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
     /* v9.94 — the screen read a `lang` that was never defined here, so «بياناتي»
        threw ReferenceError and the shell showed «حدث خطأ» with a blank page. */
     const lang = (EMAK.state && EMAK.state.lang) || 'ar';
+    /* v13.86 — who may point the notices at a different address */
+    const canRouteNotices = !!(EMAK.Permissions && (EMAK.Permissions.isAdmin() || EMAK.Permissions.isTech()));
     if (!account) return;
     setTimeout(function () {
       /* v13.78 — the site behind the location code, the department and section, and
@@ -9907,7 +9909,9 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
             '<div><strong>' + escapeHtml(t('it.employeeId')) + ':</strong> ' + escapeHtml(account.employeeId) + '</div>' +
             '<div><strong>' + escapeHtml(t('accounts.role')) + ':</strong> ' + escapeHtml(t('role.' + account.pdRole)) + '</div>' +
             '<div><strong>' + escapeHtml(t('accounts.scope')) + ':</strong> ' +
-              escapeHtml(({ all: 'كل الإدارات', printer: 'موقع واحد', location: 'موقع واحد' })[String(account.scope || '')] || account.scope || '—') + '</div>' +
+              escapeHtml((lang === 'en'
+                ? { all: 'All departments', project: 'Own project only', hq: 'Head office', vendor: 'Vendor', printer: 'One site', location: 'One site' }
+                : { all: 'كل الإدارات', project: 'مشروعه فقط', hq: 'المقر الرئيسي', vendor: 'مورد', printer: 'موقع واحد', location: 'موقع واحد' })[String(account.scope || '')] || account.scope || '—') + '</div>' +
             '<div><strong>' + escapeHtml(t('accounts.location')) + ':</strong> <span id="profLoc">' + escapeHtml(account.locationId || '—') + '</span></div>' +
             /* v13.78 — the department and the section the person actually belongs to */
             '<div><strong>' + escapeHtml(lang === 'en' ? 'Department' : 'الإدارة') + ':</strong> <span id="profDept">' + escapeHtml(account.department || '—') + '</span></div>' +
@@ -9923,7 +9927,13 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
             '<div id="notifyPrefBlock"><strong>' + escapeHtml(lang === 'en' ? 'Notices go to' : 'بريد الإشعارات') + ':</strong>' +
               '<span id="notifyPending" hidden class="chip" style="margin-inline-start:8px;background:#FFF7E6;color:#5A3E00;border:1px solid #F5D48A">' +
                 escapeHtml(lang === 'en' ? 'A change request is pending' : 'فيه طلب تعديل معلّق') + '</span>' +
-              '<div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-top:6px">' +
+              /* v13.86 — an employee does not route his own notices. He reads the
+                 address on screen; the choice itself belongs to admin / IT. */
+              '<div id="notifyFixedLine" style="margin-top:6px"' + (canRouteNotices ? ' hidden' : '') + '>' +
+                '<span class="ltr">' + escapeHtml((account.notifyEmail === 'alt' && account.emailAlt) ? account.emailAlt : (account.email || '—')) + '</span>' +
+                '<div class="small" style="margin-top:4px;opacity:.85">' + escapeHtml(lang === 'en' ? 'To change the address, ask IT support.' : 'لتغيير العنوان، اطلب من الدعم الفني.') + '</div>' +
+              '</div>' +
+              '<div id="notifyControls" style="display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-top:6px"' + (canRouteNotices ? '' : ' hidden') + '>' +
                 '<label style="display:flex;gap:6px;align-items:center;cursor:pointer"><input type="radio" name="notifyPref" value="primary"' +
                   (account.notifyEmail === 'alt' ? '' : ' checked') + '> ' + escapeHtml(lang === 'en' ? 'Main address' : 'الإيميل الأساسي') + '</label>' +
                 '<label style="display:flex;gap:6px;align-items:center;cursor:pointer"><input type="radio" name="notifyPref" value="alt"' +
