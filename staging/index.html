@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v14.48';
+  var BUILD = 'v14.49';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -1579,8 +1579,6 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
             <input type="password" class="form-control" id="loginPass" required autocomplete="current-password"
                    data-i18n-placeholder="login.passwordPh" placeholder="أدخل كلمة المرور"
                    aria-describedby="loginPassError">
-            <button type="button" class="toggle-pw" data-action="togglePassword" data-target="loginPass"
-                    aria-label="إظهار كلمة المرور" aria-pressed="false">👁️</button>
           </div>
           <div class="field-error" id="loginPassError" role="alert"></div>
         </div>
@@ -6407,13 +6405,17 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
       '</article>';
     }
     function tkKpis (all) {
-      var open = all.filter(function (r) { var k = window.emakReqStateKey ? window.emakReqStateKey(r) : ''; return k !== 'done' && k !== 'completed' && k !== 'rejected'; }).length;
+      /* 28 Dec 20:12 — 'closed' was missing from this list, so a closed ticket was
+         counted as «مفتوحة» and the list disagreed with the wall (5 vs 4). One
+         definition of finished, and the wall and the list read the same rows. */
+      var FIN = ['done', 'completed', 'rejected', 'closed', 'cancelled', 'canceled', 'rated'];
+      var open = all.filter(function (r) { var k = window.emakReqStateKey ? window.emakReqStateKey(r) : ''; return FIN.indexOf(k) < 0; }).length;
       var waitAssign = all.filter(function (r) {
         var k = window.emakReqStateKey ? window.emakReqStateKey(r) : '';
         return k === 'pending' && !(r.assignedName || r.technicianName);
       }).length;
       var working = all.filter(function (r) { var k = window.emakReqStateKey ? window.emakReqStateKey(r) : ''; return k === 'working' || k === 'inprogress'; }).length;
-      var done = all.filter(function (r) { var k = window.emakReqStateKey ? window.emakReqStateKey(r) : ''; return k === 'done' || k === 'completed'; }).length;
+      var done = all.filter(function (r) { var k = window.emakReqStateKey ? window.emakReqStateKey(r) : ''; return FIN.indexOf(k) >= 0; }).length;
       function tile (icon, label, value, sub) {
         return '<div class="tk-kpi"><div class="tk-kpi-top"><span class="disc" aria-hidden="true">' + icon + '</span>' + label + '</div>' +
           '<b>' + value + '</b><span>' + sub + '</span></div>';
@@ -12742,6 +12744,16 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
 
   function wallBoot () {
     if (WALL.running) return;
+    /* 28 Dec 20:12 — the board is a 1920x1080 wall screen: at phone width its grid
+       is clipped with no way to reach what is cut. Say so instead of drawing it. */
+    if (window.innerWidth < 720) {
+      wallCss();
+      document.body.className = 'wk-on';
+      document.body.innerHTML = '<div class="wk" style="display:flex;align-items:center;justify-content:center;text-align:center;padding:8vw">' +
+        '<div><div style="font-size:1.6rem;font-weight:900;color:#dfe9fb">شاشة العرض</div>' +
+        '<p style="color:#a9bcd8;font-size:1rem;line-height:1.9;margin-top:1.2rem">شاشة الحيطة — تُفتح على جهاز العرض بمقاس 1920×1080.</p></div></div>';
+      return;
+    }
     if (!WALL.token && !WALL.key) { wallCss(); wallSetup(''); return; }
     WALL.running = true;
     wallCss();
@@ -19996,6 +20008,27 @@ body.dark-mode ::-webkit-scrollbar-thumb{background:#3C5680}
 @media (max-width:1360px){ .topbar .search-box{max-width:170px} }
 @media (max-width:1180px){ .topbar .search-box{max-width:180px} }
 @media (max-width:980px){ .topbar #currentDateTime{display:none} }
+
+/* v14.49 — 390px. The header's actions block was 532px wide and never wrapped, so
+   every screen's body measured 694px on a 390px phone and the whole page scrolled
+   sideways. Under 640 the bar wraps, the hero and the quick services stack, and
+   the menu button is big enough to hit. */
+@media (max-width:640px){
+  .topbar{flex-wrap:wrap!important;row-gap:8px}
+  .topbar-actions{flex:1 1 100%!important;flex-wrap:wrap!important;max-width:100%!important;justify-content:flex-start!important;gap:8px}
+  .topbar .search-box{flex:1 1 100%!important;max-width:100%!important;min-width:0!important}
+  .topbar .breadcrumb{flex:1 1 auto;min-width:0;white-space:normal}
+  .topbar-actions .btn{flex:0 0 auto}
+  .menu-toggle{width:44px!important;height:44px!important;min-width:44px!important;min-height:44px!important;display:inline-flex;align-items:center;justify-content:center}
+  .pd-hero{grid-template-columns:1fr!important;padding:18px 16px!important}
+  .pd-hero-art{display:none!important}
+  .pd-hero-copy h2{font-size:1.35rem!important;line-height:1.45!important;margin:6px 0 8px!important}
+  .pd-hero-copy p{font-size:.95rem!important;line-height:1.75!important}
+  .pd-hero-cta{display:flex!important;flex-wrap:wrap!important;gap:8px!important}
+  .pd-hero-cta .btn{flex:1 1 100%!important;justify-content:center}
+  .pd-quick-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+  .pd-qcard{min-width:0!important}
+}
 </style>
 <script>
 /* v11.84 - upgrade every existing button to the pill + icon-disc component.
