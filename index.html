@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v14.51';
+  var BUILD = 'v14.53';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -2360,7 +2360,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
       'home.newReq':'تذكرة جديدة','home.printersBtn':'سجل الأجهزة',
       'home.recentRequests':'آخر 5 طلبات طباعة','home.recentTickets':'آخر 5 تذاكر','home.activity':'آخر الأنشطة',
       'home.chart.title':'توزيع التذاكر حسب النوع',
-      'stat.printers':'الأجهزة','stat.locations':'الإدارات / المشاريع','stat.pending':'بانتظار الاعتماد','stat.working':'قيد التنفيذ',
+      'stat.open':'مفتوحة','stat.printers':'الأجهزة','stat.locations':'الإدارات / المشاريع','stat.pending':'بانتظار الاعتماد','stat.working':'قيد التنفيذ',
       'stat.done':'مكتمل','stat.itTickets':'تذاكر الدعم الفني',
       'dash.scope':'النطاق','dash.scope.all':'كل النطاق','dash.scope.mine':'موقعي فقط',
 
@@ -2666,7 +2666,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
       'home.newReq':'New Request','home.printersBtn':'Asset Register',
       'home.recentRequests':'Latest 5 Requests','home.recentTickets':'Latest 5 Tickets','home.activity':'Recent Activity',
       'home.chart.title':'Requests by Type',
-      'stat.printers':'Devices','stat.locations':'Locations','stat.pending':'Pending Approval','stat.working':'In Progress',
+      'stat.open':'Open','stat.printers':'Devices','stat.locations':'Locations','stat.pending':'Pending Approval','stat.working':'In Progress',
       'stat.done':'Completed','stat.itTickets':'Support Tickets',
       'dash.scope':'Scope','dash.scope.all':'All scope','dash.scope.mine':'My location',
 
@@ -3114,10 +3114,32 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
   }
 
   /** Count of requests per workflow status. */
+  /* v14.52 — the home tiles dropped rows whose status was not one of five English
+     keys: a closed ticket (status 'closed'), a row carrying the Arabic label, and
+     a cancelled or rated row were all counted nowhere, so «مكتمل 1» sat next to a
+     list that said 2 and the tiles did not add up to the total. One normaliser
+     for every spelling, and the open/closed split the list and the wall use. */
+  const STATUS_CODE = {
+    'pending': 'pending', 'new': 'pending', 'جديد': 'pending', 'بانتظار الاعتماد': 'pending',
+    'approved': 'approved', 'معتمد': 'approved',
+    'working': 'working', 'inprogress': 'working', 'in_progress': 'working', 'قيد التنفيذ': 'working',
+    'waiting_part': 'working', 'waiting_emp': 'working', 'awaiting_confirm': 'working',
+    'بانتظار قطعة غيار': 'working', 'بانتظار رد الموظف': 'working', 'بانتظار تأكيد الإغلاق': 'working',
+    'done': 'done', 'completed': 'done', 'closed': 'done', 'cancelled': 'done', 'canceled': 'done', 'rated': 'done',
+    'مكتمل': 'done', 'مغلق': 'done', 'ملغي': 'done', 'تمت': 'done'
+  };
+  function statusCode (r) {
+    const raw = (r && (r.serverStatus || r.status)) || '';
+    return STATUS_CODE[String(raw).trim().toLowerCase()] || STATUS_CODE[String(raw).trim()] || '';
+  }
   function countByStatus (requests) {
-    const counts = { pending: 0, approved: 0, working: 0, done: 0, rejected: 0 };
+    const counts = { pending: 0, approved: 0, working: 0, done: 0, rejected: 0, open: 0, closed: 0, other: 0 };
     (requests || []).forEach(function (r) {
-      if (Object.prototype.hasOwnProperty.call(counts, r.status)) counts[r.status]++;
+      const c = statusCode(r);
+      if (c) counts[c]++;
+      else if (String((r && r.status) || '').trim() === 'مرفوض' || String((r && r.status) || '').trim() === 'rejected') counts.rejected++;
+      else counts.other++;
+      if (c === 'done') counts.closed++; else if (c) counts.open++; else counts.open++;
     });
     return counts;
   }
@@ -5820,6 +5842,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
       '<div class="stat-grid">' +
         assetsCard +
         statCard('📍', data.locations.length, t('stat.locations'), 'locations') +
+        requestCard('🗂️', byStatus.open, t('stat.open'), 'open') +
         requestCard('⏳', byStatus.pending, t('stat.pending'), 'pending') +
         requestCard('🔧', byStatus.working, t('stat.working'), 'working') +
         requestCard('✅', byStatus.done, t('stat.done'), 'done') +
@@ -16870,6 +16893,14 @@ window.__emakStartSso = async function () {
         'القائمة غير متاحة حالياً.</div></div>';
       return;
     }
+    /* v14.53 — a test account's profile changes sat in the reviewer's queue: two
+       of the three pending rows were TEST-EMP-05, «حساب اختبار أمني». Same rule
+       as the wall: a test pattern is never shown to the person doing the work.
+       The rows stay where they are; only this screen stops listing them. */
+    list = list.filter(function (r) {
+      var id = String(r.EmployeeId || ''), nm = String(r.EmployeeName || '');
+      return !/^\s*\[?TEST/i.test(id) && !/^\s*\[?TEST/i.test(nm) && !/اختبار|تجريب/.test(nm);
+    });
     list = list.slice().sort(function (a, b) {
       var pa = String(a.Status || 'pending').toLowerCase() === 'pending' ? 0 : 1;
       var pb = String(b.Status || 'pending').toLowerCase() === 'pending' ? 0 : 1;
