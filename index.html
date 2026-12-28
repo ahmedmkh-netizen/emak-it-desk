@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v13.91';
+  var BUILD = 'v13.92';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -10517,11 +10517,21 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
         var derived = await window.emakDerive(emp, cur);
         var tok = '';
         try { tok = sessionStorage.getItem('emakToken') || localStorage.getItem('emakToken') || ''; } catch (e) {}
-        var resp = await fetch(String(window.EMAK_API || '').replace(/\/+$/, '') + '/api', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + tok },
-          body: JSON.stringify({ list: 'accounts', action: 'changePassword', employeeId: emp, current: cur, currentDerived: derived, next: nw })
-        });
+        /* v13.92 - a call that never answers used to leave «حفظ ومتابعة» disabled
+           for ever with no message. Twenty seconds, then a clear answer. */
+        var ctl = (typeof AbortController === 'function') ? new AbortController() : null;
+        var timer = ctl ? setTimeout(function () { ctl.abort(); }, 20000) : null;
+        var resp;
+        try {
+          resp = await fetch(String(window.EMAK_API || '').replace(/\/+$/, '') + '/api', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + tok },
+            body: JSON.stringify({ list: 'accounts', action: 'changePassword', employeeId: emp, current: cur, currentDerived: derived, next: nw }),
+            signal: ctl ? ctl.signal : undefined
+          });
+        } finally {
+          if (timer) clearTimeout(timer);
+        }
         var out = await resp.json().catch(function () { return {}; });
         if (!out || !out.ok) {
           go.disabled = false;
@@ -13339,11 +13349,20 @@ window.__emakStartSso = async function () {
     if (id != null && id !== '') body.id = String(id);
     var res;
     try {
-      res = await fetch(base + '/api?b=' + BUILD, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token() },
-        body: JSON.stringify(body)
-      });
+      /* v13.92 - a write that never answers must become an answer: 25 seconds,
+         then the caller's own «did it land?» check decides what to say. */
+      var ctlW = (typeof AbortController === 'function') ? new AbortController() : null;
+      var timerW = ctlW ? setTimeout(function () { ctlW.abort(); }, 25000) : null;
+      try {
+        res = await fetch(base + '/api?b=' + BUILD, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token() },
+          body: JSON.stringify(body),
+          signal: ctlW ? ctlW.signal : undefined
+        });
+      } finally {
+        if (timerW) clearTimeout(timerW);
+      }
     } catch (netFail) {
       /* v11.72 — the Worker could not be reached at all. Say so; nothing is
          stored locally and the caller decides whether to offer a retry. */
