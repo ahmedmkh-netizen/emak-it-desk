@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v13.84';
+  var BUILD = 'v13.85';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -2245,6 +2245,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
       'time.agoHours':'منذ {n} ساعة','time.agoDays':'منذ {n} أيام','time.agoDay':'منذ يوم','time.ago2':'منذ يومين',
       /* v11.26 — سجل التدقيق and التقارير, and the profile's mobile label */
       'au.filter':'نوع الأحداث','au.work':'أحداث العمل (بدون الدخول)','au.vendor':'إجراءات المورد فقط',
+      'au.range':'الفترة','au.today':'النهاردة','au.d7':'آخر ٧ أيام','au.d30':'آخر ٣٠ يوم','au.allT':'كل الفترات',
       'au.login':'الدخول والخروج فقط','au.all':'كل الأحداث','au.time':'التاريخ والوقت','au.action':'الحدث',
       'au.ref':'المرجع','au.user':'بواسطة','au.details':'التفاصيل','au.systemUser':'النظام',
       'rp.title':'التقارير','rp.scope':'نطاق التقرير','rp.prev':'‹ السابق','rp.next':'التالي ›',
@@ -2537,6 +2538,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
       'au.act.create':'Created a ticket','au.act.update':'Updated a ticket',
       'au.act.vendorStart':'Vendor started the work','au.act.vendorDone':'Vendor finished the request',
       'au.filter':'Event type','au.work':'Work events (without sign-in)','au.vendor':'Vendor actions only',
+      'au.range':'Period','au.today':'Today','au.d7':'Last 7 days','au.d30':'Last 30 days','au.allT':'All time',
       'au.login':'Sign-in and sign-out only','au.all':'All events','au.time':'Date and time','au.action':'Event',
       'au.ref':'Reference','au.user':'By','au.details':'Details','au.systemUser':'System',
       'rp.title':'Reports','rp.scope':'Report range','rp.prev':'‹ Previous','rp.next':'Next ›',
@@ -7331,6 +7333,30 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
       EMAK.Toast.success(t('msg.ticketSaved'));
       try { EMAK.Router.navigate('it-tickets'); } catch (eNavTk) {}
     } catch (error) {
+      /* v13.85 — same rule on the IT ticket form: the row is the truth, not the
+         missing response. */
+      if (EMAK.Net && EMAK.Net.isNetError(error) && typeof window.emakFreshRequests === 'function') {
+        var itRow = null;
+        try {
+          var itRows = await window.emakFreshRequests();
+          var itMe = String((EMAK.state.user && EMAK.state.user.username) || '');
+          var itNow = Date.now();
+          itRow = (itRows || []).find(function (r) {
+            var t3 = Date.parse(String(r.Created || r.CreatedAt || ''));
+            return String(r.CreatedByUser || '') === itMe && isFinite(t3) && (itNow - t3) < 600000;
+          }) || null;
+        } catch (verifyIt) { itRow = null; }
+        if (itRow) {
+          if (EMAK.Net) EMAK.Net.sentOk();
+          EMAK.Draft.clear('itTicket');
+          var itCode = window.emakRequestCode ? window.emakRequestCode({ id: itRow.__id, type: String(itRow.RequestType || '') }) : '';
+          EMAK.Toast.success(t('msg.ticketSaved') + (itCode ? ' — ' + itCode : ''));
+          try { EMAK.Router.navigate('it-tickets'); } catch (eNavIt) {}
+          submitBtn.removeAttribute('aria-busy');
+          submitBtn.disabled = false;
+          return;
+        }
+      }
       if (EMAK.Net) { if (EMAK.Net.saveError(error) === 'down') EMAK.Net.notSent(); }
       else EMAK.Toast.error(t('msg.saveFailed'));
       submitBtn.removeAttribute('aria-busy');
@@ -8457,6 +8483,33 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
         if (button) { button.removeAttribute('aria-busy'); button.disabled = false; }
         return;
       }
+      /* v13.85 — ask the server what really happened before telling the person
+         the request was not sent. A row that landed is a success with its
+         number; only a row that is genuinely absent is a failure. */
+      if (EMAK.Net && EMAK.Net.isNetError(error) && typeof window.emakFreshRequests === 'function') {
+        var foundRow = null;
+        try {
+          var freshRows = await window.emakFreshRequests();
+          var meNow = String((EMAK.state.user && EMAK.state.user.username) || '');
+          var nowMs = Date.now();
+          foundRow = (freshRows || []).find(function (r) {
+            var t2 = Date.parse(String(r.Created || r.CreatedAt || ''));
+            return String(r.CreatedByUser || '') === meNow &&
+              String(r.PrinterCode || '') === String(printerId) &&
+              String(r.RequestType || '').toLowerCase() === String(type).toLowerCase() &&
+              isFinite(t2) && (nowMs - t2) < 600000;
+          }) || null;
+        } catch (verifyFail) { foundRow = null; }
+        if (foundRow) {
+          if (EMAK.Net) EMAK.Net.sentOk();
+          EMAK.Modal.close();
+          var landedCode = window.emakRequestCode ? window.emakRequestCode({ id: foundRow.__id, type: type, code: printerId }) : '';
+          EMAK.Toast.success(t('msg.requestSaved') + (landedCode ? ' — ' + landedCode : ''));
+          try { await EMAK.Router.handle(); } catch (eRefresh2) {}
+          if (button) { button.removeAttribute('aria-busy'); button.disabled = false; }
+          return;
+        }
+      }
       /* v11.72 — an unreachable bridge is not a validation failure: the request
          was not sent, the draft stays on screen, and the retry re-posts it. */
       if (EMAK.Net) {
@@ -9514,7 +9567,13 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
       sortDir: 'desc',
       exportName: 'audit_trail',
       /* v11.73 — the filter sits in the table's toolbar, next to the exports */
-      toolbarExtra: '<select class="form-select form-select-sm" id="auditFilter" style="max-width:260px" aria-label="' + escapeHtml(t('au.filter')) + '">' +
+      toolbarExtra: '<select class="form-select form-select-sm" id="auditRange" style="max-width:190px" aria-label="' + escapeHtml(t('au.range')) + '">' +
+          '<option value="today">' + escapeHtml(t('au.today')) + '</option>' +
+          '<option value="7">' + escapeHtml(t('au.d7')) + '</option>' +
+          '<option value="30">' + escapeHtml(t('au.d30')) + '</option>' +
+          '<option value="all">' + escapeHtml(t('au.allT')) + '</option>' +
+        '</select>' +
+        '<select class="form-select form-select-sm" id="auditFilter" style="max-width:260px" aria-label="' + escapeHtml(t('au.filter')) + '">' +
           '<option value="work">' + escapeHtml(t('au.work')) + '</option>' +
           '<option value="vendor">' + escapeHtml(t('au.vendor')) + '</option>' +
           '<option value="login">' + escapeHtml(t('au.login')) + '</option>' +
@@ -9525,16 +9584,31 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
     table.mount(qs('#auditTable'));
 
     const sel = qs('#auditFilter');
-    if (sel) {
-      sel.addEventListener('change', function () {
-        const v = sel.value;
-        const rows = v === 'vendor' ? allEntries.filter(isVendor)
-          : v === 'login' ? allEntries.filter(isLogin)
-          : v === 'all' ? allEntries
-          : allEntries.filter(e => !isLogin(e));
-        table.setRows(rows);
-      });
+    const rng = qs('#auditRange');
+    /* v13.85 — the period filter, default «النهاردة». Whatever the list size, the
+       current day's events are always reachable. */
+    function auditInRange (e, v) {
+      if (!v || v === 'all') return true;
+      const tms = Date.parse(String(e.time || ''));
+      if (!isFinite(tms)) return true;
+      if (v === 'today') {
+        const d0 = new Date(); d0.setHours(0, 0, 0, 0);
+        return tms >= d0.getTime();
+      }
+      return (Date.now() - tms) <= Number(v) * 86400000;
     }
+    function applyAudit () {
+      const v = sel ? sel.value : 'work';
+      const rv = rng ? rng.value : 'today';
+      const rows = v === 'vendor' ? allEntries.filter(isVendor)
+        : v === 'login' ? allEntries.filter(isLogin)
+        : v === 'all' ? allEntries
+        : allEntries.filter(e => !isLogin(e));
+      table.setRows(rows.filter(e => auditInRange(e, rv)));
+    }
+    if (sel) sel.addEventListener('change', applyAudit);
+    if (rng) rng.addEventListener('change', applyAudit);
+    applyAudit();
   }
 
   /* ================================ settings =============================== */
@@ -12518,6 +12592,25 @@ window.__emakStartSso = async function () {
   /* v12.66 — سلسلتان للترقيم: طلبات الماكينات والطابعات «PRN-»، وتذاكر الدعم
      «ITD-». الرقم مشتق من معرّف الصف المخزَّن، فلا يُعاد ترقيم أي طلب قديم ولا
      يتغيّر معرّف داخلي، والكود ثابت وفريد داخل سلسلته. */
+  /* v13.85 — «the response never arrived» is not proof the row was not written.
+     This reads the request list straight from the Worker, bypassing the page's
+     in-memory cache, so a form can check what really happened before it tells
+     anyone «لم يُرسل». */
+  window.emakFreshRequests = async function () {
+    var tk = '';
+    try { tk = sessionStorage.getItem('emakToken') || localStorage.getItem('emakToken') || ''; } catch (e) { tk = ''; }
+    var api = String(window.EMAK_API || 'https://broken-snowflake-1d26.ahmedmkh.workers.dev').replace(/\/+$/, '');
+    var r = await fetch(api + '/data?b=' + BUILD, {
+      method: 'POST', cache: 'no-store',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + tk },
+      body: JSON.stringify({ list: 'requests' })
+    });
+    var j = null;
+    try { j = await r.json(); } catch (e) { j = null; }
+    if (!j || !j.ok) throw new Error((j && j.error) || ('http_' + r.status));
+    return j.rows || [];
+  };
+
   window.emakRequestCode = function (r) {
     if (!r) return '';
     var id = String(r.id != null ? r.id : (r.__id || '')).trim();
