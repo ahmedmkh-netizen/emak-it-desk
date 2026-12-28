@@ -12526,6 +12526,20 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
   var WALL = { token: '', key: '', timer: null, clock: null, lastOk: 0, lastTry: 0, seen: {}, failed: false, running: false };
 
   function wallApi () { return String(window.EMAK_API || '').replace(/\/+$/, ''); }
+
+  /* The sign-in path compares against a PBKDF2 value the page derives before
+     sending. The kiosk derives the same one itself, so it never depends on the
+     portal's code having loaded. */
+  async function wallDerive (id, pass) {
+    var enc = new TextEncoder();
+    var key = await crypto.subtle.importKey('raw', enc.encode(pass), 'PBKDF2', false, ['deriveBits']);
+    var bits = await crypto.subtle.deriveBits(
+      { name: 'PBKDF2', hash: 'SHA-256', salt: enc.encode('emak-itdesk|' + id), iterations: 120000 },
+      key, 256);
+    var b = new Uint8Array(bits), out = '';
+    for (var i = 0; i < b.length; i++) out += ('0' + b[i].toString(16)).slice(-2);
+    return out;
+  }
   function wallRead (k, store) { try { return (store || window.localStorage).getItem(k) || ''; } catch (e) { return ''; } }
   function wallWrite (k, v) { try { window.localStorage.setItem(k, v); } catch (e) {} }
 
@@ -12654,9 +12668,11 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
       if (!emp || !pass) { if (err) err.textContent = 'أدخل رقم الموظف وكلمة المرور'; return; }
       if (err) err.textContent = 'جارٍ الدخول…';
       try {
+        var dv = '';
+        try { dv = await wallDerive(emp, pass); } catch (e0) { dv = ''; }
         var r = await fetch(wallApi() + '/login', {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ employeeId: emp, password: pass })
+          body: JSON.stringify({ employeeId: emp, password: pass, derived: dv })
         });
         var j = await r.json().catch(function () { return null; });
         if (!j || !j.ok || !j.token) {
