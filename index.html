@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v13.96';
+  var BUILD = 'v14.01';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -1308,6 +1308,7 @@ body.dark-mode .card-body>p:first-child,body.dark-mode .card-body>.form-hint{bac
 table.data td.nowrap,table.data th.nowrap{white-space:nowrap}
 .badge-need{background:#FADBD6;color:#7A1F16;border:1px solid #F2BDB4}
 .badge-work{background:#FBEBAE;color:#7A5A00;border:1px solid #F0DC8C}
+.badge-wait{background:#E4E9FF;color:#26346B;border:1px solid #B9C6F2}
 .badge-done{background:#CFE9D6;color:#1B5E20;border:1px solid #B4DBBF}
 .badge-off{background:#DCE3E6;color:#37474F;border:1px solid #C7D2D7}
 
@@ -2347,6 +2348,12 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
       'req.create':'طلب طباعة جديد','req.details':'تفاصيل طلب الطباعة','req.timeline':'سجل الأحداث',
       'req.approve':'اعتماد','req.reject':'رفض','req.rejectReason':'سبب الرفض (إلزامي)',
       'req.startWork':'بدء التنفيذ','req.addNote':'إضافة تحديث','req.complete':'إتمام',
+      'status.waitingPart':'بانتظار قطعة غيار','status.waitingEmp':'بانتظار رد الموظف',
+      'req.waitPart':'بانتظار قطعة غيار','req.waitEmp':'بانتظار رد الموظف',
+      'req.partName':'القطعة المطلوبة','req.partEta':'مدة متوقعة (اختياري)','req.partArrived':'القطعة وصلت',
+      'req.empReplied':'الموظف رد','req.waitWhy':'سبب الانتظار (اختياري)',
+      'msg.waitingPart':'التذكرة بانتظار قطعة غيار — عدّاد الـSLA متوقف','msg.waitingEmp':'التذكرة بانتظار رد الموظف — عدّاد الـSLA متوقف',
+      'notif.needInfo':'فيه سؤال مستني ردك على تذكرة',
       'req.claim':'استلام التذكرة','req.claimHint':'التذكرة غير مستلمة — استلمها الأول قبل ما تبدأ التنفيذ.',
       'msg.claimFirst':'استلم التذكرة الأول','msg.claimed':'تم استلام التذكرة',
       'req.completeDetails':'تفاصيل التوريد أو الإصلاح','req.monthlyLimit':'الرصيد الشهري',
@@ -2636,6 +2643,12 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
       'req.create':'Create Request','req.details':'Request Details','req.timeline':'Timeline',
       'req.approve':'Approve','req.reject':'Reject','req.rejectReason':'Rejection reason (required)',
       'req.startWork':'Start Work','req.addNote':'Add Update','req.complete':'Complete',
+      'status.waitingPart':'Waiting for a spare part','status.waitingEmp':'Waiting for the employee',
+      'req.waitPart':'Waiting for a spare part','req.waitEmp':'Waiting for the employee',
+      'req.partName':'Part needed','req.partEta':'Expected (optional)','req.partArrived':'The part arrived',
+      'req.empReplied':'The employee replied','req.waitWhy':'Reason (optional)',
+      'msg.waitingPart':'Waiting for a spare part — the SLA clock is paused','msg.waitingEmp':'Waiting for the employee — the SLA clock is paused',
+      'notif.needInfo':'A question is waiting for your answer on a ticket',
       'req.claim':'Claim ticket','req.claimHint':'This ticket is not claimed yet — claim it before you start work.',
       'msg.claimFirst':'Claim the ticket first','msg.claimed':'Ticket claimed',
       'req.completeDetails':'Supply or repair details','req.monthlyLimit':'Monthly Balance',
@@ -2915,6 +2928,14 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
     /** Persisted for the current tab only. */
     readTab: function () { return readJson(session, KEYS.userSession, null); },
     saveTab: function (user) { return writeJson(session, KEYS.userSession, user); },
+    /* v13.97 - the stored session carried the temporary-password flag for ever: a
+       person who had already set his own password still met the forced dialog on
+       every reopen, because the app restored the old copy instead of asking the
+       server. This keeps the stored copy in step with the live one. */
+    update: function (user) {
+      try { if (readJson(local, KEYS.user, null)) writeJson(local, KEYS.user, user); } catch (e1) {}
+      try { if (readJson(session, KEYS.userSession, null)) writeJson(session, KEYS.userSession, user); } catch (e2) {}
+    },
     clearTab: function () { try { session.removeItem(KEYS.userSession); } catch (e) {} }
   };
 
@@ -4086,7 +4107,15 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
     EMAK.Permissions.invalidate();
   }
 
-  EMAK.Session = { login: login, restore: restore, clear: clear, isExpired: isExpired };
+  /* v14.01 - v13.97 named a helper that lives in a different module here. It threw
+     at load, the whole module died, EMAK.Session was never set, and every sign-in
+     failed before it was even sent. The same job is done here with this module's
+     own store, which is in scope. */
+  function updateStoredSession (user) {
+    try { if (Store.session.readRemembered()) Store.session.saveRemembered(user); } catch (e1) {}
+    try { if (Store.session.readTab()) Store.session.saveTab(user); } catch (e2) {}
+  }
+  EMAK.Session = { login: login, restore: restore, clear: clear, isExpired: isExpired, update: updateStoredSession };
 })(window.EMAK = window.EMAK || {});
 
 </script>
@@ -5993,13 +6022,20 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
     var start = new Date((ticket && (ticket.createdAt || ticket.created)) || Date.now()).getTime();
     var due = start + hours * 3600 * 1000;
     var done = /مكتمل|done|completed/i.test(String((ticket && ticket.status) || ''));
+    /* v13.99 - the clock stops while the ticket waits for a part or for the
+       employee: waiting on someone else must not read as a late technician. The
+       accumulated waiting time is not subtracted yet (the request list has no
+       column for it); a waiting ticket simply never shows as late. */
+    var stW = String((ticket && (ticket.serverStatus || ticket.status)) || '').toLowerCase();
+    var waiting = (stW === 'waiting_part' || stW === 'waiting_emp');
     var now = Date.now();
     var left = due - now;
     return {
       hours: hours,
       due: due,
       closed: done,
-      overdue: !done && left < 0,
+      waiting: waiting,
+      overdue: !done && !waiting && left < 0,
       hoursLeft: Math.round(left / 3600000)
     };
   };
@@ -6563,7 +6599,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
           if (!Permissions.canWorkOnTicket()) return '';
           return '<div class="u-mb-16" style="background:#FFF7E6;border:1px solid #F5D48A;border-radius:10px;padding:12px">' +
             '<div style="font-weight:600;margin-bottom:8px">' + escapeHtml(t('req.claimHint')) + '</div>' +
-            '<button class="btn btn-primary btn-block" data-action="claimTicket" data-id="' + escapeHtml(ticket.id) + '">\u270B ' +
+            '<button class="btn btn-primary btn-block" data-action="claimTicket" data-id="' + escapeHtml(ticket.id) + '">' + emakIcon('claim') + ' ' +
               escapeHtml(t('req.claim')) + '</button></div>';
         })() +
         '<div class="u-grid-2" style="margin-bottom:16px">' +
@@ -6650,7 +6686,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
               '<select class="form-select" id="itStatusUpdate">' + statusOptions + '</select></div>' +
             '<div class="form-group"><label for="itTechNotes">' + escapeHtml(t('req.notes')) + '</label>' +
               '<textarea class="form-control" id="itTechNotes" rows="3" placeholder="' + escapeHtml(t('req.addNote')) + '"></textarea></div>' +
-            '<button class="btn btn-success btn-block" data-action="saveItTicketUpdate" data-id="' + escapeHtml(ticket.id) + '">💾 ' +
+            '<button class="btn btn-success btn-block" data-action="saveItTicketUpdate" data-id="' + escapeHtml(ticket.id) + '">' + emakIcon('save') + ' ' +
               escapeHtml(t('common.save')) + '</button>'
           : '') +
         (notes ? '<div class="notes-band"><div class="notes-band-head">📝 ' + escapeHtml(t('req.timeline')) + '</div>' + notes + '</div>' : '') +
@@ -6700,13 +6736,13 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
             : '') +
           '<div style="display:flex;gap:8px;margin-top:8px;align-items:flex-start">' +
             '<textarea class="form-control" id="tkCommentInput" rows="2" placeholder="أضف ملاحظة على التذكرة…"></textarea>' +
-            '<button class="btn btn-primary tk-note-add" data-action="addItComment" data-id="' + escapeHtml(ticket.id) + '"><span class="tk-ic" aria-hidden="true">＋</span><span class="tk-lb">إضافة</span></button>' +
+            '<button class="btn btn-primary tk-note-add" data-action="addItComment" data-id="' + escapeHtml(ticket.id) + '"><span class="tk-ic" aria-hidden="true">' + emakIcon('plus') + '</span><span class="tk-lb">إضافة</span></button>' +
           '</div>' +
           '<div class="field-error" id="tkCommentErr" role="alert"></div>' +
         '</div>' +
       '</div>' +
       '<div class="modal-footer tk-modal-footer">' +
-          '<button class="btn btn-secondary" id="tkPrintBtn"><span class="tk-ic" aria-hidden="true">🖨️</span><span class="tk-lb">طباعة</span></button>' +
+          '<button class="btn btn-secondary" id="tkPrintBtn"><span class="tk-ic" aria-hidden="true">' + emakIcon('print') + '</span><span class="tk-lb">طباعة</span></button>' +
         '<div class="tk-actions" role="group" aria-label="إجراءات التذكرة">' +
           '<input type="file" id="tkFormPhoto" accept="image/*,application/pdf" style="display:none">' +
           /* v9.95c — a reader who cannot work a ticket is not offered the upload. The
@@ -6715,19 +6751,19 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
              allowed it, but the screen hid the control, so the employee who raises
              the ticket could not attach the signed form at all. */
           (canAttachToTicket(ticket)
-            ? '<button class="btn btn-primary" data-action="attachFormPhoto" data-id="' + escapeHtml(ticket.id) + '"><span class="tk-ic" aria-hidden="true">📎</span><span class="tk-lb">إرفاق الملف الموقّع</span></button>'
+            ? '<button class="btn btn-primary" data-action="attachFormPhoto" data-id="' + escapeHtml(ticket.id) + '"><span class="tk-ic" aria-hidden="true">' + emakIcon('paperclip') + '</span><span class="tk-lb">إرفاق الملف الموقّع</span></button>'
             : '') +
-          '<button class="btn btn-secondary" data-action="toggleTicketFiles" data-id="' + escapeHtml(ticket.id) + '"><span class="tk-ic" aria-hidden="true">🗂</span><span class="tk-lb">الملفات المرفقة</span><span class="tk-badge" id="tkFilesBadge" hidden>0</span></button>' +
-          '<button class="btn btn-secondary" data-action="printTicketPdf" data-id="' + escapeHtml(ticket.id) + '"><span class="tk-ic" aria-hidden="true">🧾</span><span class="tk-lb">طباعة</span></button>' +
+          '<button class="btn btn-secondary" data-action="toggleTicketFiles" data-id="' + escapeHtml(ticket.id) + '"><span class="tk-ic" aria-hidden="true">' + emakIcon('folder') + '</span><span class="tk-lb">الملفات المرفقة</span><span class="tk-badge" id="tkFilesBadge" hidden>0</span></button>' +
+          '<button class="btn btn-secondary" data-action="printTicketPdf" data-id="' + escapeHtml(ticket.id) + '"><span class="tk-ic" aria-hidden="true">' + emakIcon('file') + '</span><span class="tk-lb">طباعة</span></button>' +
           (Permissions.canUseIso()
-            ? '<button class="btn btn-secondary" data-action="printItTicket" data-id="' + escapeHtml(ticket.id) + '"><span class="tk-ic" aria-hidden="true">🖨️</span><span class="tk-lb">' + escapeHtml('طباعة الفورم') + '</span></button>'
+            ? '<button class="btn btn-secondary" data-action="printItTicket" data-id="' + escapeHtml(ticket.id) + '"><span class="tk-ic" aria-hidden="true">' + emakIcon('print') + '</span><span class="tk-lb">' + escapeHtml('طباعة الفورم') + '</span></button>'
             : '') +
           (Permissions.canHideTicket()
-            ? '<button class="btn btn-secondary" data-action="hideItTicket" data-id="' + escapeHtml(ticket.id) + '"><span class="tk-ic" aria-hidden="true">🗄</span><span class="tk-lb">إخفاء التذكرة</span></button>'
+            ? '<button class="btn btn-secondary" data-action="hideItTicket" data-id="' + escapeHtml(ticket.id) + '"><span class="tk-ic" aria-hidden="true">' + emakIcon('archive') + '</span><span class="tk-lb">إخفاء التذكرة</span></button>'
             : '') +
           '<button class="btn btn-secondary" data-action="closeModal"><span class="tk-lb">' + escapeHtml(t('common.cancel')) + '</span></button>' +
           (Permissions.canDeleteTicket()
-            ? '<button class="btn btn-danger" data-action="deleteItTicket" data-id="' + escapeHtml(ticket.id) + '"><span class="tk-ic" aria-hidden="true">🗑</span><span class="tk-lb">حذف التذكرة</span></button>'
+            ? '<button class="btn btn-danger" data-action="deleteItTicket" data-id="' + escapeHtml(ticket.id) + '"><span class="tk-ic" aria-hidden="true">' + emakIcon('trash') + '</span><span class="tk-lb">حذف التذكرة</span></button>'
             : '') +
         '</div>' +
         '<div class="notes-band" id="tkFilesBand" hidden style="margin-top:14px"><div class="notes-band-head">📎 الملفات المرفقة</div>' +
@@ -6795,7 +6831,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
       '</div>' +
       '<div class="modal-footer tk-modal-footer"><div class="tk-actions" role="group" aria-label="إجراءات الملفات">' +
         '<button class="btn btn-primary" data-action="attachFormPhoto" data-id="' + escapeHtml(String(ticket.id)) + '">' +
-          '<span class="tk-ic" aria-hidden="true">📎</span><span class="tk-lb">إرفاق الملف الموقّع</span></button>' +
+          '<span class="tk-ic" aria-hidden="true">' + emakIcon('paperclip') + '</span><span class="tk-lb">إرفاق الملف الموقّع</span></button>' +
         '<button class="btn btn-secondary" data-action="closeModal">' + escapeHtml(t('common.close')) + '</button>' +
       '</div></div>',
       { size: 'md' }
@@ -8105,18 +8141,30 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
           if (!Permissions.canWork()) return '';
           return '<div style="background:#FFF7E6;border:1px solid #F5D48A;border-radius:10px;padding:12px;margin-bottom:16px">' +
             '<div style="font-weight:600;margin-bottom:8px">' + escapeHtml(t('req.claimHint')) + '</div>' +
-            '<button class="btn btn-primary btn-block" data-action="claimTicket" data-id="' + escapeHtml(request.id) + '">\u270B ' +
+            '<button class="btn btn-primary btn-block" data-action="claimTicket" data-id="' + escapeHtml(request.id) + '">' + emakIcon('claim') + ' ' +
               escapeHtml(t('req.claim')) + '</button></div>';
         })() +
         (canWork
           ? '<div class="u-row-wrap" style="margin-top:16px">' +
               (request.status === 'approved'
-                ? '<button class="btn btn-primary" style="flex:1" data-action="startWork" data-id="' + escapeHtml(request.id) + '">🔧 ' +
+                ? '<button class="btn btn-primary" style="flex:1" data-action="startWork" data-id="' + escapeHtml(request.id) + '">' + emakIcon('wrench') + ' ' +
                   escapeHtml(t('req.startWork')) + '</button>' : '') +
+              /* v13.99 - the two waiting stages, and the way back from each */
+              (request.status === 'approved' || request.status === 'working'
+                ? '<button class="btn btn-secondary" style="flex:1" data-action="waitPart" data-id="' + escapeHtml(request.id) + '">' + emakIcon('box') + ' ' +
+                  escapeHtml(t('req.waitPart')) + '</button>' +
+                  '<button class="btn btn-secondary" style="flex:1" data-action="waitEmp" data-id="' + escapeHtml(request.id) + '">' + emakIcon('help') + ' ' +
+                  escapeHtml(t('req.waitEmp')) + '</button>' : '') +
+              (request.status === 'waiting_part'
+                ? '<button class="btn btn-primary" style="flex:1" data-action="partArrived" data-id="' + escapeHtml(request.id) + '">' + emakIcon('check') + ' ' +
+                  escapeHtml(t('req.partArrived')) + '</button>' : '') +
+              (request.status === 'waiting_emp'
+                ? '<button class="btn btn-primary" style="flex:1" data-action="empReplied" data-id="' + escapeHtml(request.id) + '">' + emakIcon('check') + ' ' +
+                  escapeHtml(t('req.empReplied')) + '</button>' : '') +
               (request.status === 'working'
-                ? '<button class="btn btn-success" style="flex:1" data-action="completeRequest" data-id="' + escapeHtml(request.id) + '">✅ ' +
+                ? '<button class="btn btn-success" style="flex:1" data-action="completeRequest" data-id="' + escapeHtml(request.id) + '">' + emakIcon('check') + ' ' +
                   escapeHtml(t('req.complete')) + '</button>' : '') +
-              '<button class="btn btn-secondary" style="flex:1" data-action="addRequestNote" data-id="' + escapeHtml(request.id) + '">📝 ' +
+              '<button class="btn btn-secondary" style="flex:1" data-action="addRequestNote" data-id="' + escapeHtml(request.id) + '">' + emakIcon('note') + ' ' +
                 escapeHtml(t('req.addNote')) + '</button>' +
             '</div>'
           : '') +
@@ -8332,6 +8380,55 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
     if (!uid) return;
     await patchRequest(id, { technician: uid, technicianName: String(me.name || uid) },
       'CLAIM_REQUEST', 'claim ticket', t('msg.claimed'));
+  }
+
+  /* v13.99 - the two waiting stages. Neither one closes anything: the ticket stays
+     open, stays on the technician's queue, and only the SLA clock stops. */
+  async function waitPart (id) {
+    var part = await EMAK.Modal.prompt({
+      title: t('req.waitPart'),
+      label: t('req.partName'),
+      required: true,
+      confirmText: t('req.waitPart')
+    });
+    if (part === null || !String(part).trim()) return;
+    var eta = await EMAK.Modal.prompt({
+      title: t('req.waitPart'),
+      label: t('req.partEta'),
+      required: false,
+      confirmText: t('common.save')
+    });
+    var detail = 'القطعة المطلوبة: ' + String(part).trim() + (eta ? ' — متوقع: ' + String(eta).trim() : '');
+    await patchRequest(id, { status: 'waiting_part' }, 'WAITING_PART', detail, t('msg.waitingPart'));
+  }
+
+  async function waitEmp (id) {
+    var why = await EMAK.Modal.prompt({
+      title: t('req.waitEmp'),
+      label: t('req.waitWhy'),
+      required: false,
+      multiline: true,
+      confirmText: t('req.waitEmp')
+    });
+    if (why === null) return;
+    var requests = await EMAK.API.requests.list();
+    var request = requests.find(function (r) { return r.id === id; });
+    var ok = await patchRequest(id, { status: 'waiting_emp' }, 'WAITING_EMP', why || '', t('msg.waitingEmp'));
+    if (!ok || !request) return;
+    /* the person who raised it hears that a question is waiting for him */
+    try {
+      await EMAK.Notifications.create({
+        userId: request.createdBy, title: t('notif.needInfo'), message: request.code || request.id
+      });
+    } catch (eN) {}
+  }
+
+  async function partArrived (id) {
+    await patchRequest(id, { status: 'working' }, 'PART_ARRIVED', 'القطعة وصلت — رجع للتنفيذ', t('msg.saved'));
+  }
+
+  async function empReplied (id) {
+    await patchRequest(id, { status: 'working' }, 'EMP_REPLIED', 'رد الموظف — رجع للتنفيذ', t('msg.saved'));
   }
 
   async function startWork (id) {
@@ -8650,6 +8747,10 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
     reject: reject,
     startWork: startWork,
     claim: claim,
+    waitPart: waitPart,
+    waitEmp: waitEmp,
+    partArrived: partArrived,
+    empReplied: empReplied,
     complete: complete,
     addNote: addNote,
     openNewRequestModal: openNewRequestModal,
@@ -10589,6 +10690,9 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
           window.__emakLoginPw = '';
           window.__emakMustChangePw = false;
           if (state.user) state.user.temp = false;
+          /* v13.97 - the stored session must learn it too, or the next open shows
+             the same dialog again from the old copy. */
+          try { EMAK.Session.update(state.user); } catch (e3) {}
           try { EMAK.Modal.close(); } catch (e6) {}
           EMAK.Toast.success(L('تم تغيير كلمة المرور', 'Password changed'));
           enterApp();
@@ -10627,12 +10731,17 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
        the other: overlap is impossible at any width, in either direction. */
     '.pw-wrap{display:flex;align-items:center;gap:6px;width:100%}' +
       '.pw-wrap input{flex:1 1 0% !important;width:auto !important;min-width:0;padding-left:14px;padding-right:14px}' +
-      '.pw-eye{flex:0 0 auto;border:1px solid #CBD5E1;background:#F8FAFC;border-radius:8px;' +
+      '.pw-eye{position:relative;flex:0 0 auto;border:1px solid #CBD5E1;background:#F8FAFC;border-radius:8px;' +
       'font-size:1rem;cursor:pointer;padding:9px 11px;line-height:1;color:#5A6B7F}' +
+      '.pw-eye{color:#64748B;display:inline-flex;align-items:center;justify-content:center}' +
+      '.pw-eye svg{width:18px;height:18px;display:block}' +
+      '.pw-eye.is-on{color:var(--pd-accent);border-color:var(--pd-accent);background:#EEF3FF}' +
       '.pw-check{list-style:none;margin:8px 0 0;padding:0;font-size:.82rem;line-height:1.7}' +
       '.pw-check li{display:flex;gap:6px;align-items:center;color:#B00020}' +
       '.pw-check li.ok{color:#0F7B3F}' +
-      '.modal-footer .btn-block{width:100%;display:flex;align-items:center;justify-content:center;gap:8px}';
+      '.modal-footer .btn-block{width:100%;display:flex;align-items:center;justify-content:center;gap:8px}' +
+      '.btn .tk-ic{width:auto!important;height:auto!important;background:transparent!important;border-radius:0!important;box-shadow:none!important;font-size:1.05em;line-height:1;display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto}' +
+      '.btn[aria-busy="true"]{color:transparent!important}';
     document.head.appendChild(st);
 
     function wrap (inp) {
@@ -10647,16 +10756,61 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
         box.appendChild(inp);
       }
       var eye = document.createElement('button');
-      eye.type = 'button'; eye.className = 'pw-eye'; eye.textContent = '👁';
+      /* v13.98 - a real icon, not an emoji: a struck-through eye while the password
+         is hidden, an open eye while it shows. Same component for every password
+         field, because every one of them is dressed here. */
+      eye.type = 'button'; eye.className = 'pw-eye'; eye.innerHTML = EMAK.pwEyeSvg(false);
       eye.setAttribute('aria-label', 'إظهار كلمة المرور'); eye.setAttribute('aria-pressed', 'false');
       eye.addEventListener('click', function () {
         var on = inp.type === 'password';
         inp.type = on ? 'text' : 'password';
         eye.setAttribute('aria-pressed', on ? 'true' : 'false');
-        eye.textContent = on ? '🙈' : '👁';
+        eye.classList.toggle('is-on', !!on);
+        eye.innerHTML = EMAK.pwEyeSvg(!!on);
+        eye.setAttribute('aria-label', on ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور');
       });
       box.appendChild(eye);
     }
+
+
+    /* v14.00 - one SVG set for the interface. An emoji is a font glyph: its size,
+       weight and colour belong to the operating system, so the same button looked
+       different on every machine and read as a broken picture. These are drawn
+       here, sized here, and take their colour from the button they sit in. */
+    var ICON_PATHS = {
+      plus: '<path d="M12 5v14"/><path d="M5 12h14"/>',
+      print: '<path d="M6 9V3h12v6"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v7H6z"/>',
+      paperclip: '<path d="M21 11.5l-9.2 9.2a6 6 0 0 1-8.5-8.5l9.2-9.2a4 4 0 0 1 5.7 5.7l-9.2 9.2a2 2 0 0 1-2.8-2.8l8.5-8.5"/>',
+      folder: '<path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>',
+      file: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8"/><path d="M8 17h5"/>',
+      archive: '<path d="M21 8v13H3V8"/><path d="M1 3h22v5H1z"/><path d="M10 12h4"/>',
+      trash: '<path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>',
+      save: '<path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8"/><path d="M7 3v5h8"/>',
+      wrench: '<path d="M14.5 6.5a4 4 0 0 0 5 5l-8.5 8.5a2.8 2.8 0 0 1-4-4z"/>',
+      check: '<path d="M20 6L9 17l-5-5"/>',
+      note: '<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+      box: '<path d="M21 16V8a2 2 0 0 0-1-1.7l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.7l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="M3.3 7L12 12l8.7-5"/><path d="M12 22V12"/>',
+      help: '<circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 2.5-3 4"/><path d="M12 17h.01"/>',
+      claim: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M17 11l2 2 4-4"/>'
+    };
+    window.emakIcon = function (name) {
+      var d = ICON_PATHS[String(name || '')];
+      if (!d) return '';
+      return '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" ' +
+             'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + d + '</svg>';
+    };
+
+    EMAK.pwEyeSvg = function (visible) {
+      var open = '<path d="M1.5 12S5 5.5 12 5.5 22.5 12 22.5 12 19 18.5 12 18.5 1.5 12 1.5 12Z"/>' +
+                 '<circle cx="12" cy="12" r="3.2"/>';
+      if (!visible) {
+        return '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" ' +
+               'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + open +
+               '<path d="M3 3l18 18"/></svg>';
+      }
+      return '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" ' +
+             'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' + open + '</svg>';
+    };
 
     function paintCheck (inp) {
       var list = document.getElementById(inp.getAttribute('data-pw-target') || 'fpCheck');
@@ -10997,7 +11151,10 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
         bad_credentials: 'رقم الموظف أو كلمة المرور غير صحيحة',
         locked_try_later: 'محاولات كثيرة — انتظر ١٥ دقيقة وحاول تاني',
         inactive: 'هذا الحساب موقوف — راجع الدعم الفني',
-        account_locked: 'الحساب مقفول مؤقتًا — راجع الدعم الفني'
+        account_locked: 'الحساب مقفول مؤقتًا — راجع الدعم الفني',
+        /* v14.01 - a failure inside the page is not a wrong password. Saying it was
+           sent everyone hunting for a password problem that did not exist. */
+        could_not_run: 'تعذّر تشغيل تسجيل الدخول في الصفحة — حدّث الصفحة وحاول تاني'
       };
       if (error && CODE_MSG[error.code]) {
         setLoginError(prefix + 'Pass', errorPrefix + 'PassError', CODE_MSG[error.code]);
@@ -11006,8 +11163,12 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
       } else if (error && error.code === 'offline') {
         EMAK.Toast.error(t('msg.offline'));
       } else {
-        setLoginError(prefix + 'Pass', errorPrefix + 'PassError', t('msg.loginFail'));
-        EMAK.Toast.error(t('msg.loginFail'));
+        /* v14.01 - an exception thrown by the page itself used to be reported as
+           «بيانات الدخول غير صحيحة», which is a lie about the password. It is said
+           plainly instead, and the real error goes to the console for the fix. */
+        try { console.error('sign-in could not run:', error && (error.stack || error.message || error)); } catch (eL) {}
+        setLoginError(prefix + 'Pass', errorPrefix + 'PassError', CODE_MSG.could_not_run);
+        EMAK.Toast.error(CODE_MSG.could_not_run);
         passInput.select();
       }
     } finally {
@@ -11436,6 +11597,10 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
     rejectRequest: el => Promise.resolve(EMAK.requestActions.reject(el.getAttribute('data-id'))).then(function () { try { refreshBadges(); } catch (x) {} }),
     startWork: el => EMAK.requestActions.startWork(el.getAttribute('data-id')),
     claimTicket: el => EMAK.requestActions.claim(el.getAttribute('data-id')),
+    waitPart: el => EMAK.requestActions.waitPart(el.getAttribute('data-id')),
+    waitEmp: el => EMAK.requestActions.waitEmp(el.getAttribute('data-id')),
+    partArrived: el => EMAK.requestActions.partArrived(el.getAttribute('data-id')),
+    empReplied: el => EMAK.requestActions.empReplied(el.getAttribute('data-id')),
     completeRequest: el => EMAK.requestActions.complete(el.getAttribute('data-id')),
     addRequestNote: el => EMAK.requestActions.addNote(el.getAttribute('data-id')),
     openNewRequestModal: () => EMAK.requestActions.openNewRequestModal(),
@@ -11888,6 +12053,31 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
     refresh(); setInterval(refresh, 60000);
   }
 
+  /* v13.97 - the forced-password dialog follows the server, never a cached copy:
+     one /me on load, then the app opens. A failed /me changes nothing, so an
+     offline open behaves exactly as before. */
+  async function refreshTempFlagThenEnter () {
+    try {
+      var base = String(window.EMAK_API || '').replace(/\/+$/, '');
+      var tok = '';
+      try { tok = sessionStorage.getItem('emakToken') || localStorage.getItem('emakToken') || ''; } catch (e0) {}
+      if (base && tok) {
+        var ctl = (typeof AbortController === 'function') ? new AbortController() : null;
+        var tmr = ctl ? setTimeout(function () { ctl.abort(); }, 8000) : null;
+        var r = null;
+        try {
+          r = await fetch(base + '/me', { method: 'POST', headers: { 'Authorization': 'Bearer ' + tok }, signal: ctl ? ctl.signal : undefined });
+        } finally { if (tmr) clearTimeout(tmr); }
+        var j = await r.json().catch(function () { return null; });
+        if (j && j.ok && typeof j.mustChangePassword === 'boolean') {
+          if (state.user) state.user.temp = j.mustChangePassword;
+          try { EMAK.Session.update(state.user); } catch (e1) {}
+        }
+      }
+    } catch (e2) { /* offline: keep what we have */ }
+    enterApp();
+  }
+
   function init () {
     if (startWallDisplayIfRequested()) return;
     restorePreferences();
@@ -11901,7 +12091,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
 
     const restored = EMAK.Session.restore();
     if (restored) {
-      enterApp();
+      refreshTempFlagThenEnter();
     } else {
       showLogin();
       const first = qs('#loginUser');
@@ -12733,9 +12923,13 @@ window.__emakStartSso = async function () {
      and a finished row both read «مكتمل» while their colours disagreed. One label
      per real state, and the colour rule reads the same value. */
   var REQ_STATE_AR = { pending: 'جديد', approved: 'معتمد', working: 'قيد التنفيذ', inprogress: 'قيد التنفيذ',
-    done: 'مكتمل', completed: 'مكتمل', rejected: 'مرفوض' };
+    done: 'مكتمل', completed: 'مكتمل', rejected: 'مرفوض',
+    /* v13.99 - the two waiting stages: the ticket stays open and stays on the
+       technician's queue, but nobody is working on it right now. */
+    waiting_part: 'بانتظار قطعة غيار', waiting_emp: 'بانتظار رد الموظف' };
   var REQ_STATE_KEY = { pending: 'status.new', approved: 'status.approved', working: 'status.inprogress',
-    inprogress: 'status.inprogress', done: 'status.completed', completed: 'status.completed', rejected: 'status.rejected' };
+    inprogress: 'status.inprogress', done: 'status.completed', completed: 'status.completed', rejected: 'status.rejected',
+    waiting_part: 'status.waitingPart', waiting_emp: 'status.waitingEmp' };
   /* v11.21 — the chip prints the dictionary label for its state, so the same row
      reads Arabic on an Arabic screen and English on an English one. The stored
      value is untouched: emakReqStateKey is what filters compare against. */
@@ -12849,6 +13043,9 @@ window.__emakStartSso = async function () {
   window.emakStateClass = function (status) {
     var st = String(status || '').toLowerCase();
     if (st === 'pending') return 'need';
+    /* v13.99 - the two waiting stages wear their own colour, so the list and the
+       counters tell them apart from «قيد التنفيذ» at a glance. */
+    if (st === 'waiting_part' || st === 'waiting_emp') return 'wait';
     if (st === 'approved' || st === 'working' || st === 'inprogress') return 'work';
     if (st === 'rejected') return 'off';
     return 'done';
@@ -12859,6 +13056,7 @@ window.__emakStartSso = async function () {
        waits, amber while it is under way, green when it is done, grey if it was
        rejected. A chip that disagreed with its row was the defect he caught. */
     if (st === 'pending') return 'need';
+    if (st === 'waiting_part' || st === 'waiting_emp') return 'wait';
     if (st === 'approved' || st === 'working' || st === 'inprogress') return 'work';
     if (st === 'rejected') return 'off';
     return 'done';
