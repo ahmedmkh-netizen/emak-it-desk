@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v14.28';
+  var BUILD = 'v14.29';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -1587,10 +1587,8 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
         <div class="login-meta">
           <label for="rememberMe" class="remember"><input type="checkbox" id="rememberMe" class="checkbox-lg"> <span data-i18n="login.remember">تذكر بيانات الدخول</span></label>
           <a href="#" class="forgot-link" data-action="showForgotPassword" data-i18n="login.forgot">نسيت كلمة المرور؟</a>
-        </div>
-        <div class="login-meta">
-          <a href="#" class="forgot-link" data-action="showVendorLogin">دخول الموردين</a>
-          <a href="#" class="forgot-link" data-action="showInternalLogin" hidden>دخول الموظفين</a>
+          <a href="#" class="forgot-link" data-action="showVendorLogin" style="margin-inline-start:10px">دخول الموردين</a>
+          <a href="#" class="forgot-link" data-action="showInternalLogin" style="margin-inline-start:10px" hidden>دخول الموظفين</a>
         </div>
         <button type="submit" class="btn btn-primary btn-block btn-lg" id="loginSubmitBtn">
           <span class="btn-text">→ <span data-i18n="login.submit">دخول إلى النظام</span></span>
