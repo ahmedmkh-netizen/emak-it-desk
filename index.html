@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v13.87';
+  var BUILD = 'v13.88';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -10463,15 +10463,19 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
           L('الحساب داخل بكلمة مرور مؤقتة. لازم تحدد كلمة مرور خاصة بك قبل ما تفتح أي شاشة.',
             'This account signed in with a temporary password. Set your own password before any screen opens.') +
         '</p>' +
+        /* v13.88 — the order the person reads: the temporary password, then the
+           new one, then the confirmation. Each field carries its own error line,
+           and the strength list belongs to the new field only. */
+        '<div class="form-group"><label class="required" for="fpCur">' + L('كلمة المرور المؤقتة الحالية', 'Current temporary password') + '</label>' +
+          '<div class="pw-wrap"><input class="form-control" id="fpCur" type="password" autocomplete="current-password" dir="ltr" value="' + escapeHtml(known) + '"></div>' +
+          '<div class="field-error" id="fpCurErr" role="alert"></div></div>' +
         '<div class="form-group"><label class="required" for="fpNew">' + L('كلمة المرور الجديدة', 'New password') + '</label>' +
-          '<input class="form-control" id="fpNew" type="password" autocomplete="new-password" dir="ltr">' +
-          '<small style="display:block;margin-top:6px;font-size:.8rem;opacity:.8">' + escapeHtml(EMAK.pwRule.hint) + '</small></div>' +
+          '<div class="pw-wrap"><input class="form-control" id="fpNew" type="password" autocomplete="new-password" dir="ltr" data-pw-live="1"></div>' +
+          '<ul class="pw-check" id="fpCheck"></ul>' +
+          '<div class="field-error" id="fpNewErr" role="alert"></div></div>' +
         '<div class="form-group"><label class="required" for="fpTwo">' + L('تأكيد كلمة المرور', 'Confirm password') + '</label>' +
-          '<input class="form-control" id="fpTwo" type="password" autocomplete="new-password" dir="ltr"></div>' +
-        '<div id="fpCurBox"' + (known ? ' hidden' : '') + '>' +
-          '<div class="form-group"><label class="required" for="fpCur">' + L('كلمة المرور المؤقتة الحالية', 'Current temporary password') + '</label>' +
-            '<input class="form-control" id="fpCur" type="password" autocomplete="current-password" dir="ltr"></div>' +
-        '</div>' +
+          '<div class="pw-wrap"><input class="form-control" id="fpTwo" type="password" autocomplete="new-password" dir="ltr"></div>' +
+          '<div class="field-error" id="fpTwoErr" role="alert"></div></div>' +
         '<div class="field-error" id="fpErr" role="alert"></div>' +
       '</div>' +
       '<div class="modal-footer"><button type="button" class="btn btn-primary btn-block" id="fpGo">' +
@@ -10486,12 +10490,16 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
       var nw2 = String((document.getElementById('fpTwo') || {}).value || '');
       var curEl = document.getElementById('fpCur');
       var cur = known || String((curEl && curEl.value) || '');
-      var show = function (m) { if (err) { err.textContent = m; err.classList.add('show'); } };
+      var showAt = function (id, m) {
+        var el = document.getElementById(id);
+        if (el) { el.textContent = m || ''; el.classList.toggle('show', !!m); }
+      };
+      showAt('fpCurErr', ''); showAt('fpNewErr', ''); showAt('fpTwoErr', '');
       if (err) { err.textContent = ''; err.classList.remove('show'); }
+      if (!cur) return showAt('fpCurErr', L('اكتب كلمة المرور المؤقتة الحالية', 'Enter the current temporary password'));
       var chk = EMAK.pwRule.check(nw);
-      if (!chk.ok) return show(chk.message);
-      if (nw !== nw2) return show(L('كلمتا المرور غير متطابقتين', 'The two passwords do not match'));
-      if (!cur) return show(L('اكتب كلمة المرور المؤقتة الحالية', 'Enter the current temporary password'));
+      if (!chk.ok) return showAt('fpNewErr', chk.message);
+      if (nw !== nw2) return showAt('fpTwoErr', L('كلمتا المرور غير متطابقتين', 'The two passwords do not match'));
       go.disabled = true;
       try {
         var derived = await window.emakDerive(emp, cur);
@@ -10506,8 +10514,8 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
         if (!out || !out.ok) {
           go.disabled = false;
           var code = String((out && out.error) || resp.status);
-          if (code === 'pw_weak') return show(chk.message);
-          if (code === 'bad_credentials') return show(L('كلمة المرور المؤقتة غير صحيحة', 'The temporary password is not correct'));
+          if (code === 'pw_weak') return showAt('fpNewErr', chk.message);
+          if (code === 'bad_credentials') return showAt('fpCurErr', L('كلمة المرور المؤقتة غير صحيحة', 'The temporary password is not correct'));
           return show(L('تعذّر الحفظ — جرّب تاني', 'Could not save — try again'));
         }
         window.__emakLoginPw = '';
@@ -10522,6 +10530,72 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
       }
     });
   }
+
+  /* v13.88 — one place that dresses every password field in the app: a show/hide
+     eye, and (where asked) the live strength list under the new-password field.
+     It watches the DOM so dialogs built later get the same treatment. */
+  (function () {
+    var st = document.createElement('style');
+    st.textContent = '.pw-wrap{position:relative}.pw-wrap input{padding-inline-end:44px}' +
+      '.pw-eye{position:absolute;inset-inline-end:8px;top:50%;transform:translateY(-50%);border:0;background:transparent;' +
+      'font-size:1.05rem;cursor:pointer;padding:4px 6px;line-height:1;color:#5A6B7F}' +
+      '.pw-eye:focus{outline:2px solid #C00000;border-radius:6px}' +
+      '.pw-check{list-style:none;margin:8px 0 0;padding:0;font-size:.82rem;line-height:1.7}' +
+      '.pw-check li{display:flex;gap:6px;align-items:center;color:#B00020}' +
+      '.pw-check li.ok{color:#0F7B3F}' +
+      '.modal-footer .btn-block{width:100%;display:flex;align-items:center;justify-content:center;gap:8px}';
+    document.head.appendChild(st);
+
+    function wrap (inp) {
+      if (!inp || inp.type !== 'password' || inp.__pwDone) return;
+      inp.__pwDone = true;
+      var parent = inp.parentNode;
+      var box = parent;
+      if (!parent || !parent.classList || !parent.classList.contains('pw-wrap')) {
+        box = document.createElement('div');
+        box.className = 'pw-wrap';
+        parent.insertBefore(box, inp);
+        box.appendChild(inp);
+      }
+      var eye = document.createElement('button');
+      eye.type = 'button'; eye.className = 'pw-eye'; eye.textContent = '👁';
+      eye.setAttribute('aria-label', 'إظهار كلمة المرور'); eye.setAttribute('aria-pressed', 'false');
+      eye.addEventListener('click', function () {
+        var on = inp.type === 'password';
+        inp.type = on ? 'text' : 'password';
+        eye.setAttribute('aria-pressed', on ? 'true' : 'false');
+        eye.textContent = on ? '🙈' : '👁';
+      });
+      box.appendChild(eye);
+    }
+
+    function paintCheck (inp) {
+      var list = document.getElementById(inp.getAttribute('data-pw-target') || 'fpCheck');
+      if (!list || !EMAK.pwRule || typeof EMAK.pwRule.parts !== 'function') return;
+      var parts = EMAK.pwRule.parts(inp.value);
+      list.innerHTML = parts.map(function (p) {
+        return '<li class="' + (p.ok ? 'ok' : '') + '">' + (p.ok ? '✓' : '•') + ' ' + p.label + '</li>';
+      }).join('');
+    }
+
+    function scan () {
+      var ins = document.querySelectorAll('input[type="password"]');
+      for (var i = 0; i < ins.length; i++) {
+        wrap(ins[i]);
+        if (ins[i].getAttribute('data-pw-live') && !ins[i].__pwLive) {
+          ins[i].__pwLive = true;
+          ins[i].addEventListener('input', function () { paintCheck(this); });
+          paintCheck(ins[i]);
+        }
+      }
+    }
+    document.addEventListener('DOMContentLoaded', scan);
+    var mo = new MutationObserver(function () { scan(); });
+    document.addEventListener('DOMContentLoaded', function () {
+      mo.observe(document.body, { childList: true, subtree: true });
+    });
+    setInterval(scan, 1200);
+  })();
 
   function enterApp () {
     if (!state.user) { EMAK.Toast.error('تعذر إكمال الدخول — جرّب تاني'); return; }
