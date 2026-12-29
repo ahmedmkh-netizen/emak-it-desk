@@ -469,6 +469,15 @@ body.modal-open .modal{transform:none}
 body[data-view="wall"] .demo{display:none}
 .demo .label{padding:0 4px 0 8px;color:rgba(255,255,255,.5)}
 </style>
+<style>
+#ntBackdrop .modal{max-height:calc(100vh - 24px);overflow:hidden}
+#ntBackdrop .modal-body{gap:10px;padding-bottom:6px}
+#ntBackdrop .type-opt{min-height:56px;padding:8px 6px;font-size:.86rem}
+#ntBackdrop .type-grid{gap:8px}
+#ntBackdrop .field>.hint{margin-top:2px}
+#ntBackdrop textarea.input{min-height:86px}
+#ntMsg:empty{display:none}
+</style>
 </head>
 <body data-view="login">
 <a class="skip" href="#main">تخطَّ إلى المحتوى</a>
@@ -777,8 +786,8 @@ body[data-view="wall"] .demo{display:none}
           <div class="seg" id="ntPrio" style="width:100%"><label><input type="radio" name="prio" checked><span><i class="dot dot-normal"></i>عادية</span></label><label><input type="radio" name="prio"><span><i class="dot dot-high"></i>مهم</span></label><label><input type="radio" name="prio"><span><i class="dot dot-urgent"></i>عاجل</span></label></div>
           <span class="hint">العاجل للتعطّل الكامل أو الأثر على التسليم.</span></div>
       </div>
-      <div class="field"><label for="ntDesc">وصف المشكلة <span style="color:var(--danger)">*</span></label><textarea class="input" id="ntDesc" placeholder="ماذا حدث؟ وما الذي جرّبته؟ (٥ أحرف على الأقل)"></textarea><span class="hint">لا تكتب كلمات مرور أو بيانات سرية في الوصف.</span></div>
-      <div class="field"><span class="field-label">مرفقات</span><div class="dropzone" type="button"><svg class="ic"><use href="#i-paperclip"/></svg>صورة أو PDF يوضّح المشكلة (اختياري)</div></div>
+      <div class="field"><label for="ntDesc">وصف المشكلة <span style="color:var(--danger)">*</span></label><textarea class="input" id="ntDesc" placeholder="ماذا حدث؟ وما الذي جرّبته؟ (٥ أحرف على الأقل)"></textarea></div>
+      
       <label class="ack"><span class="checkbox"><input type="checkbox" id="ntAck"><span></span></span><span><b>أقرّ أنني تحقّقت من صحة البيانات</b><small>وأن هذه تذكرة عمل حقيقية وليست تجربة. علّم الإقرار لتفعيل زر الإرسال.</small></span></label>
     </form>
     <div class="modal-foot"><span class="hint" id="ntHint" style="margin-inline-end:auto">علّم الإقرار أعلاه لتتمكن من الإرسال.</span><button class="btn btn-ghost" data-close-modal type="button">إلغاء</button><button class="btn btn-primary" id="ntSubmit" disabled><svg class="ic"><use href="#i-plus"/></svg>إرسال التذكرة</button></div>
@@ -913,7 +922,7 @@ body[data-view="wall"] .demo{display:none}
 <div style="position:fixed;bottom:0;right:0;z-index:9999;background:#0b1f3a;color:#fff;font:600 12px/1.6 system-ui;padding:6px 14px;border-top-left-radius:10px;direction:rtl">معاينة شكل — ليست البوابة · القائمة تقرأ بيانات حقيقية · الأرقام والرسوم تجريبية</div>
 
 <script>
-var BUILD = 'v16.08'; /* EMAK_ITD_SHELL */
+var BUILD = 'v16.09'; /* EMAK_ITD_SHELL */
 /* ===== seam: real data into his DOM. No markup changes beyond this block. ===== */
 (function(){
   var API='https://broken-snowflake-1d26.ahmedmkh.workers.dev';
@@ -1177,7 +1186,8 @@ var BUILD = 'v16.08'; /* EMAK_ITD_SHELL */
       ['قيد التنفيذ',progress.length,''],['في الانتظار',waiting.length,''],['متأخرة عن الموعد',late.length,'danger'],['أُغلقت اليوم',closedToday.length,'ok']];
     var tw=wall.querySelector('.tiles');
     if(tw) tw.innerHTML=tiles.map(function(t){ return '<div class="tile '+t[2]+'"><div class="v">'+fa(t[1])+'</div><div class="l">'+t[0]+'</div></div>'; }).join('');
-    var cols=[['c-pending',pending],['c-urgent',urgent],['c-progress',progress]];
+    var closed=closedToday;
+    var cols=[['c-pending',pending],['c-urgent',urgent],['c-progress',progress],['c-wait',waiting],['c-done',closed]];
     cols.forEach(function(c){
       var col=wall.querySelector('.col.'+c[0]); if(!col) return;
       var n=col.querySelector('.col-head .n'); if(n) n.textContent=fa(c[1].length);
