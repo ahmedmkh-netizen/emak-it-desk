@@ -1466,7 +1466,7 @@ body[data-view="wall"] .demo{display:none}
 </script>
 
 <script>
-var BUILD = 'v16.52'; /* EMAK_ITD_SHELL */
+var BUILD = 'v16.53'; /* EMAK_ITD_SHELL */
 /* ===== seam: real data into his DOM. No markup changes beyond this block. ===== */
 (function(){
   var API='https://broken-snowflake-1d26.ahmedmkh.workers.dev';
@@ -1963,6 +1963,8 @@ var BUILD = 'v16.52'; /* EMAK_ITD_SHELL */
       +'<div class="field"><label class="label" for="afName">الاسم <span style="color:var(--danger)">*</span></label><input class="input" id="afName" value="'+esc(a?a.name||'':'')+'"></div>'
       +'<div class="field"><label class="label" for="afUser">الرقم الوظيفي / اسم المستخدم <span style="color:var(--danger)">*</span></label><input class="input ltr" id="afUser" value="'+esc(a?a.employeeId||a.username||'':'')+'"'+(isEdit?' readonly':'')+'></div>'
       +(!isEdit?'<div class="field"><label class="label" for="afPw">كلمة المرور <span style="color:var(--danger)">*</span></label><input class="input ltr" id="afPw" type="password" autocomplete="new-password"><div class="hint">٨ أحرف على الأقل، وتشمل حرفًا ورقمًا ورمزًا خاصًا (مثل !@#$%)</div></div>':'')
+      /* v16.53 — الوظيفة تُعرض كما في الصف. الشاشة القديمة لم تكن تكتبها، فهي للقراءة فقط هنا. */
+      +'<div class="field"><label class="label" for="afJob">الوظيفة</label><input class="input" id="afJob" value="'+esc(a?(a.jobAR||a.jobEN||''):'')+'" readonly'+(a?'':' disabled')+'><div class="hint">'+(a?'تُحدَّث من سجل الموارد البشرية، لا من هنا.':'تُكتب بعد إنشاء الحساب من سجل الموارد البشرية.')+'</div></div>'
       +'<div class="field"><label class="label" for="afRole">الدور</label><select class="input" id="afRole">'+roles+'</select></div>'
       +'<div class="field"><label class="label" for="afScope">النطاق</label><select class="input" id="afScope">'+scopes+'</select></div>'
       +'<div class="field"><label class="label" for="afLoc">الموقع</label><input class="input ltr" id="afLoc" value="'+esc(a?a.locationId||'':'')+'" placeholder="كود الموقع"></div>'
