@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v15.04';
+  var BUILD = 'v15.05';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -4372,130 +4372,15 @@ body:has(#watchScreen.active)::before,body:has(#watchScreen.active)::after{ disp
     return digestCache.value;
   }
 
-  /** Query a list with server-side paging and filtering (never the whole list). */
-  async function listItems (listName, options) {
-    const opts = options || {};
-    const params = new URLSearchParams();
-    params.set('$top', String(opts.top || 50));
-    if (opts.select) params.set('$select', opts.select.join(','));
-    if (opts.filter) params.set('$filter', opts.filter);
-    if (opts.orderBy) params.set('$orderby', opts.orderBy);
-    const res = await fetch(CONFIG.apiBaseUrl + "/_api/web/lists/getbytitle('" + encodeURIComponent(listName) + "')/items?" + params.toString(), {
-      headers: { Accept: 'application/json;odata=nometa' }, credentials: 'same-origin'
-    });
-    if (!res.ok) throw new ApiError('http', 'list ' + listName + ' ' + res.status, res.status);
-    const body = await res.json();
-    return (body.value || []).map(r => r.Fields || r);
-  }
-
-  async function createItem (listName, fields) {
-    const token = await digest();
-    const res = await fetch(CONFIG.apiBaseUrl + "/_api/web/lists/getbytitle('" + encodeURIComponent(listName) + "')/items", {
-      method: 'POST',
-      headers: { Accept: 'application/json;odata=nometa', 'Content-Type': 'application/json;odata=nometa', 'X-RequestDigest': token },
-      credentials: 'same-origin',
-      body: JSON.stringify(fields)
-    });
-    if (!res.ok) throw new ApiError('http', 'create ' + listName + ' ' + res.status, res.status);
-    return res.status === 204 ? null : res.json();
-  }
-
-  async function updateItem (listName, id, fields) {
-    const token = await digest();
-    const res = await fetch(CONFIG.apiBaseUrl + "/_api/web/lists/getbytitle('" + encodeURIComponent(listName) + "')/items(" + Number(id) + ')', {
-      method: 'POST',
-      headers: {
-        Accept: 'application/json;odata=nometa', 'Content-Type': 'application/json;odata=nometa',
-        'X-RequestDigest': token, 'X-HTTP-Method': 'MERGE', 'IF-MATCH': '*'
-      },
-      credentials: 'same-origin',
-      body: JSON.stringify(fields)
-    });
-    if (!res.ok) throw new ApiError('http', 'update ' + listName + ' ' + res.status, res.status);
-    return true;
-  }
-
-  /** List name for the current archive year (one list per year keeps 7k rows/year fast). */
-  function yearly (base) { return base + new Date().getFullYear(); }
-
-  const sp = {
-    async login (username, password, expectVendor) {
-      // SPFx hosting: the page is already authenticated by SharePoint.
-      const items = await listItems(LISTS.accounts, {
-        filter: "Title eq '" + String(username).replace(/'/g, "''") + "' and Active eq 1"
-      });
-      const account = items[0];
-      if (!account) throw new ApiError('http', 'invalid-credentials', 401);
-      const isVendor = account.PdRole === 'vendor';
-      if (!!expectVendor !== isVendor) throw new ApiError('http', 'invalid-credentials', 401);
-      return {
-        username: account.Title, name: account.Name, employeeId: account.EmployeeId,
-        role: account.Role, pdRole: account.PdRole, scope: account.Scope, locationId: account.LocationId
-      };
-    },
-    async listRequests (options) {
-      const items = await listItems(yearly(LISTS.requests), { top: (options && options.top) || 50, orderBy: 'Created desc' });
-      return items.map(r => Object.assign({}, r, { details: r.DetailsJson ? JSON.parse(r.DetailsJson) : {} }));
-    },
-    async createRequest (dto) {
-      return createItem(yearly(LISTS.requests), {
-        Title: dto.code, PrinterId: dto.printerId, PrinterModel: dto.printerModel,
-        LocationId: dto.locationId, LocationName: dto.locationName, Type: dto.type,
-        DetailsJson: JSON.stringify(dto.details || {}), Status: dto.status || 'pending',
-        CreatedByUser: dto.createdBy, CreatedByName: dto.createdByName
-      });
-    },
-    async updateRequest (id, patch) {
-      const fields = {};
-      if (patch.status) fields.Status = patch.status;
-      if (patch.rejectReason) fields.RejectReason = patch.rejectReason;
-      if (patch.completeDetails) fields.CompleteDetails = patch.completeDetails;
-      return updateItem(yearly(LISTS.requests), id, fields);
-    },
-    async listTickets (options) { return listItems(yearly(LISTS.tickets), { top: (options && options.top) || 50, orderBy: 'Created desc' }); },
-    async createTicket (dto) {
-      return createItem(yearly(LISTS.tickets), {
-        Title: dto.employeeName, EmployeeId: dto.employeeId, ServiceType: dto.serviceType,
-        Priority: dto.priority, Description: dto.description, Status: 'جديد',
-        Mobile: dto.mobilePhone, Email: dto.email, AssetId: dto.assetId, AssetType: dto.assetType,
-        CreatedByUser: dto.createdBy
-      });
-    },
-    /* v12.60 — the ticket screen sends its changes in the page's own shape
-       ({status, technician, technicianName, completedAt, completedBy}); the list
-       expects the SharePoint column names, so «حفظ» wrote nothing at all: no
-       error, no toast, and the status stayed as it was. The page's keys are
-       mapped here, and everything else in the patch is passed through untouched. */
-    async updateTicket (id, patch) {
-      const fields = Object.assign({}, patch);
-      if (patch) {
-        /* the ticket list stores the state in RequestStatus, not Status */
-        if (patch.status !== undefined) { fields.RequestStatus = patch.status; delete fields.status; }
-        if (patch.technician !== undefined) { fields.AssignedTo = patch.technician; delete fields.technician; }
-        if (patch.technicianName !== undefined) { fields.AssignedName = patch.technicianName; delete fields.technicianName; }
-        if (patch.completedAt !== undefined) { fields.CompletedAt = patch.completedAt; delete fields.completedAt; }
-        if (patch.completedBy !== undefined) { fields.CompletedBy = patch.completedBy; delete fields.completedBy; }
-        if (patch.notes !== undefined) delete fields.notes;
-      }
-      return updateItem(yearly(LISTS.tickets), id, fields);
-    },
-    async listPrinters () { return listItems(LISTS.printers, { top: 500 }); },
-    async listLocations () { return listItems(LISTS.locations, { top: 200 }); },
-    async saveMeterReading (printerId, value) {
-      return createItem(LISTS.meterReads, { Title: printerId, Value: Number(value), By: EMAK.state.user.name });
-    },
-    async listAccounts () { return listItems(LISTS.accounts, { top: 1000 }); },
-    async listAudit (options) { return listItems(yearly(LISTS.audit), { top: (options && options.top) || 100, orderBy: 'Created desc' }); },
-    async listNotifications (username) {
-      return listItems(LISTS.notifications, { filter: "UserId eq '" + String(username).replace(/'/g, "''") + "'", orderBy: 'Created desc' });
-    },
-    async createNotification (dto) { return createItem(LISTS.notifications, { Title: dto.title, Message: dto.message, UserId: dto.userId }); },
-    async setNotificationRead (id, read) { return updateItem(LISTS.notifications, id, { Read: !!read }); }
-  };
+  /* v15.05 — حُذف driver SharePoint (sp) وyearly() وlistItems/createItem/updateItem:
+     لا شيء يصل إليه. CONFIG.apiMode معرّف 'local' ولا يوجد أي إسناد آخر له في
+     الملف، فالفروع 'sharepoint' و'http' في mode() كانت مستحيلة التنفيذ. بقاءها
+     كان يجعل أي قارئ يظن أن البوابة تتكلم SharePoint من المتصفح مباشرة. */
 
   /* -------------------------------- facade --------------------------------- */
 
-  const mode = () => (CONFIG.apiMode === 'sharepoint' ? sp : CONFIG.apiMode === 'http' ? http : local);
+  /* المسار الوحيد الباقي: driver محلي. الفرعان الآخران حُذفا في v15.05. */
+  const mode = () => local;
 
   /** Local mode has no latency; http mode goes through retry. */
   function call (method, args) {
