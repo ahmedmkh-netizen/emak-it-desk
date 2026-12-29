@@ -1475,7 +1475,7 @@ body[data-view="wall"] .demo{display:none}
 </script>
 
 <script>
-var BUILD = 'v16.62'; /* EMAK_ITD_SHELL */
+var BUILD = 'v16.64'; /* EMAK_ITD_SHELL */
 /* ===== seam: real data into his DOM. No markup changes beyond this block. ===== */
 (function(){
   var API='https://broken-snowflake-1d26.ahmedmkh.workers.dev';
@@ -2620,6 +2620,41 @@ var BUILD = 'v16.62'; /* EMAK_ITD_SHELL */
   /* v16.58 — «الموقع» في نموذج التذكرة كان أربعة خيارات مكتوبة في القالب، فوصل
      المستخدم إلى موقع واحد. الشاشة القديمة كانت تبنيها من سجل المواقع كله لمن
      يرى كل المواقع، ومن موقعه وحده لغيره. نفس القاعدة هنا. */
+  /* v16.63 — القائمة تُبنى بالصلاحيات كما في الكود القديم: كل بند يظهر لمن يملك
+     مفتاحه. الأدمن والمدير يرون كل شيء، فما يتغيّر عندهم شيء. */
+  function navGate(){
+    var b=P.get();
+    var rules=[
+      [/^الرئيسية$/, b.canSeeHome],
+      [/^التذاكر$/, b.canUseIt],
+      [/^تذكرة جديدة$/, b.canCreateItTicket || b.canCreate],
+      [/^طلبات الطابعات$/, b.canCreate || b.canSeeAllRequests],
+      [/^الأجهزة والعهد$/, b.canSeeRegisters],
+      [/^الفريق وSLA$/, b.canSeeTeamDash],
+      [/^لوحة المتابعة$/, b.canSeeHome],
+      [/^التقارير$/, b.canSeeTeamDash],
+      [/^شاشة الحيطة$/, b.canSeeHome],
+      [/^الحسابات$/, b.canManageAccounts],
+      [/^سجل التدقيق$/, b.canUseAdmin],
+      [/^الإعدادات$/, b.canUseAdmin]
+    ];
+    $$('.nav a').forEach(function(a){
+      var t=String(a.textContent||'').replace(/[٠-٩0-9]/g,'').trim();
+      for(var i=0;i<rules.length;i++){
+        if(rules[i][0].test(t)){ a.hidden = !rules[i][1]; break; }
+      }
+    });
+    /* عنوان قسم بلا بنود ظاهرة يُخفى هو أيضًا */
+    $$('.nav .nav-title, .nav h6, .nav .section').forEach(function(h){
+      var n=h.nextElementSibling, any=false;
+      while(n && !(n.classList && (n.classList.contains('nav-title')||n.tagName==='H6'))){
+        if(n.matches && n.matches('a') && !n.hidden){ any=true; break; }
+        n=n.nextElementSibling;
+      }
+      if(!any) h.hidden=true;
+    });
+  }
+
   async function ntSiteFill(){
     var sel=$('#ntSite'); if(!sel) return;
     try{
@@ -2918,6 +2953,7 @@ var BUILD = 'v16.62'; /* EMAK_ITD_SHELL */
     }
     await routeByKind(ME);
     try{ await ntSiteFill(); }catch(e){}
+    try{ navGate(); }catch(e){}
     
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',start); else start();
