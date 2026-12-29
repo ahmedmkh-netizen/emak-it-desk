@@ -1334,7 +1334,7 @@ body[data-view="wall"] .demo{display:none}
 </script>
 
 <script>
-var BUILD = 'v16.25'; /* EMAK_ITD_SHELL */
+var BUILD = 'v16.26'; /* EMAK_ITD_SHELL */
 /* ===== seam: real data into his DOM. No markup changes beyond this block. ===== */
 (function(){
   var API='https://broken-snowflake-1d26.ahmedmkh.workers.dev';
@@ -1596,7 +1596,9 @@ var BUILD = 'v16.25'; /* EMAK_ITD_SHELL */
     var t=TYPES[ty]||[r.RequestType||'أخرى','i-file'], s2=STAT[st]||[r.RequestStatus||'—','b-pending'];
     var hours=SLA[ty]||24, target=new Date(new Date(r.Created).getTime()+hours*3600000);
     var now=Date.now(), left=target-now, pct=Math.min(100,Math.max(0,Math.round((now-new Date(r.Created).getTime())/(hours*3600000)*100)));
+    var storedPrio = String(r.Priority||'').trim();
     var prio= DONE[st] ? ['عادية','dot-normal'] : (left<0 ? ['عاجل','dot-urgent'] : (left<4*3600000 ? ['مهم','dot-high'] : ['عادية','dot-normal']));
+    if(storedPrio){ prio=[storedPrio, storedPrio==='عاجل'?'dot-urgent':(storedPrio==='مهم'?'dot-high':'dot-normal')]; }
     var subj=txt(r.FaultDescription)||txt(r.Title)||'—';
     return { id:r.id, ref:ref(r.Created,r.id), subj:subj, typeLabel:t[0], typeIcon:t[1],
       site:r.LocationName||'—', prioLabel:prio[0], prioDot:prio[1], stLabel:s2[0], stBadge:s2[1], stKey:st,
@@ -1703,7 +1705,10 @@ var BUILD = 'v16.25'; /* EMAK_ITD_SHELL */
       if(ack && !ack.checked){ msg.textContent='لازم توافق على الإقرار قبل الإرسال.'; msg.style.color='#b42318'; return; }
       if(send) send.disabled=true; msg.style.color=''; msg.textContent='جارٍ الإرسال…';
       try{
-        var j=await call('/request',{ type:type, description:desc,
+        var prSel=document.querySelectorAll('#ntPrio input[name=prio]');
+        var prIdx=0; prSel.forEach(function(r,i){ if(r.checked) prIdx=i; });
+        var prVal=['عادية','مهم','عاجل'][prIdx]||'عادية';
+        var j=await call('/request',{ type:type, description:desc, priority:prVal,
           locationName: site && site.selectedIndex>0 ? site.value : '',
           clientRequestId: (crypto.randomUUID? crypto.randomUUID(): String(Date.now())) });
         msg.style.color='#0a7d3c'; msg.textContent='تم فتح التذكرة — المرجع EMAK-ITD-'+String(j.id||'').padStart(4,'0')+'.';
