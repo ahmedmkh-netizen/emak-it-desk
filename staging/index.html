@@ -11781,7 +11781,8 @@ body:has(#watchScreen.active)::before,body:has(#watchScreen.active)::after{ disp
     window.__emakMustChangePw = true;
     var me = (state.user || {});
     var emp = String(me.employeeId || me.username || '');
-    var known = String(window.__emakLoginPw || '');
+    /* v14.63 — لا كلمة مرور على الشاشة: الحقل يُكتب فيه، ولا نسخة محفوظة في الذاكرة. */
+    var known = '';
     var en = (state.lang === 'en');
     var L = function (ar, txt) { return en ? txt : ar; };
     EMAK.Modal.open(
@@ -11797,7 +11798,7 @@ body:has(#watchScreen.active)::before,body:has(#watchScreen.active)::after{ disp
            new one, then the confirmation. Each field carries its own error line,
            and the strength list belongs to the new field only. */
         '<div class="form-group"><label class="required" for="fpCur">' + L('كلمة المرور المؤقتة الحالية', 'Current temporary password') + '</label>' +
-          '<div class="pw-wrap"><input class="form-control" id="fpCur" type="password" autocomplete="current-password" dir="ltr" value="' + escapeHtml(known) + '"></div>' +
+          '<div class="pw-wrap"><input class="form-control" id="fpCur" type="password" autocomplete="current-password" dir="ltr"></div>' +
           '<div class="field-error" id="fpCurErr" role="alert"></div></div>' +
         '<div class="form-group"><label class="required" for="fpNew">' + L('كلمة المرور الجديدة', 'New password') + '</label>' +
           '<div class="pw-wrap"><input class="form-control" id="fpNew" type="password" autocomplete="new-password" dir="ltr" data-pw-live="1"></div>' +
@@ -11819,7 +11820,7 @@ body:has(#watchScreen.active)::before,body:has(#watchScreen.active)::after{ disp
       var nw = String((document.getElementById('fpNew') || {}).value || '');
       var nw2 = String((document.getElementById('fpTwo') || {}).value || '');
       var curEl = document.getElementById('fpCur');
-      var cur = known || String((curEl && curEl.value) || '');
+      var cur = String((curEl && curEl.value) || '');
       var showAt = function (id, m) {
         var el = document.getElementById(id);
         if (el) { el.textContent = m || ''; el.classList.toggle('show', !!m); }
@@ -14451,7 +14452,8 @@ window.__emakStartSso = async function () {
     }
     /* v13.78 — the forced change needs the password that just signed in; it is
        kept in memory only, never in storage, and dropped once it is used. */
-    try { window.__emakLoginPw = (j.mustChangePassword === true) ? String(password || '') : ''; } catch (e) {}
+    /* v14.63 — لم يبقَ سبب للاحتفاظ بكلمة المرور في الذاكرة. */
+    try { window.__emakLoginPw = ''; } catch (e) {}
     try { sessionStorage.setItem('emakToken', j.token); } catch (e) {}
     try { localStorage.setItem('emak_had_session', '1'); } catch (e) {}
     /* C4: with "remember me" the user object survives a browser restart, so the
