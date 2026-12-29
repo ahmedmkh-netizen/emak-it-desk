@@ -5318,8 +5318,12 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
        content until the new one is ready: nothing flashes, nothing jumps. The copy
        carries no ids and no data-action attributes, so the view's own lookups can
        never land on it. */
-    var renderHold = null, holdTimer = null;
+    var renderHold = null, holdTimer = null, holdScroll = null;
     if (isSameRoute) {
+      /* v14.60 — the rebuild also reset the scroll to the top, so the row the user
+         had just deleted took the whole list with it. Put the page back where it
+         was once the new content is in. */
+      try { holdScroll = { y: window.scrollY || window.pageYOffset || 0 }; } catch (eS) { holdScroll = null; }
       try {
         var rect = main.getBoundingClientRect();
         renderHold = main.cloneNode(true);
@@ -5356,6 +5360,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
     } finally {
       if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; }
       if (renderHold) { try { renderHold.remove(); } catch (eH2) {} renderHold = null; }
+      if (holdScroll) { try { window.scrollTo(0, holdScroll.y); } catch (eS2) {} }
     }
 
     // move focus to the content for keyboard and screen-reader users, but not
