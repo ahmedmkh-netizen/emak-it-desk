@@ -1049,7 +1049,7 @@ body[data-view="wall"] .demo{display:none}
       <div class="nav-label">العمل</div>
       <a href="#"><svg class="ic"><use href="#i-home"/></svg>الرئيسية</a>
       <a href="#" class="active" data-pane="tickets"><svg class="ic"><use href="#i-inbox"/></svg>التذاكر</a>
-      <a href="#"><svg class="ic"><use href="#i-printer"/></svg>طلبات الطابعات</a>
+      <a href="#" data-pane="printers"><svg class="ic"><use href="#i-printer"/></svg>طلبات الطابعات</a>
       <a href="#" data-pane="devices"><svg class="ic"><use href="#i-monitor"/></svg>الأجهزة والعهد</a>
       <a href="#"><svg class="ic"><use href="#i-users"/></svg>الفريق وSLA</a>
       <a href="#"><svg class="ic"><use href="#i-board"/></svg>لوحة المتابعة</a>
@@ -1466,7 +1466,7 @@ body[data-view="wall"] .demo{display:none}
 </script>
 
 <script>
-var BUILD = 'v16.54'; /* EMAK_ITD_SHELL */
+var BUILD = 'v16.55'; /* EMAK_ITD_SHELL */
 /* ===== seam: real data into his DOM. No markup changes beyond this block. ===== */
 (function(){
   var API='https://broken-snowflake-1d26.ahmedmkh.workers.dev';
@@ -2004,11 +2004,14 @@ var BUILD = 'v16.54'; /* EMAK_ITD_SHELL */
         var want=a.dataset.pane;
         $$('.nav a').forEach(function(x){ x.classList.remove('active'); }); a.classList.add('active');
         var t=$('#pane-tickets'), acc=$('#pane-accounts'), dv=$('#pane-devices'), au=$('#pane-audit');
-        if(t) t.hidden=(want!=='tickets');
+        var onTickets=(want==='tickets'||want==='printers');
+        if(t) t.hidden=!onTickets;
+        var newScope=(want==='printers')?'printers':'all';
+        if(newScope!==TICKET_SCOPE){ TICKET_SCOPE=newScope; state.chip='all'; state.q=''; render(); }
         if(acc) acc.hidden=(want!=='accounts');
         if(dv) dv.hidden=(want!=='devices');
         if(au) au.hidden=(want!=='audit');
-        var titles={accounts:'الحسابات',devices:'الأجهزة والعهد',audit:'سجل التدقيق',tickets:'التذاكر'};
+        var titles={accounts:'الحسابات',devices:'الأجهزة والعهد',audit:'سجل التدقيق',tickets:'التذاكر',printers:'طلبات الطابعات'};
         var h=document.querySelector('#view-app .topbar h1'); if(h) h.textContent=titles[want]||'التذاكر';
         if(want==='accounts') accLoad();
         if(want==='devices') devLoad();
@@ -2351,6 +2354,8 @@ var BUILD = 'v16.54'; /* EMAK_ITD_SHELL */
 
   var state={chip:'all', q:'', loc:'', tech:''};
   function match(x){
+    /* v16.55 — «طلبات الطابعات» هي نفس القائمة بنطاق على أنواع ماكينات/حبر فقط */
+    if(TICKET_SCOPE==='printers' && ['i-printer'].indexOf(x.typeIcon)<0) return false;
     var c=state.chip;
     if(c==='pending' && x.stKey!=='new' && x.stKey!=='pending' && x.stKey!=='open') return false;
     if(c==='progress' && !(x.stKey==='working'||x.stKey==='in_progress'||x.stKey==='progress')) return false;
@@ -2364,6 +2369,7 @@ var BUILD = 'v16.54'; /* EMAK_ITD_SHELL */
     return true;
   }
   var SHOWN=[];
+  var TICKET_SCOPE='all';
   function render(){
     var rows=ALL.filter(match), body=$('#rows');
     SHOWN=rows;
