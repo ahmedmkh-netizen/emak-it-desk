@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v14.78';
+  var BUILD = 'v14.79';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -14860,7 +14860,10 @@ window.__emakStartSso = async function () {
     var u = (window.EMAK && EMAK.state && EMAK.state.user) || {};
     var me = String(u.employeeId || u.username || '').trim();
     var out = [];
-    var fromAcc = String(u.project || u.projectName || u.locationName || '').trim();
+    /* v14.79 — المشروع على صف الحساب قد يكون في locationName أو في department
+       (حساب 672 مشروعه في القسم: «تطوير مداخل العاصمة الادارية»)، والماكينة تحمله
+       في field_4 ويُقرأ هنا locationId. */
+    var fromAcc = String(u.project || u.projectName || u.locationName || u.department || u.section || '').trim();
     if (fromAcc) out.push(fromAcc);
     if (me && window.emakData) {
       try {
