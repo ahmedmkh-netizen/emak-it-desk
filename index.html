@@ -1232,8 +1232,8 @@ body[data-view="wall"] .demo{display:none}
 </div>
 
 
-<div class="modal-backdrop" id="resetModal" hidden>
-  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="rsTitle" style="max-width:min(480px,100%)">
+<div class="modal-backdrop" id="resetModal" hidden style="position:fixed;inset:0;z-index:9998;background:rgba(11,23,33,.55);display:flex;align-items:center;justify-content:center;padding:16px">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="rsTitle" style="max-width:min(480px,100%);background:#fff;border-radius:16px;box-shadow:0 24px 60px rgba(0,0,0,.35);max-height:calc(100vh - 32px);overflow:auto">
     <div class="modal-head">
       <div><h2 id="rsTitle">إعادة تعيين كلمة المرور</h2><p>اكتب رقم الموظف وسيصل رابط إعادة التعيين إلى بريد الشركة.</p></div>
       <button class="icon-btn" type="button" id="resetClose" aria-label="إغلاق"><svg class="ic"><use href="#i-x"/></svg></button>
@@ -1377,7 +1377,7 @@ body[data-view="wall"] .demo{display:none}
 </script>
 
 <script>
-var BUILD = 'v16.28'; /* EMAK_ITD_SHELL */
+var BUILD = 'v16.29'; /* EMAK_ITD_SHELL */
 /* ===== seam: real data into his DOM. No markup changes beyond this block. ===== */
 (function(){
   var API='https://broken-snowflake-1d26.ahmedmkh.workers.dev';
