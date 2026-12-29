@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v14.74';
+  var BUILD = 'v14.75';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -2131,6 +2131,9 @@ body:has(#watchScreen.active)::before,body:has(#watchScreen.active)::after{ disp
 
 /* v14.66 — اللمعة العلوية في المؤشر كانت بتُرسم كخط فاتح فوق الرقم؛ شاشته مش فيها. */
 #watchScreen .w-kpi::after{background:none;}
+
+/* v14.75 — نص فيه عربي وأرقام وأكواد: يُعرض بترتيب القراءة، لا مقلوبًا. */
+.tk-desc,.tk-notes,.tk-note,.it-desc,.req-desc,[data-bidi]{unicode-bidi:plaintext;text-align:start}
 </style>
 </head>
 <body>
@@ -19815,19 +19818,45 @@ window.__emakStartSso = async function () {
     if (document.getElementById('emak-print-css')) return;
     var st = document.createElement('style');
     st.id = 'emak-print-css';
+    /* v14.75 — الطباعة الحقيقية: يُعلَّم الصندوق المفتوح وحده، ويُخفى كل ما سواه.
+       القاعدة القديمة كانت تُظهر #modalBackdrop و.tk-modal، والصندوق الفعلي ليس
+       واحدًا منهما، فكانت الورقة تخرج فارغة أو بخلفية الصفحة. */
     st.textContent = '@media print{' +
-      'body *{visibility:hidden!important}' +
-      '#modalBackdrop,#modalBackdrop *,.tk-modal,.tk-modal *{visibility:visible!important}' +
-      '#modalBackdrop{position:absolute!important;inset:0!important;background:#fff!important;display:block!important}' +
-      '.tk-modal{box-shadow:none!important;border:0!important;max-height:none!important;overflow:visible!important}' +
-      '.tk-modal-footer,.icon-btn,.btn{display:none!important}' +
-      '.tk-lb{display:inline!important}' +
+      'body.emak-printing > *{display:none!important}' +
+      'body.emak-printing > .emak-print-host{display:block!important}' +
+      'body.emak-printing .emak-print-host,body.emak-printing .emak-print-host *{visibility:visible!important}' +
+      'body.emak-printing [data-print-root]{display:block!important;position:static!important;inset:auto!important;' +
+        'max-height:none!important;max-width:none!important;width:100%!important;margin:0!important;padding:0!important;' +
+        'box-shadow:none!important;border:0!important;background:#fff!important;color:#000!important;overflow:visible!important}' +
+      'body.emak-printing .no-print,body.emak-printing .icon-btn,body.emak-printing button,body.emak-printing .btn,' +
+      'body.emak-printing .modal-footer,body.emak-printing .tk-actions,body.emak-printing .fab-container{display:none!important}' +
+      'body.emak-printing .modal-backdrop,body.emak-printing #modalBackdrop{position:static!important;background:#fff!important;display:block!important}' +
+      '@page{margin:14mm}' +
       '}';
     document.head.appendChild(st);
+    /* v14.75 — الزر يعمل من التذكرة نفسها، ومن أي صندوق مفتوح، لأي دور. */
+    function emakPrintOpenDialog (btn) {
+      var root = btn.closest('[role="dialog"], .modal, .modal-card, .tk-modal, #modalBackdrop > *') ||
+                 document.querySelector('#modalBackdrop > *') || document.querySelector('.modal.show, .modal');
+      if (!root) { window.print(); return; }
+      var host = root.closest('#modalBackdrop') || root.parentNode;
+      document.body.classList.add('emak-printing');
+      if (host && host !== document.body) host.classList.add('emak-print-host');
+      root.setAttribute('data-print-root', '1');
+      var done = function () {
+        document.body.classList.remove('emak-printing');
+        root.removeAttribute('data-print-root');
+        if (host) host.classList.remove('emak-print-host');
+        window.removeEventListener('afterprint', done);
+      };
+      window.addEventListener('afterprint', done);
+      setTimeout(function () { window.print(); setTimeout(done, 1500); }, 60);
+    }
     document.addEventListener('click', function (ev) {
-      var t = ev.target && ev.target.closest ? ev.target.closest('#tkPrintBtn') : null;
-      if (t) { ev.preventDefault(); window.print(); }
+      var t = ev.target && ev.target.closest ? ev.target.closest('#tkPrintBtn,[data-action="printTicket"]') : null;
+      if (t) { ev.preventDefault(); emakPrintOpenDialog(t); }
     }, true);
+    window.emakPrintOpenDialog = emakPrintOpenDialog;
   })();
 
   /* v14.62 — شاشة العرض على تصميم أحمد نفسه.
