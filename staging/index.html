@@ -1496,7 +1496,7 @@ body[data-view="wall"] .demo{display:none}
 </script>
 
 <script>
-var BUILD = 'v16.79'; /* EMAK_ITD_SHELL */
+var BUILD = 'v16.80'; /* EMAK_ITD_SHELL */
 /* ===== seam: real data into his DOM. No markup changes beyond this block. ===== */
 (function(){
   var API='https://broken-snowflake-1d26.ahmedmkh.workers.dev';
@@ -3180,7 +3180,11 @@ var BUILD = 'v16.79'; /* EMAK_ITD_SHELL */
         catch(e2){ clearTok(); showView('login'); return; }
       }
     }
+    /* v16.80 — الصلاحيات تُبنى بعد معرفة المستخدم: أي نداء سابق لـP.get() كان
+       يخزّن نسخة «موظف» وتبقى، فلا تظهر أزرار الأدمن في الدرج. */
+    try{ P.invalidate(); }catch(e){}
     await routeByKind(ME);
+    try{ P.invalidate(); }catch(e){}
     try{ await ntSiteFill(); }catch(e){}
     try{ navGate(); }catch(e){}
     
