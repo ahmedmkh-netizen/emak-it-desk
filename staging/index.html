@@ -1485,7 +1485,7 @@ body[data-view="wall"] .demo{display:none}
 </script>
 
 <script>
-var BUILD = 'v16.73'; /* EMAK_ITD_SHELL */
+var BUILD = 'v16.74'; /* EMAK_ITD_SHELL */
 /* ===== seam: real data into his DOM. No markup changes beyond this block. ===== */
 (function(){
   var API='https://broken-snowflake-1d26.ahmedmkh.workers.dev';
@@ -1715,18 +1715,42 @@ var BUILD = 'v16.73'; /* EMAK_ITD_SHELL */
       +'<div class="hint" style="margin:6px 0 12px">الماكينة <b class="ltr">'+esc(code)+'</b> — '
       +(color?'تحتاج عدّادين: أبيض وأسود وألوان.':'ماكينة أبيض وأسود — عدّاد واحد فقط.')+'</div>'
       +'<div class="field"><label class="label" for="mtDate">تاريخ القراءة</label><input class="input ltr" id="mtDate" type="date" value="'+today+'"></div>'
+      +'<div class="hint" id="mtLast" style="margin:0 0 10px"></div>'
       +'<div class="field"><label class="label" for="mtMono">أبيض وأسود</label><input class="input ltr" id="mtMono" inputmode="numeric" placeholder="0"></div>'
       +(color?('<div class="field"><label class="label" for="mtColor">ألوان</label><input class="input ltr" id="mtColor" inputmode="numeric" placeholder="0"></div>'):'')
       +'<div id="mtErr" class="hint" style="color:#b42318"></div>'
       +'<div style="display:flex;gap:10px;justify-content:flex-end;margin-top:10px"><button type="button" class="btn btn-secondary" id="mtCancel">إلغاء</button><button type="submit" class="btn btn-primary" id="mtSave">حفظ القراءة</button></div></form>';
     accModalOpen('قراءة العداد — '+code, color?'عدّادان':'عدّاد واحد', html);
     var c=$('#mtCancel'); if(c) c.addEventListener('click',accModalClose);
+    /* v16.74 — العدّاد لا يرجع للخلف: نعرض آخر قراءة مسجلة، ونمنع الإرسال محليًا
+       قبل أن يرفضه الخادم (below_last_reading). */
+    var last={Mono:null,Color:null};
+    (async function(){
+      try{
+        var reads=await data('meterReads');
+        var mine=(reads||[]).filter(function(r){ return String(r.PrinterId||'')===String(code) && !r.SupersededBy; });
+        mine.sort(function(a,b){ return new Date(a.ReadingDate||0)-new Date(b.ReadingDate||0); });
+        var L=mine.length?mine[mine.length-1]:null;
+        if(!L) return;
+        last.Mono=(L.Mono!==undefined&&L.Mono!==null&&L.Mono!=='')?Number(L.Mono):null;
+        last.Color=(L.Color!==undefined&&L.Color!==null&&L.Color!=='')?Number(L.Color):null;
+        var line=document.getElementById('mtLast');
+        if(line){
+          var txt='آخر قراءة مسجلة: أبيض وأسود '+fa(last.Mono!==null?last.Mono:'—')
+            +(color?(' — ألوان '+fa(last.Color!==null?last.Color:'—')):'');
+          line.textContent=txt+' — القراءة الجديدة لا تقل عنها.';
+        }
+      }catch(e){}
+    })();
     var f=$('#mtForm');
     if(f) f.addEventListener('submit',async function(e){
       e.preventDefault();
       var err=$('#mtErr'), btn=$('#mtSave');
       var mono=($('#mtMono').value||'').trim(), col=color?(($('#mtColor').value||'').trim()):null;
       if(!/^\d+$/.test(mono) || (color && !/^\d+$/.test(col))){ if(err) err.textContent='اكتب أرقامًا صحيحة في العدّادات المطلوبة.'; return; }
+      var mN=Number(mono), cN=color?Number(col):null;
+      if(last.Mono!==null && mN<last.Mono){ if(err) err.textContent='القراءة أقل من آخر قراءة مسجلة لأبيض وأسود ('+fa(last.Mono)+'). العدّاد لا يرجع للخلف.'; return; }
+      if(color && last.Color!==null && cN<last.Color){ if(err) err.textContent='قراءة الألوان أقل من آخر قراءة مسجلة ('+fa(last.Color)+'). العدّاد لا يرجع للخلف.'; return; }
       var fields={PrinterId:String(code), ReadingDate:($('#mtDate').value||today), Mono:Number(mono)};
       if(color) fields.Color=Number(col);
       if(btn) btn.disabled=true;
@@ -1736,7 +1760,8 @@ var BUILD = 'v16.73'; /* EMAK_ITD_SHELL */
         var t=document.getElementById('toast'); if(t){ t.textContent='تم تسجيل القراءة'; t.classList.add('show'); setTimeout(function(){ t.classList.remove('show'); },2200); }
       }catch(ex){
         var code2=(ex&&ex.code)||'';
-        var msg=code2==='incomplete_counters'?'القراءة ناقصة — العدّادان مطلوبان لهذه الماكينة.'
+        var msg=code2==='below_last_reading'?('القراءة أقل من آخر قراءة مسجلة على هذه الماكينة. العدّاد لا يرجع للخلف.')
+          :code2==='incomplete_counters'?'القراءة ناقصة — العدّادان مطلوبان لهذه الماكينة.'
           :(code2==='reading_not_required'?'هذه الماكينة لا تحتاج قراءة عدّاد.'
           :(code2==='forbidden'?'غير مصرّح لك بتسجيل قراءة لهذه الماكينة.':'تعذّر الحفظ ('+code2+')'));
         if(err) err.textContent=msg;
