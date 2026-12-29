@@ -1485,7 +1485,7 @@ body[data-view="wall"] .demo{display:none}
 </script>
 
 <script>
-var BUILD = 'v16.74'; /* EMAK_ITD_SHELL */
+var BUILD = 'v16.75'; /* EMAK_ITD_SHELL */
 /* ===== seam: real data into his DOM. No markup changes beyond this block. ===== */
 (function(){
   var API='https://broken-snowflake-1d26.ahmedmkh.workers.dev';
@@ -1728,12 +1728,16 @@ var BUILD = 'v16.74'; /* EMAK_ITD_SHELL */
     (async function(){
       try{
         var reads=await data('meterReads');
-        var mine=(reads||[]).filter(function(r){ return String(r.PrinterId||'')===String(code) && !r.SupersededBy; });
-        mine.sort(function(a,b){ return new Date(a.ReadingDate||0)-new Date(b.ReadingDate||0); });
+        /* الصف العمومي يعرض PrinterCode/Value/ReadAt، والداخلي PrinterId/Mono/Color/ReadingDate */
+        var prnOf=function(r){ return String(r.PrinterId||r.PrinterCode||''); };
+        var monoOf=function(r){ var v=(r.Mono!==undefined&&r.Mono!==null&&r.Mono!=='')?r.Mono:r.Value; return (v!==undefined&&v!==null&&v!=='')?Number(v):null; };
+        var colOf=function(r){ var v=r.Color; return (v!==undefined&&v!==null&&v!=='')?Number(v):null; };
+        var dateOf=function(r){ return new Date(r.ReadingDate||r.ReadAt||0); };
+        var mine=(reads||[]).filter(function(r){ return prnOf(r)===String(code) && !r.SupersededBy; });
+        mine.sort(function(a,b){ return dateOf(a)-dateOf(b); });
         var L=mine.length?mine[mine.length-1]:null;
         if(!L) return;
-        last.Mono=(L.Mono!==undefined&&L.Mono!==null&&L.Mono!=='')?Number(L.Mono):null;
-        last.Color=(L.Color!==undefined&&L.Color!==null&&L.Color!=='')?Number(L.Color):null;
+        last.Mono=monoOf(L); last.Color=colOf(L);
         var line=document.getElementById('mtLast');
         if(line){
           var txt='آخر قراءة مسجلة: أبيض وأسود '+fa(last.Mono!==null?last.Mono:'—')
