@@ -1349,7 +1349,7 @@ body[data-view="wall"] .demo{display:none}
 </script>
 
 <script>
-var BUILD = 'v16.37'; /* EMAK_ITD_SHELL */
+var BUILD = 'v16.38'; /* EMAK_ITD_SHELL */
 /* ===== seam: real data into his DOM. No markup changes beyond this block. ===== */
 (function(){
   var API='https://broken-snowflake-1d26.ahmedmkh.workers.dev';
@@ -1728,7 +1728,7 @@ var BUILD = 'v16.37'; /* EMAK_ITD_SHELL */
     var rows=ALL.filter(match), body=$('#rows');
     SHOWN=rows;
     body.innerHTML = rows.length ? rows.map(rowHTML).join('') : '<tr><td colspan="10" class="muted" style="text-align:center;padding:28px">لا توجد تذاكر مطابقة</td></tr>';
-    var n=$('.list-head .count'); if(n){ n.textContent=fa(rows.length); n.classList.remove('skel'); }
+    var n=$('#view-app .list-head .count'); if(n){ n.textContent=fa(rows.length); n.classList.remove('skel'); }
     /* v16.36 — كل رقم في الشريط من البيانات، وكل شريحة تُحسب من نفس القائمة */
     var cAll=ALL.length;
     var cPending=ALL.filter(function(x){return x.stKey==='new'||x.stKey==='pending'||x.stKey==='open';}).length;
@@ -1955,7 +1955,7 @@ var BUILD = 'v16.37'; /* EMAK_ITD_SHELL */
     badgeFor('طلبات الطابعات', printers.length);
     var bell=document.querySelector('[aria-label="الإشعارات"]');
     if(bell){ var pip=bell.querySelector('.pip'); if(pip) pip.hidden = true; }
-    var meta=document.querySelector('.topbar .sub');
+    var meta=document.querySelector('#view-app .topbar .sub');
     var now=new Date();
     var dstrAr=now.toLocaleDateString('ar-EG',{timeZone:CAI,weekday:'long',day:'numeric',month:'long',year:'numeric'});
     var tstr=now.toLocaleTimeString('ar-EG',{timeZone:CAI,hour:'2-digit',minute:'2-digit'});
