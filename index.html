@@ -891,27 +891,7 @@ body[data-view="wall"] .demo{display:none}
 
 <!-- ============================ LOGIN ============================ -->
 
-<section id="view-reset" class="login-screen" hidden aria-label="إعادة تعيين كلمة المرور">
-  <div class="login-wrapper">
-    <div class="login-card" style="grid-template-columns:1fr;max-width:560px">
-      <div class="form-side">
-        <div class="login-logo"><img src="/img/logo-feb7bbdc.png" alt="EMAK" width="56" height="56"><div class="login-logo-text">EMAK IT Desk</div></div>
-        <h2 class="login-title">إعادة تعيين كلمة المرور</h2>
-        <p class="login-subtitle">اكتب رقم الموظف وسنرسل رابط إعادة التعيين إلى بريد الشركة.</p>
-        <form id="resetForm" class="login-form active" novalidate>
-          <div class="form-group">
-            <label for="resetEmp" class="required"><span aria-hidden="true">👤</span>رقم الموظف</label>
-            <input type="text" class="form-control" id="resetEmp" autocomplete="username" placeholder="أدخل رقم الموظف">
-            <div class="field-error" id="resetErr" role="alert"></div>
-          </div>
-          <button type="submit" class="btn btn-primary btn-block btn-lg" id="resetBtn"><span class="btn-text">أرسل رابط إعادة التعيين</span></button>
-        </form>
-        <div class="login-meta" style="margin-top:14px"><a href="#/login" class="forgot-link" id="backToLogin">رجوع إلى تسجيل الدخول</a></div>
-        <div class="login-footer"><small>تواصل مع قسم IT لاستعادة كلمة المرور: it.support@kharafi-egypt.com</small><br><small>01200003193</small></div>
-      </div>
-    </div>
-  </div>
-</section>
+
 <section id="view-login" class="login-screen" aria-label="تسجيل الدخول">
 <div class="login-wrapper" id="loginScreen">
   <div class="login-card">
@@ -1216,6 +1196,26 @@ body[data-view="wall"] .demo{display:none}
   </div>
 </div>
 
+
+<div id="resetModal" hidden style="position:fixed;inset:0;z-index:9998;background:rgba(11,23,33,.55);display:flex;align-items:center;justify-content:center;padding:16px">
+  <div class="login-card" style="grid-template-columns:1fr;max-width:440px;width:100%;position:relative">
+    <button type="button" id="resetClose" aria-label="إغلاق" style="position:absolute;top:10px;inset-inline-start:12px;background:none;border:0;font-size:20px;cursor:pointer;color:#63728c">✕</button>
+    <div class="form-side" style="padding:28px">
+      <h2 class="login-title" style="font-size:1.2rem">إعادة تعيين كلمة المرور</h2>
+      <p class="login-subtitle" style="margin-bottom:16px">اكتب رقم الموظف وسنرسل رابط إعادة التعيين إلى بريد الشركة.</p>
+      <form id="resetForm" novalidate>
+        <div class="form-group">
+          <label for="resetEmp" class="required">رقم الموظف</label>
+          <input type="text" class="form-control" id="resetEmp" placeholder="أدخل رقم الموظف">
+          <div class="field-error" id="resetErr" role="alert"></div>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block" id="resetBtn">أرسل رابط إعادة التعيين</button>
+      </form>
+      <div class="login-footer" style="margin-top:12px"><small>تواصل مع قسم IT لاستعادة كلمة المرور: it.support@kharafi-egypt.com — 01200003193</small></div>
+    </div>
+  </div>
+</div>
+
 <div class="toast" id="toast" role="status"><svg class="ic"><use href="#i-check"/></svg><span id="toastText">تم إرسال التذكرة</span></div>
 
 <!-- ============================ WALL ============================ -->
@@ -1334,7 +1334,7 @@ body[data-view="wall"] .demo{display:none}
 </script>
 
 <script>
-var BUILD = 'v16.18'; /* EMAK_ITD_SHELL */
+var BUILD = 'v16.19'; /* EMAK_ITD_SHELL */
 /* ===== seam: real data into his DOM. No markup changes beyond this block. ===== */
 (function(){
   var API='https://broken-snowflake-1d26.ahmedmkh.workers.dev';
@@ -1484,44 +1484,29 @@ var BUILD = 'v16.18'; /* EMAK_ITD_SHELL */
   Object.keys(LANGFALLBACK).forEach(function(k){ I18N[k]=LANGFALLBACK[k]; REV[LANGFALLBACK[k]]=k; });
 
 
-  /* ---- password reset as its own page: #/reset ---- */
+  /* ---- password reset: a box over the login card ---- */
   function showReset(on){
-    var v=$('#view-reset'), l=$('#view-login'), a=$('#view-app'); if(!v) return;
-    v.hidden=!on; if(l) l.hidden=on; if(a && on) a.hidden=true;
-    document.body.dataset.view = on ? 'reset' : 'login';
-    if(on){ var e=$('#resetEmp'); if(e) setTimeout(function(){ e.focus(); }, 50); }
+    var m=$('#resetModal'); if(!m) return;
+    m.hidden=!on;
+    if(on){ var e=$('#resetEmp'); if(e) setTimeout(function(){ e.focus(); }, 60); }
   }
   function resetWire(){
-    var f=$('#resetForm'); if(!f || f.__w) return; f.__w=true;
+    var f=$('#resetForm');
+    var link=$('#forgotHref')||document.querySelector('.forgot-link');
+    if(link && !link.__r){ link.__r=true; link.addEventListener('click', function(e){ e.preventDefault(); showReset(true); }); }
+    var c=$('#resetClose'); if(c && !c.__r){ c.__r=true; c.addEventListener('click', function(){ showReset(false); }); }
+    var m=$('#resetModal'); if(m && !m.__r){ m.__r=true; m.addEventListener('click', function(e){ if(e.target===m) showReset(false); }); }
+    if(!f || f.__w) return; f.__w=true;
     f.addEventListener('submit', async function(e){ e.preventDefault();
-      var id=($('#resetEmp').value||'').trim(), m=$('#resetErr'), b=$('#resetBtn');
-      if(!id){ m.textContent='أدخل رقم الموظف'; return; }
-      m.textContent=''; b.disabled=true;
+      var id=($('#resetEmp').value||'').trim(), er=$('#resetErr'), b=$('#resetBtn');
+      if(!id){ er.textContent='أدخل رقم الموظف'; return; }
+      er.textContent=''; b.disabled=true;
       try{ await call('/reset-request',{employeeId:id},false);
-        m.style.color='#0a7d3c'; m.textContent='إن كان الرقم مسجلًا لدينا فسيصل رابط إعادة التعيين إلى بريد الشركة خلال دقائق. راجع صندوق الوارد أو البريد المزعج.';
-      }catch(err){ m.style.color='#b42318'; m.textContent='تعذّر إرسال الطلب — أعد المحاولة أو اتصل بالدعم.'; }
+        er.style.color='#0a7d3c'; er.textContent='إن كان الرقم مسجلًا لدينا فسيصل رابط إعادة التعيين إلى بريد الشركة خلال دقائق. راجع صندوق الوارد أو البريد المزعج.';
+      }catch(err){ er.style.color='#b42318'; er.textContent='تعذّر إرسال الطلب — أعد المحاولة أو اتصل بالدعم.'; }
       finally{ b.disabled=false; }
     });
-    window.addEventListener('hashchange', routeHash);
-    routeHash();
   }
-  function routeHash(){
-    if(location.hash==='#/reset') showReset(true);
-    else if(location.hash==='#/login'){ showReset(false); }
-  }
-
-
-  function applyDark(on){
-    document.documentElement.dataset.theme = on ? 'dark' : 'light';
-    try{ localStorage.setItem('emakDark', on?'1':'0'); }catch(e){}
-    var b=document.querySelector('[data-action="toggleDarkMode"]');
-    if(b){ var i=b.querySelector('#themeIcon'); if(i) i.textContent = on?'☀️':'🌙'; }
-  }
-  function wireDark(){
-    var b=document.querySelector('[data-action="toggleDarkMode"]');
-    if(b && !b.__dark){ b.__dark=true; b.addEventListener('click', function(){ applyDark(document.documentElement.dataset.theme!=='dark'); }); }
-  }
-
   function gate(){
     var f=$('#internalLoginForm'); if(!f || f.__gate) return; f.__gate=true;
     var btn=$('#loginSubmitBtn');
@@ -1838,10 +1823,10 @@ var BUILD = 'v16.18'; /* EMAK_ITD_SHELL */
     gate(); modalWire(); wireLang(); resetWire(); wireDark();
     try{ if(localStorage.getItem('emakDark')==='1') applyDark(true); }catch(e){}
     try{ var sl=localStorage.getItem('emakLang'); if(sl==='en') applyLang('en'); }catch(e){}
-    if(!tok()){ showView('login'); routeHash(); return; }
+    if(!tok()){ showView('login');  return; }
     showView('app');
     await boot();
-    routeHash();
+    
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',start); else start();
 })();
