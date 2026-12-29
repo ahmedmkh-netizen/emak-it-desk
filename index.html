@@ -871,7 +871,7 @@ body[data-view="wall"] .demo{display:none}
 <div style="position:fixed;bottom:0;right:0;z-index:9999;background:#0b1f3a;color:#fff;font:600 12px/1.6 system-ui;padding:6px 14px;border-top-left-radius:10px;direction:rtl">معاينة شكل — ليست البوابة · القائمة تقرأ بيانات حقيقية · الأرقام والرسوم تجريبية</div>
 
 <script>
-var BUILD = 'v16.03'; /* EMAK_ITD_SHELL */
+var BUILD = 'v16.04'; /* EMAK_ITD_SHELL */
 /* ===== seam: real data into his DOM. No markup changes beyond this block. ===== */
 (function(){
   var API='https://broken-snowflake-1d26.ahmedmkh.workers.dev';
@@ -926,6 +926,30 @@ var BUILD = 'v16.03'; /* EMAK_ITD_SHELL */
     n2.textContent='كلمة المرور مؤقتة — غيّرها من البوابة القديمة (/old/) ثم ارجع.';
     e2.parentNode.insertBefore(n2, e2.nextSibling);
   }
+
+
+    /* password reset — the Worker's own /reset-request, same answer either way */
+    var fl=$('#forgotLink');
+    if(fl && !fl.__w){ fl.__w=true; fl.addEventListener('click',function(e){ e.preventDefault();
+      var box=$('#resetBox');
+      if(!box){
+        box=document.createElement('div'); box.id='resetBox'; box.style.cssText='margin-top:12px;padding-top:12px;border-top:1px solid var(--line,#e3e8f1)';
+        box.innerHTML='<div class="field"><label for="resetEmp">رقم الموظف لإعادة تعيين كلمة المرور</label><input class="input ltr" id="resetEmp" placeholder="رقم الموظف"></div>'
+          +'<button class="btn btn-secondary btn-block" type="button" id="resetSend">أرسل رابط إعادة التعيين</button>'
+          +'<p class="hint" id="resetMsg" style="min-height:18px;margin:6px 0 0"></p>';
+        fl.closest('.login-row').parentNode.appendChild(box);
+        $('#resetSend').addEventListener('click', async function(){
+          var id=($('#resetEmp').value||'').trim(), m=$('#resetMsg'), b=$('#resetSend');
+          if(!id){ m.style.color='#b42318'; m.textContent='اكتب رقم الموظف.'; return; }
+          b.disabled=true; m.style.color=''; m.textContent='جارٍ الإرسال…';
+          try{ await call('/reset-request',{employeeId:id},false);
+            m.style.color='#0a7d3c'; m.textContent='إن كان الرقم مسجلًا لدينا فسيصل رابط إعادة التعيين إلى بريد الشركة خلال دقائق. راجع صندوق الوارد أو البريد المزعج.';
+          }catch(err){ m.style.color='#b42318'; m.textContent='تعذّر إرسال الطلب — أعد المحاولة أو اتصل بالدعم.'; }
+          finally{ b.disabled=false; }
+        });
+      }
+      box.hidden=!box.hidden;
+    }); }
 
   function gate(){
     var f=$('#loginForm'); if(!f || f.__gate) return; f.__gate=true;
