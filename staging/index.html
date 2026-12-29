@@ -1475,7 +1475,7 @@ body[data-view="wall"] .demo{display:none}
 </script>
 
 <script>
-var BUILD = 'v16.58'; /* EMAK_ITD_SHELL */
+var BUILD = 'v16.59'; /* EMAK_ITD_SHELL */
 /* ===== seam: real data into his DOM. No markup changes beyond this block. ===== */
 (function(){
   var API='https://broken-snowflake-1d26.ahmedmkh.workers.dev';
@@ -2471,7 +2471,8 @@ var BUILD = 'v16.58'; /* EMAK_ITD_SHELL */
     if(grid) grid.addEventListener('click',function(e){ var b=e.target.closest('.type-opt'); if(!b) return;
       $$('.type-opt',grid).forEach(function(o){o.classList.remove('active')}); b.classList.add('active'); });
     var site=$('#ntSite');
-    if(site && site.options.length<3 && ALL.length){ /* keep his options; add ours after load */ }
+    var opener=document.querySelector('[data-open-modal]');
+    if(opener && !opener.__nt){ opener.__nt=true; opener.addEventListener('click',function(){ ntSiteFill(); }); }
     var msg=document.createElement('p'); msg.id='ntMsg'; msg.className='hint'; msg.style.cssText='margin:8px 0 0;text-align:center;min-height:18px';
     var send=$('#ntSubmit') || [].slice.call(document.querySelectorAll('button')).filter(function(b){return /إرسال التذكرة/.test(b.textContent||'')})[0];
     if(send && send.parentNode) send.parentNode.insertBefore(msg, send.nextSibling);
@@ -2627,10 +2628,14 @@ var BUILD = 'v16.58'; /* EMAK_ITD_SHELL */
         if(b.canSeeAllLocations || b.isVendor) return true;
         return String(r.id||r.ID||'')===mine || String(r.LocationId||'')===mine;
       });
-      function nm(r){ return String(r.Title||r.Name||r.LocationName||r.LocationId||r.id||''); }
+      function nm(r){ return String(r.field_1||r.Name||r.LocationName||r.Title||r.LocationId||r.id||''); }
+      function cd(r){ return String(r.Title||r.LocationId||''); }
       vis.sort(function(x,y){ return nm(x).localeCompare(nm(y),'ar'); });
       var cur=sel.value;
-      sel.innerHTML='<option value="">اختر الموقع…</option>'+vis.map(function(r){ return '<option value="'+esc(nm(r))+'">'+esc(nm(r))+'</option>'; }).join('');
+      sel.innerHTML='<option value="">اختر الموقع…</option>'+vis.map(function(r){
+        var t=nm(r), c=cd(r);
+        return '<option value="'+esc(t)+'">'+esc(t)+(c&&c!==t?(' — '+esc(c)):'')+'</option>';
+      }).join('');
       if(cur) sel.value=cur;
       LOC_N=vis.length; locHint();
     }catch(e){}
