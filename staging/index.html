@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v14.94';
+  var BUILD = 'v14.95';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -20022,6 +20022,9 @@ window.__emakStartSso = async function () {
       host.className = 'emak-print-host';
       host.setAttribute('data-print-root', '1');
       host.innerHTML = emakSheetFrom(root);
+      /* v14.95 — إزالة علامات الاتجاه من الورقة كلها بعد بنائها: «٢٩‏/١٢‏/٢٠٢٦»
+         كانت تُقرأ معكوسة على الورق بسببها. */
+      host.innerHTML = host.innerHTML.replace(/[\u200e\u200f\u061c]/g, '');
       document.body.appendChild(host);
       document.body.classList.add('emak-printing');
       var done = function () {
