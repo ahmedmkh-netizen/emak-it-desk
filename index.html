@@ -1475,7 +1475,7 @@ body[data-view="wall"] .demo{display:none}
 </script>
 
 <script>
-var BUILD = 'v16.59'; /* EMAK_ITD_SHELL */
+var BUILD = 'v16.60'; /* EMAK_ITD_SHELL */
 /* ===== seam: real data into his DOM. No markup changes beyond this block. ===== */
 (function(){
   var API='https://broken-snowflake-1d26.ahmedmkh.workers.dev';
@@ -1878,6 +1878,7 @@ var BUILD = 'v16.59'; /* EMAK_ITD_SHELL */
   function accUsable(a){
     if(String(a.notifyEmail||'').toLowerCase()==='none') return true;  /* «بدون بريد»: never counted as missing */
     var em=String(a.email||'').toLowerCase(), alt=String(a.emailAlt||'').toLowerCase();
+    if(em==='info@primeadv-eg.com' || alt==='info@primeadv-eg.com') return true;  /* برايم: العنوان الوحيد المسموح خارج الدومين */
     return /@kharafi-egypt\.com$/.test(em) || /@kharafi-egypt\.com$/.test(alt); }
   function accApply(){
     var q=accNorm(ACC.q);
@@ -2092,7 +2093,7 @@ var BUILD = 'v16.59'; /* EMAK_ITD_SHELL */
       var b=e.target.closest('[data-acc="savealt"]'); if(!b) return;
       var a=accByItem(b.dataset.id); if(!a) return;
       var inp=wb.querySelector('[data-accalt="'+b.dataset.id+'"]'); var val=(inp&&inp.value||'').trim();
-      if(!/@kharafi-egypt\.com$/i.test(val)){ alert('العنوان لازم يكون داخل دومين الشركة.'); return; }
+      if(!/@kharafi-egypt\.com$/i.test(val) && val.toLowerCase()!=='info@primeadv-eg.com'){ alert('العنوان لازم يكون داخل دومين الشركة — أو info@primeadv-eg.com لشركة برايم.'); return; }
       b.disabled=true;
       try{ await accWrite('update',{id:a.id,fields:{EmailAlt:val,EmployeeId:a.employeeId||a.username}}); a.emailAlt=val; accRender(); }
       catch(err){ alert('تعذّر الحفظ ('+((err&&err.code)||'')+')'); }
