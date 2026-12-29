@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v14.90';
+  var BUILD = 'v14.91';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -2668,7 +2668,7 @@ window.emakDateFieldsAudit = function () {
   }
   /** Clock time only, localised. */
   function fmtTime (iso) {
-    try { return new Date(iso).toLocaleTimeString(locale(), { hour:'2-digit', minute:'2-digit' }); } catch (e) { return ''; }
+    try { return new Date(iso).toLocaleTimeString(locale(), { hour:'2-digit', minute:'2-digit', hour12: true }); } catch (e) { return ''; }
   }
   /** "قبل 3 دقائق" style relative label, falling back to the absolute date. */
   function fmtRelative (iso) {
@@ -2987,7 +2987,7 @@ window.emakDateFieldsAudit = function () {
       'it.slaLate':'متأخرة عن SLA','it.remaining':'متبقي','it.lessThanHour':'أقل من ساعة',
       'unit.hour':'س','it.serial':'السيريال','it.missing':'بيانات ناقصة',
       'it.readTotal':'إجمالي القراءة','it.bwColor':'(أبيض وأسود + ألوان)',
-      'it.editDesc':'✏️ تعديل وصف المشكلة','it.editHint':'تقدر تعدّل الوصف لحد ما التذكرة تبدأ التنفيذ.',
+      'it.editDesc':'✏️ تعديل وصف المشكلة','it.editHint':'يمكن تعديل الوصف حتى يبدأ تنفيذ التذكرة.',
       'it.rating':'تقييم الخدمة','it.of5':'من 5','it.rated':'سجّلت',
       'it.ratePrompt':'قيّم الخدمة من 1 إلى 5','it.stepCreated':'أُنشئت التذكرة',
       'svc.toner':'حبر وتونر','svc.drum':'درم','svc.fuser':'سخان','svc.maint':'صيانة',
@@ -3030,7 +3030,7 @@ window.emakDateFieldsAudit = function () {
       'req.empReplied':'الموظف رد','req.waitWhy':'سبب الانتظار (اختياري)',
       'msg.waitingPart':'التذكرة بانتظار قطعة غيار — عدّاد الـSLA متوقف','msg.waitingEmp':'التذكرة بانتظار رد الموظف — عدّاد الـSLA متوقف',
       'notif.needInfo':'فيه سؤال مستني ردك على تذكرة',
-      'req.claim':'استلام التذكرة','req.claimHint':'التذكرة غير مستلمة — استلمها الأول قبل ما تبدأ التنفيذ.',
+      'req.claim':'استلام التذكرة','req.claimHint':'التذكرة غير مستلمة — استلمها أولًا قبل بدء التنفيذ.',
       'msg.claimFirst':'استلم التذكرة الأول','msg.claimed':'تم استلام التذكرة',
       'req.completeDetails':'تفاصيل التوريد أو الإصلاح','req.monthlyLimit':'الرصيد الشهري',
       'req.limitReached':'وصلت للحد الشهري — يمكنك تقديم بلاغ صيانة',
@@ -11259,7 +11259,7 @@ window.emakDateFieldsAudit = function () {
             if (!info.alt) by.textContent = '';
             else if (info.altBy) {
               var d = info.altAt ? new Date(info.altAt) : null;
-              var when = d ? (d.toLocaleDateString('ar-EG') + ' ' + d.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' })) : '';
+              var when = d ? (d.toLocaleDateString('ar-EG') + ' ' + d.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit', hour12: true })) : '';
               by.textContent = (lang === 'en' ? 'Approved by ' : 'اعتمده ') + info.altBy + (when ? ' — ' + when : '');
             } else {
               by.textContent = lang === 'en' ? 'Recorded by IT — not yet approved' : 'مُسجَّل من الإدارة — غير معتمد بعد';
