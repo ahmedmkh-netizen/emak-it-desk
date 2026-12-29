@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v14.75';
+  var BUILD = 'v14.76';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -7397,9 +7397,11 @@ body:has(#watchScreen.active)::before,body:has(#watchScreen.active)::after{ disp
           field(t('it.status'), ticket.status) +
           field(t('it.serial'), ticket.serialNumber) +
         '</div>' +
-        (missing.length > 3 ? '<div class="tk-missing">' + escapeHtml(t('it.missing') + ': ' + missing.join(' · ')) + '</div>' : '') +
+        /* v14.75 — السطر كان يقول ما ينقص ولا يقول من أين يُكمَل. */
+        (missing.length > 3 ? '<div class="tk-missing">' + escapeHtml(t('it.missing') + ': ' + missing.join(' · ')) +
+          ' — ' + escapeHtml('تُستكمل من «بياناتي» (البريد والهاتف) أو من شاشة «الحسابات» (القسم والإدارة) أو من «الأصول» (نوع الجهاز والسيريال).') + '</div>' : '') +
         '<div class="u-mb-16"><strong>' + escapeHtml(t('it.description')) + ':</strong>' +
-          '<div style="background:var(--pd-bg);padding:12px;border-radius:8px;margin-top:6px;white-space:pre-wrap;line-height:1.9">' +
+          '<div class="tk-desc" data-bidi="1" style="background:var(--pd-bg);padding:12px;border-radius:8px;margin-top:6px;white-space:pre-wrap;line-height:1.9;unicode-bidi:plaintext;text-align:start">' +
           escapeHtml(window.emakPlain(ticket.description || '')).split(' — ').join('<br>') + '</div></div>' +
         (function () {
           /* v9.59 - the total is shown, never stored: it is the sum of the two
