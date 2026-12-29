@@ -843,6 +843,41 @@ body[data-view="wall"] .demo{display:none}
 #view-login .dc-card .btn-icon{width:38px;height:38px;font-size:16px}
 #view-login body.dark-mode .btn-secondary, #view-login body.dark-mode .btn-outline{background:#1D2F52!important;color:#DCE6FB!important;border-color:#2C4270!important}
 </style>
+<style>
+/* compact login so the card fits 1366x768, 1440x900 and 390x844 without scrolling */
+#view-login .login-card{max-width:960px}
+#view-login .login-card .form-side{padding:26px 34px}
+#view-login .login-actions{margin-bottom:10px;gap:6px}
+#view-login .login-actions button{padding:4px 10px;font-size:.78rem}
+#view-login .login-logo{margin-bottom:14px}
+#view-login .login-logo img{width:42px;height:42px}
+#view-login .login-logo-text{font-size:1.02rem}
+#view-login .login-title{font-size:1.28rem;margin:0 0 4px}
+#view-login .login-subtitle{font-size:.8rem;margin-bottom:14px}
+#view-login .form-group{margin-bottom:10px}
+#view-login .form-control{padding:9px 12px;font-size:.92rem}
+#view-login .login-meta{font-size:.82rem}
+#view-login .btn-lg{padding:10px 14px;font-size:.95rem}
+#view-login .login-footer{margin-top:12px;font-size:.72rem}
+#view-login .brand-content{padding:22px}
+#view-login .brand-logo{width:58px;height:58px;margin-bottom:10px}
+#view-login .brand-content h3{font-size:1.15rem}
+#view-login .brand-content p{font-size:.8rem;margin-top:6px}
+#view-login .brand-icons{margin-top:14px;gap:18px}
+#view-login .brand-icons svg{width:24px;height:24px}
+@media (max-height:820px){
+  #view-login .login-card{max-width:900px}
+  #view-login .login-title{font-size:1.15rem}
+  #view-login .login-subtitle{display:none}
+  #view-login .login-logo{margin-bottom:8px}
+  #view-login .form-group{margin-bottom:8px}
+}
+@media (max-width:900px){
+  #view-login .login-card{max-width:520px}
+  #view-login .brand-side{min-height:150px}
+  #view-login .brand-icons{display:none}
+}
+</style>
 </head>
 <body data-view="login">
 <a class="skip" href="#main">تخطَّ إلى المحتوى</a>
@@ -1334,7 +1369,7 @@ body[data-view="wall"] .demo{display:none}
 </script>
 
 <script>
-var BUILD = 'v16.26'; /* EMAK_ITD_SHELL */
+var BUILD = 'v16.27'; /* EMAK_ITD_SHELL */
 /* ===== seam: real data into his DOM. No markup changes beyond this block. ===== */
 (function(){
   var API='https://broken-snowflake-1d26.ahmedmkh.workers.dev';
@@ -1847,7 +1882,7 @@ var BUILD = 'v16.26'; /* EMAK_ITD_SHELL */
   function chromeRender(){
     var open=ALL.filter(function(x){return !x.done;});
     var printers=open.filter(function(x){return x.typeIcon==='i-printer';});
-    var nav=$$('.nav-list a');
+    var nav=$$('.nav a');
     function badgeFor(label, n){
       var a=nav.filter(function(x){ return (x.textContent||'').indexOf(label)>=0; })[0]; if(!a) return;
       var b=a.querySelector('.badge-nav');
