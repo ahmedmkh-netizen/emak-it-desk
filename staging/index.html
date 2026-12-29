@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v14.88';
+  var BUILD = 'v14.89';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -12876,14 +12876,17 @@ window.emakDateFieldsAudit = function () {
       ]);
 
       const q = query.toLowerCase();
+      /* v14.89 — الصندوق كان يبحث في النصوص فقط: كتب «672» (رقم وظيفي) فلم يجد
+         شيئًا. صار يبحث في رقم الموظف ورقم الجهاز/السيريال أيضًا. */
+      const hay = function () { return Array.prototype.join.call(arguments, ' ').toLowerCase(); };
       const ticketHits = tickets.filter(tk => Permissions.canSeeTicket(tk))
-        .filter(tk => ((window.emakRequestCode ? window.emakRequestCode(tk) : '') + ' ' + (tk.code || '') + ' ' + tk.id + ' ' + (tk.employeeName || '') + ' ' + (tk.description || '')).toLowerCase().indexOf(q) !== -1)
+        .filter(tk => hay(window.emakRequestCode ? window.emakRequestCode(tk) : '', tk.code || '', tk.id, tk.employeeName || '', tk.employeeId || '', tk.createdBy || '', tk.description || '', tk.printerCode || '', tk.serial || '').indexOf(q) !== -1)
         .slice(0, 4);
       const requestHits = requests.filter(r => Permissions.canSeeRequest(r))
-        .filter(r => ((window.emakRequestCode ? window.emakRequestCode(r) : '') + ' ' + (r.code || '') + ' ' + r.id + ' ' + (r.printerModel || '') + ' ' + (r.locationName || '')).toLowerCase().indexOf(q) !== -1)
+        .filter(r => hay(window.emakRequestCode ? window.emakRequestCode(r) : '', r.code || '', r.id, r.printerModel || '', r.locationName || '', r.employeeId || '', r.printerCode || '', r.serial || '').indexOf(q) !== -1)
         .slice(0, 4);
       const printerHits = printers.filter(p => Permissions.canSeeLocation(p.locationId))
-        .filter(p => (p.id + ' ' + p.brand + ' ' + p.model).toLowerCase().indexOf(q) !== -1)
+        .filter(p => hay(p.id, p.code || '', p.brand || '', p.model || '', p.serial || '', p.project || p.locationName || '').indexOf(q) !== -1)
         .slice(0, 4);
 
       lastResults = [].concat(
@@ -19940,6 +19943,23 @@ window.__emakStartSso = async function () {
         var v = String(i.value || '').trim();
         var sp = document.createElement('span'); sp.className = 'tk-lb'; sp.textContent = v;
         i.replaceWith(sp);
+      });
+      /* v14.89 — لا تُطبع تسمية بلا قيمة («ملاحظات» فارغة). */
+      Array.prototype.forEach.call(c.querySelectorAll('.form-group'), function (g) {
+        var v = g.querySelector('.tk-lb');
+        if (v && !String(v.textContent || '').trim()) g.remove();
+      });
+      /* v14.89 — تاريخ الورقة كتاريخ الشاشات: يوم/شهر/سنة، لا سنة/شهر/يوم. */
+      var fixDate = function (txt) {
+        return String(txt || '').replace(/(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})/g, function (m, y, mo, d) { return d + '/' + mo + '/' + y; })
+          .replace(/([\u0660-\u0669]{4})[\-\/]([\u0660-\u0669]{1,2})[\-\/]([\u0660-\u0669]{1,2})/g, function (m, y, mo, d) { return d + '/' + mo + '/' + y; });
+      };
+      Array.prototype.forEach.call(c.querySelectorAll('*'), function (e) {
+        if (e.children.length === 0) {
+          var t0 = e.textContent || '';
+          var t1 = fixDate(t0);
+          if (t1 !== t0) e.textContent = t1;
+        }
       });
       var ref = (String(root.innerText || '').match(/(ITD|PRN|TSK)-\d+/) || [''])[0];
       var head = '<div style="border-bottom:2px solid #000;margin:0 0 14px;padding:0 0 8px">' +
