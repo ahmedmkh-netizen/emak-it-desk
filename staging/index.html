@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v14.93';
+  var BUILD = 'v14.94';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -19987,6 +19987,14 @@ window.__emakStartSso = async function () {
         if (v && !String(v.textContent || '').trim()) g.remove();
       });
       /* v14.89 — تاريخ الورقة كتاريخ الشاشات: يوم/شهر/سنة، لا سنة/شهر/يوم. */
+      /* v14.94 — علامات RLM في تاريخ الشاشة تجعل «٢٩‏/١٢‏/٢٠٢٦» يُقرأ معكوسًا
+         على الورق. تُزال، ويُعزل التاريخ والوقت في اتجاه LTR فيُقرأ كما هو. */
+      var stripMarks = function (txt) { return String(txt || '').replace(/[\u200e\u200f\u061c]/g, ''); };
+      Array.prototype.forEach.call(c.querySelectorAll('*'), function (e) {
+        if (e.children.length === 0 && /[\u200e\u200f\u061c]/.test(String(e.textContent || ''))) {
+          e.textContent = stripMarks(e.textContent);
+        }
+      });
       var fixDate = function (txt) {
         return String(txt || '').replace(/(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})/g, function (m, y, mo, d) { return d + '/' + mo + '/' + y; })
           .replace(/([\u0660-\u0669]{4})[\-\/]([\u0660-\u0669]{1,2})[\-\/]([\u0660-\u0669]{1,2})/g, function (m, y, mo, d) { return d + '/' + mo + '/' + y; });
