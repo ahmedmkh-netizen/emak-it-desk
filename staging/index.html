@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v14.99';
+  var BUILD = 'v15.00';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -10907,13 +10907,18 @@ window.emakDateFieldsAudit = function () {
       go.disabled = true;
       try {
         const emp = String(account.employeeId || username);
-        const derived = await window.emakDerive(emp, nw);
+        /* v15.00 — the card used to send only the browser-derived hash. On a row
+           that already carries Algo/Salt (every row after its first sign-in) the
+           Worker verifies PBKDF2(plain, salt) and the derived value can never
+           match, so a password set from this card locked the account out. One
+           path now: the plain password goes up over TLS and the Worker derives
+           hash, salt, iterations and algo itself. */
         let tok = '';
         try { tok = sessionStorage.getItem('emakToken') || ''; } catch (e) {}
         const resp = await fetch(String(window.EMAK_API || '').replace(/\/+$/, '') + '/api', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + tok },
-          body: JSON.stringify({ list: 'accounts', action: 'changePassword', employeeId: emp, newHash: derived, force: true })
+          body: JSON.stringify({ list: 'accounts', action: 'changePassword', employeeId: emp, next: nw, force: true })
         });
         const out = await resp.json().catch(function () { return {}; });
         if (!out || !out.ok) return bad('تعذّر الحفظ (' + ((out && out.error) || resp.status) + ')');
