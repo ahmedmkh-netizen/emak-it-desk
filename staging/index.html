@@ -516,33 +516,28 @@ body[data-view="wall"] .demo{display:none}
 </svg>
 
 <!-- ============================ LOGIN ============================ -->
-<section id="view-login" class="login" aria-label="تسجيل الدخول">
-  <div class="login-hero">
-    <div class="brand"><svg class="mark" aria-hidden="true"><use href="#mark"/></svg><div><b>EMAK IT Desk</b><span>إدارة نظم المعلومات</span></div></div>
-    <div>
-      <h1>الدعم الفني لشركة إيماك<br><span>تذكرة واحدة، مسار واضح، حتى الإغلاق.</span></h1>
-      <p>افتتح تذكرة، تابع حالتها، واستلم إشعارًا عند كل تحديث — للحاسب والشبكة وماكينات التصوير في جميع المواقع.</p>
-      <div class="feat">
-        <div><svg class="ic"><use href="#i-clock"/></svg><div><b>موعد مستهدف لكل تذكرة</b><span>يُحسب من نوع الطلب ويتوقف أثناء انتظار قطعة أو رد الموظف.</span></div></div>
-        <div><svg class="ic"><use href="#i-wrench"/></svg><div><b>فني مسؤول معروف</b><span>كل تذكرة مسندة بالاسم، مع سجل كامل لكل إجراء.</span></div></div>
-        <div><svg class="ic"><use href="#i-display"/></svg><div><b>لوحة متابعة في المكتب</b><span>الأرقام والعاجل معروضان لحظيًا دون بيانات شخصية.</span></div></div>
-      </div>
+<section id="view-login" class="login" aria-label="تسجيل الدخول" style="display:flex;align-items:center;justify-content:center;min-height:100vh;background:var(--bg,#f5f7fc)">
+  <div style="width:100%;max-width:460px;padding:24px">
+    <div style="text-align:center;margin-bottom:18px">
+      <div style="display:inline-flex;align-items:center;gap:10px"><svg class="mark" aria-hidden="true" style="width:36px;height:36px"><use href="#mark"/></svg><div style="text-align:right"><b style="display:block">EMAK IT Desk</b><span class="muted" style="font-size:12px">إدارة نظم المعلومات</span></div></div>
     </div>
-    <footer><span>EMAK CONTRACTING Co. S.A.E</span><span>للموظفين فقط</span></footer>
-  </div>
-  <div class="login-form">
-    <div class="lang" role="group" aria-label="اللغة"><button class="active">العربية</button><button>EN</button></div>
-    <form class="login-card" id="loginForm" novalidate>
-      <div><h2>تسجيل الدخول</h2><p>بالرقم الوظيفي وكلمة المرور الخاصة بك.</p></div>
-      <div class="field"><label for="emp">الرقم الوظيفي</label><input class="input ltr" id="emp" inputmode="numeric" autocomplete="username" placeholder="مثال 10432"></div>
-      <div class="field"><label for="pw">كلمة المرور</label>
-        <div class="pw"><input class="input" id="pw" type="password" autocomplete="current-password" placeholder="••••••••"><button type="button" class="icon-btn" aria-label="إظهار كلمة المرور" onclick="const i=document.getElementById('pw');i.type=i.type==='password'?'text':'password';this.setAttribute('aria-pressed',i.type==='text')"><svg class="ic"><use href="#i-eye"/></svg></button></div>
+    <form class="login-card" id="loginForm" novalidate style="background:#fff;border:1px solid var(--line,#e3e8f1);border-radius:14px;padding:22px">
+      <div class="seg" id="loginTabs" style="width:100%;margin-bottom:16px">
+        <label class="active" data-pane="emp"><input type="radio" name="loginKind" checked><span>دخول الموظفين</span></label>
+        <label data-pane="vendor"><input type="radio" name="loginKind"><span>دخول الموردين</span></label>
       </div>
-      <div class="login-row"><label class="checkbox"><input type="checkbox" checked><span>تذكّرني على هذا الجهاز</span></label><a href="#">نسيت كلمة المرور؟</a></div>
-      <button class="btn btn-primary btn-lg btn-block" type="submit">دخول</button>
-      <div class="divider">أو</div>
-      <button class="btn btn-secondary btn-lg" type="button"><span class="ms" aria-hidden="true"><i></i><i></i><i></i><i></i></span>الدخول بحساب Microsoft</button>
-      <p class="hint" style="text-align:center">تعذّر الدخول؟ تواصل مع الدعم الفني على التحويلة <span class="ltr">1234</span></p>
+      <div data-pane-body="emp">
+        <div class="field"><label for="loginUser">رقم الموظف</label><input class="input ltr" id="loginUser" inputmode="numeric" autocomplete="username" placeholder="رقم الموظف"></div>
+        <div class="field"><label for="loginPass">كلمة المرور</label><input class="input" id="loginPass" type="password" autocomplete="current-password" placeholder="كلمة المرور"></div>
+        <div class="login-row"><label class="checkbox"><input type="checkbox" id="loginRemember" checked><span>تذكر بيانات الدخول</span></label><a href="#" id="forgotLink">نسيت كلمة المرور؟</a></div>
+      </div>
+      <div data-pane-body="vendor" hidden>
+        <div class="field"><label for="vendorUser">رقم المورد</label><input class="input ltr" id="vendorUser" autocomplete="username" placeholder="رقم المورد"></div>
+        <div class="field"><label for="vendorPass">كلمة المرور</label><input class="input" id="vendorPass" type="password" autocomplete="current-password" placeholder="كلمة المرور"></div>
+      </div>
+      <button class="btn btn-primary btn-lg btn-block" type="submit" id="loginBtn">دخول إلى النظام</button>
+      <p class="hint" id="loginErr" style="text-align:center;color:#b42318;min-height:18px;margin:8px 0 0"></p>
+      <p class="hint" id="loginNote" hidden style="text-align:center;color:#b45309;margin:4px 0 0">كلمة المرور مؤقتة — غيّرها من البوابة القديمة (/old/) ثم ارجع.</p>
     </form>
   </div>
 </section>
@@ -876,7 +871,7 @@ body[data-view="wall"] .demo{display:none}
 <div style="position:fixed;bottom:0;right:0;z-index:9999;background:#0b1f3a;color:#fff;font:600 12px/1.6 system-ui;padding:6px 14px;border-top-left-radius:10px;direction:rtl">معاينة شكل — ليست البوابة · القائمة تقرأ بيانات حقيقية · الأرقام والرسوم تجريبية</div>
 
 <script>
-var BUILD = 'v16.01'; /* EMAK_ITD_SHELL */
+var BUILD = 'v16.02'; /* EMAK_ITD_SHELL */
 /* ===== seam: real data into his DOM. No markup changes beyond this block. ===== */
 (function(){
   var API='https://broken-snowflake-1d26.ahmedmkh.workers.dev';
@@ -934,23 +929,32 @@ var BUILD = 'v16.01'; /* EMAK_ITD_SHELL */
   }
 
   function gate(){
-    var f=$('#loginForm'); if(!f) return;
-    var btn=f.querySelector('button[type=submit]'), err=$('#emakLoginErr');
+    var f=$('#loginForm'); if(!f || f.__gate) return; f.__gate=true;
+    var btn=$('#loginBtn'), err=$('#loginErr');
+    var tabs=$$('#loginTabs label');
+    var pane='emp';
+    tabs.forEach(function(t){ t.addEventListener('click',function(e){ e.preventDefault();
+      pane=t.dataset.pane;
+      tabs.forEach(function(o){ o.classList.toggle('active', o===t); var r=o.querySelector('input'); if(r) r.checked=(o===t); });
+      $$('[data-pane-body]').forEach(function(p){ p.hidden = (p.dataset.paneBody!==pane); });
+      err.textContent='';
+    }); });
     f.addEventListener('submit', async function(e){ e.preventDefault();
-      var emp=($('#emp').value||'').trim(), pw=$('#pw').value||'';
-      if(!emp||!pw){ if(err) err.textContent=ERRMSG.bad_request; return; }
-      if(err) err.textContent=''; btn.disabled=true; var old=btn.textContent; btn.textContent='جارٍ الدخول…';
+      var emp, pw, remember=true;
+      if(pane==='vendor'){ emp=($('#vendorUser').value||'').trim(); pw=$('#vendorPass').value||''; remember=false; }
+      else { emp=($('#loginUser').value||'').trim(); pw=$('#loginPass').value||''; remember=!!($('#loginRemember')||{}).checked; }
+      if(!emp||!pw){ err.textContent='رقم الموظف وكلمة المرور مطلوبان.'; return; }
+      err.textContent=''; btn.disabled=true; var old=btn.textContent; btn.textContent='جارٍ الدخول…';
       try{
         var j=await call('/login',{employeeId:emp,password:pw},false);
-        setTok(j.token, true); ME=j;
+        setTok(j.token, remember); ME=j;
         showView('app'); await boot();
-        if(j.mustChangePassword){ var n=$('#emakPwNote'); if(n) n.hidden=false; }
-      }catch(e2){ if(err) err.textContent=emsg(e2); }
+        if(j.mustChangePassword){ var n=$('#loginNote'); if(n) n.hidden=false; }
+      }catch(e2){ err.textContent=emsg(e2); }
       finally{ btn.disabled=false; btn.textContent=old; }
     });
-    document.addEventListener('click',function(e){ var b=e.target.closest('[data-go="login"]'); if(b){ clearTok(); ME=null; showView('login'); } });
+    document.addEventListener('click',function(e){ var b2=e.target.closest('[data-go="login"]'); if(b2){ clearTok(); ME=null; showView('login'); } });
   }
-
   var TYPES={ toner:['حبر / تونر','i-printer'], printer:['صيانة ماكينة','i-printer'], repair:['صيانة ماكينة','i-printer'],
     laptop:['جهاز محمول','i-laptop'], desktop:['جهاز مكتبي','i-monitor'], monitor:['شاشة','i-display'],
     network:['شبكة','i-network'], phone:['هاتف','i-phone'], software:['برمجيات','i-laptop'],
