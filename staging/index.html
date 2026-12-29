@@ -407,6 +407,10 @@ body.modal-open .modal{transform:none}
   [dir="ltr"] .sidebar{transform:translateX(-105%)}
   body.nav-open .sidebar{transform:none}
   body.nav-open::after{content:"";position:fixed;inset:0;background:rgba(11,26,49,.45);z-index:calc(var(--z-drawer) - 1)}
+  /* v16.83 — الطبقة السابقة كانت ::after فلا تستقبل اللمس. هذه عنصر حقيقي يلتقط
+     الضغطة خارج الشريط فيغلقه. */
+  .nav-backdrop{display:none;position:fixed;inset:0;z-index:calc(var(--z-drawer) - 1);background:rgba(11,26,49,.45)}
+  body.nav-open .nav-backdrop{display:block}
   .menu-btn{display:grid}
   .topbar{padding:0 var(--sp-4)} .content{padding:var(--sp-4)}
   .tiles{grid-template-columns:repeat(4,minmax(0,1fr))}
@@ -417,7 +421,17 @@ body.modal-open .modal{transform:none}
 @media (max-width:720px){
   .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
   .search{display:none}
-  .topbar .btn-primary{width:40px;height:40px;padding:0;gap:0;font-size:0;border-radius:10px}
+  /* v16.83 — زر «تذكرة جديدة» كان يخرج خارج الشاشة (x=-20) فأُقصّ. الشريط يتقلّص
+     الآن: العنوان يأخذ المساحة المتبقية، وزر الإنشاء ثابت 40×40 وأيقونته ظاهرة
+     (font-size:0 كان يُخفي الأيقونة أيضًا لأنها بوحدة em). */
+  .topbar{gap:8px}
+  .topbar > div:first-of-type{min-width:0;flex:1 1 auto}
+  .topbar h1{max-width:none;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .topbar .icon-btn{width:36px;height:36px;flex:0 0 36px}
+  .topbar .btn-primary{flex:0 0 40px;width:40px;height:40px;padding:0;gap:0;font-size:0;border-radius:10px}
+  .topbar .btn-primary .ic{width:20px;height:20px;flex:0 0 20px}
+  .kpi .value{white-space:nowrap;line-height:1.15;min-width:0}
+  .kpi .label{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .topbar h1{font-size:var(--fs-3)} .topbar .sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px}
   .input,.select{font-size:16px}
   .drawer{width:100vw}
@@ -1496,7 +1510,7 @@ body[data-view="wall"] .demo{display:none}
 </script>
 
 <script>
-var BUILD = 'v16.82'; /* EMAK_ITD_SHELL */
+var BUILD = 'v16.83'; /* EMAK_ITD_SHELL */
 /* ===== seam: real data into his DOM. No markup changes beyond this block. ===== */
 (function(){
   var API='https://broken-snowflake-1d26.ahmedmkh.workers.dev';
@@ -1538,6 +1552,23 @@ var BUILD = 'v16.82'; /* EMAK_ITD_SHELL */
   }
   var ME=null;
   try{ var bs=document.getElementById('buildStamp'); if(bs) bs.textContent=BUILD; }catch(e){}
+  /* v16.83 — الشريط الجانبي على الهاتف: طبقة حقيقية تغلق عند اللمس خارجها،
+     وزر القائمة نفسه، وEscape على سطح المكتب. */
+  (function(){
+    var nb=document.createElement('div'); nb.className='nav-backdrop'; nb.id='navBackdrop';
+    nb.setAttribute('aria-hidden','true'); document.body.appendChild(nb);
+    function close(){ document.body.classList.remove('nav-open'); }
+    nb.addEventListener('click', close);
+    nb.addEventListener('touchstart', close, {passive:true});
+    document.addEventListener('keydown', function(e){ if(e.key==='Escape') close(); });
+    document.addEventListener('click', function(e){
+      if(!document.body.classList.contains('nav-open')) return;
+      if(e.target.closest('.sidebar') || e.target.closest('.menu-btn') || e.target.closest('#navBackdrop')) return;
+      close();
+    }, true);
+    var side=document.querySelector('.sidebar');
+    if(side) side.addEventListener('click', function(e){ if(e.target.closest('a')) close(); });
+  })();
 
   // our login: an error line under the form, no fake Microsoft button, no dead link
   var lf=document.getElementById('loginForm');
@@ -2760,7 +2791,9 @@ var BUILD = 'v16.82'; /* EMAK_ITD_SHELL */
     var urgentP=pending.filter(function(x){return x.prioLabel==='عاجل';});
     var assigned=progress.filter(function(x){return !!x.tech;}).length;
     var oldest=late.length? Math.max.apply(null, late.map(function(x){return Math.abs(x.left);})) : 0;
-    var set=function(i,v,d){ var c=cards[i]; if(!c) return; var vv=c.querySelector('.value'); if(vv){ vv.textContent=fa(v); vv.classList.remove('skel'); }
+    /* v16.83 — الرقم الكبير بالأرقام اللاتينية كما في الكود القديم (String(n)).
+       الأرقام العربية-الهندية ١ و٠ تُرسم شرطة/نقطة رقيقة فتبدو مكسورة على الهاتف. */
+    var set=function(i,v,d){ var c=cards[i]; if(!c) return; var vv=c.querySelector('.value'); if(vv){ vv.textContent=String(v); vv.classList.remove('skel'); }
       var dd=c.querySelector('.delta'); if(dd){ dd.innerHTML=d; dd.className='delta neutral'; } };
     set(0, open.length, 'من إجمالي '+fa(ALL.length)+' تذكرة');
     set(1, progress.length, fa(assigned)+' مسندة، '+fa(progress.length-assigned)+' بانتظار استلام');
