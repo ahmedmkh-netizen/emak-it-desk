@@ -967,7 +967,9 @@ body[data-view="wall"] .demo{display:none}
           <div class="password-wrap">
             <input type="password" class="form-control" id="loginPass" required autocomplete="current-password"
                    data-i18n-placeholder="login.passwordPh" placeholder="أدخل كلمة المرور"
-                   aria-describedby="loginPassError">
+                   aria-describedby="loginPassError" style="padding-inline-end:44px">
+            <button type="button" class="toggle-pw" data-action="togglePassword" data-target="loginPass"
+                    aria-label="إظهار كلمة المرور" aria-pressed="false" title="إظهار كلمة المرور"><span class="pw-eye"><svg class="ic ic-sm" aria-hidden="true"><use href="#i-eye"/></svg></span></button>
           </div>
           <div class="field-error" id="loginPassError" role="alert"></div>
         </div>
@@ -1396,7 +1398,7 @@ body[data-view="wall"] .demo{display:none}
 </script>
 
 <script>
-var BUILD = 'v16.34'; /* EMAK_ITD_SHELL */
+var BUILD = 'v16.35'; /* EMAK_ITD_SHELL */
 /* ===== seam: real data into his DOM. No markup changes beyond this block. ===== */
 (function(){
   var API='https://broken-snowflake-1d26.ahmedmkh.workers.dev';
@@ -1687,10 +1689,17 @@ var BUILD = 'v16.34'; /* EMAK_ITD_SHELL */
       finally{ busy(false); }
     });
     // password reveal
-    $$('[data-action="togglePassword"]').forEach(function(b){ b.addEventListener('click',function(){
-      var t=$( '#'+(b.dataset.target||'loginPass') ); if(!t) return;
-      t.type = t.type==='password' ? 'text':'password'; b.setAttribute('aria-pressed', String(t.type==='text'));
-    }); });
+    $$('[data-action="togglePassword"]').forEach(function(b){ if(b.__pw) return; b.__pw=true;
+      b.addEventListener('click',function(){
+        var t=$( '#'+(b.dataset.target||'loginPass') ); if(!t) return;
+        var show = t.type==='password';
+        t.type = show ? 'text':'password';
+        b.setAttribute('aria-pressed', String(show));
+        b.setAttribute('aria-label', show ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور');
+        b.setAttribute('title', show ? 'إخفاء كلمة المرور' : 'إظهار كلمة المرور');
+        var w=b.querySelector('.pw-eye'); if(w) w.classList.toggle('is-on', show);
+        t.focus();
+      }); });
     // password reset — the Worker's own /reset-request
     // returning-user hint, as the old screen showed it
     try{ if(localStorage.getItem('emak_had_session')==='1'){
