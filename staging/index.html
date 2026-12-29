@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v14.77';
+  var BUILD = 'v14.78';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -2143,6 +2143,20 @@ body:has(#watchScreen.active)::before,body:has(#watchScreen.active)::after{ disp
   body.emak-printing [data-print-root] *{border-color:#bbb!important}
   body.emak-printing [data-print-root] .tk-lb{display:inline!important}
 }
+
+/* v14.78 — لا حقل تاريخ يقبل كتابة حرة: تُعلَّم الحقول القديمة لتُحوَّل. */
+window.emakDateFieldsAudit = function () {
+  var bad = [];
+  document.querySelectorAll('input').forEach(function (i) {
+    var id = String(i.id || ''), ph = String(i.placeholder || ''), lab = '';
+    try { var fg = i.closest('.form-group'); lab = fg ? (fg.innerText || '') : ''; } catch (e) {}
+    var looksDate = /due|date|تاريخ|يوم\/شهر/i.test(id + ' ' + ph + ' ' + lab);
+    if (looksDate && String(i.type).toLowerCase() !== 'date' && String(i.type).toLowerCase() !== 'hidden') {
+      bad.push({ id: id, type: i.type, ph: ph });
+    }
+  });
+  return bad;
+};
 </style>
 </head>
 <body>
@@ -18795,7 +18809,8 @@ window.__emakStartSso = async function () {
         '<div class="form-group"><label for="tfPriority">' + esc(tr('tk.f.prio')) + '</label>' +
           '<select class="form-control" id="tfPriority"' + ro + '>' + opts(TASK_PRIOS, val('priority', 'عادية')) + '</select></div>' +
         '<div class="form-group"><label for="tfDue">' + esc(tr('tk.f.due')) + '</label>' +
-          '<input class="form-control" id="tfDue" type="text" inputmode="numeric" dir="rtl" autocomplete="off" maxlength="10" placeholder="' + esc(tr('tk.duePh')) + '" value="' + esc(window.emakDmy ? window.emakDmy(val('due')) : String(val('due')).slice(0, 10)) + '"' + ro + '>' +
+          /* v14.78 — تاريخ الاستحقاق منتقي تاريخ، لا كتابة حرة. */
+          '<input class="form-control" id="tfDue" type="date" dir="ltr" autocomplete="off" value="' + esc(String(val('due')).slice(0, 10)) + '"' + ro + '>' +
           '<div class="form-hint" style="font-size:12px;color:var(--pd-muted);margin-top:4px">' + esc(tr('tk.dueHint')) + '</div></div>' +
         '<div class="form-group"><label for="tfState">' + esc(tr('tk.f.state')) + '</label>' +
           '<select class="form-control" id="tfState">' + opts(TASK_STATES, val('state', 'مفتوحة')) + '</select></div>' +
