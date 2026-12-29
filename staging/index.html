@@ -1475,7 +1475,7 @@ body[data-view="wall"] .demo{display:none}
 </script>
 
 <script>
-var BUILD = 'v16.63'; /* EMAK_ITD_SHELL */
+var BUILD = 'v16.64'; /* EMAK_ITD_SHELL */
 /* ===== seam: real data into his DOM. No markup changes beyond this block. ===== */
 (function(){
   var API='https://broken-snowflake-1d26.ahmedmkh.workers.dev';
@@ -2639,7 +2639,7 @@ var BUILD = 'v16.63'; /* EMAK_ITD_SHELL */
       [/^الإعدادات$/, b.canUseAdmin]
     ];
     $$('.nav a').forEach(function(a){
-      var t=String(a.textContent||'').trim();
+      var t=String(a.textContent||'').replace(/[٠-٩0-9]/g,'').trim();
       for(var i=0;i<rules.length;i++){
         if(rules[i][0].test(t)){ a.hidden = !rules[i][1]; break; }
       }
