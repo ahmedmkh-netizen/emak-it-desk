@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v14.84';
+  var BUILD = 'v14.85';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -19905,7 +19905,7 @@ window.__emakStartSso = async function () {
        إلى نص، فلا يُطبع عنصر تحكم أبدًا. */
     function emakSheetFrom (root) {
       var c = root.cloneNode(true);
-      Array.prototype.forEach.call(c.querySelectorAll('button,.btn,.icon-btn,.modal-footer,.tk-actions,.no-print,.field-error,[role="button"],.fab-container'), function (e) { e.remove(); });
+      Array.prototype.forEach.call(c.querySelectorAll('button,.btn,.icon-btn,.modal-footer,.tk-actions,.no-print,.field-error,[role="button"],.fab-container,.modal-header,.tk-detail-head'), function (e) { e.remove(); });
       Array.prototype.forEach.call(c.querySelectorAll('select'), function (s) {
         var t = (s.options && s.selectedIndex >= 0 && s.options[s.selectedIndex]) ? String(s.options[s.selectedIndex].textContent || '') : '';
         var sp = document.createElement('span'); sp.className = 'tk-lb'; sp.textContent = t; s.replaceWith(sp);
