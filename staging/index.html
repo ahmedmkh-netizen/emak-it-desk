@@ -1475,7 +1475,7 @@ body[data-view="wall"] .demo{display:none}
 </script>
 
 <script>
-var BUILD = 'v16.57'; /* EMAK_ITD_SHELL */
+var BUILD = 'v16.58'; /* EMAK_ITD_SHELL */
 /* ===== seam: real data into his DOM. No markup changes beyond this block. ===== */
 (function(){
   var API='https://broken-snowflake-1d26.ahmedmkh.workers.dev';
@@ -2615,6 +2615,27 @@ var BUILD = 'v16.57'; /* EMAK_ITD_SHELL */
     if(av){ var w=String(name).trim().split(/\s+/); av.textContent=(w[0]||'').charAt(0)+' '+(w[1]||'').charAt(0); av.classList.remove('skel'); }
     if(sp){ sp.textContent=role + (ME.locationName? (' — '+ME.locationName) : (ME.department? (' — '+ME.department):'')); sp.classList.remove('skel'); }
   }
+  /* v16.58 — «الموقع» في نموذج التذكرة كان أربعة خيارات مكتوبة في القالب، فوصل
+     المستخدم إلى موقع واحد. الشاشة القديمة كانت تبنيها من سجل المواقع كله لمن
+     يرى كل المواقع، ومن موقعه وحده لغيره. نفس القاعدة هنا. */
+  async function ntSiteFill(){
+    var sel=$('#ntSite'); if(!sel) return;
+    try{
+      var rows=await data('locations'); if(!rows || !rows.length) return;
+      var b=P.get(), mine=String((ME&&ME.locationId)||'');
+      var vis=rows.filter(function(r){
+        if(b.canSeeAllLocations || b.isVendor) return true;
+        return String(r.id||r.ID||'')===mine || String(r.LocationId||'')===mine;
+      });
+      function nm(r){ return String(r.Title||r.Name||r.LocationName||r.LocationId||r.id||''); }
+      vis.sort(function(x,y){ return nm(x).localeCompare(nm(y),'ar'); });
+      var cur=sel.value;
+      sel.innerHTML='<option value="">اختر الموقع…</option>'+vis.map(function(r){ return '<option value="'+esc(nm(r))+'">'+esc(nm(r))+'</option>'; }).join('');
+      if(cur) sel.value=cur;
+      LOC_N=vis.length; locHint();
+    }catch(e){}
+  }
+
   async function resolveLocation(){
     if(!ME || !ME.locationId || ME.locationName) return;
     try{ var rows=await data('locations'); var hit=rows.filter(function(r){ return String(r.id||r.ID||'')===String(ME.locationId) || String(r.LocationId||'')===String(ME.locationId); })[0];
@@ -2841,6 +2862,7 @@ var BUILD = 'v16.57'; /* EMAK_ITD_SHELL */
       }
     }
     await routeByKind(ME);
+    try{ await ntSiteFill(); }catch(e){}
     
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',start); else start();
