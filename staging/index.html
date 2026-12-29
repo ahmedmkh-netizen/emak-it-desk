@@ -1430,7 +1430,7 @@ body[data-view="wall"] .demo{display:none}
 </script>
 
 <script>
-var BUILD = 'v16.49'; /* EMAK_ITD_SHELL */
+var BUILD = 'v16.50'; /* EMAK_ITD_SHELL */
 /* ===== seam: real data into his DOM. No markup changes beyond this block. ===== */
 (function(){
   var API='https://broken-snowflake-1d26.ahmedmkh.workers.dev';
@@ -1758,7 +1758,7 @@ var BUILD = 'v16.49'; /* EMAK_ITD_SHELL */
   function accScopeLabel(v){ return ACC_SCOPE[String(v||'').toLowerCase()]||'—'; }
   function accNorm(v){ return String(v||'').replace(/[\u064B-\u0652\u0670\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/\s+/g,' ').trim().toLowerCase(); }
   function accUsable(a){
-    if(a.noEmail===true) return true;            /* marked «بدون بريد»: not counted as missing */
+    if(String(a.notifyEmail||'').toLowerCase()==='none') return true;  /* «بدون بريد»: never counted as missing */
     var em=String(a.email||'').toLowerCase(), alt=String(a.emailAlt||'').toLowerCase();
     return /@kharafi-egypt\.com$/.test(em) || /@kharafi-egypt\.com$/.test(alt); }
   function accApply(){
@@ -1929,7 +1929,7 @@ var BUILD = 'v16.49'; /* EMAK_ITD_SHELL */
     var wb=$('#accWorkRows'); if(wb && !wb.__w){ wb.__w=true; wb.addEventListener('click',async function(e){
       var nm2=e.target.closest('[data-acc="nomail"]');
       if(nm2){ var a0=accByItem(nm2.dataset.id); if(!a0) return; nm2.disabled=true;
-        try{ await accWrite('update',{id:a0.id,fields:{NoEmail:true, EmployeeId:a0.employeeId||a0.username}}); a0.noEmail=true; accRender(); }
+        try{ await accWrite('update',{id:a0.id,fields:{NotifyEmail:'none', EmployeeId:a0.employeeId||a0.username}}); a0.notifyEmail='none'; accRender(); }
         catch(err0){ alert('تعذّر الحفظ ('+((err0&&err0.code)||'')+')'); }
         finally{ nm2.disabled=false; }
         return; }
