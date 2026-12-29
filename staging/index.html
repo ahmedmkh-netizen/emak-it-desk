@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v14.60';
+  var BUILD = 'v14.61';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -19185,18 +19185,34 @@ window.__emakStartSso = async function () {
           (sub ? '<div class="dsp-tile-s">' + esc(sub) + '</div>' : '') +
         '</div>';
       }
+      /* v14.61 — the wall card leads with the work itself. His old watch card put the
+         ticket's own subject at the top, the device under it, the technician with an
+         initial, and the age with the overdue case marked; this one printed a machine
+         code and an age and said nothing about what the job was. The requester's name
+         stays off the wall, as he asked. */
+      function initials (name) {
+        var parts = String(name || '').trim().split(/\s+/).filter(function (x) { return x; });
+        return parts.length ? parts[0].charAt(0) : '؟';
+      }
       var cardHtml = cards.map(function (t) {
         var ms = ageMs(t), isLate = ms > LATE_MS;
+        var tech = String(t.assignedName || t.technicianName || '');
+        var subj = String(t.description || t.title || '').trim();
+        var code = window.emakRequestCode ? window.emakRequestCode(t) : ('#' + String(t.id));
+        var kind = window.emakServiceTypeAr ? window.emakServiceTypeAr(t.serviceType || t.type) : String(t.serviceType || t.type || '');
         return '<article class="dsp-card ' + stCls(t) + (isLate ? ' dsp-late' : '') + '">' +
           '<div class="dsp-card-h">' +
-            '<span class="dsp-id">' + esc(window.emakRequestCode ? window.emakRequestCode(t) : ('#' + String(t.id))) + '</span>' +
             '<span class="dsp-badge ' + stCls(t) + '">' + esc(stLabel(t)) + '</span>' +
+            '<span class="dsp-id mono ltr">' + esc(code) + '</span>' +
           '</div>' +
-          '<div class="dsp-card-t">' + esc(String(t.description || t.title || '')) + '</div>' +
-          '<div class="dsp-card-m">' + esc(String(t.serviceType || t.type || '')) + ' · ' + esc(String(t.locationName || '—')) + '</div>' +
+          '<h3 class="dsp-subj">' + esc(subj || '—') + '</h3>' +
+          '<div class="dsp-card-m">' + esc(kind || '—') + ' · ' + esc(String(t.locationName || t.department || '—')) + '</div>' +
           '<div class="dsp-card-f">' +
-            '<span>' + (t.assignedName || t.technicianName ? '👤 ' + esc(String(t.assignedName || t.technicianName)) : '<span class="dsp-none">بلا فني</span>') + '</span>' +
-            '<span class="dsp-age' + (isLate ? ' dsp-age-late' : '') + '">' + esc(ageText(ms)) + '</span>' +
+            (tech
+              ? '<span class="dsp-tech"><span class="dsp-av">' + esc(initials(tech)) + '</span>' + esc(tech) + '</span>'
+              : '<span class="dsp-tech dsp-none"><span class="dsp-av dsp-av-none">؟</span>بلا فني</span>') +
+            '<span class="dsp-age' + (isLate ? ' dsp-age-late' : '') + '">' +
+              (isLate ? '<span class="dsp-lateflag">متأخرة</span> ' : '') + esc(ageText(ms)) + '</span>' +
           '</div>' +
         '</article>';
       }).join('');
@@ -19279,7 +19295,13 @@ window.__emakStartSso = async function () {
         '.dsp-badge.st-rej{background:var(--st-rej-bg);color:var(--st-rej)}' +
         '.dsp-card-t{font-size:.92rem;line-height:1.45;white-space:normal;overflow-wrap:anywhere}' +
         '.dsp-card-m{font-size:.76rem;opacity:.65;margin-top:5px}' +
-        '.dsp-card-f{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;font-size:.78rem;opacity:.85}' +
+        '.dsp-card-f{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;font-size:.9rem}' +
+        '.dsp-subj{margin:8px 0 6px;font-size:1.35rem;line-height:1.3;font-weight:800;letter-spacing:-.01em}' +
+        '.dsp-tech{display:inline-flex;align-items:center;gap:8px;font-weight:700}' +
+        '.dsp-av{width:28px;height:28px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;' +
+          'background:var(--st-work-bg,#e8efff);color:var(--st-work,#1f4ed8);font-weight:800;font-size:.95rem}' +
+        '.dsp-av-none{background:var(--pd-border);color:var(--pd-muted)}' +
+        '.dsp-lateflag{background:var(--st-rej);color:#fff;border-radius:6px;padding:1px 7px;font-size:.8rem;font-weight:800}' +
         '.dsp-none{color:var(--st-work);font-weight:700}' +
         '.dsp-age{font-variant-numeric:tabular-nums}' +
         '.dsp-age-late{color:var(--st-rej);font-weight:800}' +
