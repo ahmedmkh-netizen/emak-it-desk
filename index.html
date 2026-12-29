@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v15.02';
+  var BUILD = 'v15.03';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -4608,8 +4608,12 @@ window.emakDateFieldsAudit = function () {
        account keeps its own label in the header and in the accounts screen. */
     const pdRoleRaw = user && user.pdRole;
     const roleRaw = user && user.role;
-    const pdRole = (pdRoleRaw === 'manager' || pdRoleRaw === 'consultant') ? 'admin' : pdRoleRaw;
-    const role = (roleRaw === 'manager' || roleRaw === 'consultant') ? 'admin' : roleRaw;
+    /* v15.03 — «مستشار» كان بيتحوّل لـadmin هنا قبل الفرع الذي يقيّده، فكان
+       ياخد كل صلاحيات الأدمن في الواجهة (قوائم، أزرار، شاشات) والسيرفر يرفضه
+       بـ403، فيقرأها المستخدم «الشاشة باظت». التحويل بقى للمدير وحده،
+       والمستشار بيتقرأ بالاسمين consult و consultant. */
+    const pdRole = (pdRoleRaw === 'manager') ? 'admin' : pdRoleRaw;
+    const role = (roleRaw === 'manager') ? 'admin' : roleRaw;
     /* one role kind drives every menu and route decision */
     /* v9.102 — «technician» and «it» are one role: the account screen writes
        «technician» for «دعم فني», and it used to land as an employee because every
@@ -4663,7 +4667,7 @@ window.emakDateFieldsAudit = function () {
     };
     /* v9.81 - «مستشار»: every screen and every record, and exactly one write — a
        note. Everything that changes a ticket, an account or a setting is off. */
-    if (pdRole === 'consult') {
+    if (pdRole === 'consult' || pdRole === 'consultant') {
       Object.assign(cache, {
         isAdmin: false, isIT: false, isHQ: false, isProject: false, isVendor: false,
         canCreate: false, canApprove: false, canWork: false, canCreateItTicket: false,
@@ -8387,6 +8391,20 @@ window.emakDateFieldsAudit = function () {
   }
 
   async function renderChat (root) {
+    /* v15.03 — الشات كان بيقرا ويكتب في متصفح المستخدم (Store.chats) ومالوش أي
+       وجود على السيرفر، فرسالة دعم بتضيع والشخص بيفتكر إنه طلب المساعدة. لحد ما
+       يتبني على السيرفر (قائمة + endpoints + صلاحيات من يقرا المحادثة)، الشاشة
+       مقفولة برسالة صريحة بدل صندوق بيكتب في الفراغ. */
+    if (root) {
+      root.innerHTML = '<div class="card"><div class="card-header">💬 المحادثات</div>' +
+        '<div class="card-body"><p style="margin:0 0 8px;font-weight:700">المحادثات غير متاحة في هذه النسخة.</p>' +
+        '<p style="margin:0;opacity:.8">يجري استكمالها على السيرفر حتى تصل الرسالة إلى من تُرسل إليه وتُحفظ في سجل المحادثة. ' +
+        'إلى أن يتم ذلك، يُرجى استخدام تذاكر الدعم الفني أو البريد الإلكتروني.</p></div></div>';
+    }
+    return;
+  }
+  /* معطّل عن قصد حتى يُبنى الشات على السيرفر — محفوظ كمرجع للواجهة، ولا يُستدعى. */
+  async function renderChatLegacy (root) {
     const user = EMAK.state.user;
     const accounts = (await EMAK.API.accounts.list()).filter(a => a.username !== user.username);
     const all = await EMAK.API.chats.list();
