@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v14.59';
+  var BUILD = 'v14.89';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -1529,6 +1529,635 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
 [dir="ltr"] .ticket-desc,[dir="ltr"] .ticket-loc,[dir="ltr"] .ap-reason,
 [dir="ltr"] .um-name,[dir="ltr"] .user-chip-info strong{unicode-bidi:plaintext;text-align:start}
 </style>
+<style id="emak-watch-css">
+/* شاشة العرض — تصميم أحمد (watchScreen v2.0) كما هو، مُقيَّد بـ #watchScreen */
+#watchScreen{position:fixed;inset:0;z-index:2000;background:#050810;overflow:hidden;display:none;}
+#watchScreen.active{display:block;}
+#watchScreen .watch-bg{position:absolute;inset:0;pointer-events:none;overflow:hidden;}
+#watchScreen .watch-bg::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 15% 20%,rgba(91,141,239,.10),transparent 45%),radial-gradient(circle at 85% 80%,rgba(45,212,163,.08),transparent 45%);}
+#watchScreen .watch-grid-bg{position:absolute;inset:0;background-image:linear-gradient(rgba(91,141,239,.02) 1px,transparent 1px),linear-gradient(90deg,rgba(91,141,239,.02) 1px,transparent 1px);background-size:50px 50px;mask-image:radial-gradient(circle at center,black 30%,transparent 80%);-webkit-mask-image:radial-gradient(circle at center,black 30%,transparent 80%);}
+#watchScreen #watchMainContent{position:relative;z-index:1;height:100vh;display:none;grid-template-rows:56px auto minmax(0,1fr) 60px;gap:12px;padding:12px 16px;}
+#watchScreen #watchMainContent.active{display:grid;}
+#watchScreen .w-header{display:flex;align-items:center;justify-content:space-between;gap:20px;padding:0 16px;background:rgba(15,20,35,.6);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.06);border-radius:14px;}
+#watchScreen .w-brand{display:flex;align-items:center;gap:10px;flex-shrink:0;}
+#watchScreen .w-brand img{width:38px;height:38px;object-fit:contain;border-radius:10px;background:rgba(5,8,16,.6);padding:5px;border:1.5px solid rgba(91,141,239,.4);}
+#watchScreen .w-brand h1{font-size:15px;font-weight:900;line-height:1;background:linear-gradient(135deg,#5b8def,#2dd4a3);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;}
+#watchScreen .w-brand span{font-size:10px;color:#64748b;font-weight:700;}
+#watchScreen .w-clock{display:flex;align-items:center;gap:12px;flex:1;justify-content:center;}
+#watchScreen .w-clock span{font-family:'JetBrains Mono',monospace;font-size:clamp(20px,1.8vw,26px);font-weight:800;color:#5b8def;letter-spacing:2px;font-variant-numeric:tabular-nums;text-shadow:0 0 18px rgba(91,141,239,.5);}
+#watchScreen .w-clock em{font-style:normal;font-size:11px;color:#94a3b8;font-weight:700;padding-inline-start:12px;border-inline-start:1px solid rgba(255,255,255,.1);}
+#watchScreen .w-actions{display:flex;align-items:center;gap:8px;flex-shrink:0;}
+#watchScreen .w-live,#watchScreen .w-conn{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:18px;font-size:11px;font-weight:800;}
+#watchScreen .w-live{background:rgba(240,75,92,.15);color:#ff6b7d;border:1px solid rgba(240,75,92,.3);}
+#watchScreen .w-conn{background:rgba(45,212,163,.15);color:#3ee8b5;border:1px solid rgba(45,212,163,.3);}
+#watchScreen .w-conn.offline{background:rgba(240,75,92,.15);color:#ff6b7d;border-color:rgba(240,75,92,.3);}
+#watchScreen .w-live i,#watchScreen .w-conn i{width:5px;height:5px;border-radius:50%;background:currentColor;box-shadow:0 0 6px currentColor;animation:blink 1.6s ease-in-out infinite;}
+#watchScreen .w-btn{width:32px;height:32px;border-radius:9px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.04);color:#94a3b8;font-size:14px;font-weight:800;display:flex;align-items:center;justify-content:center;transition:all .2s;cursor:pointer;}
+#watchScreen .w-btn:hover{background:rgba(91,141,239,.15);color:#5b8def;border-color:rgba(91,141,239,.4);}
+#watchScreen .w-btn.danger:hover{background:rgba(240,75,92,.2);color:#ff6b7d;border-color:rgba(240,75,92,.4);}
+#watchScreen .w-kpis{display:grid;grid-template-columns:repeat(7,1fr);gap:10px;}
+#watchScreen .w-kpi{position:relative;padding:10px 14px;border-radius:14px;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:10px;min-height:58px;overflow:hidden;transition:transform .3s cubic-bezier(.16,1,.3,1);border:1px solid transparent;}
+#watchScreen .w-kpi::before{content:'';position:absolute;top:0;inset-inline:0;height:3px;background:rgba(255,255,255,.35);}
+#watchScreen .w-kpi:hover{transform:translateY(-3px);}
+#watchScreen .w-kpi-num{font-family:'JetBrains Mono',monospace;font-size:clamp(22px,2vw,32px);font-weight:900;line-height:1;letter-spacing:-1px;font-variant-numeric:tabular-nums;text-shadow:0 2px 12px rgba(0,0,0,.3);}
+#watchScreen .w-kpi-label{font-size:clamp(11px,.9vw,13px);font-weight:800;opacity:.95;white-space:nowrap;}
+#watchScreen .kpi-total{background:linear-gradient(135deg,#3b6fd4,#4f7ee0);color:#fff;}
+#watchScreen .kpi-urgent{background:linear-gradient(135deg,#dc2626,#f04b5c);color:#fff;}
+#watchScreen .kpi-important{background:linear-gradient(135deg,#ca8a04,#facc15);color:#fff;}
+#watchScreen .kpi-normal{background:linear-gradient(135deg,#059669,#2dd4a3);color:#fff;}
+#watchScreen .kpi-work{background:linear-gradient(135deg,#7c3aed,#a855f7);color:#fff;}
+#watchScreen .kpi-done{background:linear-gradient(135deg,#0d9488,#14b8a6);color:#fff;}
+#watchScreen .kpi-pending{background:linear-gradient(135deg,#d97706,#f59e0b);color:#fff;}
+#watchScreen .w-kanban{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;min-height:0;}
+#watchScreen .w-col{display:flex;flex-direction:column;background:rgba(15,20,35,.55);backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.06);border-radius:16px;overflow:hidden;min-height:0;position:relative;}
+#watchScreen .w-col::before{content:'';position:absolute;top:0;inset-inline:0;height:3px;background:var(--col-bar,#5b8def);z-index:2;}
+#watchScreen .col-urgent{--col-bar:linear-gradient(90deg,#f04b5c,#ff6b7d);}
+#watchScreen .col-important{--col-bar:linear-gradient(90deg,#f5a524,#ffc043);}
+#watchScreen .col-normal{--col-bar:linear-gradient(90deg,#2dd4a3,#3ee8b5);}
+#watchScreen .col-done{--col-bar:linear-gradient(90deg,#14b8a6,#22d3ee);}
+#watchScreen .col-pending{--col-bar:linear-gradient(90deg,#f59e0b,#fbbf24);}
+#watchScreen .w-col-head{display:flex;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid rgba(255,255,255,.06);background:rgba(255,255,255,.02);flex-shrink:0;}
+#watchScreen .w-col-title{display:flex;align-items:center;gap:10px;}
+#watchScreen .w-col-dot{width:10px;height:10px;border-radius:50%;}
+#watchScreen .w-col-dot.urgent{background:#f04b5c;box-shadow:0 0 12px #f04b5c;animation:blink 1.6s ease-in-out infinite;}
+#watchScreen .w-col-dot.important{background:#f5a524;box-shadow:0 0 10px #f5a524;}
+#watchScreen .w-col-dot.normal{background:#2dd4a3;box-shadow:0 0 10px #2dd4a3;}
+#watchScreen .w-col-dot.done{background:#14b8a6;box-shadow:0 0 10px #14b8a6;}
+#watchScreen .w-col-dot.pending{background:#f59e0b;box-shadow:0 0 10px #f59e0b;}
+#watchScreen .w-col-title h3{font-size:clamp(13px,1.1vw,15px);font-weight:900;color:#f8fafc;letter-spacing:.3px;}
+#watchScreen .w-col-count{background:rgba(255,255,255,.1);color:#cbd5e1;padding:3px 12px;border-radius:10px;font-size:12px;font-weight:900;font-family:'JetBrains Mono',monospace;min-width:34px;text-align:center;}
+#watchScreen .col-urgent .w-col-count{background:rgba(240,75,92,.2);color:#ff6b7d;}
+#watchScreen .col-important .w-col-count{background:rgba(245,165,36,.2);color:#ffc043;}
+#watchScreen .col-normal .w-col-count{background:rgba(45,212,163,.2);color:#3ee8b5;}
+#watchScreen .col-done .w-col-count{background:rgba(20,184,166,.2);color:#22d3ee;}
+#watchScreen .col-pending .w-col-count{background:rgba(245,158,11,.2);color:#fbbf24;}
+#watchScreen .w-col-body{flex:1;position:relative;overflow:hidden;min-height:0;mask-image:linear-gradient(180deg,transparent 0%,black 24px,black calc(100% - 24px),transparent 100%);-webkit-mask-image:linear-gradient(180deg,transparent 0%,black 24px,black calc(100% - 24px),transparent 100%);}
+#watchScreen .w-col-track{display:flex;flex-direction:column;gap:10px;padding:12px;will-change:transform;}
+#watchScreen .w-col-track.scrolling{animation:colScroll var(--scroll-duration,35s) linear infinite;}
+#watchScreen .w-col-track.scrolling:hover{animation-play-state:paused;}
+@keyframes colScroll{0%{transform:translateY(0);}100%{transform:translateY(-50%);}}
+#watchScreen .w-task{position:relative;background:linear-gradient(135deg,rgba(23,29,46,.9),rgba(15,20,32,.8));border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:12px 14px;cursor:pointer;transition:all .25s cubic-bezier(.16,1,.3,1);overflow:hidden;display:flex;flex-direction:column;gap:8px;min-height:86px;}
+#watchScreen .w-task:hover{background:linear-gradient(135deg,rgba(35,43,66,.95),rgba(23,29,46,.9));transform:translateX(-4px);border-color:rgba(91,141,239,.4);box-shadow:0 8px 24px rgba(0,0,0,.5);}
+#watchScreen .w-task-title{font-size:clamp(13px,1.05vw,15px);font-weight:900;color:#f8fafc;line-height:1.35;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;min-height:40px;}
+#watchScreen .w-task-meta{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:11.5px;font-weight:800;color:#94a3b8;}
+#watchScreen .w-task-assignee{display:flex;align-items:center;gap:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0;}
+#watchScreen .w-task-avatar{width:22px;height:22px;border-radius:7px;background:linear-gradient(135deg,#5b8def,#2dd4a3);display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;font-size:11px;flex-shrink:0;}
+#watchScreen .w-task-due{white-space:nowrap;flex-shrink:0;padding:3px 8px;border-radius:6px;background:rgba(255,255,255,.05);}
+#watchScreen .w-task-due.overdue{color:#ff6b7d;background:rgba(240,75,92,.15);}
+#watchScreen .w-task-status-badge{display:inline-block;padding:3px 10px;border-radius:6px;font-size:10.5px;font-weight:900;white-space:nowrap;align-self:flex-start;}
+#watchScreen .w-task-status-badge.new{background:rgba(91,141,239,.2);color:#7ca5f5;}
+#watchScreen .w-task-status-badge.progress{background:rgba(245,165,36,.2);color:#f5b84a;}
+#watchScreen .w-task-status-badge.done{background:rgba(45,212,163,.2);color:#3ee8b5;}
+#watchScreen .w-task-status-badge.pending{background:rgba(245,158,11,.2);color:#fbbf24;}
+#watchScreen .col-urgent .w-task{background:linear-gradient(135deg,rgba(240,75,92,.14),rgba(15,20,32,.85));border-color:rgba(240,75,92,.35);animation:urgentFlash 2.2s ease-in-out infinite;}
+@keyframes urgentFlash{0%,100%{box-shadow:0 0 0 0 rgba(240,75,92,.4),0 0 16px rgba(240,75,92,.3),inset 0 0 0 1px rgba(240,75,92,.35);border-color:rgba(240,75,92,.4);}50%{box-shadow:0 0 0 6px rgba(240,75,92,0),0 0 28px rgba(240,75,92,.65),inset 0 0 0 1px rgba(240,75,92,.7);border-color:#f04b5c;}}
+#watchScreen .col-urgent .w-task-title{color:#fff;text-shadow:0 0 10px rgba(240,75,92,.5);}
+#watchScreen .col-urgent .w-task::before{content:'';position:absolute;top:0;inset-inline-end:0;bottom:0;width:4px;background:linear-gradient(180deg,#f04b5c,#ff6b7d,#f04b5c);background-size:100% 200%;animation:urgentBarFlow 1.6s linear infinite;}
+@keyframes urgentBarFlow{0%{background-position:0 0;}100%{background-position:0 200%;}}
+#watchScreen .col-important .w-task{background:linear-gradient(135deg,rgba(245,165,36,.10),rgba(15,20,32,.85));border-color:rgba(245,165,36,.25);}
+#watchScreen .col-important .w-task::before{content:'';position:absolute;top:0;inset-inline-end:0;bottom:0;width:4px;background:linear-gradient(180deg,#f5a524,#ffc043);}
+#watchScreen .col-normal .w-task::before{content:'';position:absolute;top:0;inset-inline-end:0;bottom:0;width:4px;background:linear-gradient(180deg,#2dd4a3,#3ee8b5);}
+#watchScreen .col-done .w-task{opacity:.85;}
+#watchScreen .col-done .w-task::before{content:'';position:absolute;top:0;inset-inline-end:0;bottom:0;width:4px;background:linear-gradient(180deg,#14b8a6,#22d3ee);}
+#watchScreen .col-done .w-task-title{color:#94a3b8;}
+#watchScreen .col-pending .w-task{background:linear-gradient(135deg,rgba(245,158,11,.10),rgba(15,20,32,.85));border-color:rgba(245,158,11,.25);}
+#watchScreen .col-pending .w-task::before{content:'';position:absolute;top:0;inset-inline-end:0;bottom:0;width:4px;background:linear-gradient(180deg,#f59e0b,#fbbf24);}
+#watchScreen .w-col-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:30px 16px;gap:8px;color:#64748b;text-align:center;height:100%;min-height:180px;}
+#watchScreen .w-col-empty div:first-child{font-size:36px;opacity:.35;}
+#watchScreen .w-col-empty div:last-child{font-size:12px;font-weight:800;color:#94a3b8;}
+#watchScreen .w-footer{display:grid;grid-template-columns:1fr 1fr;gap:12px;flex-shrink:0;}
+#watchScreen .w-ticker{display:flex;align-items:center;background:rgba(15,20,35,.55);backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.06);border-radius:14px;overflow:hidden;height:60px;}
+#watchScreen .w-ticker-done{border-color:rgba(20,184,166,.25);}
+#watchScreen .w-ticker-news{border-color:rgba(91,141,239,.25);}
+#watchScreen .w-ticker-label{display:flex;align-items:center;gap:6px;padding:0 14px;height:100%;font-size:11.5px;font-weight:900;flex-shrink:0;white-space:nowrap;}
+#watchScreen .w-ticker-done .w-ticker-label{background:rgba(20,184,166,.18);color:#22d3ee;border-inline-end:1px solid rgba(20,184,166,.2);}
+#watchScreen .w-ticker-news .w-ticker-label{background:rgba(91,141,239,.18);color:#7ca5f5;border-inline-end:1px solid rgba(91,141,239,.2);}
+#watchScreen .w-ticker-wrap{flex:1;overflow:hidden;position:relative;height:100%;}
+#watchScreen .w-ticker-track{display:inline-flex;align-items:center;height:100%;white-space:nowrap;padding-inline-end:100%;animation:tickerScroll 45s linear infinite;font-size:12.5px;font-weight:800;color:#cbd5e1;}
+#watchScreen .w-ticker-news .w-ticker-track{animation-duration:60s;}
+#watchScreen .w-ticker-track:hover{animation-play-state:paused;}
+@keyframes tickerScroll{0%{transform:translateX(0);}100%{transform:translateX(100%);}}
+#watchScreen .w-ticker-item{display:inline-flex;align-items:center;gap:8px;padding:0 20px;height:100%;}
+#watchScreen .w-ticker-item::after{content:'◆';color:rgba(91,141,239,.4);margin-inline-start:20px;font-size:8px;}
+#watchScreen .w-ticker-done .w-ticker-item::before{content:'✓';color:#22d3ee;font-weight:900;font-size:13px;}
+#watchScreen .w-ticker-item em{font-style:normal;font-size:11px;color:#64748b;font-weight:700;margin-inline-start:4px;}
+#watchScreen .w-ticker-item.is-urgent{color:#ff6b7d;}
+#watchScreen .w-ticker-item.is-warning{color:#ffc043;}
+#watchScreen .w-ticker-item.is-pending{color:#fbbf24;}
+#watchScreen .w-ticker-empty{padding:0 20px;color:#64748b;font-size:12px;font-weight:700;}
+#watchScreen #watchPinScreen{position:fixed;inset:0;z-index:2100;display:flex;align-items:center;justify-content:center;background:#050810;padding:20px;}
+#watchScreen .watch-pin-card{background:rgba(15,20,35,.95);backdrop-filter:blur(40px);border:1.5px solid rgba(91,141,239,.3);padding:52px 44px;border-radius:28px;text-align:center;max-width:440px;width:100%;box-shadow:0 40px 120px rgba(0,0,0,.8);}
+#watchScreen .watch-pin-logo{width:120px;height:120px;margin:0 auto 24px;border-radius:50%;padding:8px;background:linear-gradient(135deg,rgba(91,141,239,.35),rgba(45,212,163,.25));box-shadow:0 0 0 4px rgba(91,141,239,.3),0 0 60px rgba(91,141,239,.6);}
+#watchScreen .watch-pin-logo img{width:100%;height:100%;object-fit:contain;border-radius:50%;background:#050810;padding:14px;}
+#watchScreen .watch-pin-card h1{font-size:30px;font-weight:900;margin-bottom:8px;background:linear-gradient(135deg,#5b8def,#2dd4a3,#a855f7);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;}
+#watchScreen .watch-pin-card > p{color:#94a3b8;font-size:13px;margin-bottom:28px;font-weight:700;}
+#watchScreen #watchPinForm{display:flex;flex-direction:column;gap:14px;}
+#watchScreen #watchPinInput{width:100%;padding:18px;background:rgba(35,43,66,.7);color:#f8fafc;border:1.5px solid rgba(255,255,255,.12);border-radius:14px;font-size:22px;text-align:center;letter-spacing:10px;font-family:monospace;font-weight:800;outline:none;transition:all .25s;}
+#watchScreen #watchPinInput:focus{border-color:#5b8def;box-shadow:0 0 0 4px rgba(91,141,239,.25);}
+#watchScreen #watchPinForm button{padding:16px;background:linear-gradient(135deg,#5b8def,#3b6fd4);color:#fff;border:none;border-radius:14px;font-size:15px;font-weight:900;font-family:inherit;cursor:pointer;transition:all .2s;box-shadow:0 12px 32px rgba(91,141,239,.45);}
+#watchScreen #watchPinForm button:hover{transform:translateY(-2px);}
+#watchScreen #watchPinError{color:#f04b5c;font-size:12.5px;min-height:20px;font-weight:800;}
+#watchScreen .watch-pin-hint{color:#64748b;font-size:12px;margin-top:20px;font-weight:700;}
+body.watch-kiosk .w-footer{display:none !important;}
+body.watch-kiosk #watchMainContent{grid-template-rows:56px auto minmax(0,1fr);}
+
+/* ============================================================
+   MOBILE & TABLET OPTIMIZATION — v24.2
+   ============================================================ */
+@media (max-width:1024px){
+  #watchScreen .charts-grid{grid-template-columns:1fr;}
+  #watchScreen .form-grid{grid-template-columns:1fr;}
+  #watchScreen #tasksList{grid-template-columns:repeat(auto-fill,minmax(300px,1fr));}
+  #watchScreen .modal-meta{grid-template-columns:1fr;}
+  #watchScreen .team-row{grid-template-columns:140px 1fr 120px;gap:12px;}
+  #watchScreen .chart-box{height:280px;}
+  #watchScreen .w-kanban{grid-template-columns:repeat(3,1fr);}
+  #watchScreen .w-kpis{grid-template-columns:repeat(4,1fr);}
+#watchScreen }
+@media (max-width:1400px){.w-kpis{grid-template-columns:repeat(4,1fr);}}
+@media (max-width:1100px){#watchScreen .w-kanban{grid-template-columns:repeat(3,1fr);}#watchScreen .w-clock{display:none;}}
+@media (max-width:700px){#watchScreen .w-kanban{grid-template-columns:1fr;}#watchScreen .w-footer{grid-template-columns:1fr;}#watchScreen .w-kpis{grid-template-columns:repeat(2,1fr);}}
+@media (max-width:640px){
+  #watchScreen .reminder-card{margin:0;border-radius:22px;}
+  #watchScreen .reminder-icon-wrap{padding:24px 20px 16px;}
+  #watchScreen .reminder-body{padding:0 20px 20px;}
+  #watchScreen .reminder-actions{padding:16px 20px 24px;}
+  #watchScreen .reminder-icon{width:56px;height:56px;font-size:28px;}
+  #watchScreen .fs-alert-icon{width:100px;height:100px;font-size:52px;}
+#watchScreen }
+@media (max-width:768px){
+  header{padding:10px 12px;gap:10px;align-items:flex-start;}
+  #watchScreen .header-brand{gap:10px;flex:1;min-width:0;}
+  #watchScreen .header-logo-wrap{width:44px;height:44px;border-radius:14px;}
+  #watchScreen .header-logo{border-radius:10px;padding:4px;}
+  #watchScreen .header-brand h1{font-size:16px;}
+  #watchScreen .header-brand .subtitle{font-size:10px;margin-top:3px;}
+  #watchScreen .user-info{width:100%;gap:6px;justify-content:flex-start;padding-top:10px;border-top:1px solid var(--border);}
+  #watchScreen .user-info > div:first-child{display:none;}
+  #watchScreen #userName{font-size:12.5px;font-weight:800;flex:0 0 auto;}
+  #watchScreen .role{padding:4px 10px;font-size:10px;}
+  #watchScreen .icon-btn,#watchScreen .user-menu-btn,#watchScreen .btn-report,#watchScreen .btn-watch-screen,#watchScreen #logoutBtn{padding:8px 10px;font-size:12px;border-radius:10px;min-height:36px;display:inline-flex;align-items:center;justify-content:center;gap:4px;}
+  #watchScreen .user-menu-btn,#watchScreen .btn-watch-screen,#watchScreen .btn-report{font-size:0;padding:8px 10px;min-width:38px;}
+  #watchScreen .user-menu-btn::before{content:'🔑';font-size:15px;}
+  #watchScreen .btn-watch-screen::before{content:'🖥️';font-size:15px;}
+  #watchScreen .btn-report::before{content:'📄';font-size:15px;}
+  #watchScreen #logoutBtn{font-size:11.5px;padding:8px 12px;}
+  #watchScreen .main-nav{padding:10px 12px;gap:6px;-webkit-overflow-scrolling:touch;}
+  #watchScreen .nav-btn{padding:9px 14px;font-size:12px;border-radius:10px;}
+  #watchScreen .nav-btn.watch-highlight{margin-inline-start:8px;animation:none;}
+  #watchScreen .watch-badge{font-size:8px;padding:2px 6px;}
+  #watchScreen .nav-btn.approval-nav .nav-badge{font-size:9px;padding:2px 6px;}
+  #watchScreen .container{margin:12px auto;padding:0 12px;}
+  #watchScreen .card-panel{padding:16px 14px;border-radius:18px;margin-bottom:14px;}
+  #watchScreen .panel-title{font-size:15px;margin-bottom:14px;gap:8px;}
+  #watchScreen .stats-grid{grid-template-columns:repeat(2,1fr);gap:10px;}
+  #watchScreen .stat{padding:14px 10px;border-radius:14px;}
+  #watchScreen .stat-num{font-size:26px;letter-spacing:-1px;}
+  #watchScreen .stat-label{font-size:11px;}
+  #watchScreen .team-row{grid-template-columns:1fr auto;gap:8px;padding:12px 0;}
+  #watchScreen .team-row .team-name{font-size:13px;grid-column:1;}
+  #watchScreen .team-row .team-pct{font-size:12px;grid-column:2;}
+  #watchScreen .team-row .team-bar{grid-column:1 / -1;}
+  #watchScreen .chart-box{height:240px;}
+  #watchScreen #tasksList{grid-template-columns:1fr;gap:12px;}
+  #watchScreen #tasksList.kanban-board{grid-template-columns:1fr;gap:12px;}
+  #watchScreen .task-card{padding:18px 16px;min-height:auto;border-radius:18px;}
+  #watchScreen .task-card .card-title{font-size:16px;min-height:auto;margin-bottom:10px;}
+  #watchScreen .task-card .card-notes{font-size:13px;line-height:1.6;}
+  #watchScreen .assignee-chip{font-size:11.5px;padding:5px 12px;}
+  #watchScreen .card-due{font-size:11.5px;padding:5px 10px;}
+  #watchScreen .status-pill{font-size:11px;padding:5px 12px;}
+  #watchScreen .card-tag{font-size:10px;padding:4px 10px;}
+  #watchScreen .card-quick-actions{opacity:1;position:absolute;top:10px;inset-inline-start:10px;z-index:10;}
+  #watchScreen .quick-action-btn{width:32px;height:32px;font-size:13px;background:var(--bg-1);box-shadow:0 2px 8px rgba(0,0,0,.3);}
+  #watchScreen .task-card.approval-card{min-height:auto;padding:18px 16px;}
+  #watchScreen .approval-actions{flex-direction:column;gap:8px;}
+  #watchScreen .approval-btn{padding:12px 16px;font-size:13px;}
+  #watchScreen .kanban-col{min-height:200px;padding:14px;border-radius:16px;}
+  #watchScreen .kanban-col-header{font-size:14px;padding-bottom:10px;}
+  #watchScreen .kanban-count{font-size:12px;padding:3px 10px;}
+  #watchScreen .kanban-card{padding:16px;min-height:90px;border-radius:14px;border-inline-end-width:5px;}
+  #watchScreen .kanban-card-title{font-size:15px;margin-bottom:10px;}
+  #watchScreen .controls-bar{gap:8px;margin-bottom:14px;}
+  #watchScreen .search-wrap{min-width:100%;order:-1;}
+  #watchScreen .search-wrap input{padding:12px 14px 12px 42px;font-size:13px;border-radius:12px;}
+  #watchScreen .search-wrap::before{inset-inline-end:14px;font-size:14px;}
+  #watchScreen #sortSelect,#watchScreen .filter-select{padding:11px 14px;font-size:12px;border-radius:12px;flex:1;min-width:0;}
+  #watchScreen .view-toggle{flex:1;padding:3px;border-radius:12px;}
+  #watchScreen .view-toggle button{flex:1;padding:9px 10px;font-size:12px;border-radius:9px;}
+  #watchScreen .filters{gap:8px;margin-bottom:14px;flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px;-webkit-overflow-scrolling:touch;scrollbar-width:none;}
+  #watchScreen .filters::-webkit-scrollbar{display:none;}
+  #watchScreen .filter-btn{padding:8px 14px;font-size:12px;border-radius:18px;flex-shrink:0;white-space:nowrap;}
+  #watchScreen .approval-banner{flex-direction:column;align-items:stretch;text-align:center;padding:14px 16px;gap:12px;}
+  #watchScreen .approval-banner-icon{align-self:center;width:46px;height:46px;font-size:22px;}
+  #watchScreen .approval-banner-title{font-size:14px;}
+  #watchScreen .approval-banner-sub{font-size:12px;}
+  #watchScreen .approval-banner-btn{width:100%;padding:12px 16px;}
+  #watchScreen .approval-header-bar{flex-direction:column;align-items:stretch;gap:10px;}
+  #watchScreen .approval-header-count{text-align:center;}
+  #watchScreen #modalOverlay{padding:0;align-items:flex-end;}
+  #watchScreen .modal-box{max-width:100%;max-height:94vh;border-radius:24px 24px 0 0;animation:modalSlideUp .35s var(--ease-out);}
+  @keyframes modalSlideUp{from{transform:translateY(100%);opacity:0;}to{transform:translateY(0);opacity:1;}}
+  #watchScreen .modal-header{padding:18px;}
+  #watchScreen .modal-badges{flex-wrap:wrap;gap:6px;}
+  #watchScreen .priority-badge,#watchScreen .status-badge{font-size:11px;padding:5px 12px;}
+  #watchScreen .modal-close{width:36px;height:36px;font-size:14px;}
+  #watchScreen .modal-title{padding:18px 18px 12px;font-size:19px;}
+  #watchScreen .modal-tags{padding:0 18px 12px;gap:6px;}
+  #watchScreen .tag{font-size:11px;padding:5px 12px;}
+  #watchScreen .modal-meta{padding:0 18px 16px;grid-template-columns:1fr;gap:10px;}
+  #watchScreen .meta-item{padding:12px 14px;}
+  #watchScreen .meta-value{font-size:13px;}
+  #watchScreen .modal-section{padding:16px 18px;}
+  #watchScreen .modal-section-title{font-size:13px;}
+  #watchScreen .modal-notes{font-size:13px;padding:14px;}
+  #watchScreen .modal-comment{padding:12px 14px;}
+  #watchScreen .modal-comment-text{font-size:13px;}
+  #watchScreen .modal-comment-form{flex-direction:column;gap:8px;}
+  #watchScreen .modal-comment-form input,#watchScreen .modal-comment-form button{width:100%;padding:12px 14px;font-size:13px;}
+  #watchScreen .modal-actions{padding:14px 18px;border-radius:0;flex-direction:column;gap:8px;}
+  #watchScreen .modal-actions > button,#watchScreen .modal-actions > select{width:100%;margin:0;}
+  #watchScreen .modal-status-select{margin-inline-start:0;}
+  #watchScreen .btn-edit,#watchScreen .btn-del,#watchScreen .btn-pin,#watchScreen .btn-approve-modal,#watchScreen .btn-reject-modal{padding:12px 16px;font-size:13px;}
+  #watchScreen #reportOverlay{padding:0;align-items:stretch;}
+  #watchScreen .report-wrapper{max-width:100%;max-height:100vh;height:100vh;border-radius:0;}
+  #watchScreen .report-toolbar{padding:12px 14px;gap:8px;flex-wrap:wrap;}
+  #watchScreen .report-toolbar > div:last-child{width:100%;display:flex;gap:6px;}
+  #watchScreen .btn-download,#watchScreen .btn-close-report{padding:10px 12px;font-size:12px;flex:1;min-width:0;text-align:center;justify-content:center;}
+  #watchScreen .report-scroll{padding:10px;}
+  #watchScreen .report-content{padding:20px 14px;border-radius:14px;}
+  #watchScreen .report-content h1{font-size:20px !important;}
+  #watchScreen .report-content h2{font-size:16px !important;}
+  #watchScreen .report-content [style*="grid-template-columns:repeat(4"]{grid-template-columns:repeat(2,1fr) !important;gap:10px !important;}
+  #watchScreen .users-toolbar{flex-direction:column;align-items:stretch;gap:12px;}
+  #watchScreen .users-toolbar-actions{flex-direction:column;width:100%;gap:8px;}
+  #watchScreen .users-toolbar-actions .search-wrap{max-width:100% !important;}
+  #watchScreen .users-toolbar-actions .filter-select,#watchScreen .btn-add-user{width:100%;}
+  #watchScreen .user-row{flex-direction:column;align-items:stretch;padding:14px;gap:12px;}
+  #watchScreen .user-row:hover{transform:none;}
+  #watchScreen .user-avatar{width:48px;height:48px;font-size:20px;border-radius:14px;}
+  #watchScreen .user-name{font-size:14px;}
+  #watchScreen .user-meta{font-size:11px;gap:8px;}
+  #watchScreen .user-stats-row{font-size:11px;gap:10px;}
+  #watchScreen .user-actions{justify-content:flex-end;gap:6px;}
+  #watchScreen .btn-sm{padding:8px 12px;font-size:13px;}
+  #watchScreen .activity-header-bar{flex-direction:column;align-items:stretch;gap:10px;}
+  #watchScreen .activity-actions{flex-direction:column;width:100%;}
+  #watchScreen .btn-clear-deleted,#watchScreen .btn-purge-deleted{width:100%;justify-content:center;padding:11px 14px;font-size:12.5px;}
+  #watchScreen #toastHost{inset-inline:12px;bottom:12px;align-items:stretch;}
+  #watchScreen .toast{max-width:100%;width:100%;font-size:13px;padding:12px 16px;}
+  #watchScreen .notif-host{inset-inline:12px;top:12px;max-width:none;}
+  #watchScreen .sub-notification,#watchScreen .watch-sub-notification{padding:12px 14px;gap:10px;}
+  #watchScreen .sub-notif-icon,#watchScreen .watch-sub-icon{width:38px;height:38px;font-size:18px;border-radius:11px;}
+  #watchScreen .sub-notif-title,#watchScreen .watch-sub-title{font-size:12.5px;}
+  #watchScreen .sub-notif-message,#watchScreen .watch-sub-message{font-size:11.5px;}
+  #watchScreen .form-grid{grid-template-columns:1fr;gap:10px;}
+  #watchScreen .form-grid input,#watchScreen .form-grid select{padding:13px 14px;font-size:13px;border-radius:12px;}
+  #watchScreen .form-grid button{padding:14px;font-size:14px;border-radius:12px;}
+  #watchScreen #fullscreenReminder{padding:20px;}
+  #watchScreen .fs-content{gap:18px;}
+  #watchScreen .fs-alert-icon{width:100px;height:100px;font-size:50px;border-width:2px;}
+  #watchScreen .fs-title{font-size:26px;letter-spacing:-1px;}
+  #watchScreen .fs-subtitle{font-size:14px;letter-spacing:2px;}
+  #watchScreen .fs-task-name{padding:18px 22px;font-size:20px;border-radius:18px;}
+  #watchScreen .fs-meta{gap:8px;}
+  #watchScreen .fs-meta-chip{font-size:13px;padding:8px 14px;}
+  #watchScreen .fs-actions{flex-direction:column;width:100%;gap:10px;}
+  #watchScreen .fs-btn{width:100%;min-width:0;font-size:15px;padding:15px 20px;border-radius:14px;}
+  #watchScreen .swal2-popup{width:94% !important;padding:18px 14px !important;border-radius:18px !important;}
+  #watchScreen .swal2-title{font-size:17px !important;}
+  #watchScreen .swal2-html-container{font-size:13px !important;}
+  #watchScreen .swal2-input,#watchScreen .swal2-select,#watchScreen .swal2-textarea{font-size:14px !important;height:auto !important;padding:10px 12px !important;}
+  #watchScreen .swal2-actions{gap:8px !important;}
+  #watchScreen .swal2-confirm,#watchScreen .swal2-cancel{font-size:13px !important;padding:10px 18px !important;}
+  #watchScreen .w-clock{display:none;}
+  #watchScreen .w-kanban{grid-template-columns:1fr;}
+  #watchScreen .w-kpis{grid-template-columns:repeat(2,1fr);}
+  #watchScreen .w-footer{grid-template-columns:1fr;}
+  #watchScreen .w-header{padding:0 12px;gap:10px;}
+  #watchScreen .w-brand h1{font-size:13px;}
+  #watchScreen .w-brand span{font-size:9px;}
+#watchScreen }
+@media (max-width:480px){
+  .header-brand h1{font-size:14px;}
+  #watchScreen .header-brand .subtitle{display:none;}
+  #watchScreen .header-logo-wrap{width:40px;height:40px;}
+  #watchScreen .stat{padding:12px 8px;}
+  #watchScreen .stat-num{font-size:22px;}
+  #watchScreen .stat-label{font-size:10px;}
+  #watchScreen .nav-btn{padding:8px 12px;font-size:11.5px;}
+  #watchScreen .task-card{padding:16px 14px;}
+  #watchScreen .task-card .card-title{font-size:15px;}
+  #watchScreen .modal-title{font-size:17px;}
+  #watchScreen .user-avatar{width:42px;height:42px;font-size:18px;}
+  #watchScreen .fs-title{font-size:22px;}
+  #watchScreen .fs-alert-icon{width:80px;height:80px;font-size:40px;}
+  #watchScreen .fs-task-name{font-size:17px;padding:14px 18px;}
+  #watchScreen .reminder-icon{width:52px;height:52px;font-size:26px;}
+  #watchScreen .reminder-title{font-size:18px;}
+#watchScreen }
+@media (max-width:900px) and (orientation:landscape) and (max-height:500px){
+  .login-card{padding:30px 26px;transform:scale(.92);}
+  #watchScreen .login-logo-wrap{width:90px;height:90px;margin-bottom:16px;}
+  #watchScreen .login-card h1{font-size:22px;}
+  #watchScreen .login-card > p{margin-bottom:18px;font-size:12px;}
+  #watchScreen .login-watch-section{margin-top:16px;padding-top:14px;}
+  #watchScreen .modal-box{max-height:96vh;}
+  #watchScreen .report-wrapper{border-radius:0;}
+#watchScreen }
+@media (hover:none) and (pointer:coarse){
+  button,.filter-btn,.nav-btn,.view-toggle button,.approval-btn,.reminder-btn,.fs-btn{-webkit-tap-highlight-color:transparent;}
+  #watchScreen button:active,#watchScreen .filter-btn:active,#watchScreen .nav-btn:active{transform:scale(.96);transition:transform .08s ease;}
+  #watchScreen .task-card:active,#watchScreen .kanban-card:active,#watchScreen .w-task:active{transform:scale(.98);transition:transform .1s ease;}
+  #watchScreen .task-card:hover{transform:none;}
+  #watchScreen .stat:hover{transform:none;}
+  #watchScreen .user-row:hover{transform:none;}
+#watchScreen }
+
+
+/* ─── 1) عزل شاشة العرض من التأثيرات العامة ──────────────────── */
+body:has(#watchScreen.active)::before,body:has(#watchScreen.active)::after{ display:none !important; }
+
+#watchScreen{
+  background:
+    radial-gradient(ellipse at 15% 0%, rgba(91,141,239,.10), transparent 45%),
+    radial-gradient(ellipse at 85% 100%, rgba(45,212,163,.06), transparent 45%),
+    radial-gradient(ellipse at top,#0a1428 0%,#050810 55%,#020308 100%) !important;
+  isolation:isolate;
+}
+
+/* ─── 2) شريط المؤشرات (KPIs) — أنظف وأكثر توازناً ───────────── */
+#watchScreen .w-kpis{ gap:10px; }
+
+#watchScreen .w-kpi{
+  position:relative;
+  padding:14px 12px;
+  border-radius:16px;
+  flex-direction:column;
+  justify-content:center;
+  align-items:center;
+  gap:4px;
+  min-height:76px;
+  overflow:hidden;
+  border:none !important;
+  transition:transform .35s cubic-bezier(.16,1,.3,1),
+             box-shadow .35s cubic-bezier(.16,1,.3,1);
+}
+#watchScreen .w-kpi::before{
+  content:'';position:absolute;bottom:0;inset-inline:22%;height:3px;border-radius:4px 4px 0 0;
+  background:rgba(255,255,255,.65);
+  box-shadow:0 0 12px rgba(255,255,255,.5);
+}
+#watchScreen .w-kpi::after{
+  content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  background:linear-gradient(180deg,rgba(255,255,255,.18),transparent 55%);
+}
+#watchScreen .w-kpi:hover{
+  transform:translateY(-4px);
+  box-shadow:0 14px 36px rgba(0,0,0,.45),
+             0 0 42px var(--kpi-glow,rgba(0,0,0,.3));
+}
+
+#watchScreen .w-kpi-num{
+  font-size:clamp(26px,2.3vw,36px);
+  line-height:1;
+  text-shadow:0 3px 14px rgba(0,0,0,.45);
+  font-weight:900;
+}
+#watchScreen .w-kpi-label{
+  font-size:clamp(10.5px,.85vw,12.5px);
+  font-weight:800;
+  letter-spacing:.3px;
+  opacity:.97;
+}
+
+#watchScreen .kpi-total{ --kpi-glow:rgba(91,141,239,.65); }
+#watchScreen .kpi-urgent{ --kpi-glow:rgba(240,75,92,.75); }
+#watchScreen .kpi-important{ --kpi-glow:rgba(250,204,21,.65); }
+#watchScreen .kpi-normal{ --kpi-glow:rgba(45,212,163,.65); }
+#watchScreen .kpi-work{ --kpi-glow:rgba(168,85,247,.65); }
+#watchScreen .kpi-done{ --kpi-glow:rgba(20,184,166,.65); }
+#watchScreen .kpi-pending{ --kpi-glow:rgba(245,158,11,.65); }
+
+/* ─── 3) الأعمدة — خلفية موحّدة، رأس مميّز ──────────────────── */
+#watchScreen .w-col{
+  border-radius:18px;
+  background:rgba(12,17,30,.68);
+  border:1px solid rgba(255,255,255,.05);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.04),
+    0 8px 28px rgba(0,0,0,.35);
+}
+
+#watchScreen .w-col-head{
+  padding:14px 16px;
+  background:rgba(255,255,255,.02);
+  border-bottom:1px solid rgba(255,255,255,.05);
+}
+#watchScreen .w-col-title h3{
+  font-size:clamp(12px,1vw,14.5px);
+  letter-spacing:.2px;
+}
+#watchScreen .w-col-count{
+  font-size:12px;
+  padding:4px 12px;
+  border-radius:10px;
+  font-weight:900;
+}
+
+#watchScreen .col-pending .w-col-head{ background:linear-gradient(180deg,rgba(245,158,11,.14),rgba(245,158,11,.02)); }
+#watchScreen .col-urgent .w-col-head{ background:linear-gradient(180deg,rgba(240,75,92,.16),rgba(240,75,92,.02)); }
+#watchScreen .col-important .w-col-head{ background:linear-gradient(180deg,rgba(245,165,36,.12),rgba(245,165,36,.02)); }
+#watchScreen .col-normal .w-col-head{ background:linear-gradient(180deg,rgba(45,212,163,.12),rgba(45,212,163,.02)); }
+#watchScreen .col-done .w-col-head{ background:linear-gradient(180deg,rgba(20,184,166,.10),rgba(20,184,166,.01)); }
+
+/* ─── 4) بطاقات المهام — أوضح، أنظف، تصاعد بصرّي ────────────── */
+#watchScreen .w-task{
+  padding:14px 16px;
+  border-radius:14px;
+  background:linear-gradient(135deg,rgba(23,29,46,.78),rgba(15,20,32,.68));
+  border:1px solid rgba(255,255,255,.06);
+  min-height:92px;
+  gap:10px;
+  transition:all .3s cubic-bezier(.16,1,.3,1);
+}
+#watchScreen .w-task:hover{
+  background:linear-gradient(135deg,rgba(35,43,66,.92),rgba(23,29,46,.82));
+  border-color:rgba(91,141,239,.35);
+  transform:translateX(-5px);
+  box-shadow:0 12px 32px rgba(0,0,0,.5);
+}
+
+#watchScreen .w-task-title{
+  font-size:clamp(13px,1.05vw,15px);
+  line-height:1.4;
+  min-height:auto;
+  -webkit-line-clamp:2;
+  font-weight:900;
+}
+#watchScreen .w-task-meta{
+  font-size:11px;
+  padding-top:6px;
+  border-top:1px solid rgba(255,255,255,.05);
+  margin-top:2px;
+}
+#watchScreen .w-task-avatar{
+  width:20px;height:20px;border-radius:6px;font-size:10px;
+}
+#watchScreen .w-task-status-badge{
+  font-size:10px;
+  padding:3px 9px;
+  border-radius:6px;
+  letter-spacing:.2px;
+}
+
+/* ─── 5) تصاعد: عمود "عاجل" — الأقوى بصرياً ──────────────────── */
+#watchScreen .col-urgent .w-task{
+  background:linear-gradient(135deg,rgba(240,75,92,.11),rgba(15,20,32,.78));
+  border-color:rgba(240,75,92,.30);
+  animation:watchUrgentPulse 3s ease-in-out infinite;
+}
+#watchScreen .col-urgent .w-task::before{
+  content:'';position:absolute;top:0;inset-inline-end:0;bottom:0;width:4px;
+  background:linear-gradient(180deg,#f04b5c,#ff6b7d,#f04b5c);
+  background-size:100% 200%;
+  animation:watchUrgentBarFlow 1.8s linear infinite;
+}
+#watchScreen .col-urgent .w-task-title{
+  color:#fff;
+  text-shadow:0 0 10px rgba(240,75,92,.45);
+}
+@keyframes watchUrgentPulse{
+  0%,100%{
+    box-shadow:0 0 0 0 rgba(240,75,92,.25),
+               0 0 18px rgba(240,75,92,.12);
+  }
+  50%{
+    box-shadow:0 0 0 5px rgba(240,75,92,0),
+               0 0 30px rgba(240,75,92,.35);
+  }
+}
+@keyframes watchUrgentBarFlow{
+  0%  { background-position:0 0; }
+  100%{ background-position:0 200%; }
+}
+
+/* ─── 6) تصاعد: عمود "مهم" — متوسط القوة ────────────────────── */
+#watchScreen .col-important .w-task{
+  background:linear-gradient(135deg,rgba(245,165,36,.09),rgba(15,20,32,.78));
+  border-color:rgba(245,165,36,.22);
+}
+#watchScreen .col-important .w-task::before{
+  content:'';position:absolute;top:0;inset-inline-end:0;bottom:0;width:4px;
+  background:linear-gradient(180deg,#f5a524,#ffc043);
+}
+
+/* ─── 7) تصاعد: عمود "عادي" — هادئ ──────────────────────────── */
+#watchScreen .col-normal .w-task::before{
+  content:'';position:absolute;top:0;inset-inline-end:0;bottom:0;width:4px;
+  background:linear-gradient(180deg,#2dd4a3,#3ee8b5);
+}
+
+/* ─── 8) تصاعد: عمود "بانتظار الموافقة" — منقّط ─────────────── */
+#watchScreen .col-pending .w-task{
+  background:linear-gradient(135deg,rgba(245,158,11,.08),rgba(15,20,32,.78));
+  border:1.5px dashed rgba(245,158,11,.30);
+}
+#watchScreen .col-pending .w-task::before{
+  content:'';position:absolute;top:0;inset-inline-end:0;bottom:0;width:4px;
+  background:linear-gradient(180deg,#f59e0b,#fbbf24);
+}
+
+/* ─── 9) تصاعد: عمود "مكتمل" — خافت ومتراجع ────────────────── */
+#watchScreen .col-done .w-task{
+  opacity:.62;
+  background:linear-gradient(135deg,rgba(20,184,166,.05),rgba(15,20,32,.65));
+}
+#watchScreen .col-done .w-task:hover{ opacity:1; }
+#watchScreen .col-done .w-task-title{ color:#94a3b8; text-shadow:none; }
+#watchScreen .col-done .w-task::before{
+  content:'';position:absolute;top:0;inset-inline-end:0;bottom:0;width:4px;
+  background:linear-gradient(180deg,#14b8a6,#22d3ee);
+}
+
+/* ─── 10) الهيدر — زجاج أنظف ────────────────────────────────── */
+#watchScreen .w-header{
+  background:rgba(12,17,30,.72);
+  border:1px solid rgba(255,255,255,.06);
+  border-radius:16px;
+  backdrop-filter:blur(24px) saturate(160%);
+  -webkit-backdrop-filter:blur(24px) saturate(160%);
+}
+
+/* ─── 11) التذييل (Tickers) ─────────────────────────────────── */
+#watchScreen .w-ticker{
+  background:rgba(12,17,30,.68);
+  border:1px solid rgba(255,255,255,.05);
+  border-radius:14px;
+  backdrop-filter:blur(20px);
+  -webkit-backdrop-filter:blur(20px);
+}
+
+/* ─── 12) سكرول مخصص أنحف لشاشة العرض ───────────────────────── */
+#watchScreen ::-webkit-scrollbar{ width:6px; height:6px; }
+#watchScreen ::-webkit-scrollbar-track{ background:transparent; }
+#watchScreen ::-webkit-scrollbar-thumb{
+  background:linear-gradient(180deg,#5b8def,#a855f7);
+  border-radius:6px; border:none;
+}
+
+/* ─── 13) تقليل الحركة ─────────────────────────────────────── */
+@media (prefers-reduced-motion:reduce){
+  #watchScreen .w-task,
+  #watchScreen .col-urgent .w-task,
+  #watchScreen .col-urgent .w-task::before{ animation:none !important; }
+}
+
+/* ─── 14) موبايل ──────────────────────────────────────────── */
+@media (max-width:768px){
+  #watchScreen .w-kpi{ min-height:66px; padding:10px 8px; }
+  #watchScreen .w-kpi-num{ font-size:22px; }
+  #watchScreen .w-kpi-label{ font-size:10px; }
+  #watchScreen .w-task{ padding:12px 14px; min-height:80px; }
+}
+
+
+/* v14.65 — شاشة أحمد: الشريطان سطرين كاملين فوق بعض، لا عمودين جنب بعض،
+   والبار الأبيض في المؤشر أسفله (قاعدة أقدم كانت تحطه فوق). */
+#watchScreen #watchMainContent{grid-template-rows:56px auto minmax(0,1fr) auto;}
+#watchScreen .w-footer{grid-template-columns:1fr;gap:10px;}
+#watchScreen .w-ticker{height:52px;}
+#watchScreen .w-kpi::before{top:auto;bottom:0;inset-inline:22%;height:3px;background:rgba(255,255,255,.65);}
+
+/* v14.66 — اللمعة العلوية في المؤشر كانت بتُرسم كخط فاتح فوق الرقم؛ شاشته مش فيها. */
+#watchScreen .w-kpi::after{background:none;}
+
+/* v14.75 — نص فيه عربي وأرقام وأكواد: يُعرض بترتيب القراءة، لا مقلوبًا. */
+.tk-desc,.tk-notes,.tk-note,.it-desc,.req-desc,[data-bidi]{unicode-bidi:plaintext;text-align:start}
+
+/* v14.77 — كل كتلة نص حر (وصف/ملاحظات) تُعرض بترتيب القراءة، وورقة الطباعة بلا
+   مساحات حبر: رأس أبيض ونص أسود. */
+.tk-desc,.tk-note-body,.ap-card-reason,[data-bidi],div[style*="pre-wrap"]{unicode-bidi:plaintext;text-align:start}
+@media print{
+  body.emak-printing [data-print-root] *{background:#fff!important;color:#000!important;box-shadow:none!important}
+  body.emak-printing [data-print-root] *{border-color:#bbb!important}
+  body.emak-printing [data-print-root] .tk-lb{display:inline!important}
+}
+
+/* v14.78 — لا حقل تاريخ يقبل كتابة حرة: تُعلَّم الحقول القديمة لتُحوَّل. */
+window.emakDateFieldsAudit = function () {
+  var bad = [];
+  document.querySelectorAll('input').forEach(function (i) {
+    var id = String(i.id || ''), ph = String(i.placeholder || ''), lab = '';
+    try { var fg = i.closest('.form-group'); lab = fg ? (fg.innerText || '') : ''; } catch (e) {}
+    var looksDate = /due|date|تاريخ|يوم\/شهر/i.test(id + ' ' + ph + ' ' + lab);
+    if (looksDate && String(i.type).toLowerCase() !== 'date' && String(i.type).toLowerCase() !== 'hidden') {
+      bad.push({ id: id, type: i.type, ph: ph });
+    }
+  });
+  return bad;
+};
+</style>
 </head>
 <body>
 <div id="emakSplash" role="status" aria-live="polite" aria-label="جاري التحميل"><div class="es-inner"><div class="es-tile"><img class="es-mark" src="img/es-mark-07c385fd.png" alt=""><img class="es-gear" src="img/es-gear-9332b382.png" alt="EMAK"></div><div class="es-loading">جاري التحميل…</div><div class="es-bar"><i></i></div></div></div>
@@ -2277,7 +2906,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
       'au.act.mailTestBlocked':'بريد اختبار (لم يُرسل)','au.act.mailAuto':'بريد تلقائي',
       'au.act.statusChange':'تغيير حالة تذكرة',
       'au.act.assign':'إسناد تذكرة','au.act.note':'إضافة ملاحظة',
-      'act.reqNew':'طلب {type}','act.machine':' — ماكينة {code}','act.reqStatus':'الطلب {id} بقى {status}',
+      'act.reqNew':'طلب {type}','act.machine':' — ماكينة {code}','act.reqStatus':'الطلب {id} — الحالة الآن: {status}',
       'home.kpi.total':'إجمالي التذاكر','home.kpi.totalSub':'كل التذاكر',
       'home.kpi.pending':'بانتظار الاعتماد','home.kpi.pendingSub':'لم تُسند بعد',
       'home.kpi.working':'قيد التنفيذ','home.kpi.workingSub':'مع الفنيين',
@@ -2394,7 +3023,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
       'req.submitDone':'تم الإنجاز','req.confirmClose':'تأكيد الإغلاق','req.rejectClose':'رفض الإغلاق',
       'req.closeReason':'سبب الرفض — يظهر للفني','req.awaitingConfirm':'بانتظار تأكيد الإغلاق',
       'msg.submitted':'تم الإنجاز — في انتظار تأكيد الإدارة','msg.closeConfirmed':'أُغلق الطلب بعد التأكيد',
-      'msg.closeRejected':'رجع الطلب للتنفيذ','status.awaitingConfirm':'بانتظار تأكيد الإغلاق',
+      'msg.closeRejected':'أُعيد الطلب إلى التنفيذ','status.awaitingConfirm':'بانتظار تأكيد الإغلاق',
       'status.waitingPart':'بانتظار قطعة غيار','status.waitingEmp':'بانتظار رد الموظف',
       'req.waitPart':'بانتظار قطعة غيار','req.waitEmp':'بانتظار رد الموظف',
       'req.partName':'القطعة المطلوبة','req.partEta':'مدة متوقعة (اختياري)','req.partArrived':'القطعة وصلت',
@@ -5138,7 +5767,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
     /* v11.6 phase 3 */
     'projects':   { title:'nav.projects',   section:'nav.section.pd',    view:'projects',   perm:() => Permissions.roleKind() !== 'consult' && EMAK.views && EMAK.views.projects ? EMAK.views.projects.can() : false },
     'asset-audit':{ title:'nav.assetAudit', section:'nav.section.pd',    view:'assetAudit', perm:() => EMAK.views && EMAK.views.assetAudit ? EMAK.views.assetAudit.can() : false },
-    'display':    { title:'nav.display',    section:'nav.section.main',  view:'display',    perm:() => EMAK.views && EMAK.views.display ? EMAK.views.display.can() : false },
+    'display':    { title:'nav.display',    section:'nav.section.main',  view:'display',    perm:() => !!(window.emakIsDisplay && window.emakIsDisplay()) || !!(EMAK.Permissions && EMAK.Permissions.canViewApprovals && EMAK.Permissions.canViewApprovals()) },
     'reports':    { title:'nav.reports',    section:'nav.section.admin', view:'reports',    perm:() => Permissions.canUseAdmin() || Permissions.roleKind() === 'consult' },
     'settings':   { title:'nav.settings',   section:'nav.section.admin', view:'settings',   perm:() => Permissions.canUseAdmin() },
     'profile':    { title:'profile.title',  section:null,                view:'profile',    perm:() => !isDisplayRole() },
@@ -5248,6 +5877,10 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
       }
     }
 
+    if (def.perm() && parsed.route === 'display' && window.emakWallStart) {
+      try { if (window.emakWallStart()) return; } catch (eWall) {}
+    }
+
     if (!def.perm()) {
       /* a real block: the screen never renders for a role that is not allowed */
       markActive(parsed.route);
@@ -5312,6 +5945,31 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
         '<div class="spinner" style="margin:0 auto 10px"></div>' +
         '<div style="opacity:.7">' + escapeHtml(t('common.loading')) + '</div></div></div>';
     }
+    /* v14.60 — a same-route re-render (after a delete, a save, an approval) cleared
+       the content and awaited the fresh data, so the page went white and the screen
+       moved under the user's hand. The old screen is now held in place over the
+       content until the new one is ready: nothing flashes, nothing jumps. The copy
+       carries no ids and no data-action attributes, so the view's own lookups can
+       never land on it. */
+    var renderHold = null, holdTimer = null, holdScroll = null;
+    if (isSameRoute) {
+      /* v14.60 — the rebuild also reset the scroll to the top, so the row the user
+         had just deleted took the whole list with it. Put the page back where it
+         was once the new content is in. */
+      try { holdScroll = { y: window.scrollY || window.pageYOffset || 0 }; } catch (eS) { holdScroll = null; }
+      try {
+        var rect = main.getBoundingClientRect();
+        renderHold = main.cloneNode(true);
+        renderHold.removeAttribute('id');
+        renderHold.setAttribute('aria-hidden', 'true');
+        Array.prototype.forEach.call(renderHold.querySelectorAll('[id]'), function (n) { n.removeAttribute('id'); });
+        Array.prototype.forEach.call(renderHold.querySelectorAll('[data-action]'), function (n) { n.removeAttribute('data-action'); });
+        renderHold.style.cssText = 'position:fixed;left:' + rect.left + 'px;top:' + rect.top + 'px;width:' + rect.width +
+          'px;height:' + rect.height + 'px;overflow:hidden;z-index:4;pointer-events:none;background:var(--pd-bg,#fff)';
+        document.body.appendChild(renderHold);
+        holdTimer = setTimeout(function () { try { renderHold.remove(); } catch (eH) {} }, 5000);
+      } catch (eHold) { renderHold = null; }
+    }
     try {
       await view.render(main, parsed.params);
     } catch (error) {
@@ -5332,6 +5990,10 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
           escapeHtml(t('common.retry')) + '</button></div></div></div>';
         if (window.console) console.error('[route]', error);
       }
+    } finally {
+      if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; }
+      if (renderHold) { try { renderHold.remove(); } catch (eH2) {} renderHold = null; }
+      if (holdScroll) { try { window.scrollTo(0, holdScroll.y); } catch (eS2) {} }
     }
 
     // move focus to the content for keyboard and screen-reader users, but not
@@ -5952,7 +6614,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
         '.contact-note{background:#FFF7E6;border:1px solid #F5D48A;border-radius:10px;padding:10px 12px;font-size:13px;line-height:1.6;margin-bottom:14px}' +
       '</style>' +
       (isEdit ? '<div class="contact-note">أي تعديل على البريد أو الهاتف المحمول لا يُحفظ فورًا: يُرسَل طلب اعتماد للإدارة والفني.</div>' : '') +
-      '<p class="contact-lead">من فضلك أكّد بيانات التواصل — يُرسَل إليه بريد تحديثات التذكرة، والهاتف المحمول للتواصل السريع.</p>' +
+      '<p class="contact-lead">يُرجى تأكيد بيانات التواصل — يُرسَل إليه بريد تحديثات التذكرة، والهاتف المحمول للتواصل السريع.</p>' +
       '<div class="contact-field">' +
         '<label for="contactEmail">البريد الإلكتروني <span style="font-weight:400;color:#7B8794">(اختياري)</span></label>' +
         '<input id="contactEmail" type="email" inputmode="email" autocomplete="email" dir="ltr" placeholder="name@kharafi-egypt.com" value="' + escapeHtml(email || '') + '">' +
@@ -6212,7 +6874,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
       }
       if (foreign) {
         return { ok: false, ascii: false, missing: ['حروف إنجليزية فقط'],
-          message: 'كلمة المرور لازم بحروف وأرقام ورموز إنجليزية فقط — «' + foreign + '» مش مسموح. غيّر لغة الكيبورد للإنجليزي.' };
+          message: 'كلمة المرور لازم بحروف وأرقام ورموز إنجليزية فقط — «' + foreign + '» غير مسموح. يُرجى تغيير لغة لوحة المفاتيح إلى الإنجليزية.' };
       }
       if (/\s/.test(v)) missing.push('بدون مسافات');
       if (v.length < 8) missing.push('٨ أحرف على الأقل');
@@ -6762,9 +7424,11 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
           field(t('it.status'), ticket.status) +
           field(t('it.serial'), ticket.serialNumber) +
         '</div>' +
-        (missing.length > 3 ? '<div class="tk-missing">' + escapeHtml(t('it.missing') + ': ' + missing.join(' · ')) + '</div>' : '') +
+        /* v14.75 — السطر كان يقول ما ينقص ولا يقول من أين يُكمَل. */
+        (missing.length > 3 ? '<div class="tk-missing">' + escapeHtml(t('it.missing') + ': ' + missing.join(' · ')) +
+          ' — ' + escapeHtml('تُستكمل من «بياناتي» (البريد والهاتف) أو من شاشة «الحسابات» (القسم والإدارة) أو من «الأصول» (نوع الجهاز والسيريال).') + '</div>' : '') +
         '<div class="u-mb-16"><strong>' + escapeHtml(t('it.description')) + ':</strong>' +
-          '<div style="background:var(--pd-bg);padding:12px;border-radius:8px;margin-top:6px;white-space:pre-wrap;line-height:1.9">' +
+          '<div class="tk-desc" data-bidi="1" style="background:var(--pd-bg);padding:12px;border-radius:8px;margin-top:6px;white-space:pre-wrap;line-height:1.9;unicode-bidi:plaintext;text-align:start">' +
           escapeHtml(window.emakPlain(ticket.description || '')).split(' — ').join('<br>') + '</div></div>' +
         (function () {
           /* v9.59 - the total is shown, never stored: it is the sum of the two
@@ -6848,7 +7512,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
          window.emakHasPcCustody && window.emakHasPcCustody(ticket.createdByName) === false
           ? '<div style="background:#FFF7E6;border:1px solid #F5D48A;border-radius:10px;padding:10px 12px;margin-bottom:16px;font-size:.9rem">' +
               escapeHtml('لا يوجد جهاز مسجّل باسم مقدّم الطلب') + ' — ' + escapeHtml(String(ticket.createdByName || '')) +
-              (window.emakPoolPcCount() ? ' · ' + escapeHtml('عهدة الإدارة فيها ' + window.emakPoolPcCount() + ' جهاز حاسب/لابتوب متاح') : '') +
+              (window.emakPoolPcCount() ? ' · ' + escapeHtml('عهدة الإدارة تضم ' + window.emakPoolPcCount() + ' جهاز حاسب/لابتوب متاح') : '') +
             '</div>'
           : '') +
         (attachments ? '<div class="u-mb-16"><strong>' + escapeHtml(t('it.attachments')) + ':</strong> ' + attachments + '</div>' : '') +
@@ -7589,7 +8253,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
           '<div class="modal-header"><span class="modal-title">' + escapeHtml('الجهاز غير مسجّل باسم مقدّم الطلب') + '</span>' +
             '<button class="icon-btn" data-action="closeModal" aria-label="إغلاق">✕</button></div>' +
           '<div class="modal-body"><p style="line-height:1.9">' +
-            escapeHtml('مفيش جهاز من نوع حاسب أو لابتوب مسجّل باسم ' + qs('#itEmployeeName').value + '. اختار واحد من البدائل:') +
+            escapeHtml('لا يوجد جهاز من نوع حاسب أو حاسب محمول مسجّل باسم ' + qs('#itEmployeeName').value + '. يُرجى اختيار أحد البدائل:') +
           '</p><div class="u-row" style="gap:8px;flex-wrap:wrap">' +
             '<button class="btn btn-primary" data-action="closeModal">' + escapeHtml('فتح طلب جهاز بدلًا من ذلك') + '</button>' +
             '<button class="btn btn-secondary" data-action="closeModal">' + escapeHtml('تغيير نوع الطلب') + '</button>' +
@@ -7633,7 +8297,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
       /* v14.13 — warned, not refused: the ticket stands, and the person is told
          once, with the two ways forward. */
       if (custodyApplies && custodyHas === false && window.emakPoolPcCount() === 0) {
-        EMAK.Toast.warning('الجهاز غير مسجّل باسمك — الفني هيتأكد من الجهاز. لو الجهاز مش بتاعك، افتح طلب جهاز أو غيّر نوع الطلب.');
+        EMAK.Toast.warning('الجهاز غير مسجّل باسمك — سيتحقق الفني من الجهاز. إذا لم يكن الجهاز تابعًا لك، فافتح طلب جهاز أو غيّر نوع الطلب.');
       }
       try { EMAK.Router.navigate('it-tickets'); } catch (eNavTk) {}
     } catch (error) {
@@ -8142,7 +8806,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
             }).join('') +
             (Permissions.canWork && Permissions.canWork()
               ? '<button class="chip' + (status === 'mine' ? ' active' : '') + '" data-status="mine">' +
-                  escapeHtml('بتاعتي') + ' <span class="chip-n">' + all.filter(mineReq).length + '</span></button>'
+                  escapeHtml('الخاصة بي') + ' <span class="chip-n">' + all.filter(mineReq).length + '</span></button>'
               : '') +
           '</div>' +
           '<div id="requestsTable"></div>' +
@@ -8662,11 +9326,11 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
   }
 
   async function partArrived (id) {
-    await patchRequest(id, { status: 'working' }, 'PART_ARRIVED', 'القطعة وصلت — رجع للتنفيذ', t('msg.saved'));
+    await patchRequest(id, { status: 'working' }, 'PART_ARRIVED', 'وصلت القطعة — أُعيد إلى التنفيذ', t('msg.saved'));
   }
 
   async function empReplied (id) {
-    await patchRequest(id, { status: 'working' }, 'EMP_REPLIED', 'رد الموظف — رجع للتنفيذ', t('msg.saved'));
+    await patchRequest(id, { status: 'working' }, 'EMP_REPLIED', 'رد الموظف — أُعيد إلى التنفيذ', t('msg.saved'));
   }
 
   async function startWork (id) {
@@ -8720,7 +9384,21 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
     if (!Permissions.canCreate()) { EMAK.Toast.error(t('msg.error')); return; }
 
     const [printersAll, requestsAll] = await Promise.all([EMAK.API.printers.list(), EMAK.API.requests.list()]);
-    const printers = printersAll.filter(p => Permissions.canSeeLocation(p.locationId));
+    /* v14.70 — الماكينات المعروضة هي ماكينات مشروع صاحب الحساب فقط. */
+    const seesWhole = window.emakSeesWholeEstate ? window.emakSeesWholeEstate() : true;
+    const myProjects = seesWhole ? [] : await (window.emakMyProjectNames ? window.emakMyProjectNames() : Promise.resolve([]));
+    const printers = seesWhole ? printersAll : printersAll.filter(p => window.emakPrinterInScope(p, myProjects));
+    if (!seesWhole && !printers.length) {
+      EMAK.Modal.open(
+        '<div class="modal-header"><span class="modal-title">➕ ' + escapeHtml(t('req.create')) + '</span>' +
+        '<button class="icon-btn" data-action="closeModal" aria-label="' + escapeHtml(t('a11y.close')) + '">✕</button></div>' +
+        '<div class="modal-body"><p style="margin:0;line-height:1.9">' +
+          escapeHtml(myProjects.length
+            ? 'لا توجد ماكينات مسجّلة على مشروع حسابك. يُرجى مراجعة إدارة نظم المعلومات لضبط المشروع أو الماكينات.'
+            : 'لا يوجد مشروع مسجّل على حسابك. يُرجى طلب ضبط المشروع من إدارة نظم المعلومات قبل فتح الطلب.') +
+        '</p></div>');
+      return;
+    }
     const balance = EMAK.rules.monthlyBalance(requestsAll, EMAK.state.user.username);
 
     const printerOptions = printers.map(function (p) {
@@ -10017,7 +10695,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
                 '<input type="radio" name="accNotify" value="alt"' + (account && account.notifyEmail === 'alt' ? ' checked' : '') + '> ' +
                 escapeHtml('الاحتياطي') + '</label>' +
             '</div>' +
-            '<small style="opacity:.7">التذاكر والتنبيهات بتتبعت على العنوان المختار. لو الاحتياطي فاضي بيرجع للأساسي.</small></div>' +
+            '<small style="opacity:.7">تُرسَل التذاكر والتنبيهات إلى العنوان المختار. وإذا كان العنوان الاحتياطي فارغًا، يُستخدم العنوان الأساسي.</small></div>' +
           '<div class="form-group"><label for="accLocation">' + escapeHtml(t('accounts.location')) + '</label>' +
             '<input class="form-control" id="accLocation" value="' + escapeHtml(account ? (account.locationId || '') : '') + '" placeholder="HQ-01 / PRJ-03"></div>' +
           '<div class="form-group"><label for="accScope">' + escapeHtml(t('accounts.scope')) + '</label>' +
@@ -10099,6 +10777,11 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
       EMAK.Modal.close();
       EMAK.Toast.success(t('msg.saved'));
       try {
+        window.emakNotice(isEdit
+          ? 'تم حفظ بيانات الحساب بنجاح.'
+          : 'تم إنشاء الحساب بنجاح. سلّم الموظف كلمة المرور المؤقتة، وسيُطلب منه تغييرها عند أول دخول.');
+      } catch (eN) {}
+      try {
         await EMAK.Router.handle();
         if (window.__emakAccounts && window.__emakAccounts.show) window.__emakAccounts.show();
       } catch (eAccRefresh) {}
@@ -10120,7 +10803,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
     if (!account) return;
     const ok = await EMAK.Modal.confirm({
       title: 'إلزام تغيير كلمة المرور',
-      message: 'هيتطلب من ' + (account.name || username) + ' يغيّر كلمة المرور أول ما يدخل، قبل أي شاشة تانية. كلمة مروره الحالية تفضل زي ما هي لحد ما يغيّرها بنفسه.',
+      message: 'سيُطلب من ' + (account.name || username) + ' تغيير كلمة المرور عند أول دخول، قبل فتح أي شاشة أخرى. وتبقى كلمة المرور الحالية كما هي حتى يغيّرها بنفسه.',
       confirmText: 'إلزام التغيير',
       icon: '🔁'
     });
@@ -10697,15 +11380,16 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
              كانت بتقول «تُغيَّر عن طريق إدارة نظم المعلومات» والـ Worker ما كانش
              عنده إجراء changePassword أصلًا، فأي محاولة كانت بترجع «تعذّر الحفظ». */
           '<div id="pwBox" style="background:var(--pd-bg);border-radius:10px;padding:12px 14px">' +
-            '<div style="font-size:.9rem;line-height:1.8;margin-bottom:10px"><strong>كلمة المرور</strong> — غيّرها بنفسك من هنا في أي وقت.</div>' +
+            '<div style="font-size:.9rem;line-height:1.8;margin-bottom:10px"><strong>كلمة المرور</strong> — يمكنك تغيير كلمة المرور في أي وقت من هنا.</div>' +
             '<div class="form-group"><label for="pwCur">كلمة المرور الحالية</label>' +
-              '<input class="form-control" id="pwCur" type="password" autocomplete="current-password"></div>' +
+              '<input class="form-control" id="pwCur" type="password" autocomplete="new-password" name="emak-cur-' + Date.now() + '"></div>' +
             '<div class="form-group"><label for="pwNew">كلمة المرور الجديدة</label>' +
               '<input class="form-control" id="pwNew" type="password" autocomplete="new-password">' +
               '<small style="display:block;margin-top:6px;font-size:.8rem;opacity:.8">' + escapeHtml(EMAK.pwRule.hint) + '</small></div>' +
             '<div class="form-group"><label for="pwNew2">تأكيد كلمة المرور الجديدة</label>' +
               '<input class="form-control" id="pwNew2" type="password" autocomplete="new-password"></div>' +
             '<div class="field-error" id="pwErr" role="alert"></div>' +
+            '<div id="pwOk" role="status" style="display:none;margin:6px 0 10px;padding:10px 12px;border-radius:10px;background:var(--st-done-bg,#e8f7f1);color:var(--st-done,#0d7a55);font-weight:700;font-size:.9rem"></div>' +
             '<button type="button" class="btn btn-primary" id="pwSave">💾 تغيير كلمة المرور</button>' +
           '</div>' +
         '</div>' +
@@ -10714,6 +11398,17 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
     /* v12.92 — the change itself: the two values are derived here exactly the way
        sign-in derives them, so nothing plaintext leaves the page and the Worker
        compares like with like. */
+    /* v14.72 — لا يُسمح للمتصفح بملء «كلمة المرور الحالية» من مدير كلمات المرور:
+       الحقل مُعلَّم new-password باسم متغير، ويُفرَّغ عند الرسم وفي أول تركيز. */
+    (function () {
+      var cur = root.querySelector('#pwCur');
+      if (!cur) return;
+      cur.value = '';
+      cur.addEventListener('focus', function () { if (cur.value && !cur.__typed) cur.value = ''; });
+      cur.addEventListener('input', function () { cur.__typed = true; });
+      setTimeout(function () { if (cur && !cur.__typed) cur.value = ''; }, 300);
+      setTimeout(function () { if (cur && !cur.__typed) cur.value = ''; }, 1200);
+    })();
     var pwBtn = root.querySelector('#pwSave');
     if (pwBtn) {
       pwBtn.addEventListener('click', async function () {
@@ -10756,6 +11451,8 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
             return fail('تعذّر الحفظ (' + ((out && out.error) || resp.status) + ') — حاول مرة أخرى');
           }
           ['#pwCur', '#pwNew', '#pwNew2'].forEach(function (sel) { var e = root.querySelector(sel); if (e) e.value = ''; });
+          var okEl = root.querySelector('#pwOk');
+          if (okEl) { okEl.style.display = 'block'; okEl.textContent = 'تم تغيير كلمة المرور بنجاح. استخدم كلمة المرور الجديدة في الدخول القادم.'; }
           if (EMAK.Toast && EMAK.Toast.success) EMAK.Toast.success('تم تغيير كلمة المرور');
         } catch (e) {
           fail('تعذّر الحفظ — حاول مرة أخرى');
@@ -11140,7 +11837,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
         }
         /* v14.04 - it read like a warning. It only appears when this browser has
            signed in before, and it greets instead of warning. */
-        hint.textContent = 'أهلًا بيك تاني — سجّل الدخول عشان نكمل';
+        hint.textContent = 'أهلًا بعودتك — سجّل الدخول للمتابعة';
       }
     } catch (eHint) {}
     const login = qs('#loginScreen');
@@ -11159,7 +11856,8 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
     window.__emakMustChangePw = true;
     var me = (state.user || {});
     var emp = String(me.employeeId || me.username || '');
-    var known = String(window.__emakLoginPw || '');
+    /* v14.63 — لا كلمة مرور على الشاشة: الحقل يُكتب فيه، ولا نسخة محفوظة في الذاكرة. */
+    var known = '';
     var en = (state.lang === 'en');
     var L = function (ar, txt) { return en ? txt : ar; };
     EMAK.Modal.open(
@@ -11175,7 +11873,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
            new one, then the confirmation. Each field carries its own error line,
            and the strength list belongs to the new field only. */
         '<div class="form-group"><label class="required" for="fpCur">' + L('كلمة المرور المؤقتة الحالية', 'Current temporary password') + '</label>' +
-          '<div class="pw-wrap"><input class="form-control" id="fpCur" type="password" autocomplete="current-password" dir="ltr" value="' + escapeHtml(known) + '"></div>' +
+          '<div class="pw-wrap"><input class="form-control" id="fpCur" type="password" autocomplete="current-password" dir="ltr"></div>' +
           '<div class="field-error" id="fpCurErr" role="alert"></div></div>' +
         '<div class="form-group"><label class="required" for="fpNew">' + L('كلمة المرور الجديدة', 'New password') + '</label>' +
           '<div class="pw-wrap"><input class="form-control" id="fpNew" type="password" autocomplete="new-password" dir="ltr" data-pw-live="1"></div>' +
@@ -11197,7 +11895,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
       var nw = String((document.getElementById('fpNew') || {}).value || '');
       var nw2 = String((document.getElementById('fpTwo') || {}).value || '');
       var curEl = document.getElementById('fpCur');
-      var cur = known || String((curEl && curEl.value) || '');
+      var cur = String((curEl && curEl.value) || '');
       var showAt = function (id, m) {
         var el = document.getElementById(id);
         if (el) { el.textContent = m || ''; el.classList.toggle('show', !!m); }
@@ -11432,7 +12130,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
       if (err) {
         err.textContent = (res && res.error === 'pw_weak')
           ? 'كلمة المرور ما زالت لا تحقق الشروط'
-          : 'اللينك انتهى أو استُخدم من قبل — اطلب لينك جديد من شاشة الدخول';
+          : 'انتهى الرابط أو استُخدم من قبل — اطلب رابطًا جديدًا من شاشة الدخول';
       }
       return;
     }
@@ -11849,8 +12547,8 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
   }
   function showForgotPassword () {
     var oneAnswer = (EMAK.state && EMAK.state.lang === 'en')
-      ? 'If a company address is on your account, a reset link is on its way. If not, contact IT support and we will set it for you.'
-      : 'لو في بريد شركة مسجّل على حسابك، لينك إعادة التعيين في طريقه إليك. لو مفيش، كلّم الدعم الفني ونظبطها معاك.';
+      ? 'An email has been sent to your mailbox — please check your inbox and spam folder.'
+      : 'تم إرسال بريد إلى صندوق بريدك — تحقق من الوارد والسبام.';
     EMAK.Modal.open(
       '<div class="modal-header accent-info">' +
         '<span class="modal-title">🔑 ' + escapeHtml(t('login.forgot')) + '</span>' +
@@ -11867,7 +12565,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
       '</div>' +
       '<div class="modal-footer">' +
         '<button class="btn btn-secondary" data-action="closeModal">' + escapeHtml(t('common.close')) + '</button>' +
-        '<button class="btn btn-primary" data-action="sendResetLink">' + escapeHtml('أرسل لينك إعادة التعيين') + '</button>' +
+        '<button class="btn btn-primary" data-action="sendResetLink">' + escapeHtml('إرسال رابط إعادة التعيين') + '</button>' +
       '</div>'
     );
     window.__emakForgotAnswer = oneAnswer;
@@ -11882,8 +12580,8 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
     if (!emp) { if (err) err.textContent = 'اكتب رقم الموظف'; if (inp) inp.focus(); return; }
     if (btn) { btn.disabled = true; btn.textContent = '...'; }
     try { await emakPublicPost('/reset-request', { employeeId: emp }); } catch (e) {}
-    if (btn) { btn.disabled = false; btn.textContent = 'أرسل لينك إعادة التعيين'; }
-    if (msg) { msg.style.display = 'block'; msg.textContent = window.__emakForgotAnswer || 'لو في بريد شركة مسجّل على حسابك، لينك إعادة التعيين في طريقه إليك.'; }
+    if (btn) { btn.disabled = false; btn.textContent = 'إرسال رابط إعادة التعيين'; }
+    if (msg) { msg.style.display = 'block'; msg.textContent = 'تم إرسال بريد إلى صندوق بريدك — تحقق من الوارد والسبام.'; }
     if (inp) { inp.value = ''; inp.disabled = true; }
   }
   window.emakSendResetLink = sendResetLink;
@@ -11905,7 +12603,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
           '<input type="password" class="form-control" id="resetNew2" autocomplete="new-password">' +
           '<div class="field-error" id="resetErr" role="alert"></div></div>' +
         '<button class="btn btn-primary btn-block btn-lg" id="resetBtn" data-action="consumeReset">حفظ كلمة المرور والدخول</button>' +
-        '<p style="margin:14px 0 0;font-size:.85rem;opacity:.75;line-height:1.7">اللينك شغال مرة واحدة ولمدة ٣٠ دقيقة. لو انتهى، اطلب لينك جديد من شاشة الدخول.</p>' +
+        '<p style="margin:14px 0 0;font-size:.85rem;opacity:.75;line-height:1.7">الرابط صالح لمرة واحدة ولمدة ثلاثين دقيقة. وإذا انتهى، اطلب رابطًا جديدًا من شاشة الدخول.</p>' +
        '</div>' +
       '</div>';
     login.style.display = '';
@@ -12178,14 +12876,17 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
       ]);
 
       const q = query.toLowerCase();
+      /* v14.89 — الصندوق كان يبحث في النصوص فقط: كتب «672» (رقم وظيفي) فلم يجد
+         شيئًا. صار يبحث في رقم الموظف ورقم الجهاز/السيريال أيضًا. */
+      const hay = function () { return Array.prototype.join.call(arguments, ' ').toLowerCase(); };
       const ticketHits = tickets.filter(tk => Permissions.canSeeTicket(tk))
-        .filter(tk => ((window.emakRequestCode ? window.emakRequestCode(tk) : '') + ' ' + (tk.code || '') + ' ' + tk.id + ' ' + (tk.employeeName || '') + ' ' + (tk.description || '')).toLowerCase().indexOf(q) !== -1)
+        .filter(tk => hay(window.emakRequestCode ? window.emakRequestCode(tk) : '', tk.code || '', tk.id, tk.employeeName || '', tk.employeeId || '', tk.createdBy || '', tk.description || '', tk.printerCode || '', tk.serial || '').indexOf(q) !== -1)
         .slice(0, 4);
       const requestHits = requests.filter(r => Permissions.canSeeRequest(r))
-        .filter(r => ((window.emakRequestCode ? window.emakRequestCode(r) : '') + ' ' + (r.code || '') + ' ' + r.id + ' ' + (r.printerModel || '') + ' ' + (r.locationName || '')).toLowerCase().indexOf(q) !== -1)
+        .filter(r => hay(window.emakRequestCode ? window.emakRequestCode(r) : '', r.code || '', r.id, r.printerModel || '', r.locationName || '', r.employeeId || '', r.printerCode || '', r.serial || '').indexOf(q) !== -1)
         .slice(0, 4);
       const printerHits = printers.filter(p => Permissions.canSeeLocation(p.locationId))
-        .filter(p => (p.id + ' ' + p.brand + ' ' + p.model).toLowerCase().indexOf(q) !== -1)
+        .filter(p => hay(p.id, p.code || '', p.brand || '', p.model || '', p.serial || '', p.project || p.locationName || '').indexOf(q) !== -1)
         .slice(0, 4);
 
       lastResults = [].concat(
@@ -12635,7 +13336,8 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
     var q = String(location.search || '');
     var m = q.match(/[?&]display=([^&]+)/);
     if (m) { wallWrite('emak_display_key', decodeURIComponent(m[1])); }
-    if (String(location.hash || '') !== '#display') return false;
+    var hh = String(location.hash || '').replace(/^#\/?/, '');
+    if (hh !== 'display') return false;
     /* The kiosk keeps its own token, never the portal's: opening #display in a
        browser where an admin is signed in must not borrow his session, and the
        display account must not replace it either. */
@@ -12808,6 +13510,15 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
     });
   }
 
+  /* v14.82 — الشاشة تُفتح من المسار أيضًا، لا من أول تحميل فقط: راوتر #display
+     كان يرفض الحساب لأن مكوّن العرض القديم أُزيل. */
+  window.emakWallStart = function () {
+    WALL.token = wallRead('emak_wall_token');
+    WALL.key = wallRead('emak_display_key');
+    wallBoot();
+    return true;
+  };
+
   function wallBoot () {
     if (WALL.running) return;
     /* 28 Dec 20:12 — the board is a 1920x1080 wall screen: at phone width its grid
@@ -12825,22 +13536,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
     wallCss();
     document.title = 'شاشة المتابعة — EMAK IT Desk';
     document.body.className = 'wk-on';
-    document.body.innerHTML =
-      '<div class="wk" id="wk-root">' +
-        '<header class="wk-head">' +
-          '<div class="wk-brand"><img src="/img/logo-feb7bbdc.png" alt="EMAK"><div><b>EMAK IT Desk</b><span>شاشة المتابعة</span></div></div>' +
-          '<div class="wk-clock"><b id="wkTime">--:--:--</b><em id="wkDate">—</em></div>' +
-          '<div class="wk-live" id="wkLive"><i></i> مباشر</div>' +
-        '</header>' +
-        '<section class="wk-hero" id="wkHero"></section>' +
-        '<section class="wk-cols" id="wkCols"></section>' +
-        '<footer class="wk-foot">' +
-          '<div class="wk-tick"><span class="wk-tick-label">آخر ما أُغلق</span><div class="wk-tick-wrap"><div class="wk-tick-track" id="wkTick"></div></div></div>' +
-          '<div class="wk-stamp" id="wkStamp">—</div>' +
-        '</footer>' +
-      '</div>' +
-      '<div class="wk-pop" id="wkPop" hidden></div>' +
-      '<div class="wk-exit" id="wkExit"></div>';
+    document.body.innerHTML = wallShell();
     wallClock();
     if (WALL.clock) clearInterval(WALL.clock);
     WALL.clock = setInterval(wallClock, 1000);
@@ -12863,28 +13559,10 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
 
   /* A column with more cards than fit scrolls itself slowly, pauses at the end and
      returns to the top: everything is readable, nothing is cut, nothing is hidden. */
-  function wallAutoScroll () {
-    if (WALL.scroll) clearInterval(WALL.scroll);
-    var reduced = false;
-    try { reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) {}
-    if (reduced) return;
-    var hold = {};
-    WALL.scroll = setInterval(function () {
-      for (var i = 0; i < WALL_COLS.length; i++) {
-        var key = WALL_COLS[i][0];
-        var el = document.getElementById('wk-b-' + key);
-        if (!el) continue;
-        var max = el.scrollHeight - el.clientHeight;
-        if (max <= 4) { if (el.scrollTop) el.scrollTop = 0; hold[key] = 0; continue; }
-        if (hold[key]) { if (Date.now() >= hold[key]) { hold[key] = 0; el.scrollTop = 0; } continue; }
-        el.scrollTop = el.scrollTop + 1;
-        if (el.scrollTop >= max - 1) hold[key] = Date.now() + 4000;
-      }
-    }, 90);
-  }
+  function wallAutoScroll () { /* v14.63 — أعمدة أحمد تتحرك بـ CSS، لا تمرير برمجي */ }
 
   function wallClock () {
-    var d = new Date(), t = document.getElementById('wkTime'), dt = document.getElementById('wkDate');
+    var d = new Date(), t = document.getElementById('watchClock'), dt = document.getElementById('watchDate');
     function two (n) { return (n < 10 ? '0' : '') + n; }
     if (t) t.textContent = two(d.getHours()) + ':' + two(d.getMinutes()) + ':' + two(d.getSeconds());
     if (dt) dt.textContent = d.toLocaleDateString('ar-EG-u-nu-latn', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
@@ -12909,22 +13587,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
 
   /* The shell is built once; after that only text changes, so the wall never
      blinks and never shows an empty frame between refreshes. */
-  function wallBuildShell () {
-    var hero = document.getElementById('wkHero');
-    hero.innerHTML = WALL_HERO.map(function (x) {
-      return '<div class="h' + (x[0] === 'late' ? ' alert' : '') + (x[0] === 'closedToday' ? ' calm' : '') + '" style="--c:' + x[2] + '">' +
-        '<b id="wk-t-' + x[0] + '">0</b><span>' + x[1] + '</span></div>';
-    }).join('');
-    var cols = document.getElementById('wkCols');
-    cols.innerHTML = WALL_COLS.map(function (c) {
-      return '<div class="wk-col empty" data-k="' + c[0] + '" style="--c:' + c[2] + '">' +
-        '<div class="wk-col-h"><h3>' + c[1] + '</h3><b id="wk-c-' + c[0] + '">0</b></div>' +
-        '<div class="wk-col-b" id="wk-b-' + c[0] + '"></div>' +
-        '</div>';
-    }).join('');
-    WALL.seen = {};
-    WALL.nodes = {};
-  }
+  function wallBuildShell () { WALL.seen = {}; WALL.nodes = {}; }
 
   function wallCardNode (c) {
     var el = document.createElement('div');
@@ -13006,59 +13669,135 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
     return 'منذ ' + dd + ' ' + wallAr(dd, 'يوم', 'يومين', 'أيام', 'يوم');
   }
 
+  /* v14.63 — شاشة أحمد. كل الأرقام من /display: priCounts للمؤشرات، وcolsPri
+     للأعمدة الخمسة (بانتظار الموافقة، عاجل، مهم، عادي، مكتمل). الكارت عنوانه
+     نص الطلب، وشارة الحالة، والفني بأول حرف، والعمر بأيقونة ساعة — أحمر بعد المهلة.
+     لا اسم طالب ولا رقم موظف. */
+  function wallEscTxt (v) {
+    return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function wallShell () {
+    function col (cls, title, bodyId, countId) {
+      return '<div class="w-col col-' + cls + '">' +
+        '<header class="w-col-head"><div class="w-col-title"><span class="w-col-dot ' + cls + '"></span><h3>' + title + '</h3></div>' +
+        '<span class="w-col-count" id="' + countId + '">0</span></header>' +
+        '<div class="w-col-body"><div class="w-col-track" id="' + bodyId + '"></div></div></div>';
+    }
+    function kpi (cls, id, label) {
+      return '<div class="w-kpi ' + cls + '"><span class="w-kpi-num" id="' + id + '">0</span><span class="w-kpi-label">' + label + '</span></div>';
+    }
+    return '<div id="watchScreen" class="active">' +
+      '<div class="watch-bg" aria-hidden="true"><div class="watch-grid-bg"></div></div>' +
+      '<div id="watchMainContent" class="active">' +
+        '<header class="w-header">' +
+          '<div class="w-brand"><img src="/img/logo-feb7bbdc.png" alt="EMAK">' +
+            '<div><h1>EMAK IT Dep.</h1><span>نظم المعلومات</span></div></div>' +
+          '<div class="w-clock"><span id="watchClock">--:--:--</span><em id="watchDate">---</em></div>' +
+          '<div class="w-actions"><span class="w-live"><i></i> مباشر</span>' +
+            '<span class="w-conn" id="watchConnStatus"><i></i> متصل</span>' +
+            '<button class="w-btn" data-action="toggle-kiosk" title="وضع كامل">⛶</button>' +
+            '<button class="w-btn danger" data-action="close-watch" title="إغلاق">✕</button></div>' +
+        '</header>' +
+        '<section class="w-kpis">' +
+          kpi('kpi-total', 'wTotal', 'إجمالي') + kpi('kpi-urgent', 'wUrgent', '🔴 عاجل') +
+          kpi('kpi-important', 'wImportant', '🟡 مهم') + kpi('kpi-normal', 'wNormal', '🟢 عادي') +
+          kpi('kpi-work', 'wWorking', '⏳ جاري') + kpi('kpi-done', 'wDone', '✅ مكتمل') +
+          kpi('kpi-pending', 'wPending', '⏰ موافقة') +
+        '</section>' +
+        '<section class="w-kanban">' +
+          col('pending', '📥 بانتظار الموافقة', 'wColPending', 'wColPendingCount') +
+          col('urgent', '🔴 عاجل', 'wColUrgent', 'wColUrgentCount') +
+          col('important', '🟡 مهم', 'wColImportant', 'wColImportantCount') +
+          col('normal', '🟢 عادي', 'wColNormal', 'wColNormalCount') +
+          col('done', '✅ مكتمل', 'wColDone', 'wColDoneCount') +
+        '</section>' +
+        '<footer class="w-footer">' +
+          '<div class="w-ticker w-ticker-done"><span class="w-ticker-label">🎉 آخر ما تم إنجازه</span>' +
+            '<div class="w-ticker-wrap"><div class="w-ticker-track" id="wCompletedList"></div></div></div>' +
+          '<div class="w-ticker w-ticker-news"><span class="w-ticker-label">🔔 إشعارات</span>' +
+            '<div class="w-ticker-wrap"><div class="w-ticker-track" id="wNewsTrack"></div></div></div>' +
+        '</footer>' +
+      '</div></div>';
+  }
+  function wallTaskHtml (c) {
+    var st = String(c.st || '');
+    var cls = /بانتظار/.test(st) ? 'pending' : (/قيد التنفيذ|جاري/.test(st) ? 'progress' : (/مكتمل/.test(st) ? 'done' : 'new'));
+    var label = cls === 'pending' ? 'بانتظار الموافقة' : (cls === 'progress' ? 'جارية' : (cls === 'done' ? 'مكتملة' : 'جديدة'));
+    var tech = String(c.tech || '');
+    var initial = (tech || '؟').charAt(0).toUpperCase();
+    var over = !!c.late && cls !== 'pending' && cls !== 'done';
+    return '<article class="w-task" data-task-id="' + wallEscTxt(c.id) + '" tabindex="0" role="button">' +
+      '<h4 class="w-task-title">' + wallEscTxt(c.t || '—') + '</h4>' +
+      '<span class="w-task-status-badge ' + cls + '">' + label + '</span>' +
+      '<div class="w-task-meta">' +
+        '<div class="w-task-assignee"><span class="w-task-avatar">' + wallEscTxt(initial) + '</span><span>' + wallEscTxt(tech || '—') + '</span></div>' +
+        '<span class="w-task-due' + (over ? ' overdue' : '') + '">🕐 ' + wallSince(c.since) + '</span>' +
+      '</div></article>';
+  }
+  function wallFill (trackId, list, emptyMsg) {
+    var el = document.getElementById(trackId);
+    if (!el) return;
+    if (!list || !list.length) {
+      el.classList.remove('scrolling');
+      el.style.removeProperty('--scroll-duration');
+      el.innerHTML = '<div class="w-col-empty"><div>📭</div><div>' + emptyMsg + '</div></div>';
+      return;
+    }
+    var html = list.map(wallTaskHtml).join('');
+    if (list.length > 3) {
+      el.innerHTML = html + html;
+      el.classList.add('scrolling');
+      el.style.setProperty('--scroll-duration', Math.min(60, Math.max(20, list.length * 4)) + 's');
+    } else {
+      el.classList.remove('scrolling');
+      el.style.removeProperty('--scroll-duration');
+      el.innerHTML = html;
+    }
+  }
+  function wallSet (id, v) { var e = document.getElementById(id); if (e) e.textContent = String(v); }
   function wallRender (d) {
-    var i, key;
-    var tiles = d.tiles || {};
-    var ALL_T = WALL_HERO;
-    for (i = 0; i < ALL_T.length; i++) {
-      key = ALL_T[i][0];
-      var tEl = document.getElementById('wk-t-' + key);
-      var v = String(tiles[key] == null ? 0 : tiles[key]);
-      if (tEl && tEl.textContent !== v) tEl.textContent = v;
+    var c = d.colsPri || {};
+    var n = d.priCounts || {};
+    wallSet('wTotal', n.total || 0); wallSet('wUrgent', n.urgent || 0); wallSet('wImportant', n.important || 0);
+    wallSet('wNormal', n.normal || 0); wallSet('wWorking', n.working || 0); wallSet('wDone', n.done || 0);
+    wallSet('wPending', n.pending || 0);
+    wallSet('wColPendingCount', n.pending || 0); wallSet('wColUrgentCount', n.urgent || 0);
+    wallSet('wColImportantCount', n.important || 0); wallSet('wColNormalCount', n.normal || 0);
+    wallSet('wColDoneCount', n.done || 0);
+    wallFill('wColPending', c.pending || [], 'لا توجد مهام معلقة');
+    wallFill('wColUrgent', c.urgent || [], 'لا توجد مهام عاجلة');
+    wallFill('wColImportant', c.important || [], 'لا توجد مهام مهمة');
+    wallFill('wColNormal', c.normal || [], 'لا توجد مهام عادية');
+    wallFill('wColDone', c.done || [], 'لا توجد مهام مكتملة');
+    var done = (c.done || []).slice(0, 15);
+    var doneEl = document.getElementById('wCompletedList');
+    if (doneEl) {
+      doneEl.innerHTML = done.length ? done.map(function (x) {
+        return '<span class="w-ticker-item">' + wallEscTxt(x.t || '') + '<em>' + wallEscTxt(x.tech || '—') + ' · ' + wallSince(x.since) + '</em></span>';
+      }).join('').repeat(2) : '<span class="w-ticker-empty">لا توجد مهام مكتملة بعد</span>';
     }
-    var cols = d.cols || {}, more = d.more || {};
-    for (i = 0; i < WALL_COLS.length; i++) {
-      key = WALL_COLS[i][0];
-      var list = cols[key] || [];
-      var cEl = document.getElementById('wk-c-' + key);
-      if (cEl) {
-        var n = String(d.colCounts && d.colCounts[key] != null ? d.colCounts[key] : list.length);
-        if (cEl.textContent !== n) cEl.textContent = n;
-      }
-      /* an empty state keeps its header but folds to a strip, so the states that
-         carry work take the room instead of five equal boxes with four holes */
-      var colEl = document.querySelector('.wk-col[data-k="' + key + '"]');
-      if (colEl) {
-        var isEmpty = !list.length && !(d.colCounts && d.colCounts[key]);
-        if (colEl.classList.contains('empty') !== isEmpty) colEl.classList.toggle('empty', isEmpty);
-      }
-      var body = document.getElementById('wk-b-' + key);
-      if (body) {
-        wallPatch(body, list, key);
-        if (more[key]) {
-          var mEl = document.getElementById('wk-m-' + key);
-          if (!mEl) { mEl = document.createElement('div'); mEl.className = 'wk-more'; mEl.id = 'wk-m-' + key; body.appendChild(mEl); }
-          var mt = '+' + more[key] + ' أخرى';
-          if (mEl.textContent !== mt) mEl.textContent = mt;
-        } else {
-          var old = document.getElementById('wk-m-' + key);
-          if (old) old.parentNode.removeChild(old);
-        }
-      }
+    var news = [];
+    if ((n.pending || 0) > 0) news.push({ text: '📥 ' + n.pending + ' تذكرة بانتظار الموافقة', cls: 'is-pending' });
+    (c.urgent || []).filter(function (x) { return String(x.p || '') === 'عاجل'; }).slice(0, 4).forEach(function (x) {
+      news.push({ text: '🔴 عاجل: ' + String(x.t || ''), cls: 'is-urgent' });
+    });
+    var lateN = (c.urgent || []).filter(function (x) { return x.late; }).length;
+    if (lateN) news.push({ text: '⚠️ ' + lateN + ' تذكرة متأخرة', cls: 'is-warning' });
+    if ((n.working || 0) > 0) news.push({ text: '⏳ ' + n.working + ' قيد التنفيذ', cls: '' });
+    if (!news.length) news.push({ text: 'مرحبًا بكم — EMAK IT Dep.', cls: '' });
+    var newsEl = document.getElementById('wNewsTrack');
+    if (newsEl) {
+      var nh = news.map(function (x) { return '<span class="w-ticker-item ' + x.cls + '">' + wallEscTxt(x.text) + '</span>'; }).join('');
+      newsEl.innerHTML = nh + nh;
     }
-    var tick = (d.recent || []).map(function (x) {
-      return (x.code || x.st || '') + (x.site ? ' — ' + x.site : '') + ' — ' + (x.st || '');
-    }).join('   •   ');
-    var tickEl = document.getElementById('wkTick');
-    if (tickEl && tickEl.textContent !== (tick || 'لا شيء بعد')) tickEl.textContent = tick || 'لا شيء بعد';
     wallStamp();
-    wallUrgent(d);
   }
 
   function wallStamp () {
     var el = document.getElementById('wkStamp');
     if (!el) return;
-    var live = document.getElementById('wkLive');
+    var live = document.getElementById('watchConnStatus');
     function two (n) { return (n < 10 ? '0' : '') + n; }
     if (!WALL.lastOk) { el.textContent = 'لم يصل تحديث بعد'; el.className = 'wk-stamp bad'; return; }
     var d = new Date(WALL.lastOk);
@@ -13070,7 +13809,7 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
     if (live) {
       var off = WALL.failed || age >= 5;
       live.className = 'wk-live' + (off ? ' off' : '');
-      live.innerHTML = '<i></i> ' + (off ? 'غير متصل' : 'مباشر');
+      live.innerHTML = '<i></i> ' + (off ? 'غير متصل' : 'متصل');
     }
   }
 
@@ -13801,7 +14540,12 @@ window.__emakStartSso = async function () {
     }
     /* v13.78 — the forced change needs the password that just signed in; it is
        kept in memory only, never in storage, and dropped once it is used. */
-    try { window.__emakLoginPw = (j.mustChangePassword === true) ? String(password || '') : ''; } catch (e) {}
+    /* v14.63 — لم يبقَ سبب للاحتفاظ بكلمة المرور في الذاكرة. */
+    try { window.__emakLoginPw = ''; } catch (e) {}
+    /* v14.71 — كلمة المرور كانت تبقى في حقل شاشة الدخول بعد الدخول، والحقل يظل
+       في الصفحة مخفيًا، فزر «إظهار كلمة المرور» يعرضها في أي وقت. تُفرَّغ فورًا. */
+    try { var lp = document.getElementById('loginPass'); if (lp) lp.value = ''; } catch (e) {}
+    try { var vp = document.getElementById('vendorPass'); if (vp) vp.value = ''; } catch (e) {}
     try { sessionStorage.setItem('emakToken', j.token); } catch (e) {}
     try { localStorage.setItem('emak_had_session', '1'); } catch (e) {}
     /* C4: with "remember me" the user object survives a browser restart, so the
@@ -13899,13 +14643,14 @@ window.__emakStartSso = async function () {
     catch (e) { return ''; }
   }
 
-  async function dataOnce (list) {
+  async function dataOnce (list, opts) {
     var r;
     try {
       r = await fetch(base + '/data?b=' + BUILD, {
         method: 'POST',
+        cache: 'no-store',
         headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token() },
-        body: JSON.stringify({ list: list })
+        body: JSON.stringify({ list: list, includeHidden: !!(opts && opts.includeHidden) })
       });
     } catch (ne) {
       var nerr = new Error('network'); nerr.code = 'network'; nerr.list = list; throw nerr;
@@ -13939,7 +14684,7 @@ window.__emakStartSso = async function () {
     }
     return t;
   }
-  async function data (list) {
+  async function data (list, opts) {
     var tk = await waitForToken(1500);
     if (!tk && !(window.EMAK && EMAK.state && EMAK.state.user)) {
       /* nobody is signed in: the login screen must not talk to the server, and an
@@ -13951,14 +14696,16 @@ window.__emakStartSso = async function () {
     if (isVendorSession() && list !== 'requests') return [];
     /* v9.67 - an employee is refused these by the Worker: answer empty, no banner */
     if (!mayReadList(list)) return [];
-    if (cache[list]) return cache[list];
-    if (inflight[list]) return inflight[list];
-    inflight[list] = (async function () {
+    /* v14.83 — قراءة «المخفية» لا تُخزَّن في نفس مفتاح القائمة العادية. */
+    var ckey = list + (opts && opts.includeHidden ? '|hidden' : '');
+    if (cache[ckey]) return cache[ckey];
+    if (inflight[ckey]) return inflight[ckey];
+    inflight[ckey] = (async function () {
       var lastErr = null;
       for (var attempt = 0; attempt < 3; attempt++) {
         try {
-          var rows = await dataOnce(list);
-          cache[list] = rows;
+          var rows = await dataOnce(list, opts);
+          cache[ckey] = rows;
           return rows;
         } catch (e) {
           lastErr = e;
@@ -13980,8 +14727,8 @@ window.__emakStartSso = async function () {
       }
       throw lastErr;
     })();
-    inflight[list].then(function () { delete inflight[list]; }, function () { delete inflight[list]; });
-    return inflight[list];
+    inflight[ckey].then(function () { delete inflight[ckey]; }, function () { delete inflight[ckey]; });
+    return inflight[ckey];
   }
 
 
@@ -14099,6 +14846,84 @@ window.__emakStartSso = async function () {
   /* v12.71 — حقل التاريخ يقرأ ويكتب يوم/شهر/سنة. المتصفح يرسم منتقي التاريخ
      بترتيب لغته هو (mm/dd/yyyy) مهما كتبنا في الوسم، فالحقل صار نصًا نتحكم في
      ترتيبه، والتحويل إلى الصيغة المخزَّنة يحدث هنا. */
+
+  /* v14.67 — رسالة تبقى على الشاشة حتى يغلقها القارئ، لا Toast يختفي قبل أن يُقرأ. */
+  window.emakNotice = function (text) {
+    var old = document.getElementById('emakNotice');
+    if (old && old.parentNode) old.parentNode.removeChild(old);
+    var el = document.createElement('div');
+    el.id = 'emakNotice';
+    el.setAttribute('role', 'status');
+    el.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:24px;z-index:9999;' +
+      'max-width:min(680px,92vw);background:#0d7a55;color:#fff;padding:14px 18px;border-radius:12px;' +
+      'font-weight:800;font-size:.95rem;line-height:1.7;box-shadow:0 14px 40px rgba(0,0,0,.28);' +
+      'display:flex;gap:12px;align-items:flex-start';
+    var span = document.createElement('span');
+    span.textContent = text;
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.textContent = '✕';
+    btn.setAttribute('aria-label', 'إغلاق');
+    btn.style.cssText = 'background:transparent;border:0;color:#fff;font-size:1rem;cursor:pointer;font-weight:900';
+    btn.addEventListener('click', function () { if (el.parentNode) el.parentNode.removeChild(el); });
+    el.appendChild(span);
+    el.appendChild(btn);
+    document.body.appendChild(el);
+  };
+
+
+  /* v14.70 — نطاق المشروع: حساب له مشروع لا يرى إلا ماكينات مشروعه.
+     المشروع يأتي من صف الحساب أو من الأصول المحمولة باسمه. لا مشروع ← لا شيء،
+     ولا رجوع إلى كل الماكينات. صاحب النظام فقط يرى «كل المشاريع». */
+  window.emakMyProjectNames = async function () {
+    var u = (window.EMAK && EMAK.state && EMAK.state.user) || {};
+    var me = String(u.employeeId || u.username || '').trim();
+    var out = [];
+    /* v14.79 — المشروع على صف الحساب قد يكون في locationName أو في department
+       (حساب 672 مشروعه في القسم: «تطوير مداخل العاصمة الادارية»)، والماكينة تحمله
+       في field_4 ويُقرأ هنا locationId. */
+    var fromAcc = String(u.project || u.projectName || u.locationName || u.department || u.section || '').trim();
+    /* v14.81 — المشروع يصل مع الجلسة من السيرفر (project). */
+    if (fromAcc) out.push(fromAcc);
+    /* v14.80 — الحساب المُوقَّع لا يحمل القسم في جلسته، فالمشروع يُقرأ من صف
+       الحساب نفسه (Department أو LocationName) قبل الأصول. */
+    if (!out.length && me) {
+      try {
+        var accs = await EMAK.API.accounts.list();
+        var mine = (accs || []).filter(function (a) {
+          return String(a.employeeId || '').trim().toLowerCase() === me.toLowerCase() ||
+                 String(a.username || '').trim().toLowerCase() === me.toLowerCase();
+        })[0];
+        if (mine) {
+          var fromRow = String(mine.department || mine.locationName || mine.project || mine.locationId || '').trim();
+          if (fromRow) out.push(fromRow);
+        }
+      } catch (e) {}
+    }
+    if (me && window.emakData) {
+      try {
+        var assets = await window.emakData('assets');
+        (assets || []).forEach(function (a) {
+          if (String(a.HolderCode || '').trim() !== me) return;
+          var pr = String(a.ProjectName || '').trim();
+          if (pr && out.indexOf(pr) < 0) out.push(pr);
+        });
+      } catch (e) {}
+    }
+    return out;
+  };
+  window.emakPrinterInScope = function (p, projects) {
+    var loc = String((p && (p.locationId || p.location)) || '').trim();
+    if (!loc) return false;
+    for (var i = 0; i < (projects || []).length; i++) if (String(projects[i]).trim() === loc) return true;
+    return false;
+  };
+  window.emakSeesWholeEstate = function () {
+    var u = (window.EMAK && EMAK.state && EMAK.state.user) || {};
+    if (u.isOwner === true) return true;
+    try { return !!(window.EMAK.Permissions && EMAK.Permissions.canSeeAllLocations()); } catch (e) { return false; }
+  };
+
   window.emakDmy = function (v) {
     var m = String(v || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
     return m ? (m[3] + '/' + m[2] + '/' + m[1]) : '';
@@ -14544,7 +15369,7 @@ window.__emakStartSso = async function () {
      path are the only callers. A hidden ticket must never reach a count. */
   EMAK.API.requests.listAll = async function () {
     var rows;
-    try { rows = await data('requests'); } catch (e) { fail(e); return []; }
+    try { rows = await data('requests', { includeHidden: true }); } catch (e) { fail(e); return []; }
     return rows.map(mapRequest);
   };
 
@@ -16127,6 +16952,22 @@ window.__emakStartSso = async function () {
 <script>
 /* ---- PWA: offline shell + install prompt ---- */
 (function () {
+  /* v14.73 — نسخة جديدة تُلتقط عند العودة إلى التبويب: لا حاجة إلى تحديث قسري. */
+  (function () {
+    var reloading = false;
+    function checkVersion () {
+      if (reloading) return;
+      fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
+        .then(function (r) { return r.json(); })
+        .then(function (j) {
+          var v = String((j && (j.build || j.version)) || '');
+          if (v && window.BUILD && v !== window.BUILD) { reloading = true; location.reload(); }
+        }).catch(function () {});
+    }
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) checkVersion(); });
+    window.addEventListener('focus', checkVersion);
+  })();
+
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function () {
       navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(function () {});
@@ -18006,7 +18847,8 @@ window.__emakStartSso = async function () {
         '<div class="form-group"><label for="tfPriority">' + esc(tr('tk.f.prio')) + '</label>' +
           '<select class="form-control" id="tfPriority"' + ro + '>' + opts(TASK_PRIOS, val('priority', 'عادية')) + '</select></div>' +
         '<div class="form-group"><label for="tfDue">' + esc(tr('tk.f.due')) + '</label>' +
-          '<input class="form-control" id="tfDue" type="text" inputmode="numeric" dir="rtl" autocomplete="off" maxlength="10" placeholder="' + esc(tr('tk.duePh')) + '" value="' + esc(window.emakDmy ? window.emakDmy(val('due')) : String(val('due')).slice(0, 10)) + '"' + ro + '>' +
+          /* v14.78 — تاريخ الاستحقاق منتقي تاريخ، لا كتابة حرة. */
+          '<input class="form-control" id="tfDue" type="date" dir="ltr" autocomplete="off" value="' + esc(String(val('due')).slice(0, 10)) + '"' + ro + '>' +
           '<div class="form-hint" style="font-size:12px;color:var(--pd-muted);margin-top:4px">' + esc(tr('tk.dueHint')) + '</div></div>' +
         '<div class="form-group"><label for="tfState">' + esc(tr('tk.f.state')) + '</label>' +
           '<select class="form-control" id="tfState">' + opts(TASK_STATES, val('state', 'مفتوحة')) + '</select></div>' +
@@ -19040,21 +19882,129 @@ window.__emakStartSso = async function () {
     if (document.getElementById('emak-print-css')) return;
     var st = document.createElement('style');
     st.id = 'emak-print-css';
+    /* v14.75 — الطباعة الحقيقية: يُعلَّم الصندوق المفتوح وحده، ويُخفى كل ما سواه.
+       القاعدة القديمة كانت تُظهر #modalBackdrop و.tk-modal، والصندوق الفعلي ليس
+       واحدًا منهما، فكانت الورقة تخرج فارغة أو بخلفية الصفحة. */
     st.textContent = '@media print{' +
-      'body *{visibility:hidden!important}' +
-      '#modalBackdrop,#modalBackdrop *,.tk-modal,.tk-modal *{visibility:visible!important}' +
-      '#modalBackdrop{position:absolute!important;inset:0!important;background:#fff!important;display:block!important}' +
-      '.tk-modal{box-shadow:none!important;border:0!important;max-height:none!important;overflow:visible!important}' +
-      '.tk-modal-footer,.icon-btn,.btn{display:none!important}' +
-      '.tk-lb{display:inline!important}' +
+      'body.emak-printing > *{display:none!important}' +
+      'body.emak-printing > .emak-print-host{display:block!important}' +
+      'body.emak-printing .emak-print-host,body.emak-printing .emak-print-host *{visibility:visible!important}' +
+      'body.emak-printing [data-print-root]{display:block!important;position:static!important;inset:auto!important;' +
+        'max-height:none!important;max-width:none!important;width:100%!important;margin:0!important;padding:0!important;' +
+        'box-shadow:none!important;border:0!important;background:#fff!important;color:#000!important;overflow:visible!important}' +
+      'body.emak-printing .no-print,body.emak-printing .icon-btn,body.emak-printing button,body.emak-printing .btn,' +
+      'body.emak-printing .modal-footer,body.emak-printing .tk-actions,body.emak-printing .fab-container{display:none!important}' +
+      'body.emak-printing .modal-backdrop,body.emak-printing #modalBackdrop{position:static!important;background:#fff!important;display:block!important}' +
+      'body.emak-printing .emak-print-host{background:#fff!important;color:#000!important;padding:14mm 12mm!important;font-size:12pt!important;line-height:1.7!important}' +
+      'body.emak-printing .emak-print-host *{background:#fff!important;color:#000!important;border-color:#999!important;box-shadow:none!important;text-shadow:none!important}' +
+      'body.emak-printing .emak-print-host .tk-desc,body.emak-printing .emak-print-host .tk-desc *{unicode-bidi:plaintext!important;text-align:start!important;white-space:pre-wrap!important}' +
+      'body.emak-printing .emak-print-host .notes-band{border:0!important;border-radius:0!important;background:#fff!important;padding:0!important;margin:6px 0 0!important}' +
+      'body.emak-printing .emak-print-host .notes-band-head{display:none!important}' +
+      'body.emak-printing .emak-print-host .tk-note{border:0!important;background:#fff!important;padding:2px 0!important;margin:0 0 6px!important;box-shadow:none!important}' +
+      'body.emak-printing .emak-print-host .tk-note-head{font-weight:700!important}' +
+      'body.emak-printing .emak-print-host .tk-note-body{white-space:pre-wrap!important;unicode-bidi:plaintext!important}' +
+      'body.emak-printing .emak-print-host .form-group{display:flex!important;gap:10px!important;align-items:baseline!important;margin:2px 0!important;min-height:0!important}' +
+      'body.emak-printing .emak-print-host .form-group>label{min-width:120px!important;font-weight:700!important}' +
+      '@page{margin:14mm}' +
       '}';
     document.head.appendChild(st);
+    /* v14.75 — الزر يعمل من التذكرة نفسها، ومن أي صندوق مفتوح، لأي دور. */
+    /* v14.84 — ورقة طباعة حقيقية: بيضاء، بلا أزرار ولا قوائم ولا خلفية معتمة،
+       والمرجع أول شيء فيها. تُبنى من نسخة التذكرة بعد تحويل القوائم والحقول
+       إلى نص، فلا يُطبع عنصر تحكم أبدًا. */
+    function emakSheetFrom (root) {
+      var c = root.cloneNode(true);
+      Array.prototype.forEach.call(c.querySelectorAll('button,.btn,.icon-btn,.modal-footer,.tk-actions,.no-print,.field-error,[role="button"],.fab-container,.modal-header,.tk-detail-head'), function (e) { e.remove(); });
+      /* v14.88 — «رد جاهز» قائمة اختيار لا تُطبع: تُحذف هي وعنوانها قبل التحويل. */
+      Array.prototype.forEach.call(c.querySelectorAll('select'), function (s) {
+        var first = (s.options && s.options[0]) ? String(s.options[0].textContent || '') : '';
+        if (first.indexOf('اختر رد') >= 0) {
+          var lb = s.previousElementSibling;
+          if (lb && /رد جاهز/.test(lb.textContent || '')) lb.remove();
+          var wrap = s.closest('.form-group');
+          if (wrap && /رد جاهز/.test(wrap.textContent || '')) wrap.remove(); else s.remove();
+          return;
+        }
+        var t = (s.options && s.selectedIndex >= 0 && s.options[s.selectedIndex]) ? String(s.options[s.selectedIndex].textContent || '') : '';
+        var sp = document.createElement('span'); sp.className = 'tk-lb'; sp.textContent = t; s.replaceWith(sp);
+      });
+      /* v14.88 — «مراحل الطلب» و«سجل الإجراءات» يرويان الحدث نفسه؛ الورقة تُبقي
+         الأكمل (سجل الإجراءات: التاريخ والاسم على كل سطر) وتحذف الأخرى. */
+      Array.prototype.forEach.call(c.querySelectorAll('.u-mb-16'), function (b) {
+        if (/^\s*مراحل الطلب/.test(String(b.innerText || ''))) b.remove();
+      });
+      /* v14.88 — «(اختياري)» لا تُطبع: الورقة تقول ما هو، لا ما يمكن. */
+      Array.prototype.forEach.call(c.querySelectorAll('label,span,strong,div'), function (e) {
+        if (e.children.length === 0 && String(e.textContent || '').indexOf('(اختياري)') >= 0) {
+          e.textContent = String(e.textContent || '').replace(/\s*\(اختياري\)/g, '').trim();
+        }
+      });
+      Array.prototype.forEach.call(c.querySelectorAll('input,textarea'), function (i) {
+        var v = String(i.value || '').trim();
+        var sp = document.createElement('span'); sp.className = 'tk-lb'; sp.textContent = v;
+        i.replaceWith(sp);
+      });
+      /* v14.89 — لا تُطبع تسمية بلا قيمة («ملاحظات» فارغة). */
+      Array.prototype.forEach.call(c.querySelectorAll('.form-group'), function (g) {
+        var v = g.querySelector('.tk-lb');
+        if (v && !String(v.textContent || '').trim()) g.remove();
+      });
+      /* v14.89 — تاريخ الورقة كتاريخ الشاشات: يوم/شهر/سنة، لا سنة/شهر/يوم. */
+      var fixDate = function (txt) {
+        return String(txt || '').replace(/(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})/g, function (m, y, mo, d) { return d + '/' + mo + '/' + y; })
+          .replace(/([\u0660-\u0669]{4})[\-\/]([\u0660-\u0669]{1,2})[\-\/]([\u0660-\u0669]{1,2})/g, function (m, y, mo, d) { return d + '/' + mo + '/' + y; });
+      };
+      Array.prototype.forEach.call(c.querySelectorAll('*'), function (e) {
+        if (e.children.length === 0) {
+          var t0 = e.textContent || '';
+          var t1 = fixDate(t0);
+          if (t1 !== t0) e.textContent = t1;
+        }
+      });
+      var ref = (String(root.innerText || '').match(/(ITD|PRN|TSK)-\d+/) || [''])[0];
+      var head = '<div style="border-bottom:2px solid #000;margin:0 0 14px;padding:0 0 8px">' +
+        '<div style="font-size:11pt;font-weight:700">EMAK — إدارة نظم المعلومات · الدعم الفني</div>' +
+        '<div style="font-size:20pt;font-weight:900;margin-top:4px">' + (ref ? 'تذكرة ' + ref : 'تذكرة') + '</div>' +
+        '<div style="font-size:10pt">مرجع التذكرة: <bdi dir="ltr" style="unicode-bidi:isolate">' + (ref || '—') + '</bdi></div>' +
+        '</div>';
+      return head + c.innerHTML;
+    }
+    function emakPrintOpenDialog (btn) {
+      var root = btn.closest('[role="dialog"], .modal, .modal-card, .tk-modal, #modalBackdrop > *') ||
+                 document.querySelector('#modalBackdrop > *') || document.querySelector('.modal.show, .modal');
+      if (!root) { window.print(); return; }
+      var host = document.createElement('div');
+      host.className = 'emak-print-host';
+      host.setAttribute('data-print-root', '1');
+      host.innerHTML = emakSheetFrom(root);
+      document.body.appendChild(host);
+      document.body.classList.add('emak-printing');
+      var done = function () {
+        document.body.classList.remove('emak-printing');
+        if (host.parentNode) host.parentNode.removeChild(host);
+        window.removeEventListener('afterprint', done);
+      };
+      window.addEventListener('afterprint', done);
+      setTimeout(function () { window.print(); setTimeout(done, 2500); }, 80);
+    }
     document.addEventListener('click', function (ev) {
-      var t = ev.target && ev.target.closest ? ev.target.closest('#tkPrintBtn') : null;
-      if (t) { ev.preventDefault(); window.print(); }
+      var t = ev.target && ev.target.closest ? ev.target.closest('#tkPrintBtn,[data-action="printTicket"]') : null;
+      if (t) { ev.preventDefault(); emakPrintOpenDialog(t); }
     }, true);
+    window.emakPrintOpenDialog = emakPrintOpenDialog;
   })();
 
+  /* v14.62 — شاشة العرض على تصميم أحمد نفسه.
+     كان التصميم السابق من عندي: أربعة أرقام كبيرة وكروت ضيقة. أحمد قال إن شاشته
+     القديمة (watchScreen v2.0) أفضل، وطلب إعادة إنتاجها كما هي على بيانات
+     التذاكر الحالية: نفس الهيدر، نفس السبعة مؤشرات، نفس الأعمدة الخمسة، نفس
+     الكارت، ونفس الشريطين. لا تحسينات.
+     البيانات: التذكرة تحمل Priority بقيم عاجل/متوسط/منخفض، فتُترجم إلى أعمدة
+     أحمد: عاجل→عاجل، متوسط→مهم، منخفض→عادي، والمتأخر عن المهلة ينزل عمود عاجل
+     كما في كوده (daysRemaining < 0). والتذكرة لا تحمل تاريخ استحقاق، فتاريخ
+     الاستحقاق هو مهلة الخدمة التي تستخدمها البوابة أصلاً (٣ أيام من الإنشاء).
+     «بانتظار الموافقة» = تذكرة حالتها «جديد»، و«مرفوض» لا تدخل أي عمود. */
+  var WATCH_SLA_DAYS = 3;
   var display = {
     /* v11.77 — the display account exists for the wall: it is the one screen it
        may open, so the wall is open to it even though it may work on nothing. */
@@ -19091,268 +20041,292 @@ window.__emakStartSso = async function () {
         if (inp) inp.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') submitPin(); });
         return;
       }
+      root.innerHTML = watchShell();
       var tickets = [];
       try { tickets = await EMAK.API.tickets.list(); } catch (e) { tickets = []; }
-      /* v12.72 — المهام الإدارية كروت منفصلة عن التذاكر، والمتأخر منها بفلاشر */
-      var adminTasks = [];
-      try { adminTasks = (window.emakListTasks ? await window.emakListTasks() : []) || []; } catch (e) { adminTasks = []; }
-      var printers = [];
-      try { printers = await EMAK.API.printers.list(); } catch (e) { printers = []; }
-      var meterMap = {};
-      try { meterMap = (await EMAK.API.printers.meterReads()) || {}; } catch (e) { meterMap = {}; }
-      var settings = {};
-      try { settings = (await EMAK.API.settings.get()) || {}; } catch (e) { settings = {}; }
-
-      var open = tickets.filter(function (t) { return !/مكتمل|مغلق|done|closed/i.test(String(t.status || t.Status || '')); });
-      var period = periodStart(new Date());
-      var rows = printerRows(printers, meterMap, settings, period);
-      var needReading = rows.filter(function (r) { return r.periodKey === 'missing'; }).length;
-
-      function big (n, label, tone) {
-        return '<div class="pd-kpi" style="flex-direction:column;align-items:flex-start;--k:var(--pd-accent)">' +
-          '<div class="pd-kpi-n" style="font-size:44px">' + esc(String(n)) + '</div>' +
-          '<div class="pd-kpi-l" style="font-size:15px">' + esc(label) + '</div></div>';
-      }
-      var kpis = big(open.length, tr('dp.openTickets'), 'a') + big(needReading, tr('dp.needRead'), 'c') +
-                 big(rows.length, tr('dp.inService'), 'b') + big(tickets.length, tr('dp.allTickets'), 'e');
-
-      /* v12.63 — لوحة الجدار: كروت منسّقة بدل الأرقام العارية، وتنبيه نابض
-         لما يحتاج تدخلًا الآن. كل الأرقام من نفس البيانات التي كانت تُقرأ قبل. */
-      var LATE_MS = 48 * 3600 * 1000;
-      var nowMs = Date.now();
-      function stCls (t) {
-        var v = String((t && (t.serverStatus || t.status)) || '').toLowerCase();
-        if (v === 'approved' || v === 'معتمد') return 'st-appr';
-        if (v === 'working' || v === 'in_progress' || v === 'inprogress' || v === 'قيد التنفيذ') return 'st-work';
-        if (v === 'done' || v === 'closed' || v === 'مكتمل') return 'st-done';
-        if (v === 'rejected' || v === 'مرفوض') return 'st-rej';
-        return 'st-new';
-      }
-      function stLabel (t) {
-        var v = String((t && (t.serverStatus || t.status)) || '').toLowerCase();
-        if (v === 'approved' || v === 'معتمد') return 'معتمد';
-        if (v === 'working' || v === 'in_progress' || v === 'inprogress' || v === 'قيد التنفيذ') return 'قيد التنفيذ';
-        if (v === 'done' || v === 'closed' || v === 'مكتمل') return 'مكتمل';
-        if (v === 'rejected' || v === 'مرفوض') return 'مرفوض';
-        return 'جديد';
-      }
-      function ageMs (t) { var d = new Date(t && t.createdAt || 0); return d && !isNaN(d) ? (nowMs - d.getTime()) : 0; }
-      function ageText (ms) {
-        var h = Math.floor(ms / 3600000);
-        if (h < 1) return 'الآن';
-        if (h < 24) return h + ' س';
-        var d = Math.floor(h / 24);
-        return d === 1 ? 'يوم' : (d === 2 ? 'يومان' : d + ' أيام');
-      }
-      var unassigned = open.filter(function (t) { return !(t.assignedTo || t.assignedName || t.technicianName); });
-      var late = open.filter(function (t) { return ageMs(t) > LATE_MS; });
-      var cards = open.slice().sort(function (a, b) { return ageMs(b) - ageMs(a); }).slice(0, 12);
-      var attention = late.length + unassigned.length;
-
-      function tile (n, label, cls, sub) {
-        return '<div class="dsp-tile ' + cls + '">' +
-          '<div class="dsp-tile-n">' + esc(String(n)) + '</div>' +
-          '<div class="dsp-tile-l">' + esc(label) + '</div>' +
-          (sub ? '<div class="dsp-tile-s">' + esc(sub) + '</div>' : '') +
-        '</div>';
-      }
-      var cardHtml = cards.map(function (t) {
-        var ms = ageMs(t), isLate = ms > LATE_MS;
-        return '<article class="dsp-card ' + stCls(t) + (isLate ? ' dsp-late' : '') + '">' +
-          '<div class="dsp-card-h">' +
-            '<span class="dsp-id">' + esc(window.emakRequestCode ? window.emakRequestCode(t) : ('#' + String(t.id))) + '</span>' +
-            '<span class="dsp-badge ' + stCls(t) + '">' + esc(stLabel(t)) + '</span>' +
-          '</div>' +
-          '<div class="dsp-card-t">' + esc(String(t.description || t.title || '')) + '</div>' +
-          '<div class="dsp-card-m">' + esc(String(t.serviceType || t.type || '')) + ' · ' + esc(String(t.locationName || '—')) + '</div>' +
-          '<div class="dsp-card-f">' +
-            '<span>' + (t.assignedName || t.technicianName ? '👤 ' + esc(String(t.assignedName || t.technicianName)) : '<span class="dsp-none">بلا فني</span>') + '</span>' +
-            '<span class="dsp-age' + (isLate ? ' dsp-age-late' : '') + '">' + esc(ageText(ms)) + '</span>' +
-          '</div>' +
-        '</article>';
-      }).join('');
-
-      var taskToday = new Date(); taskToday.setHours(0, 0, 0, 0);
-      function taskIsDone (t) { return String(t.Status || t.status || '') === 'مكتملة'; }
-      function taskIsLate (t) {
-        if (taskIsDone(t)) return false;
-        var d = new Date(String(t.DueDate || t.due || '').slice(0, 10));
-        return !isNaN(d) && d < taskToday;
-      }
-      var taskOpen = adminTasks.filter(function (t) { return !taskIsDone(t); });
-      var taskLate = taskOpen.filter(taskIsLate);
-      var taskHtml = taskOpen.slice().sort(function (a, b) {
-        return (taskIsLate(b) ? 1 : 0) - (taskIsLate(a) ? 1 : 0);
-      }).slice(0, 8).map(function (t) {
-        var isL = taskIsLate(t);
-        var st = String(t.Status || t.status || '') || 'مفتوحة';
-        var cls = isL ? 'st-rej' : (st === 'قيد التنفيذ' || st === 'بانتظار الموافقة' ? 'st-work' : 'st-new');
-        var due = String(t.DueDate || t.due || '').slice(0, 10);
-        return '<article class="dsp-card dsp-task ' + cls + (isL ? ' dsp-late' : '') + '">' +
-          '<div class="dsp-card-h">' +
-            '<span class="dsp-id">' + esc(window.emakTaskCode ? window.emakTaskCode(t) : '') + '</span>' +
-            '<span class="dsp-badge ' + cls + '">' + esc(isL ? 'متأخرة' : st) + '</span>' +
-          '</div>' +
-          '<div class="dsp-card-t">' + esc(String(t.Title || t.title || '')) + '</div>' +
-          '<div class="dsp-card-m">' + esc(String(t.AssignedTo || 'بلا مسؤول')) + (due ? ' · ' + esc(window.emakDmy ? window.emakDmy(due) : due) : '') + '</div>' +
-        '</article>';
-      }).join('');
-
-      /* v13.67 — the card counts every machine that still needs a reading, but the list
-         under it stopped at six, so 158 next to six rows read like a broken number.
-         The list now carries them all (it scrolls on the board) and the heading says
-         how many there are. */
-      var needRows = rows.filter(function (r) { return r.periodKey === 'missing'; }).map(function (r) {
-        return '<li class="dsp-side-row"><span class="mono ltr">' + esc(String(r.p.code || r.p.id || '')) + '</span>' +
-          '<span class="dsp-side-loc">' + esc(String(r.p.location || '')) + '</span></li>';
-      }).join('');
-
-      var style = '<style>' +
-        '.dsp-wrap{display:grid;gap:16px}' +
-        '.dsp-head{display:flex;align-items:center;gap:14px;flex-wrap:wrap}' +
-        '.dsp-head h2{margin:0;font-size:1.5rem;font-weight:800}' +
-        '.dsp-live{display:inline-flex;align-items:center;gap:7px;background:var(--st-done-bg);color:var(--st-done);' +
-          'border-radius:999px;padding:4px 12px;font-size:.8rem;font-weight:700}' +
-        '.dsp-dot{width:8px;height:8px;border-radius:50%;background:currentColor;animation:dspPulse 1.6s infinite}' +
-        '@keyframes dspPulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.35;transform:scale(.8)}}' +
-        '.dsp-clock{margin-inline-start:auto;font-variant-numeric:tabular-nums;font-weight:700;opacity:.85}' +
-        '.dsp-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}' +
-        '.dsp-tile{background:var(--pd-card);border:1px solid var(--pd-border);border-radius:16px;padding:14px 18px;' +
-          'border-inline-start:5px solid var(--pd-border)}' +
-        '.dsp-tile-n{font-size:2.2rem;font-weight:800;line-height:1.05;font-variant-numeric:tabular-nums}' +
-        '.dsp-tile-l{font-size:.9rem;opacity:.8;margin-top:2px}' +
-        '.dsp-tile-s{font-size:.75rem;opacity:.6;margin-top:2px}' +
-        '.dsp-tile.k-open{border-inline-start-color:var(--st-new)}' +
-        '.dsp-tile.k-un{border-inline-start-color:var(--st-work)}' +
-        '.dsp-tile.k-late{border-inline-start-color:var(--st-rej)}' +
-        '.dsp-tile.k-read{border-inline-start-color:var(--st-appr)}' +
-        '.dsp-alert{display:flex;align-items:center;gap:12px;background:var(--st-rej-bg);color:var(--st-rej);' +
-          'border:1px solid var(--st-rej);border-radius:14px;padding:12px 16px;font-weight:700;' +
-          'animation:dspGlow 2s infinite}' +
-        '@keyframes dspGlow{0%,100%{box-shadow:0 0 0 0 rgba(194,69,90,.0)}50%{box-shadow:0 0 0 6px rgba(194,69,90,.12)}}' +
-        '.dsp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}' +
-        '.dsp-card{position:relative;background:var(--pd-card);border:1px solid var(--pd-border);border-radius:16px;' +
-          'padding:12px 14px 12px 18px;padding-inline-start:20px;overflow:hidden}' +
-        '.dsp-card::before{content:"";position:absolute;inset-inline-start:8px;top:12px;bottom:12px;width:5px;' +
-          'border-radius:5px;background:var(--dsp-st,var(--pd-border))}' +
-        '.dsp-card.st-new{--dsp-st:var(--st-new)}.dsp-card.st-appr{--dsp-st:var(--st-appr)}' +
-        '.dsp-card.st-work{--dsp-st:var(--st-work)}.dsp-card.st-done{--dsp-st:var(--st-done)}' +
-        '.dsp-card.st-rej{--dsp-st:var(--st-rej)}' +
-        '.dsp-card.dsp-late{border-color:var(--st-rej);animation:dspFlash 2.4s infinite}' +
-        '@keyframes dspFlash{0%,100%{box-shadow:0 0 0 0 rgba(194,69,90,0)}50%{box-shadow:0 0 0 4px rgba(194,69,90,.18)}}' +
-        '.dsp-card-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}' +
-        '.dsp-id{font-weight:800;font-variant-numeric:tabular-nums}' +
-        '.dsp-badge{font-size:.75rem;font-weight:700;padding:2px 10px;border-radius:999px}' +
-        '.dsp-badge.st-new{background:var(--st-new-bg);color:var(--st-new)}' +
-        '.dsp-badge.st-appr{background:var(--st-appr-bg);color:var(--st-appr)}' +
-        '.dsp-badge.st-work{background:var(--st-work-bg);color:var(--st-work)}' +
-        '.dsp-badge.st-done{background:var(--st-done-bg);color:var(--st-done)}' +
-        '.dsp-badge.st-rej{background:var(--st-rej-bg);color:var(--st-rej)}' +
-        '.dsp-card-t{font-size:.92rem;line-height:1.45;white-space:normal;overflow-wrap:anywhere}' +
-        '.dsp-card-m{font-size:.76rem;opacity:.65;margin-top:5px}' +
-        '.dsp-card-f{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;font-size:.78rem;opacity:.85}' +
-        '.dsp-none{color:var(--st-work);font-weight:700}' +
-        '.dsp-age{font-variant-numeric:tabular-nums}' +
-        '.dsp-age-late{color:var(--st-rej);font-weight:800}' +
-        '.dsp-side{background:var(--pd-card);border:1px solid var(--pd-border);border-radius:16px;padding:14px 16px}' +
-        '.dsp-sec{margin-top:4px}' +
-        '.dsp-sec-h{display:flex;align-items:center;gap:10px;margin:0 0 10px;font-size:1.05rem;font-weight:800}' +
-        '.dsp-sec-badge{background:var(--st-rej-bg);color:var(--st-rej);border-radius:999px;padding:2px 10px;font-size:.78rem;font-weight:700}' +
-        '.dsp-task{border-style:dashed}' +
-        '.dsp-side h3{margin:0 0 10px;font-size:.95rem;opacity:.8}' +
-        '.dsp-side ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}' +
-        '.dsp-side-row{display:flex;justify-content:space-between;gap:10px;font-size:.85rem;border-bottom:1px dashed var(--pd-border);padding-bottom:6px}' +
-        '.dsp-side-row:last-child{border-bottom:0;padding-bottom:0}' +
-        '.dsp-side-loc{opacity:.7}' +
-        '.dsp-empty{opacity:.6;font-size:.88rem}' +
-        '.dsp-side ul{max-height:300px;overflow:auto}' +
-        '</style>';
-
-      var body = style +
-        '<div class="dsp-wrap" dir="rtl">' +
-          '<div class="dsp-head" dir="rtl">' +
-            '<h2>' + esc(tr('dp.title')) + '</h2>' +
-            '<span class="dsp-live"><span class="dsp-dot"></span>' + esc('تحديث تلقائي') + '</span>' +
-            '<span class="dsp-clock" id="dspClock">' + esc(new Date().toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' })) + '</span>' +
-          '</div>' +
-          '<div class="dsp-tiles">' +
-            tile(open.length, tr('dp.openTickets'), 'k-open', esc(periodLabel(period))) +
-            tile(unassigned.length, 'بانتظار الإسناد', 'k-un', 'تحتاج فنيًا') +
-            tile(late.length, 'متأخرة أكثر من ٤٨ ساعة', 'k-late', late.length ? 'تحتاج تدخلًا' : 'لا يوجد') +
-            tile(needReading, tr('dp.needRead'), 'k-read', 'ماكينات هذا الشهر') +
-          '</div>' +
-          (attention ? '<div class="dsp-alert"><span class="dsp-dot"></span>' +
-            esc(attention + ' تذكرة تحتاج تدخلًا الآن — ' + late.length + ' متأخرة و' + unassigned.length + ' بلا إسناد') + '</div>' : '') +
-          '<div class="dsp-grid">' +
-            (cardHtml || '<div class="dsp-empty">لا توجد تذاكر مفتوحة الآن.</div>') +
-          '</div>' +
-          '<div class="dsp-sec">' +
-            '<h3 class="dsp-sec-h">🗂️ المهام الإدارية' +
-              (taskLate.length ? '<span class="dsp-sec-badge">' + esc(String(taskLate.length) + ' متأخرة') + '</span>' : '') +
-            '</h3>' +
-            '<div class="dsp-grid">' +
-              (taskHtml || '<div class="dsp-empty">لا توجد مهام إدارية مفتوحة الآن.</div>') +
-            '</div>' +
-          '</div>' +
-          '<div class="dsp-side"><h3>' + esc('ماكينات تحتاج قراءة عدّاد (' + needReading + ')') + '</h3>' +
-            (needRows ? '<ul>' + needRows + '</ul>' : '<div class="dsp-empty">كل الماكينات مقروءة هذا الشهر.</div>') +
-          '</div>' +
-        '</div>';
-
-      root.innerHTML = shell(tr('dp.title'), '', body);
+      watchPaint(root, tickets);
+      watchStartClock();
+      watchWire(root, tickets);
     }
   };
-  var vendors = {
-    can: function () { return !!(P.canManageAccounts && P.canManageAccounts()) || !!(P.isHQ && P.isHQ()); },
-    render: async function (root) {
-      var accs = await EMAK.API.accounts.list();
-      var reqs = await EMAK.API.requests.list();
-      var printers = [];
-      try { printers = await EMAK.API.printers.list(); } catch (e) { printers = []; }
-      var vend = accs.filter(function (a) { return a.role === 'vendor'; });
-      var rows = vend.map(function (a) {
-        var mine = reqs.filter(function (r) { return String(r.vendorUser || r.vendor || '') === String(a.username); });
-        var approved = mine.filter(function (r) { return ['معتمد', 'approved', 'قيد التنفيذ', 'working'].indexOf(String(r.status)) !== -1; }).length;
-        var done = mine.filter(function (r) { return ['مكتمل', 'done'].indexOf(String(r.status)) !== -1; }).length;
-        /* v11.5 — machines assigned to this vendor. The link is VendorAccount on the
-           machine record; it is empty on every machine today, so the screen says so
-           instead of showing a zero as if it were an answer. */
-        var machines = printers.filter(function (p) { return String(p.vendorAccount || '') === String(a.username); });
-        return { name: (window.emakPerson ? window.emakPerson(a.name || a.username, a.nameEN) : (a.name || a.username)), user: a.username, active: a.active !== false, approved: approved, done: done, total: mine.length, machines: machines.length };
+
+  /* ── شاشة العرض: نفس ماركب أحمد ─────────────────────────────────────────── */
+  function watchShell () {
+    return '' +
+    '<div id="watchScreen" class="active">' +
+      '<div class="watch-bg" aria-hidden="true"><div class="watch-grid-bg"></div></div>' +
+      '<div id="watchMainContent" class="active">' +
+        '<header class="w-header">' +
+          '<div class="w-brand">' +
+            '<img src="https://i.postimg.cc/9MnXvxMn/EMAK-Logo.png" alt="EMAK">' +
+            '<div><h1>EMAK IT Dep.</h1><span>نظم المعلومات</span></div>' +
+          '</div>' +
+          '<div class="w-clock"><span id="watchClock">--:--:--</span><em id="watchDate">---</em></div>' +
+          '<div class="w-actions">' +
+            '<span class="w-live"><i></i> مباشر</span>' +
+            '<span class="w-conn" id="watchConnStatus"><i></i> متصل</span>' +
+            '<button class="w-btn" data-action="toggle-kiosk" title="وضع كامل">⛶</button>' +
+            '<button class="w-btn danger" data-action="close-watch" title="إغلاق">✕</button>' +
+          '</div>' +
+        '</header>' +
+        '<section class="w-kpis">' +
+          '<div class="w-kpi kpi-total"><span class="w-kpi-num" id="wTotal">0</span><span class="w-kpi-label">إجمالي</span></div>' +
+          '<div class="w-kpi kpi-urgent"><span class="w-kpi-num" id="wUrgent">0</span><span class="w-kpi-label">🔴 عاجل</span></div>' +
+          '<div class="w-kpi kpi-important"><span class="w-kpi-num" id="wImportant">0</span><span class="w-kpi-label">🟡 مهم</span></div>' +
+          '<div class="w-kpi kpi-normal"><span class="w-kpi-num" id="wNormal">0</span><span class="w-kpi-label">🟢 عادي</span></div>' +
+          '<div class="w-kpi kpi-work"><span class="w-kpi-num" id="wWorking">0</span><span class="w-kpi-label">⏳ جاري</span></div>' +
+          '<div class="w-kpi kpi-done"><span class="w-kpi-num" id="wDone">0</span><span class="w-kpi-label">✅ مكتمل</span></div>' +
+          '<div class="w-kpi kpi-pending"><span class="w-kpi-num" id="wPending">0</span><span class="w-kpi-label">⏰ موافقة</span></div>' +
+        '</section>' +
+        '<section class="w-kanban">' +
+          watchColHtml('pending', 'بانتظار الموافقة', 'wColPending', 'wColPendingCount') +
+          watchColHtml('urgent', '🔴 عاجل', 'wColUrgent', 'wColUrgentCount') +
+          watchColHtml('important', '🟡 مهم', 'wColImportant', 'wColImportantCount') +
+          watchColHtml('normal', '🟢 عادي', 'wColNormal', 'wColNormalCount') +
+          watchColHtml('done', '✅ مكتمل', 'wColDone', 'wColDoneCount') +
+        '</section>' +
+        '<footer class="w-footer">' +
+          '<div class="w-ticker w-ticker-done">' +
+            '<span class="w-ticker-label">🎉 آخر ما تم إنجازه</span>' +
+            '<div class="w-ticker-wrap"><div class="w-ticker-track" id="wCompletedList"></div></div>' +
+          '</div>' +
+          '<div class="w-ticker w-ticker-news">' +
+            '<span class="w-ticker-label">🔔 إشعارات</span>' +
+            '<div class="w-ticker-wrap"><div class="w-ticker-track" id="wNewsTrack"></div></div>' +
+          '</div>' +
+        '</footer>' +
+      '</div>' +
+    '</div>';
+  }
+  function watchColHtml (cls, title, bodyId, countId) {
+    return '<div class="w-col col-' + cls + '">' +
+      '<header class="w-col-head">' +
+        '<div class="w-col-title"><span class="w-col-dot ' + cls + '"></span><h3>' + title + '</h3></div>' +
+        '<span class="w-col-count" id="' + countId + '">0</span>' +
+      '</header>' +
+      '<div class="w-col-body"><div class="w-col-track" id="' + bodyId + '"></div></div>' +
+    '</div>';
+  }
+
+  function watchEsc (v) {
+    return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function watchDayStart (d) { var x = new Date(d.getTime()); x.setHours(0, 0, 0, 0); return x; }
+  /* عاجل/متوسط/منخفض في بياناتنا ← عاجل/مهم/عادي في شاشته. */
+  function watchPrio (v) {
+    var p = String(v || '').trim();
+    if (p === 'عاجل' || p === 'high') return 'عاجل';
+    if (p === 'منخفض' || p === 'low') return 'عادي';
+    return 'مهم';
+  }
+  function watchMap (rows) {
+    return (rows || []).map(function (r) {
+      var st = String(r.status || r.Status || '').trim();
+      var createdRaw = r.createdAt || r.Created || '';
+      var created = new Date(createdRaw);
+      var hasCreated = !!createdRaw && !isNaN(created.getTime());
+      var due = hasCreated ? new Date(watchDayStart(created).getTime() + WATCH_SLA_DAYS * 864e5) : null;
+      return {
+        id: String(r.id || ''),
+        title: String(r.description || r.title || '').trim() || '—',
+        prio: watchPrio(r.priority),
+        status: st,
+        isDone: st === 'مكتمل',
+        isRejected: st === 'مرفوض',
+        isPending: st === 'جديد',
+        working: st === 'قيد التنفيذ',
+        assignee: String(r.assignedName || r.technicianName || '').trim(),
+        due: due,
+        updated: new Date(r.closedAt || r.updatedAt || r.createdAt || 0).getTime() || 0
+      };
+    });
+  }
+  function watchDaysLeft (t) {
+    if (!t.due) return null;
+    return Math.round((t.due.getTime() - watchDayStart(new Date()).getTime()) / 864e5);
+  }
+  function watchOverdue (t) {
+    var d = watchDaysLeft(t);
+    return d !== null && d < 0 && !t.isDone && !t.isRejected;
+  }
+  function watchDueLabel (t) {
+    if (!t.due) return '';
+    var iso = t.due.getFullYear() + '-' + ('0' + (t.due.getMonth() + 1)).slice(-2) + '-' + ('0' + t.due.getDate()).slice(-2);
+    return window.emakDmy ? window.emakDmy(iso) : iso;
+  }
+  function watchAgo (ms) {
+    var diff = Date.now() - (ms || 0);
+    if (!ms || diff < 60000) return 'الآن';
+    var m = Math.floor(diff / 60000);
+    if (m < 60) return 'منذ ' + m + ' د';
+    var h = Math.floor(m / 60);
+    if (h < 24) return 'منذ ' + h + ' س';
+    var d = Math.floor(h / 24);
+    return d === 1 ? 'منذ يوم' : (d === 2 ? 'منذ يومين' : 'منذ ' + d + ' أيام');
+  }
+  function watchBuckets (tasks) {
+    var pending = tasks.filter(function (t) { return t.isPending; });
+    var approved = tasks.filter(function (t) { return !t.isPending && !t.isRejected; });
+    var open = approved.filter(function (t) { return !t.isDone; });
+    function byDue (a, b) {
+      var da = watchDaysLeft(a), db = watchDaysLeft(b);
+      if (da === null && db === null) return 0;
+      if (da === null) return 1;
+      if (db === null) return -1;
+      return da - db;
+    }
+    var urgent = open.filter(function (t) { return t.prio === 'عاجل' || watchOverdue(t); }).sort(byDue);
+    var uSet = {}; urgent.forEach(function (t) { uSet[t.id] = 1; });
+    var important = open.filter(function (t) { return t.prio === 'مهم' && !uSet[t.id]; }).sort(byDue);
+    var iSet = {}; important.forEach(function (t) { iSet[t.id] = 1; });
+    var normal = open.filter(function (t) { return t.prio === 'عادي' && !uSet[t.id] && !iSet[t.id]; }).sort(byDue);
+    var done = approved.filter(function (t) { return t.isDone; }).sort(function (a, b) { return b.updated - a.updated; }).slice(0, 30);
+    return { pending: pending, approved: approved, open: open, urgent: urgent, important: important, normal: normal, done: done };
+  }
+  /* الكارت كما يبنيه wTaskHtml: العنوان سطر بارز، شارة الحالة، الفني بأول حرف،
+     وتاريخ الاستحقاق بأيقونة التقويم، والمتأخر بالأحمر. */
+  function watchTaskHtml (t) {
+    var over = watchOverdue(t);
+    var cls = t.isPending ? 'pending' : (t.isDone ? 'done' : (t.working ? 'progress' : 'new'));
+    var label = t.isPending ? 'بانتظار الموافقة' : (t.isDone ? 'مكتملة' : (t.working ? 'جارية' : 'جديدة'));
+    var initial = (t.assignee || '؟').charAt(0).toUpperCase();
+    return '<article class="w-task" data-task-id="' + watchEsc(t.id) + '" tabindex="0" role="button">' +
+      '<h4 class="w-task-title">' + watchEsc(t.title) + '</h4>' +
+      '<span class="w-task-status-badge ' + cls + '">' + label + '</span>' +
+      '<div class="w-task-meta">' +
+        '<div class="w-task-assignee"><span class="w-task-avatar">' + watchEsc(initial) + '</span><span>' + watchEsc(t.assignee || '—') + '</span></div>' +
+        (t.due ? '<span class="w-task-due' + (over && !t.isPending ? ' overdue' : '') + '">📅 ' + watchEsc(watchDueLabel(t)) + '</span>' : '') +
+      '</div>' +
+    '</article>';
+  }
+  function watchFillCol (trackId, items, emptyMsg) {
+    var track = document.getElementById(trackId);
+    if (!track) return;
+    if (!items.length) {
+      track.classList.remove('scrolling');
+      track.style.removeProperty('--scroll-duration');
+      track.innerHTML = '<div class="w-col-empty"><div>📭</div><div>' + emptyMsg + '</div></div>';
+      return;
+    }
+    var html = items.map(watchTaskHtml).join('');
+    if (items.length > 3) {
+      track.innerHTML = html + html;
+      track.classList.add('scrolling');
+      track.style.setProperty('--scroll-duration', Math.min(60, Math.max(20, items.length * 4)) + 's');
+    } else {
+      track.classList.remove('scrolling');
+      track.style.removeProperty('--scroll-duration');
+      track.innerHTML = html;
+    }
+  }
+  function watchSet (id, v) { var el = document.getElementById(id); if (el) el.textContent = String(v); }
+  function watchPaint (root, rows) {
+    var tasks = watchMap(rows);
+    var b = watchBuckets(tasks);
+    watchSet('wTotal', b.approved.length);
+    watchSet('wUrgent', b.urgent.length);
+    watchSet('wImportant', b.important.length);
+    watchSet('wNormal', b.normal.length);
+    watchSet('wWorking', b.approved.filter(function (t) { return t.working && !t.isDone; }).length);
+    watchSet('wDone', b.done.length === 30 ? b.approved.filter(function (t) { return t.isDone; }).length : b.approved.filter(function (t) { return t.isDone; }).length);
+    watchSet('wPending', b.pending.length);
+    watchSet('wColPendingCount', b.pending.length);
+    watchSet('wColUrgentCount', b.urgent.length);
+    watchSet('wColImportantCount', b.important.length);
+    watchSet('wColNormalCount', b.normal.length);
+    watchSet('wColDoneCount', b.approved.filter(function (t) { return t.isDone; }).length);
+    watchFillCol('wColPending', b.pending, 'لا توجد مهام معلقة');
+    watchFillCol('wColUrgent', b.urgent, 'لا توجد مهام عاجلة');
+    watchFillCol('wColImportant', b.important, 'لا توجد مهام مهمة');
+    watchFillCol('wColNormal', b.normal, 'لا توجد مهام عادية');
+    watchFillCol('wColDone', b.done, 'لا توجد مهام مكتملة');
+    watchFillCompleted(b);
+    watchFillNews(b);
+  }
+  function watchFillCompleted (b) {
+    var track = document.getElementById('wCompletedList');
+    if (!track) return;
+    var done = b.done.slice(0, 15);
+    if (!done.length) { track.innerHTML = '<span class="w-ticker-empty">لا توجد مهام مكتملة بعد</span>'; return; }
+    var items = done.map(function (t) {
+      return '<span class="w-ticker-item" data-task-id="' + watchEsc(t.id) + '">' + watchEsc(t.title) +
+        '<em>' + watchEsc(t.assignee || '—') + ' · ' + watchAgo(t.updated) + '</em></span>';
+    }).join('');
+    var sig = done.map(function (t) { return t.id + t.updated; }).join('|');
+    if (track._sig === sig) return;
+    track._sig = sig;
+    track.innerHTML = items + items;
+  }
+  function watchFillNews (b) {
+    var track = document.getElementById('wNewsTrack');
+    if (!track) return;
+    var items = [];
+    if (b.pending.length) items.push({ text: '📥 ' + b.pending.length + ' تذكرة بانتظار الموافقة', cls: 'is-pending' });
+    b.urgent.filter(function (t) { return t.prio === 'عاجل'; }).slice(0, 4).forEach(function (t) {
+      items.push({ text: '🔴 عاجل: ' + t.title + (t.due ? ' — ' + watchDueLabel(t) : ''), cls: 'is-urgent' });
+    });
+    var overdue = b.open.filter(watchOverdue).length;
+    var today = b.open.filter(function (t) { return watchDaysLeft(t) === 0; }).length;
+    var weekAgo = Date.now() - 7 * 864e5;
+    var doneWeek = b.approved.filter(function (t) { return t.isDone && t.updated >= weekAgo; }).length;
+    if (overdue) items.push({ text: '⚠️ ' + overdue + ' تذكرة متأخرة', cls: 'is-warning' });
+    if (today) items.push({ text: '🔥 ' + today + ' تذكرة تستحق اليوم', cls: 'is-warning' });
+    if (doneWeek) items.push({ text: '✅ ' + doneWeek + ' تذكرة أُنجزت هذا الأسبوع', cls: '' });
+    if (!items.length) items.push({ text: 'مرحباً بكم — EMAK IT Dep.', cls: '' });
+    var html = items.map(function (i) { return '<span class="w-ticker-item ' + i.cls + '">' + watchEsc(i.text) + '</span>'; }).join('');
+    var sig = items.map(function (i) { return i.text; }).join('|');
+    if (track._sig === sig) return;
+    track._sig = sig;
+    track.innerHTML = html + html;
+  }
+  var _watchClock = null;
+  function watchStartClock () {
+    function tick () {
+      if (!document.getElementById('watchScreen')) { if (_watchClock) { clearInterval(_watchClock); _watchClock = null; } return; }
+      var now = new Date();
+      var c = document.getElementById('watchClock');
+      if (c) c.textContent = ('0' + now.getHours()).slice(-2) + ':' + ('0' + now.getMinutes()).slice(-2) + ':' + ('0' + now.getSeconds()).slice(-2);
+      var d = document.getElementById('watchDate');
+      if (d && !d._set) { try { d.textContent = now.toLocaleDateString('ar-EG', { weekday: 'long', day: 'numeric', month: 'short' }); } catch (e) { d.textContent = now.toLocaleDateString(); } d._set = true; }
+    }
+    tick();
+    if (_watchClock) clearInterval(_watchClock);
+    _watchClock = setInterval(tick, 1000);
+  }
+  function watchWire (root, tickets) {
+    var conn = document.getElementById('watchConnStatus');
+    function paintConn () {
+      if (!conn) return;
+      var on = navigator.onLine !== false;
+      conn.innerHTML = '<i></i> ' + (on ? 'متصل' : 'غير متصل');
+      conn.style.opacity = on ? '' : '.6';
+    }
+    paintConn();
+    window.addEventListener('online', paintConn);
+    window.addEventListener('offline', paintConn);
+    root.querySelectorAll('[data-action]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var a = b.getAttribute('data-action');
+        if (a === 'toggle-kiosk') {
+          try {
+            if (!document.fullscreenElement) { (document.documentElement.requestFullscreen || function () {}).call(document.documentElement); }
+            else { (document.exitFullscreen || function () {}).call(document); }
+          } catch (e) {}
+        } else if (a === 'close-watch') {
+          if (EMAK.Router && EMAK.Router.navigate) EMAK.Router.navigate('#home');
+        }
       });
-      var kpis = kpi(rows.length, tr('vn.count'), '🏢', 'a') +
-                 kpi(rows.reduce(function (n, r) { return n + r.approved; }, 0), tr('vn.approved'), '👍', 'd') +
-                 kpi(rows.reduce(function (n, r) { return n + r.done; }, 0), tr('vn.done'), '✅', 'b') +
-                 kpi(rows.filter(function (r) { return r.active; }).length, tr('vn.active'), '🔑', 'e');
-      /* v12.22 — الموردون as cards, same language as the other registers */
-      var vcols = [
-        { key:'name', label:tr('vn.vendor'), render:function (r) { return esc(window.emakPerson ? (window.emakPerson(r.name) || r.name) : r.name); } },
-        { key:'user', label:tr('vn.account'), render:function (r) { return '<span class="mono ltr">' + esc(r.user) + '</span>'; } },
-        { key:'machines', label:tr('vn.printers'), render:function (r) { return r.machines ? esc(String(r.machines)) : '<span style="color:var(--pd-muted)">' + esc(tr('vn.noPrinters')) + '</span>'; } },
-        { key:'approved', label:tr('vn.approvedCol'), render:function (r) { return esc(String(r.approved)); } },
-        { key:'done', label:tr('vn.doneCol'), render:function (r) { return esc(String(r.done)); } },
-        { key:'total', label:tr('vn.total'), render:function (r) { return esc(String(r.total)); } },
-        { key:'active', label:tr('vn.state'), render:function (r) {
-            return '<span class="badge badge-' + (r.active ? 'done' : 'off') + '">' + esc(r.active ? tr('vn.on') : tr('vn.off')) + '</span>';
-          } }
-      ];
-      var vcard = EMAK.cards.from(vcols, { title:'name', badge:['active'] });
-      var body = rows.length
-        ? '<div class="dt-cards" data-cards="vendors">' + rows.map(function (r) { return vcard(r, vcols); }).join('') + '</div>'
-        : emptyBox('🏢', tr('vn.empty'), tr('vn.emptySub'));
-      var anyMachines = rows.some(function (r) { return r.machines > 0; });
-      root.innerHTML = shell(tr('vn.title'), kpis, body,
-        tr('vn.sub') + ' ' + (anyMachines ? '' : tr('vn.subNoPrinters')));
-    }
-  };
+    });
+    /* تحديث هادئ كل دقيقة: نفس البيانات التي تقرأها الشاشة، بلا إعادة بناء. */
+    var timer = setInterval(async function () {
+      if (!document.getElementById('watchScreen')) { clearInterval(timer); return; }
+      var rows = [];
+      try { rows = await EMAK.API.tickets.list(); } catch (e) { return; }
+      watchPaint(root, rows);
+    }, 60000);
+  }
 
-  EMAK.views.stock = stock;
-  EMAK.views.printerLife = printerLife;
-  EMAK.views.vendors = vendors;
-  EMAK.views.alerts = alerts;
-  EMAK.views.projects = projects;
-  EMAK.views.assetAudit = assetAudit;
-  EMAK.views.display = display;
 })(window.EMAK = window.EMAK || {});
 </script>
 
@@ -19951,7 +20925,10 @@ table.data tbody td.nowrap,.table tbody td.nowrap{white-space:nowrap;text-overfl
 #itTicketsTable .tk-meta{display:flex;flex-wrap:wrap;gap:8px 22px;margin:0}
 #itTicketsTable .tk-meta div{display:flex;align-items:baseline;gap:6px;min-width:0}
 #itTicketsTable .tk-meta dt{color:#9AA4B8;font-size:11.5px;font-weight:600;white-space:nowrap}
-#itTicketsTable .tk-meta dd{margin:0;color:#101E3C;font-size:13px;font-weight:600;white-space:normal;overflow:visible;text-overflow:clip;word-break:break-word}
+#itTicketsTable .tk-meta dd{margin:0;color:#101E3C;font-size:13px;font-weight:600;white-space:normal;overflow:visible;text-overflow:clip;word-break:break-word;overflow-wrap:anywhere}
+/* v14.87 — اسم الموقع/المشروع يلتف كاملًا في الكارت، لا يُقصّ بـ«…» */
+#itTicketsTable .tk-meta div{flex-wrap:wrap}
+#itTicketsTable .tk-meta dd,#itTicketsTable .tk-title{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;-webkit-line-clamp:unset!important;display:block!important}
 #itTicketsTable .tk-side{display:flex;align-items:center}
 #itTicketsTable .tk-open{display:inline-flex;align-items:center;gap:9px;height:44px;padding:0 18px 0 8px;border-radius:999px;background:#101E3C;color:#fff;border:0;font:inherit;font-weight:700;font-size:13.5px;cursor:pointer;white-space:nowrap;box-shadow:0 8px 18px rgba(16,30,64,.18)}
 #itTicketsTable .tk-open .disc{width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.16);display:grid;place-items:center;font-size:12px}
