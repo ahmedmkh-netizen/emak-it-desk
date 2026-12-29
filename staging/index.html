@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v14.89';
+  var BUILD = 'v14.90';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -16067,6 +16067,26 @@ window.__emakStartSso = async function () {
         err.classList.add('show');
         return;
       }
+      /* v14.90 — الموقع مطلوب: كان الإرسال بلا موقع يرفضه السيرفر، فتظهر رسالة
+         «السيرفر غير متاح» ويظن الفني أن البوابة ساقطة. التحقق هنا، والحقل نفسه
+         يقول ما ينقصه. */
+      var locPickEl = document.getElementById('tkLoc');
+      var locVal = String((locPickEl || {}).value || '').trim();
+      if (!locPickEl || !locVal) {
+        var locErr = document.getElementById('tkLocErr');
+        if (!locErr && locPickEl && locPickEl.parentNode) {
+          locErr = document.createElement('div');
+          locErr.className = 'field-error';
+          locErr.id = 'tkLocErr';
+          locErr.setAttribute('role', 'alert');
+          locPickEl.parentNode.appendChild(locErr);
+        }
+        if (locErr) { locErr.textContent = L('الموقع مطلوب — اختر موقع الطلب أولًا', 'Location is required — choose one first'); locErr.classList.add('show'); }
+        if (locPickEl) { locPickEl.classList.add('error'); locPickEl.focus(); }
+        return;
+      }
+      var locErrPrev = document.getElementById('tkLocErr');
+      if (locErrPrev) { locErrPrev.textContent = ''; locErrPrev.classList.remove('show'); }
       sendBtn.disabled = true;
       sendBtn.style.opacity = '.5';
       try {
@@ -16088,11 +16108,22 @@ window.__emakStartSso = async function () {
             ' / ' + ((EMAK.state && EMAK.state.user && EMAK.state.user.name) || ''),
           AckAt: new Date().toISOString()
         });
+        /* v14.90 — بعد الإنشاء تُمسح نسخة القائمة، فلا يرى الفني عدًّا قديمًا
+           ويظن أن تذكرته لم تُسجَّل فينشئها مرتين. */
+        try { if (window.emakResetSessionCaches) window.emakResetSessionCaches(); } catch (e0) {}
+        try { if (EMAK.API && EMAK.API.requests && EMAK.API.requests.bust) EMAK.API.requests.bust(); } catch (e1) {}
         EMAK.Toast.success(L('تم إرسال التذكرة — رقمها ', 'Ticket submitted — number ') + (j.id || ''));
         location.hash = '#/it-tickets';
+        setTimeout(function () { try { if (location.hash === '#/it-tickets') location.reload(); } catch (e2) {} }, 900);
       } catch (e) {
         console.error('create ticket failed', e && (e.message || e));
-        err.textContent = L('تعذر إرسال التذكرة — ', 'Could not submit the ticket — ') + (e && e.message ? e.message : L('حاول تاني', 'please try again'));
+        /* v14.90 — رسالة السيرفر الساقط للحالة الوحيدة التي تستحقها: انقطاع حقيقي.
+           أي رفض آخر يقول ما جرى ولا يتهم الشبكة. */
+        var code = String((e && (e.code || e.message)) || '');
+        var netDown = /^(network|offline|failed_to_fetch|http_5|graph_5|api_unavailable)/i.test(code) || (e && e.name === 'TypeError');
+        err.textContent = netDown
+          ? L('السيرفر غير متاح — لم تُرسل التذكرة. تحقّق من الاتصال ثم أعد المحاولة.', 'The server is unreachable — the ticket was not sent. Check the connection and try again.')
+          : L('تعذّر إرسال التذكرة — راجع البيانات ثم أعد المحاولة.', 'The ticket was not accepted — review the fields and try again.');
         err.classList.add('show');
         sendBtn.disabled = false;
         sendBtn.style.opacity = '1';
