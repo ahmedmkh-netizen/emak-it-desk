@@ -1336,6 +1336,13 @@ body[data-view="wall"] .demo{display:none}
           <button type="button" class="type-opt"><svg class="ic"><use href="#i-more"/></svg>أخرى</button>
         </div>
       </div>
+      <div class="field"><label for="ntAsset">الجهاز المتأثر</label>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">
+          <button type="button" class="btn btn-sm btn-secondary" id="ntMyDevices">اختر من أجهزتي</button>
+        </div>
+        <input class="input ltr" id="ntAsset" autocomplete="off" placeholder="اكتب كود الأصل">
+        <span class="hint" id="ntDevHint"></span>
+        <div id="ntDevList" style="margin-top:8px"></div></div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-4)">
         <div class="field"><label for="ntSite">الموقع <span style="color:var(--danger)">*</span></label><select class="select" id="ntSite"><option>اختر الموقع…</option><option>الإدارة العامة</option><option>مشروع العاصمة الإدارية</option><option>مشروع العلمين</option><option>مشروع السخنة</option></select><span class="hint">لدينا ٢٥ موقعًا — اكتب للبحث بالاسم أو الكود.</span></div>
         <div class="field"><label for="ntPrio">الأولوية</label>
@@ -1475,7 +1482,7 @@ body[data-view="wall"] .demo{display:none}
 </script>
 
 <script>
-var BUILD = 'v16.67'; /* EMAK_ITD_SHELL */
+var BUILD = 'v16.68'; /* EMAK_ITD_SHELL */
 /* ===== seam: real data into his DOM. No markup changes beyond this block. ===== */
 (function(){
   var API='https://broken-snowflake-1d26.ahmedmkh.workers.dev';
@@ -2471,6 +2478,43 @@ var BUILD = 'v16.67'; /* EMAK_ITD_SHELL */
     var grid=$('#typeGrid');
     if(grid) grid.addEventListener('click',function(e){ var b=e.target.closest('.type-opt'); if(!b) return;
       $$('.type-opt',grid).forEach(function(o){o.classList.remove('active')}); b.classList.add('active'); });
+    /* v16.68 — «الجهاز المتأثر»: الموظف يختار من أجهزته المسجلة في EMAK_Assets
+       (HolderCode = رقمه، وليس «عهدة مشروع»)، بنفس ما كانت الشاشة القديمة تعرضه:
+       الكود · اسم الجهاز · المشروع، والاختيار يملأ الموقع أيضًا. */
+    var devBtn=$('#ntMyDevices');
+    var chosenDev=null;
+    function drawDevs(){
+      var listEl=$('#ntDevList'), hintEl=$('#ntDevHint');
+      if(!listEl||!hintEl) return;
+      listEl.innerHTML='';
+      var emp=String((ME&&(ME.employeeId||ME.username))||'').trim();
+      if(!emp){ hintEl.textContent='تعذّر تحديد رقم الموظف'; return; }
+      data('assets').then(function(assets){
+        var mine=(assets||[]).filter(function(a){
+          return String(a.HolderCode||'').trim()===emp && String(a.HolderType||'').trim()!=='عهدة مشروع';
+        });
+        if(!mine.length){ hintEl.textContent='لا توجد أجهزة مسجلة باسمك — أدخل الكود.'; return; }
+        hintEl.textContent='أجهزتك — اختر الجهاز';
+        mine.forEach(function(a){
+          var b=document.createElement('button');
+          b.type='button'; b.className='btn btn-sm btn-secondary';
+          b.style.cssText='display:block;width:100%;text-align:start;margin-bottom:6px';
+          b.textContent=(a.AssetCode||'')+' · '+(a.DeviceName||'')+' · '+(a.ProjectName||'');
+          b.onclick=function(){
+            chosenDev=a;
+            $('#ntAsset').value=a.AssetCode||'';
+            listEl.innerHTML='';
+            hintEl.textContent='تم اختيار: '+(a.DeviceName||'')+' — '+(a.ProjectName||'');
+            var sel=$('#ntSite');
+            if(sel && a.ProjectName){
+              for(var i=0;i<sel.options.length;i++){ if(sel.options[i].value===a.ProjectName){ sel.selectedIndex=i; break; } }
+            }
+          };
+          listEl.appendChild(b);
+        });
+      }).catch(function(){ hintEl.textContent='تعذّر تحميل أجهزتك.'; });
+    }
+    if(devBtn && !devBtn.__w){ devBtn.__w=true; devBtn.addEventListener('click',drawDevs); }
     var site=$('#ntSite');
     var opener=document.querySelector('[data-open-modal]');
     if(opener && !opener.__nt){ opener.__nt=true; opener.addEventListener('click',function(){ ntSiteFill(); }); }
@@ -2492,7 +2536,10 @@ var BUILD = 'v16.67'; /* EMAK_ITD_SHELL */
         var prSel=document.querySelectorAll('#ntPrio input[name=prio]');
         var prIdx=0; prSel.forEach(function(r,i){ if(r.checked) prIdx=i; });
         var prVal=['عادية','مهم','عاجل'][prIdx]||'عادية';
+        var assetEl=$('#ntAsset');
         var j=await call('/request',{ type:type, description:desc, priority:prVal,
+          assetCode: assetEl ? String(assetEl.value||'').trim() : '',
+          assetModel: chosenDev ? String(chosenDev.DeviceName||'') : '',
           locationName: site && site.selectedIndex>0 ? site.value : '',
           clientRequestId: (crypto.randomUUID? crypto.randomUUID(): String(Date.now())) });
         msg.style.color='#0a7d3c'; msg.textContent='تم فتح التذكرة — المرجع EMAK-ITD-'+String(j.id||'').padStart(4,'0')+'.';
