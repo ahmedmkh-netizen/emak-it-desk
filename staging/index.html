@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v14.85';
+  var BUILD = 'v14.86';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -19896,6 +19896,8 @@ window.__emakStartSso = async function () {
       'body.emak-printing .emak-print-host *{background:#fff!important;color:#000!important;border-color:#999!important;box-shadow:none!important;text-shadow:none!important}' +
       'body.emak-printing .emak-print-host .tk-desc,body.emak-printing .emak-print-host .tk-desc *{unicode-bidi:plaintext!important;text-align:start!important;white-space:pre-wrap!important}' +
       'body.emak-printing .emak-print-host .notes-band{border:1px solid #999!important;border-radius:0!important}' +
+      'body.emak-printing .emak-print-host .form-group{display:flex!important;gap:10px!important;align-items:baseline!important;margin:2px 0!important;min-height:0!important}' +
+      'body.emak-printing .emak-print-host .form-group>label{min-width:120px!important;font-weight:700!important}' +
       '@page{margin:14mm}' +
       '}';
     document.head.appendChild(st);
