@@ -517,11 +517,21 @@ body[data-view="wall"] .demo{display:none}
   --pd-touch:44px;            /* minimum comfortable touch target */
   --pd-content-max:1600px;
 }
+#view-login .btn-neutral{background:var(--pd-card);border:1px solid var(--pd-border);color:var(--pd-text)}
+#view-login .btn-neutral:hover{border-color:var(--pd-accent);color:var(--pd-accent);background:var(--pd-tint-2)}
+#view-login .pd-btoolbar .btn-sm{padding:6px 14px;font-size:13px}
+#view-login .pd-hero-cta .btn-hero{background:#fff;color:var(--pd-theme);border:1px solid #fff}
+#view-login .pd-hero-cta .btn-hero:hover{background:var(--pd-tint)}
+#view-login .pd-hero-cta .btn-ghost{background:rgba(255,255,255,.10);color:#fff;border:1px solid rgba(255,255,255,.35)}
+#view-login .pd-hero-cta .btn-ghost:hover{background:rgba(255,255,255,.18)}
 #view-login .filters .form-control, #view-login .filters select{background:#fff!important;min-height:36px}
 #view-login body.dark-mode .filters .form-control, #view-login body.dark-mode .filters select{background:var(--it-paper,#142139)!important;color:var(--it-text,#eef4ff)!important}
+#view-login .btn-secondary{background:var(--it-field,#f6f8fc)!important;border:1px solid var(--pd-border)!important;color:var(--pd-text)!important}
+#view-login .btn-secondary:hover{background:var(--it-hover,#f1f5ff)!important}
 #view-login .form-control, #view-login input, #view-login select, #view-login textarea{border-radius:10px!important;border:1px solid var(--pd-border)!important;background:var(--it-field,#f6f8fc)!important}
 #view-login .form-control:focus, #view-login input:focus, #view-login select:focus, #view-login textarea:focus{background:#fff!important;border-color:var(--pd-accent)!important;box-shadow:0 0 0 3px var(--it-active,#eaf1ff)!important}
 #view-login body.dark-mode .form-control, #view-login body.dark-mode input, #view-login body.dark-mode select, #view-login body.dark-mode textarea{background:var(--it-field,#192943)!important;color:var(--it-text,#eef4ff)!important;border-color:var(--it-line,#283955)!important}
+#view-login body.dark-mode .btn-secondary{background:var(--it-hover,#1b304d)!important;color:var(--it-text)!important;border-color:var(--it-line)!important}
 #view-login /* ===== 24 Dec — his design layer: gradients and the state/service colours ===== */
 .btn-primary{background:var(--it-grad-btn,#2158e4)!important;border-color:transparent!important;box-shadow:0 2px 6px rgba(23,78,211,.25)}
 #view-login .btn-primary:hover{filter:brightness(1.05)}
@@ -529,9 +539,20 @@ body[data-view="wall"] .demo{display:none}
 #view-login .btn-primary{background:var(--pd-accent);color:#fff}
 #view-login .btn-primary:hover{background:var(--pd-accent-hover)}
 #view-login .btn-primary:disabled{opacity:.5;cursor:not-allowed}
+#view-login .btn-secondary{background:var(--pd-bg);color:var(--pd-text);border:2px solid var(--pd-border)}
+#view-login .btn-secondary:hover{background:var(--pd-border)}
+#view-login .btn-danger{background:#e74c3c;color:#fff}
+#view-login .btn-danger:hover{background:#c0392b}
+#view-login .btn-success{background:#27ae60;color:#fff}
+#view-login .btn-success:hover{background:#219a52}
 #view-login .btn-block{width:100%}
+#view-login .btn-sm{padding:6px 12px;font-size:.85rem}
 #view-login .btn-lg{padding:14px 24px;font-size:1.05rem}
 #view-login .btn .spinner{width:16px;height:16px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .6s linear infinite}
+#view-login /* additive: icon-only button used in tables, #view-login modals and the toolbar */
+.btn-icon{width:34px;height:34px;padding:0;border-radius:9px;border:2px solid var(--pd-border);background:var(--pd-card);color:var(--pd-text);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:background var(--pd-fast)}
+#view-login .btn-icon:hover{background:var(--pd-bg)}
+#view-login .btn[aria-busy="true"] .btn-text{visibility:hidden}
 #view-login /* ---------- Forms ---------- */
 .form-group{margin-bottom:18px}
 #view-login .form-group label{display:flex;align-items:center;gap:8px;font-weight:600;margin-bottom:8px;font-size:.9rem}
@@ -542,15 +563,24 @@ body[data-view="wall"] .demo{display:none}
 #view-login .field-error{color:#e74c3c;font-size:.8rem;margin-top:4px;display:none}
 #view-login .field-error.show{display:block}
 #view-login body.dark-mode .field-error{color:#ff8f82}
+#view-login .tk-actions .btn-secondary{background:#fff;border:1.5px solid var(--pd-border);color:var(--pd-text)}
+#view-login .tk-actions .btn-secondary:hover{background:#F6F6F8;border-color:#C9C9D1}
 #view-login .tk-actions .btn-primary{background:#16293D;border:1.5px solid #16293D;color:#fff}
 #view-login .tk-actions .btn-primary:hover{background:#0F1E2E;border-color:#0F1E2E}
 #view-login body.dark-mode .tk-actions .btn-primary{background:#1E4A6B;border-color:#1E4A6B}
+#view-login .tk-actions .btn-danger{background:#fff;border:1.5px solid #E74C3C;color:#C0392B}
+#view-login .tk-actions .btn-danger:hover{background:#FDECEA}
+#view-login body.dark-mode .tk-actions .btn-secondary{background:transparent}
+#view-login body.dark-mode .tk-actions .btn-danger{background:transparent}
 #view-login /* v9.85b: force navy primary in the ticket action bar (later portal rules were winning) */
 .tk-actions .btn-primary{background:#16293D!important;background-image:none!important;border:1.5px solid #16293D!important;color:#fff!important}
 #view-login .tk-actions .btn-primary:hover{background:#0F1E2E!important;border-color:#0F1E2E!important}
 #view-login body.dark-mode .tk-actions .btn-primary{background:#1E4A6B!important;border-color:#1E4A6B!important}
 #view-login /* the two request forms: one calm panel, #view-login fields in a two-up grid on a desktop */
 .card-body>form .form-group, #view-login .card-body form .form-group{margin-bottom:0}
+@media (min-width:900px){
+#view-login .card-body>form:not(.u-row-wrap) .form-group:has(textarea), #view-login .card-body>form:not(.u-row-wrap) .form-group:has(textarea) ~ .form-group{grid-column:1/-1}
+}
 #view-login .set-grid .form-group{margin:0}
 #view-login /* ============================================================================
    Layout — login screen, #view-login app shell, #view-login sidebar, #view-login topbar, #view-login content area
@@ -595,6 +625,7 @@ body[data-view="wall"] .demo{display:none}
 .login-meta{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px;flex-wrap:wrap}
 #view-login .login-meta .remember{display:flex;align-items:center;gap:8px;margin:0;font-weight:500}
 #view-login .login-meta .forgot-link{margin-top:0}
+#view-login .checkbox-lg{width:18px;height:18px;accent-color:var(--pd-accent)}
 #view-login .sidebar.collapsed .sidebar-brand div, #view-login .sidebar.collapsed .nav-item span:not(.badge):not(.nav-icon), #view-login .sidebar.collapsed .nav-section, #view-login .sidebar.collapsed .user-chip-info{display:none}
 #view-login .sidebar.collapsed .sidebar-brand{justify-content:center}
 #view-login .sidebar-brand{display:flex;align-items:center;gap:10px;padding:8px 10px 20px;border-bottom:1px solid var(--pd-border);margin-bottom:12px}
@@ -631,6 +662,10 @@ body[data-view="wall"] .demo{display:none}
 #view-login .login-card .brand-icons{display:flex;justify-content:center;align-items:center;gap:22px;
     margin-top:24px;color:rgba(255,255,255,.82)}
 #view-login .login-card .brand-icons svg{width:30px;height:30px;flex:0 0 auto}
+@media (max-width:720px){
+#view-login .login-card .brand-icons{gap:16px;margin-top:16px}
+#view-login .login-card .brand-icons svg{width:24px;height:24px}
+}
 #view-login .login-card .brand-side{background:#0B1721}
 #view-login .login-card .brand-photo{position:absolute;inset:0 0 auto 0;width:100%;height:52%;
     object-fit:cover;object-position:50% 45%;z-index:0;filter:brightness(.94) saturate(1.05)}
@@ -643,6 +678,20 @@ body[data-view="wall"] .demo{display:none}
     color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.6)}
 #view-login .login-card .brand-content p{font-size:.8rem;color:rgba(255,255,255,.82);
     text-shadow:0 1px 8px rgba(0,0,0,.55);margin-top:8px}
+@media (max-width:720px){
+#view-login .login-card .brand-side{min-height:0;display:block;align-items:stretch;padding:0}
+#view-login .login-card .brand-photo{height:152px;object-position:50% 42%}
+#view-login .login-card .brand-tint{background:linear-gradient(to bottom,
+      rgba(11,23,33,0) 0%,rgba(11,23,33,.30) 96px,rgba(11,23,33,.97) 150px,#0B1721 100%)}
+#view-login .login-card .brand-side::before, #view-login .login-card .brand-side::after{display:none}
+#view-login .login-card .brand-content{padding:170px 16px 16px}
+#view-login .login-card .brand-logo{width:54px;height:54px}
+#view-login .login-card .brand-content h3{font-size:1.02rem}
+#view-login .login-card .brand-content p{font-size:.72rem}
+#view-login .login-card .brand-icons{margin-top:12px;gap:14px}
+#view-login .login-card .brand-icons svg{width:22px;height:22px}
+#view-login .login-card .login-logo, #view-login .login-card .login-logo-text, #view-login .login-card .login-title, #view-login .login-card .login-subtitle{display:none}
+}
 #view-login .sso-panel{margin-top:16px;padding:14px;border-radius:10px;background:var(--pd-bg);
     font-size:.82rem;line-height:1.7;display:none}
 #view-login .sso-panel.show{display:block}
@@ -656,14 +705,58 @@ body[data-view="wall"] .demo{display:none}
 #view-login .sidebar-brand strong{color:#EAF0F6}
 #view-login .sidebar-brand small{color:#9FB0C2;opacity:1}
 #view-login .btn-primary{background:linear-gradient(135deg,#C00000,#8E1B12);border:none}
+#view-login .btn-success{background:linear-gradient(135deg,#2E9E4F,#1B7A38);border:none}
 #view-login .form-control, #view-login .form-select{border-radius:11px;border:1.5px solid #D7E1EC;padding:10px 12px;transition:border-color .15s ease,box-shadow .15s ease}
 #view-login .form-control:focus, #view-login .form-select:focus{border-color:#1F5FA8;box-shadow:0 0 0 3px rgba(31,95,168,.14);outline:none}
 #view-login .notes-band .form-control{background:#fff}
 #view-login body.dark-mode .notes-band .form-control{background:rgba(15,23,42,.6);color:#E2E8F0}
+#view-login .ap-card .ap-btn .btn-ico{width:16px;height:16px;background:transparent;box-shadow:none;border-radius:0;font-size:13px;color:inherit}
+#view-login .ap-card .ap-btn-ok{background:#1F6B4E;border-color:#1F6B4E;color:#fff}
+#view-login .ap-card .ap-btn-ok:hover{background:#185640;border-color:#185640;box-shadow:none}
+#view-login .ap-card .ap-btn-no{background:transparent;color:#A33844;border:1px solid #E3C6CA}
+#view-login .ap-card .ap-btn-no:hover{background:#FCF2F3;border-color:#D3A7AD;box-shadow:none}
+#view-login .ap-card .ap-btn-open{background:transparent;color:var(--pd-accent);border:1px solid transparent}
+#view-login .ap-card .ap-btn-open:hover{background:var(--pd-tint,#EEF3FF);text-decoration:none;box-shadow:none}
+#view-login #watchScreen .w-brand{display:flex;align-items:center;gap:10px;flex-shrink:0;}
+#view-login #watchScreen .w-brand img{width:38px;height:38px;object-fit:contain;border-radius:10px;background:rgba(5,8,16,.6);padding:5px;border:1.5px solid rgba(91,141,239,.4);}
+#view-login #watchScreen .w-brand h1{font-size:15px;font-weight:900;line-height:1;background:linear-gradient(135deg,#5b8def,#2dd4a3);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;}
+#view-login #watchScreen .w-brand span{font-size:10px;color:#64748b;font-weight:700;}
+@media (max-width:768px){
+#view-login #watchScreen .header-brand{gap:10px;flex:1;min-width:0;}
+#view-login #watchScreen .header-brand h1{font-size:16px;}
+#view-login #watchScreen .header-brand .subtitle{font-size:10px;margin-top:3px;}
+#view-login #watchScreen .icon-btn, #view-login #watchScreen .user-menu-btn, #view-login #watchScreen .btn-report, #view-login #watchScreen .btn-watch-screen, #view-login #watchScreen #logoutBtn{padding:8px 10px;font-size:12px;border-radius:10px;min-height:36px;display:inline-flex;align-items:center;justify-content:center;gap:4px;}
+#view-login #watchScreen .user-menu-btn, #view-login #watchScreen .btn-watch-screen, #view-login #watchScreen .btn-report{font-size:0;padding:8px 10px;min-width:38px;}
+#view-login #watchScreen .btn-watch-screen::before{content:'🖥️';font-size:15px;}
+#view-login #watchScreen .btn-report::before{content:'📄';font-size:15px;}
+#view-login #watchScreen .btn-edit, #view-login #watchScreen .btn-del, #view-login #watchScreen .btn-pin, #view-login #watchScreen .btn-approve-modal, #view-login #watchScreen .btn-reject-modal{padding:12px 16px;font-size:13px;}
+#view-login #watchScreen .btn-download, #view-login #watchScreen .btn-close-report{padding:10px 12px;font-size:12px;flex:1;min-width:0;text-align:center;justify-content:center;}
+#view-login #watchScreen .users-toolbar-actions .filter-select, #view-login #watchScreen .btn-add-user{width:100%;}
+#view-login #watchScreen .btn-sm{padding:8px 12px;font-size:13px;}
+#view-login #watchScreen .btn-clear-deleted, #view-login #watchScreen .btn-purge-deleted{width:100%;justify-content:center;padding:11px 14px;font-size:12.5px;}
+#view-login #watchScreen .w-brand h1{font-size:13px;}
+#view-login #watchScreen .w-brand span{font-size:9px;}
+}
+@media (max-width:480px){
+#view-login .header-brand h1{font-size:14px;}
+#view-login #watchScreen .header-brand .subtitle{display:none;}
+}
+@media (max-width:900px) and (orientation:landscape) and (max-height:500px){
+#view-login .login-card{padding:30px 26px;transform:scale(.92);}
+#view-login #watchScreen .login-logo-wrap{width:90px;height:90px;margin-bottom:16px;}
+#view-login #watchScreen .login-card h1{font-size:22px;}
+#view-login #watchScreen .login-card > p{margin-bottom:18px;font-size:12px;}
+#view-login #watchScreen .login-watch-section{margin-top:16px;padding-top:14px;}
+}
 #view-login /* --- v5.0: full image, #view-login no crop, #view-login dark letterbox --- */
 .login-card .brand-side{background:#0B1721}
 #view-login .login-card .brand-photo{position:absolute;inset:0;width:100%;height:100%;
   object-fit:contain;object-position:center center;background:#0B1721;filter:none}
+@media (max-width:720px){
+#view-login .login-card .brand-side{min-height:0;display:block;padding:0;background:#0B1721}
+#view-login .login-card .brand-photo{position:relative;inset:auto;width:100%;height:auto;
+    max-height:34vh;object-fit:contain;object-position:center;display:block;margin:0 auto}
+}
 #view-login /* --- v5.2: hero shows the original photo, #view-login no tint, #view-login no filter --- */
 .login-card .brand-photo{filter:none!important;opacity:1!important;mix-blend-mode:normal!important}
 #view-login .login-card .brand-tint, #view-login .login-card .brand-overlay{display:none!important}
@@ -683,10 +776,15 @@ body[data-view="wall"] .demo{display:none}
 #view-login .login-card .brand-photo-wrap{order:2;flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center;padding:6px 22px;overflow:hidden}
 #view-login .login-card .brand-side .brand-photo{position:static;inset:auto;width:auto;height:auto;max-width:100%;max-height:100%;object-fit:contain;border-radius:14px}
 #view-login .login-card .brand-side .brand-icons{order:3;padding:10px 0 26px;display:flex;justify-content:center;gap:22px}
+@media (max-width:900px){
+#view-login .login-card .brand-photo-wrap{padding:6px 14px}
+#view-login .login-card .brand-content.brand-head{padding:22px 18px 4px}
+}
 #view-login .btn-primary{background:var(--pd-accent)!important;border-color:var(--pd-accent)!important;color:#fff!important;
   box-shadow:0 6px 16px rgba(216,70,57,.24)!important}
 #view-login .btn-primary:hover{background:var(--pd-accent-2)!important;transform:translateY(-1px)}
 #view-login .btn-primary:active{transform:translateY(0)}
+#view-login .btn-sm{padding:8px 14px!important;font-size:.85rem!important}
 #view-login /* ---------- inputs ---------- */
 .form-control{border:1px solid var(--pd-border)!important;border-radius:var(--pd-radius-sm)!important;
   padding:11px 14px!important;background:#fff!important;transition:border-color .15s ease, box-shadow .15s ease}
@@ -695,11 +793,55 @@ body[data-view="wall"] .demo{display:none}
 #view-login /* ---------- login ---------- */
 .login-card{border-radius:22px!important;box-shadow:var(--pd-shadow-lg)!important}
 #view-login .login-title{letter-spacing:-.2px}
+#view-login .ap-btn-ok{background:#127A46;color:#fff}
+#view-login .ap-btn-ok:hover{background:#0E6438}
+#view-login .ap-btn-no{background:#fff;color:#B42334;border-color:#F0C3C8}
+#view-login .ap-btn-no:hover{background:#FDECEE}
+#view-login .ap-btn-open{background:transparent;color:var(--pd-accent);border:0;padding:0 8px;font-weight:600}
+#view-login .ap-btn-open:hover{text-decoration:underline}
+#view-login .btn .btn-ico{width:var(--disc);height:var(--disc);border-radius:50%;background:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:calc(var(--disc) * .5);flex:0 0 auto;box-shadow:0 1px 2px rgba(15,26,51,.12)}
+#view-login .btn:not(:has(.btn-ico)){padding:0 18px}
+#view-login .btn-sm{--btn-h:34px;padding:0 14px 0 7px;font-size:13px;border-radius:999px}
+#view-login html[dir="ltr"] .btn-sm{padding:0 7px 0 14px}
 #view-login .btn-lg{--btn-h:44px;padding:0 22px 0 9px;font-size:15px}
 #view-login html[dir="ltr"] .btn-lg{padding:0 9px 0 22px}
 #view-login .btn-primary{background:var(--pd-accent);color:#fff;border-color:var(--pd-accent)}
 #view-login .btn-primary:hover{background:#1B4FCC;box-shadow:0 6px 18px rgba(33,93,234,.30)}
 #view-login .btn-primary .btn-ico{color:var(--pd-accent)}
+#view-login .btn-secondary{background:#1B2A4A;color:#fff;border-color:#1B2A4A}
+#view-login .btn-secondary:hover{background:#14203A;box-shadow:0 6px 18px rgba(15,26,51,.26)}
+#view-login .btn-secondary .btn-ico{color:#1B2A4A}
+#view-login .btn-success{background:#0F7B47;color:#fff;border-color:#0F7B47}
+#view-login .btn-success:hover{background:#0C6639;box-shadow:0 6px 18px rgba(15,123,71,.28)}
+#view-login .btn-success .btn-ico{color:#0F7B47}
+#view-login .btn-danger{background:#B03A47;color:#fff;border-color:#B03A47}
+#view-login .btn-danger:hover{background:#992F3B;box-shadow:0 6px 18px rgba(176,58,71,.26)}
+#view-login .btn-danger .btn-ico{color:#B03A47}
+#view-login .btn-warning{background:#B07600;color:#fff;border-color:#B07600}
+#view-login .btn-warning .btn-ico{color:#B07600}
+#view-login .btn-outline{background:#fff;color:#1B2A4A;border-color:#D7DDE8;box-shadow:0 1px 2px rgba(15,26,51,.07)}
+#view-login .btn-outline:hover{background:#F6F8FC;border-color:#BFC9DA;box-shadow:0 4px 14px rgba(15,26,51,.10)}
+#view-login .btn-outline .btn-ico{background:#EEF2F8;color:#1B2A4A}
+#view-login .btn-link{background:transparent;border:0;box-shadow:none;color:var(--pd-accent);padding:0 6px;font-weight:700}
+#view-login .btn-link:hover{text-decoration:underline}
+#view-login .btn-link .btn-ico{background:transparent;box-shadow:none}
+#view-login .ap-btn:disabled .btn-ico, #view-login .tk-open:disabled .btn-ico{background:#F7F9FC;color:#9AA3B2}
+#view-login .btn-icon{border-radius:12px;box-shadow:0 1px 2px rgba(15,26,51,.07)}
+#view-login .tk-open .btn-ico{background:#EEF2F8;color:#1B2A4A}
+#view-login .ap-btn-ok{background:#0F7B47;color:#fff;border-color:#0F7B47;box-shadow:0 1px 2px rgba(15,123,71,.25)}
+#view-login .ap-btn-ok:hover{background:#0C6639;box-shadow:0 5px 16px rgba(15,123,71,.26)}
+#view-login .ap-btn-ok .btn-ico{color:#0F7B47}
+#view-login .ap-btn-no{background:#B03A47;color:#fff;border-color:#B03A47;box-shadow:0 1px 2px rgba(176,58,71,.22)}
+#view-login .ap-btn-no:hover{background:#992F3B;box-shadow:0 5px 16px rgba(176,58,71,.24)}
+#view-login .ap-btn-no .btn-ico{color:#B03A47}
+#view-login .ap-btn-open{background:#fff;color:#1B2A4A;border:1px solid #D7DDE8;box-shadow:0 1px 2px rgba(15,26,51,.07);padding:0 14px 0 7px}
+#view-login .ap-btn-open:hover{background:#F6F8FC;border-color:var(--pd-accent);color:var(--pd-accent)}
+#view-login .ap-btn-open .btn-ico{background:#EEF2F8;color:#1B2A4A}
+@media(max-width:520px){
+#view-login .btn-sm{--btn-h:38px}
+}
+#view-login .dc-card .btn-icon{width:38px;height:38px;font-size:16px}
+#view-login body.dark-mode .btn-secondary, #view-login body.dark-mode .btn-outline{background:#1D2F52!important;color:#DCE6FB!important;border-color:#2C4270!important}
 </style>
 </head>
 <body data-view="login">
@@ -788,14 +930,14 @@ body[data-view="wall"] .demo{display:none}
             <input type="password" class="form-control" id="loginPass" required autocomplete="current-password"
                    data-i18n-placeholder="login.passwordPh" placeholder="أدخل كلمة المرور"
                    aria-describedby="loginPassError">
-            <button type="button" class="toggle-pw" data-action="togglePassword" data-target="loginPass"
-                    aria-label="إظهار كلمة المرور" aria-pressed="false">👁</button>
           </div>
           <div class="field-error" id="loginPassError" role="alert"></div>
         </div>
         <div class="login-meta">
           <label for="rememberMe" class="remember"><input type="checkbox" id="rememberMe" class="checkbox-lg"> <span data-i18n="login.remember">تذكر بيانات الدخول</span></label>
           <a href="#" class="forgot-link" data-action="showForgotPassword" data-i18n="login.forgot">نسيت كلمة المرور؟</a>
+          <a href="#" class="forgot-link" data-action="showVendorLogin" style="margin-inline-start:10px">دخول الموردين</a>
+          <a href="#" class="forgot-link" data-action="showInternalLogin" style="margin-inline-start:10px" hidden>دخول الموظفين</a>
         </div>
         <button type="submit" class="btn btn-primary btn-block btn-lg" id="loginSubmitBtn">
           <span class="btn-text">→ <span data-i18n="login.submit">دخول إلى النظام</span></span>
@@ -803,7 +945,28 @@ body[data-view="wall"] .demo{display:none}
         </button>
       </form>
 
-
+      <!-- v14.28 — the vendor's door. handleLogin already understood kind='vendor'
+           but the form itself had been removed, so a vendor account had no way in. -->
+      <form id="vendorLoginForm" class="login-form" role="tabpanel" hidden
+            autocomplete="on" novalidate data-form="vendorLogin">
+        <div class="form-group">
+          <label for="vendorUser" class="required"><span aria-hidden="true">👤</span>رقم المورد</label>
+          <input type="text" class="form-control" id="vendorUser" required autocomplete="username"
+                 placeholder="أدخل رقم المورد" aria-describedby="vendorUserError">
+          <div class="field-error" id="vendorUserError" role="alert"></div>
+        </div>
+        <div class="form-group">
+          <label for="vendorPass" class="required"><span aria-hidden="true">🔑</span>كلمة المرور</label>
+          <input type="password" class="form-control" id="vendorPass" required autocomplete="current-password"
+                 placeholder="أدخل كلمة المرور" aria-describedby="vendorPassError">
+          <div class="field-error" id="vendorPassError" role="alert"></div>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block btn-lg" id="vendorSubmitBtn">
+          <span class="btn-text">→ دخول الموردين</span>
+          <span class="btn-loading" style="display:none"><span class="spinner"></span> جاري التحميل...</span>
+        </button>
+        <p style="margin:12px 0 0;font-size:.85rem;opacity:.75">للموردين المعتمدين فقط. لو حسابك موظف، استخدم «دخول الموظفين».</p>
+      </form>
 
       <div class="login-footer">
         <span data-i18n="login.footer">جميع الحقوق محفوظة © 2026</span><br>
@@ -821,7 +984,7 @@ body[data-view="wall"] .demo{display:none}
         <h3 data-i18n="login.brand.title">الدعم الفني — إيماك</h3>
         <p data-i18n="login.brand.subtitle">إدارة نظم المعلومات — EMAK CONTRACTING Co. S.A.E</p>
       </div>
-      <div class="brand-photo-wrap"><img class="brand-photo" alt="" aria-hidden="true" src="/img/brand-photo-1dcc1730.jpg"></div>
+      <div class="brand-photo-wrap"><img class="brand-photo" alt="" aria-hidden="true" src="img/brand-photo-1dcc1730.jpg"></div>
       <div class="brand-icons" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M2 20h20"/></svg><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><path d="M12 20h.01"/></svg><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 9V3h12v6"/><rect x="6" y="14" width="12" height="8" rx="1"/></svg></div>
     </div>
 
@@ -1148,7 +1311,7 @@ body[data-view="wall"] .demo{display:none}
 </script>
 
 <script>
-var BUILD = 'v16.13'; /* EMAK_ITD_SHELL */
+var BUILD = 'v16.14'; /* EMAK_ITD_SHELL */
 /* ===== seam: real data into his DOM. No markup changes beyond this block. ===== */
 (function(){
   var API='https://broken-snowflake-1d26.ahmedmkh.workers.dev';
@@ -1192,6 +1355,7 @@ var BUILD = 'v16.13'; /* EMAK_ITD_SHELL */
     return j||{};
   }
   var ME=null;
+  try{ var bs=document.getElementById('buildStamp'); if(bs) bs.textContent=BUILD; }catch(e){}
 
   // our login: an error line under the form, no fake Microsoft button, no dead link
   var lf=document.getElementById('loginForm');
