@@ -1092,16 +1092,7 @@ body[data-view="wall"] .demo{display:none}
   <footer class="wall-foot"><span class="live"><i></i>متصل</span><span>آخر تحديث <span class="ltr" id="wallStamp">--:--:--</span></span><span>تُحدَّث كل دقيقة</span><button class="wall-exit" data-go="app">العودة للبوابة · Esc</button></footer>
 </section>
 
-<nav class="demo" id="demo" aria-label="شاشات النموذج">
-  <button class="demo-toggle" data-demo-toggle aria-expanded="false"><svg class="ic ic-sm"><use href="#i-board"/></svg>شاشات النموذج<svg class="ic ic-sm" style="width:14px;height:14px"><use href="#i-chev-d"/></svg></button>
-  <span class="label">عرض:</span>
-  <button data-go="login">الدخول</button>
-  <button data-go="app" class="active">التذاكر</button>
-  <button data-go="drawer">تفاصيل تذكرة</button>
-  <button data-go="wall">شاشة الحيطة</button>
-  <button data-go="modal">تذكرة جديدة</button>
-  <button data-theme><svg class="ic ic-sm"><use href="#i-sun"/></svg>ليلي</button>
-</nav>
+
 
 <script>
 (function(){
@@ -1155,10 +1146,9 @@ body[data-view="wall"] .demo{display:none}
   tick(); setInterval(tick,1000);
 })();
 </script>
-<div style="position:fixed;bottom:0;right:0;z-index:9999;background:#0b1f3a;color:#fff;font:600 12px/1.6 system-ui;padding:6px 14px;border-top-left-radius:10px;direction:rtl">معاينة شكل — ليست البوابة · القائمة تقرأ بيانات حقيقية · الأرقام والرسوم تجريبية</div>
 
 <script>
-var BUILD = 'v16.11'; /* EMAK_ITD_SHELL */
+var BUILD = 'v16.13'; /* EMAK_ITD_SHELL */
 /* ===== seam: real data into his DOM. No markup changes beyond this block. ===== */
 (function(){
   var API='https://broken-snowflake-1d26.ahmedmkh.workers.dev';
@@ -1457,11 +1447,61 @@ var BUILD = 'v16.11'; /* EMAK_ITD_SHELL */
   setInterval(wallClock, 1000); wallClock();
   setInterval(function(){ if(document.body.dataset.view==='wall' && ALL.length){ wallRender(); } }, 60000);
 
+
+  /* ---- KPI cards, the two charts and the location bars, from the same list ---- */
+  function kpiRender(){
+    var cards=$$('.kpis .kpi'); if(!cards.length) return;
+    var open=ALL.filter(function(x){return !x.done;});
+    var pending=ALL.filter(function(x){return x.stKey==='new'||x.stKey==='pending'||x.stKey==='open';});
+    var progress=ALL.filter(function(x){return x.stKey==='working'||x.stKey==='in_progress'||x.stKey==='progress';});
+    var late=open.filter(function(x){return x.left<0;});
+    var closed=ALL.filter(function(x){return x.done && dstr(x.modified||x.created)===todayCairo();});
+    var urgentP=pending.filter(function(x){return x.prioLabel==='عاجل';});
+    var assigned=progress.filter(function(x){return !!x.tech;}).length;
+    var oldest=late.length? Math.max.apply(null, late.map(function(x){return Math.abs(x.left);})) : 0;
+    var set=function(i,v,d){ var c=cards[i]; if(!c) return; var vv=c.querySelector('.value'); if(vv) vv.textContent=fa(v);
+      var dd=c.querySelector('.delta'); if(dd){ dd.innerHTML=d; dd.className='delta neutral'; } };
+    set(0, open.length, 'من إجمالي '+fa(ALL.length)+' تذكرة');
+    set(1, progress.length, fa(assigned)+' مسندة، '+fa(progress.length-assigned)+' بانتظار استلام');
+    set(2, pending.length, fa(urgentP.length)+' منها عاجلة');
+    set(3, late.length, late.length? 'أقدمها متأخر '+hm(oldest) : 'لا توجد متأخرات');
+    set(4, closed.length, 'أُغلقت اليوم');
+
+    /* 7-day chart: opened per day */
+    var svg=document.querySelector('svg.chart'); if(svg){
+      var days=[], now=new Date();
+      for(var i=6;i>=0;i--){ var d=new Date(now.getTime()-i*86400000); days.push(d); }
+      var counts=days.map(function(d){ var k=dstr(d.toISOString()); return ALL.filter(function(x){ return dstr(x.created)===k; }).length; });
+      var max=Math.max.apply(null, counts.concat([1]));
+      var step=Math.ceil(max/4)||1, top=step*4;
+      var bars=days.map(function(d,idx){
+        var h=Math.round(counts[idx]/top*160), y=176-h, x=484-idx*80;
+        var cls='bar'+(idx===6?' today':'');
+        return '<rect class="'+cls+'" x="'+x+'" y="'+y+'" width="36" height="'+Math.max(h,1)+'" rx="6"/>'
+          + '<text x="'+(x+18)+'" y="'+(y-6)+'" text-anchor="middle">'+fa(counts[idx])+'</text>';
+      }).join('');
+      var names=days.map(function(d,idx){ var x=484-idx*80+18; var n=d.toLocaleDateString('ar-EG',{timeZone:CAI,weekday:'long'});
+        if(idx===6) n='اليوم'; return '<text x="'+x+'" y="198" text-anchor="middle">'+n+'</text>'; }).join('');
+      var axis=[top, Math.round(top*0.75), Math.round(top*0.5), Math.round(top*0.25), 0].map(function(v,i){ return '<text x="548" y="'+(20+i*40)+'">'+fa(v)+'</text>'; }).join('');
+      svg.innerHTML='<g class="grid-line">'+[16,56,96,136,176].map(function(y){return '<line x1="16" x2="544" y1="'+y+'" y2="'+y+'"/>';}).join('')+'</g>'
+        +'<g text-anchor="start">'+axis+'</g><g>'+bars+'</g><g>'+names+'</g>';
+    }
+
+    /* location bars: open tickets per location, top five */
+    var byLoc={}; open.forEach(function(x){ var k=x.site||'—'; byLoc[k]=(byLoc[k]||0)+1; });
+    var arr=Object.keys(byLoc).map(function(k){return [k,byLoc[k]];}).sort(function(a,b){return b[1]-a[1];}).slice(0,5);
+    var box=document.querySelector('.hbar'); if(box){ var host=box.parentNode;
+      var mx=arr.length?arr[0][1]:1;
+      host.innerHTML=arr.map(function(r){ return '<div class="hbar"><span>'+esc(r[0])+'</span><span class="track"><i style="width:'+Math.round(r[1]/mx*100)+'%"></i></span><span class="pct">'+fa(r[1])+'</span></div>'; }).join('')
+        || '<div class="hbar"><span>لا توجد تذاكر مفتوحة</span><span class="track"><i style="width:0%"></i></span><span class="pct">٠</span></div>';
+    }
+  }
+
   async function boot(){
     try{
       var rows=(await data('requests')).filter(function(r){ return !r.IsHidden; });
       rows.sort(function(a,b){ return new Date(b.Created)-new Date(a.Created); });
-      ALL=rows.map(norm); counts(); render(); wireOnce(); modalWire(); wallRender();
+      ALL=rows.map(norm); counts(); render(); wireOnce(); modalWire(); wallRender(); kpiRender();
       window.__emakList={rows:ALL.length,shown:function(){return $$('#rows tr[data-st]').length}};
     }catch(e){
       if(e && (e.status===401 || e.code==='invalid_session' || e.code==='no_token')){ clearTok(); showView('login'); return; }
