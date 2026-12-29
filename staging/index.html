@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v14.71';
+  var BUILD = 'v14.72';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -11350,7 +11350,7 @@ body:has(#watchScreen.active)::before,body:has(#watchScreen.active)::after{ disp
           '<div id="pwBox" style="background:var(--pd-bg);border-radius:10px;padding:12px 14px">' +
             '<div style="font-size:.9rem;line-height:1.8;margin-bottom:10px"><strong>كلمة المرور</strong> — يمكنك تغيير كلمة المرور في أي وقت من هنا.</div>' +
             '<div class="form-group"><label for="pwCur">كلمة المرور الحالية</label>' +
-              '<input class="form-control" id="pwCur" type="password" autocomplete="current-password"></div>' +
+              '<input class="form-control" id="pwCur" type="password" autocomplete="new-password" name="emak-cur-' + Date.now() + '"></div>' +
             '<div class="form-group"><label for="pwNew">كلمة المرور الجديدة</label>' +
               '<input class="form-control" id="pwNew" type="password" autocomplete="new-password">' +
               '<small style="display:block;margin-top:6px;font-size:.8rem;opacity:.8">' + escapeHtml(EMAK.pwRule.hint) + '</small></div>' +
@@ -11366,6 +11366,17 @@ body:has(#watchScreen.active)::before,body:has(#watchScreen.active)::after{ disp
     /* v12.92 — the change itself: the two values are derived here exactly the way
        sign-in derives them, so nothing plaintext leaves the page and the Worker
        compares like with like. */
+    /* v14.72 — لا يُسمح للمتصفح بملء «كلمة المرور الحالية» من مدير كلمات المرور:
+       الحقل مُعلَّم new-password باسم متغير، ويُفرَّغ عند الرسم وفي أول تركيز. */
+    (function () {
+      var cur = root.querySelector('#pwCur');
+      if (!cur) return;
+      cur.value = '';
+      cur.addEventListener('focus', function () { if (cur.value && !cur.__typed) cur.value = ''; });
+      cur.addEventListener('input', function () { cur.__typed = true; });
+      setTimeout(function () { if (cur && !cur.__typed) cur.value = ''; }, 300);
+      setTimeout(function () { if (cur && !cur.__typed) cur.value = ''; }, 1200);
+    })();
     var pwBtn = root.querySelector('#pwSave');
     if (pwBtn) {
       pwBtn.addEventListener('click', async function () {
