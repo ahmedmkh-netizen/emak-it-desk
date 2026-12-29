@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v14.95';
+  var BUILD = 'v14.96';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -15794,8 +15794,12 @@ window.__emakStartSso = async function () {
               '</div>' +
               '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px">' +
                 '<button type="button" class="btn btn-secondary" id="tkBack">' + esc(L('رجوع للتعديل', 'Back to edit')) + '</button>' +
-                '<button type="button" class="btn btn-primary" id="tkSend" disabled style="opacity:.5;cursor:not-allowed">' + esc(L('إرسال التذكرة', 'Send ticket')) + '</button>' +
+                '<button type="button" class="btn btn-primary" id="tkSend" disabled style="opacity:.5;cursor:not-allowed" aria-describedby="tkSendWhy">' + esc(L('إرسال التذكرة', 'Send ticket')) + '</button>' +
               '</div>' +
+              /* v14.96 — سبب تعطيل الزر ظاهر بجواره قبل الضغط، لا بعده. */
+              '<p id="tkSendWhy" style="margin:8px 0 0;font-size:.85rem;color:var(--pd-muted,#63728c)">' +
+                esc(L('لتفتح زر الإرسال: علّم على الإقرار أعلاه، واختر الموقع، واكتب وصفًا للمشكلة.', 'To enable sending: tick the acknowledgement above, choose a location, and describe the problem.')) +
+              '</p>' +
             '</div>' +
           '</form>' +
         '</div>' +
@@ -16018,6 +16022,12 @@ window.__emakStartSso = async function () {
     var previewEl = document.getElementById('tkPreview');
     var ackBox = document.getElementById('tkAck');
     var sendBtn = document.getElementById('tkSend');
+    /* v14.96 — يُخفى سطر السبب عند فتح الزر. */
+    var whyEl = document.getElementById('tkSendWhy');
+    var syncWhy = function () {
+      if (!whyEl || !sendBtn) return;
+      whyEl.style.display = sendBtn.disabled ? '' : 'none';
+    };
 
     if (ackBox && sendBtn) {
       ackBox.addEventListener('change', function () {
