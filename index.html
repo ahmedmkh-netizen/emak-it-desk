@@ -516,12 +516,40 @@ body[data-view="wall"] .demo{display:none}
 </svg>
 
 <!-- ============================ LOGIN ============================ -->
-<section id="view-login" class="login" aria-label="تسجيل الدخول" style="display:flex;align-items:center;justify-content:center;min-height:100vh;background:var(--bg,#f5f7fc)">
-  <div style="width:100%;max-width:460px;padding:24px">
-    <div style="text-align:center;margin-bottom:18px">
-      <div style="display:inline-flex;align-items:center;gap:10px"><svg class="mark" aria-hidden="true" style="width:36px;height:36px"><use href="#mark"/></svg><div style="text-align:right"><b style="display:block">EMAK IT Desk</b><span class="muted" style="font-size:12px">إدارة نظم المعلومات</span></div></div>
-    </div>
-    <form class="login-card" id="loginForm" novalidate style="background:#fff;border:1px solid var(--line,#e3e8f1);border-radius:14px;padding:22px">
+<style>
+#view-login.login{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:20px;
+  background:radial-gradient(circle at 78% 18%,rgba(33,93,234,.16),transparent 58%),linear-gradient(135deg,#050C15 0%,#0B1721 48%,#132C46 100%)}
+#view-login .emak-login-card{width:100%;max-width:1056px;background:#fff;border-radius:20px;box-shadow:0 20px 60px rgba(0,0,0,.3);overflow:hidden;display:grid;grid-template-columns:1fr 1fr}
+#view-login .form-side{padding:40px 40px;display:flex;flex-direction:column;justify-content:center}
+#view-login .brand-side{position:relative;display:flex;align-items:flex-end;justify-content:center;overflow:hidden;background:linear-gradient(135deg,#162A3B,#1e3a4f);min-height:100%}
+#view-login .brand-side::before{content:'';position:absolute;inset:0;z-index:2;background:radial-gradient(circle at 30% 30%,rgba(216,70,57,.25),transparent 60%)}
+#view-login .brand-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:left center;z-index:0}
+#view-login .brand-overlay{position:absolute;inset:0;z-index:1;background:linear-gradient(to top,rgba(11,23,33,.92) 0%,rgba(11,23,33,.45) 45%,rgba(22,42,59,.14) 100%)}
+#view-login .brand-content{position:relative;z-index:3;padding:40px;text-align:center;color:#fff;width:100%}
+#view-login .brand-logo{width:76px;height:76px;object-fit:contain;background:#fff;border-radius:16px;padding:6px;box-shadow:0 10px 40px rgba(0,0,0,.4);margin-bottom:18px}
+#view-login .brand-content h3{color:#fff;margin:0;font-size:1.4rem;text-align:center}
+#view-login .brand-content p{color:rgba(255,255,255,.78);font-size:.9rem;margin:8px 0 0;text-align:center}
+#view-login .brand-icons{display:flex;justify-content:center;align-items:center;gap:22px;margin-top:22px;color:rgba(255,255,255,.85)}
+#view-login .brand-icons svg{width:30px;height:30px;flex:0 0 auto}
+@media (max-width:900px){
+  #view-login .emak-login-card{grid-template-columns:1fr;max-width:520px}
+  #view-login .brand-side{order:-1;min-height:172px;align-items:center}
+  #view-login .brand-content{padding:18px}
+  #view-login .brand-logo{width:52px;height:52px;margin-bottom:10px}
+  #view-login .brand-content h3{font-size:1.1rem}
+  #view-login .brand-icons{gap:16px;margin-top:12px}
+  #view-login .brand-icons svg{width:24px;height:24px}
+  #view-login .form-side{padding:24px 20px}
+}
+</style>
+<section id="view-login" class="login" aria-label="تسجيل الدخول">
+  <div class="emak-login-card">
+    <div class="form-side">
+      <div class="login-logo" style="display:flex;align-items:center;gap:12px;margin-bottom:22px">
+        <img src="/img/logo-feb7bbdc.png" alt="EMAK" style="width:52px;height:52px;object-fit:contain;background:#fff;border-radius:10px;padding:4px">
+        <div><b style="display:block;font-size:1.1rem">EMAK IT Desk</b><span class="muted" style="font-size:12px">إدارة نظم المعلومات</span></div>
+      </div>
+<form class="login-card" id="loginForm" novalidate style="background:#fff;border:1px solid var(--line,#e3e8f1);border-radius:14px;padding:22px">
       <div class="seg" id="loginTabs" style="width:100%;margin-bottom:16px">
         <label class="active" data-pane="emp"><input type="radio" name="loginKind" checked><span>دخول الموظفين</span></label>
         <label data-pane="vendor"><input type="radio" name="loginKind"><span>دخول الموردين</span></label>
@@ -539,6 +567,20 @@ body[data-view="wall"] .demo{display:none}
       <p class="hint" id="loginErr" style="text-align:center;color:#b42318;min-height:18px;margin:8px 0 0"></p>
       <p class="hint" id="loginNote" hidden style="text-align:center;color:#b45309;margin:4px 0 0">كلمة المرور مؤقتة — غيّرها من البوابة القديمة (/old/) ثم ارجع.</p>
     </form>
+      <div class="login-footer" style="margin-top:18px;text-align:center;font-size:12px;color:#63728c">
+        جميع الحقوق محفوظة © 2026<br>إدارة نظم المعلومات — EMAK CONTRACTING Co. S.A.E
+      </div>
+    </div>
+    <div class="brand-side">
+      <img class="brand-photo" alt="" aria-hidden="true" src="/img/brand-photo-1dcc1730.jpg">
+      <div class="brand-overlay"></div>
+      <div class="brand-content">
+        <img class="brand-logo" src="/img/logo-feb7bbdc.png" alt="EMAK">
+        <h3>الدعم الفني — إيماك</h3>
+        <p>إدارة نظم المعلومات — EMAK CONTRACTING Co. S.A.E</p>
+        <div class="brand-icons" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M2 20h20"/></svg><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><path d="M12 20h.01"/></svg><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 9V3h12v6"/><rect x="6" y="14" width="12" height="8" rx="1"/></svg></div>
+      </div>
+    </div>
   </div>
 </section>
 
@@ -871,7 +913,7 @@ body[data-view="wall"] .demo{display:none}
 <div style="position:fixed;bottom:0;right:0;z-index:9999;background:#0b1f3a;color:#fff;font:600 12px/1.6 system-ui;padding:6px 14px;border-top-left-radius:10px;direction:rtl">معاينة شكل — ليست البوابة · القائمة تقرأ بيانات حقيقية · الأرقام والرسوم تجريبية</div>
 
 <script>
-var BUILD = 'v16.04'; /* EMAK_ITD_SHELL */
+var BUILD = 'v16.06'; /* EMAK_ITD_SHELL */
 /* ===== seam: real data into his DOM. No markup changes beyond this block. ===== */
 (function(){
   var API='https://broken-snowflake-1d26.ahmedmkh.workers.dev';
