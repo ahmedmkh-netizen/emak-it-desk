@@ -1475,7 +1475,7 @@ body[data-view="wall"] .demo{display:none}
 </script>
 
 <script>
-var BUILD = 'v16.61'; /* EMAK_ITD_SHELL */
+var BUILD = 'v16.62'; /* EMAK_ITD_SHELL */
 /* ===== seam: real data into his DOM. No markup changes beyond this block. ===== */
 (function(){
   var API='https://broken-snowflake-1d26.ahmedmkh.workers.dev';
@@ -2805,7 +2805,7 @@ var BUILD = 'v16.61'; /* EMAK_ITD_SHELL */
         if(!text){ return; }
         btn.disabled=true;
         try{
-          await call('/comment',{ticketId:String(x.id),text:text},true);
+          await call('/comment',{ticketId:String(x.id),body:text},true);
           var t=document.getElementById('toast');
           if(t){ t.textContent='تمت إضافة الملاحظة'; t.classList.add('show'); setTimeout(function(){ t.classList.remove('show'); },2000); }
           drawerComments(x);
