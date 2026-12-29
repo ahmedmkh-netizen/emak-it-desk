@@ -955,9 +955,9 @@ body[data-view="wall"] .demo{display:none}
       <form id="internalLoginForm" class="login-form active" role="tabpanel" aria-labelledby="tabInternal"
             autocomplete="on" novalidate data-form="internalLogin">
         <div class="form-group">
-          <label for="loginUser" class="required"><span aria-hidden="true">👤</span><span data-i18n="login.username">رقم الدخول</span></label>
+          <label for="loginUser" class="required"><span aria-hidden="true">👤</span><span data-i18n="login.username">الرقم الوظيفي</span></label>
           <input type="text" class="form-control" id="loginUser" required autocomplete="username"
-                 data-i18n-placeholder="login.usernamePh" placeholder="أدخل رقم الدخول"
+                 data-i18n-placeholder="login.usernamePh" placeholder="أدخل الرقم الوظيفي"
                  aria-describedby="loginUserError">
           <div class="field-error" id="loginUserError" role="alert"></div>
         </div>
@@ -1395,7 +1395,7 @@ body[data-view="wall"] .demo{display:none}
 </script>
 
 <script>
-var BUILD = 'v16.31'; /* EMAK_ITD_SHELL */
+var BUILD = 'v16.32'; /* EMAK_ITD_SHELL */
 /* ===== seam: real data into his DOM. No markup changes beyond this block. ===== */
 (function(){
   var API='https://broken-snowflake-1d26.ahmedmkh.workers.dev';
@@ -1482,7 +1482,7 @@ var BUILD = 'v16.31'; /* EMAK_ITD_SHELL */
     'الدعم الفني — إيماك':'EMAK IT Service Desk',
     'إدارة نظم المعلومات — EMAK CONTRACTING Co. S.A.E':'Information Systems — EMAK CONTRACTING Co. S.A.E',
     'رقم الموظف':'Employee number','كلمة المرور':'Password','تذكر بيانات الدخول':'Remember me',
-    'نسيت كلمة المرور؟':'Forgot password?','تسجيل الدخول':'Sign in','رقم الدخول':'Sign-in number','أدخل رقم الدخول':'Enter your sign-in number',
+    'نسيت كلمة المرور؟':'Forgot password?','تسجيل الدخول':'Sign in','الرقم الوظيفي':'Employee ID','أدخل الرقم الوظيفي':'Enter your employee ID',
     'وضع داكن':'Dark mode','English':'العربية',
     'جميع الحقوق محفوظة © 2027':'All rights reserved © 2026','الإصدار':'Version',
     'أدخل رقم الموظف':'Enter your employee number','أدخل كلمة المرور':'Enter password',
@@ -1660,7 +1660,7 @@ var BUILD = 'v16.31'; /* EMAK_ITD_SHELL */
          sends one. The old screen said this too. */
       if(location.protocol==='http:' && !/^(localhost|127\.0\.0\.1)$/.test(location.hostname)){
         setErr('#loginPassError','الصفحة مفتوحة على اتصال غير آمن — افتحها عبر https ثم أعد المحاولة'); return; }
-      if(!emp){ setErr('#loginUserError','أدخل رقم الدخول.'); return; }
+      if(!emp){ setErr('#loginUserError','أدخل الرقم الوظيفي.'); return; }
       if(!pw){ setErr('#loginPassError','أدخل كلمة المرور.'); return; }
       busy(true);
       try{
@@ -1672,7 +1672,7 @@ var BUILD = 'v16.31'; /* EMAK_ITD_SHELL */
         var code=(e2&&e2.code)||'';
         /* v16.30 — every refusal the Worker can answer with has its own line here,
            so the screen never says "check the network" for a locked account. */
-        var MAP={ bad_credentials:'رقم الدخول أو كلمة المرور غير صحيحة',
+        var MAP={ bad_credentials:'الرقم الوظيفي أو كلمة المرور غير صحيحة',
           ip_locked_try_later:'محاولات كثيرة — انتظر ١٥ دقيقة وحاول تاني',
           account_locked:'الحساب مقفول مؤقتًا — راجع الدعم الفني',
           inactive:'هذا الحساب موقوف — راجع الدعم الفني',
