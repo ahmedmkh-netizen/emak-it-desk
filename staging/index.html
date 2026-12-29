@@ -1361,14 +1361,14 @@ body[data-view="wall"] .demo{display:none}
   }
   document.addEventListener('click',function(e){
     var tg=e.target.closest('[data-demo-toggle]'); if(tg){ var d=$('#demo'); d.classList.toggle('open'); tg.setAttribute('aria-expanded',String(d.classList.contains('open'))); return; }
-    var t=e.target.closest('[data-go],[data-close-drawer],[data-open-modal],[data-close-modal],[data-theme],[data-tab]');
+    var t=e.target.closest('[data-go],[data-close-drawer],[data-open-modal],[data-close-modal],button[data-theme],[data-tab]');
     if(!t) return;
     if(t.closest('.demo') && (t.dataset.go||t.hasAttribute('data-theme'))){ $('#demo').classList.remove('open'); }
     if(t.dataset.go){ e.preventDefault(); go(t.dataset.go); }
     if(t.hasAttribute('data-close-drawer')) drawer(false);
     if(t.hasAttribute('data-open-modal')) modal(true);
     if(t.hasAttribute('data-close-modal')) modal(false);
-    if(t.hasAttribute('data-theme')){ var d=document.documentElement.dataset.theme==='dark'; document.documentElement.dataset.theme=d?'light':'dark'; $$('button[data-theme] use').forEach(function(u){u.setAttribute('href',d?'#i-moon':'#i-sun')}); }
+    if(t.matches('button[data-theme]')){ var d=document.documentElement.dataset.theme==='dark'; document.documentElement.dataset.theme=d?'light':'dark'; $$('button[data-theme] use').forEach(function(u){u.setAttribute('href',d?'#i-moon':'#i-sun')}); }
     if(t.dataset.tab){ $$('[role=tab]',$('#drawer')).forEach(function(x){x.setAttribute('aria-selected',String(x===t))}); $$('.tabpane').forEach(function(p){p.hidden=(p.id!==t.dataset.tab)}); }
   });
   document.addEventListener('keydown',function(e){
@@ -1396,7 +1396,7 @@ body[data-view="wall"] .demo{display:none}
 </script>
 
 <script>
-var BUILD = 'v16.33'; /* EMAK_ITD_SHELL */
+var BUILD = 'v16.34'; /* EMAK_ITD_SHELL */
 /* ===== seam: real data into his DOM. No markup changes beyond this block. ===== */
 (function(){
   var API='https://broken-snowflake-1d26.ahmedmkh.workers.dev';
