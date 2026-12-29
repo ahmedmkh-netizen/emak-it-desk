@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v14.76';
+  var BUILD = 'v14.77';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -2134,6 +2134,15 @@ body:has(#watchScreen.active)::before,body:has(#watchScreen.active)::after{ disp
 
 /* v14.75 — نص فيه عربي وأرقام وأكواد: يُعرض بترتيب القراءة، لا مقلوبًا. */
 .tk-desc,.tk-notes,.tk-note,.it-desc,.req-desc,[data-bidi]{unicode-bidi:plaintext;text-align:start}
+
+/* v14.77 — كل كتلة نص حر (وصف/ملاحظات) تُعرض بترتيب القراءة، وورقة الطباعة بلا
+   مساحات حبر: رأس أبيض ونص أسود. */
+.tk-desc,.tk-note-body,.ap-card-reason,[data-bidi],div[style*="pre-wrap"]{unicode-bidi:plaintext;text-align:start}
+@media print{
+  body.emak-printing [data-print-root] *{background:#fff!important;color:#000!important;box-shadow:none!important}
+  body.emak-printing [data-print-root] *{border-color:#bbb!important}
+  body.emak-printing [data-print-root] .tk-lb{display:inline!important}
+}
 </style>
 </head>
 <body>
