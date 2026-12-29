@@ -1602,23 +1602,24 @@ var BUILD = 'v16.40'; /* EMAK_ITD_SHELL */
   }
   function accRowHTML(a){
     var active=a.active!==false;
+    var uname=String(a.username||a.employeeId||'');
     var prot=a.isOwner===true;
     var pwBtns = (prot && String(a.role||'').toLowerCase()!=='display') ? '' :
-      '<button class="btn btn-sm btn-secondary" data-acc="setpw" data-u="'+esc(a.username)+'" title="تغيير كلمة السر" aria-label="تغيير كلمة السر">🔐</button>'
-      +'<button class="btn btn-sm btn-secondary" data-acc="reset" data-u="'+esc(a.username)+'" title="إعادة تعيين كلمة المرور" aria-label="إعادة تعيين كلمة المرور">🔑</button>'
-      +'<button class="btn btn-sm btn-secondary" data-acc="force" data-u="'+esc(a.username)+'" title="إلزام تغيير كلمة المرور" aria-label="إلزام تغيير كلمة المرور">🔁</button>';
+      '<button class="btn btn-sm btn-secondary" data-acc="setpw" data-u="'+esc(uname)+'" title="تغيير كلمة السر" aria-label="تغيير كلمة السر">🔐</button>'
+      +'<button class="btn btn-sm btn-secondary" data-acc="reset" data-u="'+esc(uname)+'" title="إعادة تعيين كلمة المرور" aria-label="إعادة تعيين كلمة المرور">🔑</button>'
+      +'<button class="btn btn-sm btn-secondary" data-acc="force" data-u="'+esc(uname)+'" title="إلزام تغيير كلمة المرور" aria-label="إلزام تغيير كلمة المرور">🔁</button>';
     return '<tr data-acc-row="'+esc(a.id)+'">'
-      +'<td><b>'+esc(a.name||'—')+'</b>'+(a.employeeId?('<br><small class="muted ltr">'+esc(a.employeeId)+'</small>'):'')+'</td>'
-      +'<td class="ltr">'+esc(a.username||'—')+'</td>'
+      +'<td><b>'+esc(a.name||a.nameEN||a.employeeId||'—')+'</b>'+(a.employeeId?('<br><small class="muted ltr">'+esc(a.employeeId)+'</small>'):'')+'</td>'
+      +'<td class="ltr">'+esc(uname||'—')+'</td>'
       +'<td class="ltr">'+esc(a.mobile||'—')+'</td>'
       +'<td>'+esc(accRoleLabel(a.role))+'</td>'
       +'<td>'+esc(accScopeLabel(a.scope))+'</td>'
       +'<td>'+esc(a.locationId||'—')+'</td>'
       +'<td>'+(active?'<span class="badge b-done">نشط</span>':'<span class="badge b-rejected">موقوف</span>')+'</td>'
       +'<td><div class="u-row" style="gap:6px;flex-wrap:wrap;justify-content:flex-end">'
-        +'<button class="btn btn-sm btn-secondary" data-acc="edit" data-u="'+esc(a.username)+'" title="تعديل" aria-label="تعديل">✏️</button>'
+        +'<button class="btn btn-sm btn-secondary" data-acc="edit" data-u="'+esc(uname)+'" title="تعديل" aria-label="تعديل">✏️</button>'
         +pwBtns
-        +'<button class="btn btn-sm '+(active?'btn-danger':'btn-success')+'" data-acc="toggle" data-u="'+esc(a.username)+'" title="'+(active?'تعطيل':'تفعيل')+'" aria-label="'+(active?'تعطيل':'تفعيل')+'">'+(active?'🚫':'✅')+'</button>'
+        +'<button class="btn btn-sm '+(active?'btn-danger':'btn-success')+'" data-acc="toggle" data-u="'+esc(uname)+'" title="'+(active?'تعطيل':'تفعيل')+'" aria-label="'+(active?'تعطيل':'تفعيل')+'">'+(active?'🚫':'✅')+'</button>'
       +'</div></td></tr>';
   }
   function accRender(){
@@ -1661,7 +1662,7 @@ var BUILD = 'v16.40'; /* EMAK_ITD_SHELL */
     m.hidden=false;
   }
   function accModalClose(){ var m=$('#accModal'); if(m) m.hidden=true; }
-  function accFind(u){ return ACC.all.filter(function(a){ return String(a.username||'')===String(u); })[0]||null; }
+  function accFind(u){ return ACC.all.filter(function(a){ return String(a.username||'')===String(u) || String(a.employeeId||'')===String(u); })[0]||null; }
   function accByItem(id){ return ACC.all.filter(function(a){ return String(a.id||'')===String(id); })[0]||null; }
   async function accWrite(action,payload){
     return await call('/api',Object.assign({list:'accounts',action:action},payload||{}),true);
