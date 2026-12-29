@@ -1496,7 +1496,7 @@ body[data-view="wall"] .demo{display:none}
 </script>
 
 <script>
-var BUILD = 'v16.77'; /* EMAK_ITD_SHELL */
+var BUILD = 'v16.78'; /* EMAK_ITD_SHELL */
 /* ===== seam: real data into his DOM. No markup changes beyond this block. ===== */
 (function(){
   var API='https://broken-snowflake-1d26.ahmedmkh.workers.dev';
@@ -2635,6 +2635,17 @@ var BUILD = 'v16.77'; /* EMAK_ITD_SHELL */
       if(sel && !sel.__w2){ sel.__w2=true; sel.addEventListener('change',drawAssetList); }
       loadAssets().then(function(){ drawAssetList(); }).catch(function(){ var h=$('#ntAssetHint'); if(h) h.textContent='تعذّر تحميل قائمة الأصول.'; });
     })();
+    /* v16.78 — الموظف لا يختار الأولوية: الحقل يُخفى كله لمن ليس مديرًا/أدمن،
+       والقيمة لا تُرسل. الخادم يرفضها أصلًا، وهذا يمنع السؤال من أصله. */
+    try{
+      var b0=P.get();
+      var mayPrio=(String((ME&&ME.role)||'').toLowerCase()==='admin'||String((ME&&ME.role)||'').toLowerCase()==='manager');
+      var prBlock=$('#ntPrio');
+      if(prBlock && !mayPrio){
+        var wrap=prBlock.closest('.field') || prBlock;
+        if(wrap) wrap.hidden=true;
+      }
+    }catch(e){}
     var site=$('#ntSite');
     var opener=document.querySelector('[data-open-modal]');
     if(opener && !opener.__nt){ opener.__nt=true; opener.addEventListener('click',function(){ ntSiteFill(); }); }
@@ -2655,7 +2666,8 @@ var BUILD = 'v16.77'; /* EMAK_ITD_SHELL */
       try{
         var prSel=document.querySelectorAll('#ntPrio input[name=prio]');
         var prIdx=0; prSel.forEach(function(r,i){ if(r.checked) prIdx=i; });
-        var prVal=['عادية','مهم','عاجل'][prIdx]||'عادية';
+        var mayPrio2=(String((ME&&ME.role)||'').toLowerCase()==='admin'||String((ME&&ME.role)||'').toLowerCase()==='manager');
+        var prVal=mayPrio2 ? (['عادية','مهم','عاجل'][prIdx]||'عادية') : '';
         var codeEl=$('#ntAssetCode');
         var codeVal=codeEl?String(codeEl.value||'').trim():'';
         var isPrn=(document.querySelector('#ntAssetKind input:checked')||{}).value==='printer';
