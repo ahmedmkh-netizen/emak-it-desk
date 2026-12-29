@@ -439,6 +439,13 @@ body.modal-open .modal{transform:none}
 @media (max-height:860px){.col-body .wcard:nth-child(4){display:none}.tile{min-height:84px}.wall{gap:10px}}
 @media (max-height:700px){.col-body .wcard:nth-child(3){display:none}.wall-clock .t{font-size:clamp(36px,3.6vw,60px)}}
 @media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important}}
+/* v16.51 — على الهاتف العمود الأيمن يسرق نصف الشاشة ويضغط النموذج؛ يُخفى ويأخذ النموذج العرض كله */
+@media (max-width:560px){
+  #view-login .login-card{grid-template-columns:1fr !important;max-width:100% !important}
+  #view-login .login-card .brand-side{display:none !important}
+  #view-login .login-card .form-side{padding:18px 14px !important}
+  #view-login .login-title{font-size:1.15rem}
+}
 @media print{.sidebar,.topbar,.page-actions,.filters,.demo{display:none !important} body{background:#fff} .card{box-shadow:none} }
 
 /* ---------- 8) Demo controls (not part of the product) ---------- */
@@ -1430,7 +1437,7 @@ body[data-view="wall"] .demo{display:none}
 </script>
 
 <script>
-var BUILD = 'v16.50'; /* EMAK_ITD_SHELL */
+var BUILD = 'v16.51'; /* EMAK_ITD_SHELL */
 /* ===== seam: real data into his DOM. No markup changes beyond this block. ===== */
 (function(){
   var API='https://broken-snowflake-1d26.ahmedmkh.workers.dev';
