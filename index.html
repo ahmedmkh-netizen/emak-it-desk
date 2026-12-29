@@ -1068,7 +1068,7 @@ body[data-view="wall"] .demo{display:none}
     <div class="nav">
       <div class="nav-label">العمل</div>
       <a href="#"><svg class="ic"><use href="#i-home"/></svg>الرئيسية</a>
-      <a href="#" class="active"><svg class="ic"><use href="#i-inbox"/></svg>التذاكر</a>
+      <a href="#" class="active" data-pane="tickets"><svg class="ic"><use href="#i-inbox"/></svg>التذاكر</a>
       <a href="#"><svg class="ic"><use href="#i-printer"/></svg>طلبات الطابعات</a>
       <a href="#"><svg class="ic"><use href="#i-monitor"/></svg>الأجهزة والعهد</a>
       <a href="#"><svg class="ic"><use href="#i-users"/></svg>الفريق وSLA</a>
@@ -1077,7 +1077,7 @@ body[data-view="wall"] .demo{display:none}
       <a href="#"><svg class="ic"><use href="#i-chart"/></svg>التقارير</a>
       <a href="#" data-go="wall"><svg class="ic"><use href="#i-display"/></svg>شاشة الحيطة</a>
       <div class="nav-label">الإدارة</div>
-      <a href="#"><svg class="ic"><use href="#i-users"/></svg>الحسابات</a>
+      <a href="#" data-pane="accounts"><svg class="ic"><use href="#i-users"/></svg>الحسابات</a>
       <a href="#"><svg class="ic"><use href="#i-shield"/></svg>سجل التدقيق</a>
       <a href="#"><svg class="ic"><use href="#i-settings"/></svg>الإعدادات</a>
     </div>
@@ -1096,6 +1096,7 @@ body[data-view="wall"] .demo{display:none}
     </header>
 
     <main id="main" class="content" tabindex="-1">
+      <div id="pane-tickets">
       <div class="kpis">
         <div class="card kpi"><div class="label">مفتوحة</div><div class="value skel"></div><div class="delta skel"></div></div>
         <div class="card kpi"><div class="label">قيد التنفيذ</div><div class="value skel"></div><div class="delta skel"></div></div>
@@ -1144,8 +1145,56 @@ body[data-view="wall"] .demo{display:none}
           <tbody id="rows"></tbody>
         </table>
         </div>
-        <div class="tfoot"><span id="tfCount" class="skel">عرض</span><div class="pager"><button disabled aria-label="السابق"><svg class="ic ic-sm flip"><use href="#i-chev-l"/></svg></button><button class="active">1</button><button>2</button><button>3</button><button>…</button><button>13</button><button aria-label="التالي"><svg class="ic ic-sm flip"><use href="#i-chev-r"/></svg></button></div></div>
+        <div class="tfoot"><span id="tfCount" class="skel">عرض</span><div class="pager"><button disabled aria-label="السابق"><svg class="ic ic-sm flip"><use href="#i-chev-l"/></svg></button><button class="active">1</button></div></div>
       </div>
+
+      </div>
+
+      <!-- v16.40 — شاشة الحسابات: نفس أعمدة الشاشة القديمة وأفعالها، على EMAK_Accounts -->
+      <div id="pane-accounts" hidden>
+        <div class="card list-card">
+          <div class="list-head">
+            <h3>الحسابات <span class="count skel" id="accCount"></span></h3>
+            <div class="page-actions">
+              <button class="btn btn-secondary btn-sm" id="accExport"><svg class="ic ic-sm"><use href="#i-download"/></svg>تصدير CSV</button>
+              <button class="btn btn-primary btn-sm" id="accAdd"><svg class="ic"><use href="#i-plus"/></svg>حساب جديد</button>
+            </div>
+          </div>
+          <div class="filters" role="toolbar" aria-label="تصفية الحسابات">
+            <input class="input" type="search" id="accSearch" placeholder="ابحث بالاسم أو اسم المستخدم أو الرقم أو الموبايل" aria-label="بحث في الحسابات" style="max-width:340px">
+            <span class="hint" id="accSearchCount"></span>
+            <div style="flex:1"></div>
+            <select class="select" id="accFRole" aria-label="الدور"><option value="">كل الأدوار</option></select>
+            <select class="select" id="accFScope" aria-label="النطاق"><option value="">كل النطاقات</option></select>
+            <select class="select" id="accFActive" aria-label="الحالة"><option value="">كل الحالات</option><option value="1">نشط</option><option value="0">موقوف</option></select>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>الاسم</th><th>اسم المستخدم</th><th>الموبايل</th><th>الدور</th><th>النطاق</th><th>الموقع</th><th>الحالة</th><th></th></tr></thead>
+              <tbody id="accRows"></tbody>
+            </table>
+          </div>
+          <div class="tfoot"><span id="accPageInfo" class="skel"></span>
+            <div class="pager"><button id="accPrev" aria-label="السابق">‹</button><button id="accNext" aria-label="التالي">›</button></div>
+          </div>
+        </div>
+
+        <div class="card list-card" id="accWorkCard">
+          <div class="list-head"><h3>عناوين الإشعارات الناقصة <span class="count skel" id="accWorkCount"></span></h3></div>
+          <div class="card-body" style="padding:0 18px 8px"><div class="hint" style="margin:10px 0">كل حساب هنا بلا عنوان صالح على دومين الشركة، فلن يصله إشعار. اكتب عنوانًا بديلًا واضغط حفظ.</div></div>
+          <div class="table-wrap">
+            <table><thead><tr><th>الاسم</th><th>الإدارة</th><th>القسم</th><th>عنوان بديل</th><th></th></tr></thead><tbody id="accWorkRows"></tbody></table>
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-backdrop" id="accModal" hidden style="position:fixed;inset:0;z-index:9998;background:rgba(11,23,33,.55);display:flex;align-items:center;justify-content:center;padding:16px">
+        <div class="modal" role="dialog" aria-modal="true" aria-labelledby="accTitle" style="max-width:min(560px,100%);background:#fff;border-radius:16px;box-shadow:0 24px 60px rgba(0,0,0,.35);max-height:calc(100vh - 32px);overflow:auto">
+          <div class="modal-head"><div><h2 id="accTitle">حساب</h2><p id="accSub"></p></div><button class="icon-btn" id="accClose" aria-label="إغلاق">✕</button></div>
+          <div id="accBody"></div>
+        </div>
+      </div>
+
     </main>
   </div>
 </div>
@@ -1349,7 +1398,7 @@ body[data-view="wall"] .demo{display:none}
 </script>
 
 <script>
-var BUILD = 'v16.39'; /* EMAK_ITD_SHELL */
+var BUILD = 'v16.40'; /* EMAK_ITD_SHELL */
 /* ===== seam: real data into his DOM. No markup changes beyond this block. ===== */
 (function(){
   var API='https://broken-snowflake-1d26.ahmedmkh.workers.dev';
@@ -1523,6 +1572,268 @@ var BUILD = 'v16.39'; /* EMAK_ITD_SHELL */
       finally{ b.disabled=false; }
     });
   }
+
+  /* ================= v16.40 — شاشة الحسابات =================
+     من الشاشة القديمة: نفس الأعمدة، نفس الأفعال الستة، نفس البحث والعدّ،
+     ونفس بطاقة العناوين الناقصة. البيانات من EMAK_Accounts عبر الـ Worker. */
+  var ACC_ROLE={admin:'مدير النظام',manager:'مدير',it:'دعم فني',technician:'دعم فني',hq:'مستخدم الإدارة',project:'مستخدم',user:'مستخدم',vendor:'شركة الصيانة',consultant:'مستشار — قراءة وتعليق',consult:'مستشار — قراءة وتعليق',display:'شاشة العرض'};
+  var ACC_SCOPE={all:'الكل',hq:'الإدارة',project:'مشروع',vendor:'شركة الصيانة'};
+  var ACC_ROLES=['admin','it','project','vendor','consultant','display'];
+  var ACC={all:[],shown:[],page:0,size:10,q:'',role:'',scope:'',active:''};
+  function accCan(){ return String((ME&&ME.role)||'').toLowerCase()==='admin'; }
+  function accRoleLabel(r){ return ACC_ROLE[String(r||'').toLowerCase()]||String(r||'—'); }
+  function accScopeLabel(v){ return ACC_SCOPE[String(v||'').toLowerCase()]||'—'; }
+  function accNorm(v){ return String(v||'').replace(/[\u064B-\u0652\u0670\u0640]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه').replace(/\s+/g,' ').trim().toLowerCase(); }
+  function accUsable(a){ var em=String(a.email||'').toLowerCase(), alt=String(a.emailAlt||'').toLowerCase();
+    return /@kharafi-egypt\.com$/.test(em) || /@kharafi-egypt\.com$/.test(alt); }
+  function accApply(){
+    var q=accNorm(ACC.q);
+    ACC.shown=ACC.all.filter(function(a){
+      var role=String(a.role||'').toLowerCase();
+      if(ACC.role && role!==ACC.role) return false;
+      if(ACC.scope && String(a.scope||'').toLowerCase()!==ACC.scope) return false;
+      if(ACC.active==='1' && a.active===false) return false;
+      if(ACC.active==='0' && a.active!==false) return false;
+      if(!q) return true;
+      return accNorm([a.name,a.nameEN,a.username,a.employeeId,a.mobile,a.email].filter(Boolean).join(' ')).indexOf(q)>=0;
+    }).sort(function(x,y){ return String(x.name||'').localeCompare(String(y.name||''),'ar'); });
+    var pages=Math.max(1,Math.ceil(ACC.shown.length/ACC.size));
+    if(ACC.page>=pages) ACC.page=pages-1;
+  }
+  function accRowHTML(a){
+    var active=a.active!==false;
+    var uname=String(a.username||a.employeeId||'');
+    var prot=a.isOwner===true;
+    var pwBtns = (prot && String(a.role||'').toLowerCase()!=='display') ? '' :
+      '<button class="btn btn-sm btn-secondary" data-acc="setpw" data-u="'+esc(uname)+'" title="تغيير كلمة السر" aria-label="تغيير كلمة السر">🔐</button>'
+      +'<button class="btn btn-sm btn-secondary" data-acc="reset" data-u="'+esc(uname)+'" title="إعادة تعيين كلمة المرور" aria-label="إعادة تعيين كلمة المرور">🔑</button>'
+      +'<button class="btn btn-sm btn-secondary" data-acc="force" data-u="'+esc(uname)+'" title="إلزام تغيير كلمة المرور" aria-label="إلزام تغيير كلمة المرور">🔁</button>';
+    return '<tr data-acc-row="'+esc(a.id)+'">'
+      +'<td><b>'+esc(a.name||a.nameEN||a.employeeId||'—')+'</b>'+(a.employeeId?('<br><small class="muted ltr">'+esc(a.employeeId)+'</small>'):'')+'</td>'
+      +'<td class="ltr">'+esc(uname||'—')+'</td>'
+      +'<td class="ltr">'+esc(a.mobile||'—')+'</td>'
+      +'<td>'+esc(accRoleLabel(a.role))+'</td>'
+      +'<td>'+esc(accScopeLabel(a.scope))+'</td>'
+      +'<td>'+esc(a.locationId||'—')+'</td>'
+      +'<td>'+(active?'<span class="badge b-done">نشط</span>':'<span class="badge b-rejected">موقوف</span>')+'</td>'
+      +'<td><div class="u-row" style="gap:6px;flex-wrap:wrap;justify-content:flex-end">'
+        +'<button class="btn btn-sm btn-secondary" data-acc="edit" data-u="'+esc(uname)+'" title="تعديل" aria-label="تعديل">✏️</button>'
+        +pwBtns
+        +'<button class="btn btn-sm '+(active?'btn-danger':'btn-success')+'" data-acc="toggle" data-u="'+esc(uname)+'" title="'+(active?'تعطيل':'تفعيل')+'" aria-label="'+(active?'تعطيل':'تفعيل')+'">'+(active?'🚫':'✅')+'</button>'
+      +'</div></td></tr>';
+  }
+  function accRender(){
+    accApply();
+    var tb=$('#accRows'); if(!tb) return;
+    var start=ACC.page*ACC.size, page=ACC.shown.slice(start,start+ACC.size);
+    tb.innerHTML = page.length ? page.map(accRowHTML).join('')
+      : '<tr><td colspan="8" class="muted" style="text-align:center;padding:26px">لا توجد حسابات مطابقة</td></tr>';
+    var c=$('#accCount'); if(c){ c.textContent=fa(ACC.shown.length); c.classList.remove('skel'); }
+    var sc=$('#accSearchCount'); if(sc) sc.textContent = ACC.q||ACC.role||ACC.scope||ACC.active ? (fa(ACC.shown.length)+' من '+fa(ACC.all.length)+' حساب') : '';
+    var pi=$('#accPageInfo');
+    if(pi){ pi.textContent = ACC.shown.length ? ('عرض '+fa(start+1)+'–'+fa(Math.min(start+ACC.size,ACC.shown.length))+' من '+fa(ACC.shown.length)+' حساب') : 'لا توجد حسابات'; pi.classList.remove('skel'); }
+    var prev=$('#accPrev'), next=$('#accNext');
+    if(prev) prev.disabled = ACC.page<=0;
+    if(next) next.disabled = (start+ACC.size)>=ACC.shown.length;
+    accWork();
+  }
+  function accWork(){
+    var tb=$('#accWorkRows'), cnt=$('#accWorkCount'); if(!tb) return;
+    var bad=ACC.all.filter(function(a){ return !accUsable(a); });
+    if(cnt){ cnt.textContent=fa(bad.length); cnt.classList.remove('skel'); }
+    tb.innerHTML = bad.length ? bad.slice(0,40).map(function(a){
+      return '<tr><td>'+esc(a.name||'—')+'</td><td>'+esc(a.department||'—')+'</td><td>'+esc(a.section||'—')+'</td>'
+        +'<td><input class="input ltr" data-accalt="'+esc(a.id)+'" placeholder="name@kharafi-egypt.com" style="max-width:240px" value="'+esc(a.emailAlt||'')+'"></td>'
+        +'<td><button class="btn btn-sm btn-primary" data-acc="savealt" data-id="'+esc(a.id)+'">حفظ</button></td></tr>';
+    }).join('') : '<tr><td colspan="5" class="muted" style="text-align:center;padding:22px">كل الحسابات لها عنوان صالح.</td></tr>';
+  }
+  async function accLoad(){
+    if(!accCan()){ var tb=$('#accRows'); if(tb) tb.innerHTML='<tr><td colspan="8" class="muted" style="text-align:center;padding:26px">شاشة الحسابات لمدير النظام فقط.</td></tr>'; return; }
+    try{ ACC.all=await data('accounts'); }
+    catch(e){ var b=$('#accRows'); if(b) b.innerHTML='<tr><td colspan="8" class="muted" style="text-align:center;padding:26px">تعذّر تحميل الحسابات — '+esc(e.message||'')+'</td></tr>'; return; }
+    var rs=$('#accFRole'), ss=$('#accFScope');
+    if(rs && rs.options.length===1){ ACC_ROLES.forEach(function(r){ rs.insertAdjacentHTML('beforeend','<option value="'+r+'">'+esc(accRoleLabel(r))+'</option>'); }); }
+    if(ss && ss.options.length===1){ ['all','hq','project','vendor'].forEach(function(v){ ss.insertAdjacentHTML('beforeend','<option value="'+v+'">'+esc(accScopeLabel(v))+'</option>'); }); }
+    ACC.page=0; accRender();
+  }
+  function accModalOpen(title,sub,html){
+    var m=$('#accModal'); if(!m) return;
+    $('#accTitle').textContent=title; $('#accSub').textContent=sub||''; $('#accBody').innerHTML=html;
+    m.hidden=false;
+  }
+  function accModalClose(){ var m=$('#accModal'); if(m) m.hidden=true; }
+  function accFind(u){ return ACC.all.filter(function(a){ return String(a.username||'')===String(u) || String(a.employeeId||'')===String(u); })[0]||null; }
+  function accByItem(id){ return ACC.all.filter(function(a){ return String(a.id||'')===String(id); })[0]||null; }
+  async function accWrite(action,payload){
+    return await call('/api',Object.assign({list:'accounts',action:action},payload||{}),true);
+  }
+  function accFormHTML(a){
+    var isEdit=!!a;
+    var roles=ACC_ROLES.map(function(r){ return '<option value="'+r+'"'+((a?String(a.role||'').toLowerCase():'project')===r?' selected':'')+'>'+esc(accRoleLabel(r))+'</option>'; }).join('');
+    var scopes=['all','hq','project','vendor'].map(function(v){ return '<option value="'+v+'"'+((a?String(a.scope||'').toLowerCase():'project')===v?' selected':'')+'>'+esc(accScopeLabel(v))+'</option>'; }).join('');
+    return '<form id="accForm" novalidate style="padding:0 18px 16px">'
+      +'<div class="field"><label class="label" for="afName">الاسم <span style="color:var(--danger)">*</span></label><input class="input" id="afName" value="'+esc(a?a.name||'':'')+'"></div>'
+      +'<div class="field"><label class="label" for="afUser">الرقم الوظيفي / اسم المستخدم <span style="color:var(--danger)">*</span></label><input class="input ltr" id="afUser" value="'+esc(a?a.employeeId||a.username||'':'')+'"'+(isEdit?' readonly':'')+'></div>'
+      +(!isEdit?'<div class="field"><label class="label" for="afPw">كلمة المرور <span style="color:var(--danger)">*</span></label><input class="input ltr" id="afPw" type="password" autocomplete="new-password"><div class="hint">٨ أحرف على الأقل، وتشمل حرفًا ورقمًا ورمزًا خاصًا (مثل !@#$%)</div></div>':'')
+      +'<div class="field"><label class="label" for="afRole">الدور</label><select class="input" id="afRole">'+roles+'</select></div>'
+      +'<div class="field"><label class="label" for="afScope">النطاق</label><select class="input" id="afScope">'+scopes+'</select></div>'
+      +'<div class="field"><label class="label" for="afLoc">الموقع</label><input class="input ltr" id="afLoc" value="'+esc(a?a.locationId||'':'')+'" placeholder="كود الموقع"></div>'
+      +'<div class="field"><label class="label" for="afAlt">الإيميل الاحتياطي</label><input class="input ltr" id="afAlt" type="email" value="'+esc(a?a.emailAlt||'':'')+'" placeholder="name@kharafi-egypt.com"><div class="hint">لازم يكون داخل دومين الشركة.</div></div>'
+      +'<div class="field"><label class="label" for="afNotify">بريد الإشعارات</label><select class="input" id="afNotify">'
+        +'<option value="primary"'+(a&&a.notifyEmail==='alt'?'':' selected')+'>البريد الأساسي</option>'
+        +'<option value="alt"'+(a&&a.notifyEmail==='alt'?' selected':'')+'>البريد الاحتياطي</option></select></div>'
+      +'<div class="hint" id="afErr"></div>'
+      +'<div style="display:flex;gap:10px;justify-content:flex-end;margin-top:10px"><button type="button" class="btn btn-secondary" id="afCancel">إلغاء</button>'
+      +'<button type="submit" class="btn btn-primary" id="afSave">'+(isEdit?'حفظ':'إنشاء الحساب')+'</button></div></form>';
+  }
+  function accPwCheck(pw){
+    var v=String(pw||'');
+    if(v.length<8) return 'كلمة المرور قصيرة — ٨ أحرف على الأقل.';
+    for(var i=0;i<v.length;i++){ var c=v.charCodeAt(i); if(c>126||c<32) return 'استخدم حروفًا وأرقامًا إنجليزية فقط.'; }
+    if(!/[A-Za-z]/.test(v)||!/[0-9]/.test(v)||!/[^A-Za-z0-9]/.test(v)) return 'لازم تشمل حرفًا ورقمًا ورمزًا خاصًا.';
+    return '';
+  }
+  function accTemp(n){
+    var A='ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz', D='23456789', S='!@#$%*?';
+    var out=[A[Math.floor(Math.random()*A.length)],D[Math.floor(Math.random()*D.length)],S[Math.floor(Math.random()*S.length)]];
+    var all=A+D+S;
+    for(var i=out.length;i<(n||12);i++) out.push(all[Math.floor(Math.random()*all.length)]);
+    return out.sort(function(){ return Math.random()-0.5; }).join('');
+  }
+  function hex(buf){ return Array.prototype.map.call(new Uint8Array(buf),function(b){ return ('0'+b.toString(16)).slice(-2); }).join(''); }
+  async function accDerive(employeeId,password){
+    var enc=new TextEncoder();
+    var key=await crypto.subtle.importKey('raw',enc.encode(password),'PBKDF2',false,['deriveBits']);
+    var bits=await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:enc.encode('emak-itdesk|'+employeeId),iterations:120000},key,256);
+    return hex(bits);
+  }
+  function accWire(){
+    var nav=$$('.nav a[data-pane]');
+    nav.forEach(function(a){ if(a.__pane) return; a.__pane=true;
+      a.addEventListener('click',function(e){ e.preventDefault();
+        var want=a.dataset.pane;
+        $$('.nav a').forEach(function(x){ x.classList.remove('active'); }); a.classList.add('active');
+        var t=$('#pane-tickets'), acc=$('#pane-accounts');
+        if(t) t.hidden=(want!=='tickets');
+        if(acc) acc.hidden=(want!=='accounts');
+        var h=document.querySelector('#view-app .topbar h1'); if(h) h.textContent=(want==='accounts'?'الحسابات':'التذاكر');
+        if(want==='accounts') accLoad();
+      }); });
+    var sr=$('#accSearch'); if(sr && !sr.__w){ sr.__w=true; var tmr=null;
+      sr.addEventListener('input',function(){ if(tmr) clearTimeout(tmr); tmr=setTimeout(function(){ ACC.q=sr.value; ACC.page=0; accRender(); },150); }); }
+    [['accFRole','role'],['accFScope','scope'],['accFActive','active']].forEach(function(pair){
+      var el=$('#'+pair[0]); if(el && !el.__w){ el.__w=true; el.addEventListener('change',function(){ ACC[pair[1]]=el.value; ACC.page=0; accRender(); }); } });
+    var prev=$('#accPrev'), next=$('#accNext');
+    if(prev && !prev.__w){ prev.__w=true; prev.addEventListener('click',function(){ if(ACC.page>0){ ACC.page--; accRender(); } }); }
+    if(next && !next.__w){ next.__w=true; next.addEventListener('click',function(){ ACC.page++; accRender(); }); }
+    var ex=$('#accExport'); if(ex && !ex.__w){ ex.__w=true; ex.addEventListener('click',function(){
+      var head=['الاسم','اسم المستخدم','الموبايل','الدور','النطاق','الموقع','الحالة'];
+      var lines=[head.join(',')].concat(ACC.shown.map(function(a){ return [a.name,a.username,a.mobile,accRoleLabel(a.role),accScopeLabel(a.scope),a.locationId,(a.active!==false?'نشط':'موقوف')].map(function(v){ return '"'+String(v==null?'':v).replace(/"/g,'""')+'"'; }).join(','); }));
+      var blob=new Blob(['\ufeff'+lines.join('\n')],{type:'text/csv;charset=utf-8'});
+      var url=URL.createObjectURL(blob), link=document.createElement('a'); link.href=url; link.download='accounts.csv'; link.click();
+      setTimeout(function(){ URL.revokeObjectURL(url); },1500);
+    }); }
+    var add=$('#accAdd'); if(add && !add.__w){ add.__w=true; add.addEventListener('click',function(){
+      if(!accCan()) return;
+      accModalOpen('حساب جديد','يُكتب على الخادم فورًا','');
+      $('#accBody').innerHTML=accFormHTML(null); accBindForm(null); }); }
+    var cl=$('#accClose'); if(cl && !cl.__w){ cl.__w=true; cl.addEventListener('click',accModalClose); }
+    var md=$('#accModal'); if(md && !md.__w){ md.__w=true; md.addEventListener('click',function(e){ if(e.target===md) accModalClose(); }); }
+    var tb=$('#accRows'); if(tb && !tb.__w){ tb.__w=true; tb.addEventListener('click',function(e){
+      var b=e.target.closest('[data-acc]'); if(!b) return;
+      var a=accFind(b.dataset.u)||accByItem(b.dataset.id); if(!a && b.dataset.acc!=='savealt') return;
+      accAct(b.dataset.acc,a,b);
+    }); }
+    var wb=$('#accWorkRows'); if(wb && !wb.__w){ wb.__w=true; wb.addEventListener('click',async function(e){
+      var b=e.target.closest('[data-acc="savealt"]'); if(!b) return;
+      var a=accByItem(b.dataset.id); if(!a) return;
+      var inp=wb.querySelector('[data-accalt="'+b.dataset.id+'"]'); var val=(inp&&inp.value||'').trim();
+      if(!/@kharafi-egypt\.com$/i.test(val)){ alert('العنوان لازم يكون داخل دومين الشركة.'); return; }
+      b.disabled=true;
+      try{ await accWrite('update',{id:a.id,fields:{EmailAlt:val,EmployeeId:a.employeeId||a.username}}); a.emailAlt=val; accRender(); }
+      catch(err){ alert('تعذّر الحفظ ('+((err&&err.code)||'')+')'); }
+      finally{ b.disabled=false; }
+    }); }
+  }
+  function accBindForm(a){
+    var f=$('#accForm'); if(!f) return;
+    var c=$('#afCancel'); if(c) c.addEventListener('click',accModalClose);
+    f.addEventListener('submit', async function(e){ e.preventDefault();
+      var err=$('#afErr'); var fail=function(m){ if(err){ err.style.color='#b42318'; err.textContent=m; } };
+      var name=($('#afName').value||'').trim(), user=($('#afUser').value||'').trim();
+      if(!name||!user) return fail('الاسم والرقم الوظيفي مطلوبان.');
+      var payload={ Name:name, EmployeeId:user, Role:$('#afRole').value, Scope:$('#afScope').value,
+        LocationId:($('#afLoc').value||'').trim(), EmailAlt:($('#afAlt').value||'').trim(), NotifyEmail:$('#afNotify').value };
+      var btn=$('#afSave'); if(btn) btn.disabled=true;
+      try{
+        if(a){ await accWrite('update',{id:a.id,fields:payload}); }
+        else{
+          var pw=($('#afPw').value||''); var bad=accPwCheck(pw); if(bad) return fail(bad);
+          payload.PasswordHash=await accDerive(user,pw);
+          await accWrite('create',{fields:payload});
+        }
+        accModalClose(); await accLoad();
+      }catch(err2){
+        var m={username_taken:'الرقم الوظيفي مستخدم بالفعل.',bad_role:'الدور غير مقبول.',bad_password:'كلمة المرور غير مقبولة.',alt_domain:'الإيميل الاحتياطي خارج دومين الشركة.',forbidden:'غير مسموح لك بهذا الإجراء.'};
+        fail(m[(err2&&err2.code)||'']||('تعذّر الحفظ ('+((err2&&err2.code)||'')+')'));
+      } finally { if(btn) btn.disabled=false; }
+    });
+  }
+  async function accAct(kind,a,b){
+    if(!a) return;
+    var err=null;
+    if(kind==='edit'){ accModalOpen('تعديل الحساب',a.name||'', ''); $('#accBody').innerHTML=accFormHTML(a); accBindForm(a); return; }
+    if(kind==='toggle'){
+      if(a.isOwner===true){ alert('حساب محمي — لا يُعطَّل من هنا.'); return; }
+      b.disabled=true;
+      try{ await accWrite('update',{id:a.id,fields:{Active:a.active===false, EmployeeId:a.employeeId||a.username}}); a.active=(a.active===false); accRender(); }
+      catch(e){ alert('تعذّر التغيير ('+((e&&e.code)||'')+')'); } finally{ b.disabled=false; }
+      return;
+    }
+    if(kind==='force'){
+      if(!confirm('سيُطلب من '+(a.name||a.username)+' تغيير كلمة المرور عند أول دخول. كلمة المرور الحالية تبقى كما هي حتى يغيّرها بنفسه.')) return;
+      b.disabled=true;
+      try{ await accWrite('forceReset',{employeeId:a.employeeId||a.username}); alert('تم تفعيل إلزام التغيير على '+(a.name||a.username)+'.'); }
+      catch(e){ alert('تعذّر التفعيل ('+((e&&e.code)||'')+')'); } finally{ b.disabled=false; }
+      return;
+    }
+    if(kind==='setpw'){
+      accModalOpen('تغيير كلمة السر — '+(a.name||a.username), 'الرقم الوظيفي: '+(a.employeeId||a.username),
+        '<form id="accPwForm" novalidate style="padding:0 18px 16px">'
+        +'<div class="field"><label class="label" for="apNew">كلمة المرور الجديدة</label><input class="input ltr" id="apNew" type="password" autocomplete="new-password"><div class="hint">٨ أحرف على الأقل، وتشمل حرفًا ورقمًا ورمزًا خاصًا.</div></div>'
+        +'<div class="field"><label class="label" for="apTwo">تأكيد كلمة المرور</label><input class="input ltr" id="apTwo" type="password" autocomplete="new-password"></div>'
+        +'<div class="hint" id="apErr"></div>'
+        +'<div style="display:flex;gap:10px;justify-content:flex-end;margin-top:10px"><button type="button" class="btn btn-secondary" id="apCancel">إلغاء</button><button type="submit" class="btn btn-primary" id="apSave">حفظ</button></div></form>');
+      var cf=$('#accPwForm'); var cc=$('#apCancel'); if(cc) cc.addEventListener('click',accModalClose);
+      cf.addEventListener('submit', async function(e){ e.preventDefault();
+        var nw=($('#apNew').value||''), nw2=($('#apTwo').value||''), er=$('#apErr');
+        var bad=accPwCheck(nw); if(bad){ er.style.color='#b42318'; er.textContent=bad; return; }
+        if(nw!==nw2){ er.style.color='#b42318'; er.textContent='الكلمتان غير متطابقتين.'; return; }
+        var sb=$('#apSave'); if(sb) sb.disabled=true;
+        try{ await accWrite('changePassword',{employeeId:a.employeeId||a.username,next:nw,force:true});
+          accModalClose(); alert('تم تغيير كلمة المرور.'); }
+        catch(err3){ er.style.color='#b42318'; er.textContent='تعذّر الحفظ ('+((err3&&err3.code)||'')+')'; }
+        finally{ if(sb) sb.disabled=false; }
+      });
+      return;
+    }
+    if(kind==='reset'){
+      if(!confirm('سيتم توليد كلمة مرور مؤقتة لـ '+(a.name||a.username)+' وعرضها مرة واحدة لك لتسليمها. متابعة؟')) return;
+      b.disabled=true;
+      try{
+        var tmp=accTemp(12);
+        await accWrite('resetPassword',{employeeId:a.employeeId||a.username,password:tmp});
+        accModalOpen('كلمة مرور مؤقتة — '+(a.name||a.username),'تُعرض مرة واحدة ولا تُحفظ في أي سجل',
+          '<div style="padding:0 18px 16px"><p class="hint" style="margin-top:0">سلّمها لصاحب الحساب بنفسك، واطلب منه تغييرها بعد أول دخول.</p>'
+          +'<div class="ltr" id="tmpPw" style="font-size:1.25rem;font-weight:700;letter-spacing:1px;background:#f4f7fb;border:1px solid #e3e8f1;border-radius:10px;padding:12px;text-align:center">'+esc(tmp)+'</div>'
+          +'<div style="display:flex;justify-content:flex-end;margin-top:12px"><button type="button" class="btn btn-primary" id="tmpClose">تم</button></div></div>');
+        var tc=$('#tmpClose'); if(tc) tc.addEventListener('click',function(){ $('#tmpPw').textContent='—'; accModalClose(); });
+      }catch(e){ alert('تعذّر التعيين ('+((e&&e.code)||'')+')'); } finally{ b.disabled=false; }
+      return;
+    }
+    if(kind==='devices'){ alert('أجهزة '+(a.name||a.username)+': الشاشة القادمة.'); return; }
+  }
+
   /* v16.30 — one door. The Worker answers with the identity and its kind, and the
      page opens that account's screen. What a supplier may read or write is decided
      on the server (isVendorAcc on every read and write), never by this routing. */
@@ -2010,7 +2321,7 @@ var BUILD = 'v16.39'; /* EMAK_ITD_SHELL */
   var wired=false;
   function wireOnce(){ if(wired) return; wired=true; wire(); }
   async function start(){
-    gate(); modalWire(); wireLang(); resetWire(); wireDark();
+    gate(); modalWire(); wireLang(); resetWire(); wireDark(); accWire();
     try{ if(localStorage.getItem('emakDark')==='1') applyDark(true); }catch(e){}
     try{ var sl=localStorage.getItem('emakLang'); if(sl==='en') applyLang('en'); }catch(e){}
     if(!tok()){ showView('login');  return; }
