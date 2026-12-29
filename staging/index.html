@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v14.82';
+  var BUILD = 'v14.83';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -14640,14 +14640,14 @@ window.__emakStartSso = async function () {
     catch (e) { return ''; }
   }
 
-  async function dataOnce (list) {
+  async function dataOnce (list, opts) {
     var r;
     try {
       r = await fetch(base + '/data?b=' + BUILD, {
         method: 'POST',
         cache: 'no-store',
         headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token() },
-        body: JSON.stringify({ list: list })
+        body: JSON.stringify({ list: list, includeHidden: !!(opts && opts.includeHidden) })
       });
     } catch (ne) {
       var nerr = new Error('network'); nerr.code = 'network'; nerr.list = list; throw nerr;
@@ -14681,7 +14681,7 @@ window.__emakStartSso = async function () {
     }
     return t;
   }
-  async function data (list) {
+  async function data (list, opts) {
     var tk = await waitForToken(1500);
     if (!tk && !(window.EMAK && EMAK.state && EMAK.state.user)) {
       /* nobody is signed in: the login screen must not talk to the server, and an
@@ -14693,14 +14693,16 @@ window.__emakStartSso = async function () {
     if (isVendorSession() && list !== 'requests') return [];
     /* v9.67 - an employee is refused these by the Worker: answer empty, no banner */
     if (!mayReadList(list)) return [];
-    if (cache[list]) return cache[list];
-    if (inflight[list]) return inflight[list];
-    inflight[list] = (async function () {
+    /* v14.83 — قراءة «المخفية» لا تُخزَّن في نفس مفتاح القائمة العادية. */
+    var ckey = list + (opts && opts.includeHidden ? '|hidden' : '');
+    if (cache[ckey]) return cache[ckey];
+    if (inflight[ckey]) return inflight[ckey];
+    inflight[ckey] = (async function () {
       var lastErr = null;
       for (var attempt = 0; attempt < 3; attempt++) {
         try {
-          var rows = await dataOnce(list);
-          cache[list] = rows;
+          var rows = await dataOnce(list, opts);
+          cache[ckey] = rows;
           return rows;
         } catch (e) {
           lastErr = e;
@@ -14722,8 +14724,8 @@ window.__emakStartSso = async function () {
       }
       throw lastErr;
     })();
-    inflight[list].then(function () { delete inflight[list]; }, function () { delete inflight[list]; });
-    return inflight[list];
+    inflight[ckey].then(function () { delete inflight[ckey]; }, function () { delete inflight[ckey]; });
+    return inflight[ckey];
   }
 
 
@@ -15364,7 +15366,7 @@ window.__emakStartSso = async function () {
      path are the only callers. A hidden ticket must never reach a count. */
   EMAK.API.requests.listAll = async function () {
     var rows;
-    try { rows = await data('requests'); } catch (e) { fail(e); return []; }
+    try { rows = await data('requests', { includeHidden: true }); } catch (e) { fail(e); return []; }
     return rows.map(mapRequest);
   };
 
