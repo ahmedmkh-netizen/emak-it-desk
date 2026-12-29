@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v14.67';
+  var BUILD = 'v14.68';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -2880,7 +2880,7 @@ body:has(#watchScreen.active)::before,body:has(#watchScreen.active)::after{ disp
       'au.act.mailTestBlocked':'بريد اختبار (لم يُرسل)','au.act.mailAuto':'بريد تلقائي',
       'au.act.statusChange':'تغيير حالة تذكرة',
       'au.act.assign':'إسناد تذكرة','au.act.note':'إضافة ملاحظة',
-      'act.reqNew':'طلب {type}','act.machine':' — ماكينة {code}','act.reqStatus':'الطلب {id} بقى {status}',
+      'act.reqNew':'طلب {type}','act.machine':' — ماكينة {code}','act.reqStatus':'الطلب {id} — الحالة الآن: {status}',
       'home.kpi.total':'إجمالي التذاكر','home.kpi.totalSub':'كل التذاكر',
       'home.kpi.pending':'بانتظار الاعتماد','home.kpi.pendingSub':'لم تُسند بعد',
       'home.kpi.working':'قيد التنفيذ','home.kpi.workingSub':'مع الفنيين',
@@ -2997,7 +2997,7 @@ body:has(#watchScreen.active)::before,body:has(#watchScreen.active)::after{ disp
       'req.submitDone':'تم الإنجاز','req.confirmClose':'تأكيد الإغلاق','req.rejectClose':'رفض الإغلاق',
       'req.closeReason':'سبب الرفض — يظهر للفني','req.awaitingConfirm':'بانتظار تأكيد الإغلاق',
       'msg.submitted':'تم الإنجاز — في انتظار تأكيد الإدارة','msg.closeConfirmed':'أُغلق الطلب بعد التأكيد',
-      'msg.closeRejected':'رجع الطلب للتنفيذ','status.awaitingConfirm':'بانتظار تأكيد الإغلاق',
+      'msg.closeRejected':'أُعيد الطلب إلى التنفيذ','status.awaitingConfirm':'بانتظار تأكيد الإغلاق',
       'status.waitingPart':'بانتظار قطعة غيار','status.waitingEmp':'بانتظار رد الموظف',
       'req.waitPart':'بانتظار قطعة غيار','req.waitEmp':'بانتظار رد الموظف',
       'req.partName':'القطعة المطلوبة','req.partEta':'مدة متوقعة (اختياري)','req.partArrived':'القطعة وصلت',
@@ -6844,7 +6844,7 @@ body:has(#watchScreen.active)::before,body:has(#watchScreen.active)::after{ disp
       }
       if (foreign) {
         return { ok: false, ascii: false, missing: ['حروف إنجليزية فقط'],
-          message: 'كلمة المرور لازم بحروف وأرقام ورموز إنجليزية فقط — «' + foreign + '» مش مسموح. غيّر لغة الكيبورد للإنجليزي.' };
+          message: 'كلمة المرور لازم بحروف وأرقام ورموز إنجليزية فقط — «' + foreign + '» غير مسموح. يُرجى تغيير لغة لوحة المفاتيح إلى الإنجليزية.' };
       }
       if (/\s/.test(v)) missing.push('بدون مسافات');
       if (v.length < 8) missing.push('٨ أحرف على الأقل');
@@ -7480,7 +7480,7 @@ body:has(#watchScreen.active)::before,body:has(#watchScreen.active)::after{ disp
          window.emakHasPcCustody && window.emakHasPcCustody(ticket.createdByName) === false
           ? '<div style="background:#FFF7E6;border:1px solid #F5D48A;border-radius:10px;padding:10px 12px;margin-bottom:16px;font-size:.9rem">' +
               escapeHtml('لا يوجد جهاز مسجّل باسم مقدّم الطلب') + ' — ' + escapeHtml(String(ticket.createdByName || '')) +
-              (window.emakPoolPcCount() ? ' · ' + escapeHtml('عهدة الإدارة فيها ' + window.emakPoolPcCount() + ' جهاز حاسب/لابتوب متاح') : '') +
+              (window.emakPoolPcCount() ? ' · ' + escapeHtml('عهدة الإدارة تضم ' + window.emakPoolPcCount() + ' جهاز حاسب/لابتوب متاح') : '') +
             '</div>'
           : '') +
         (attachments ? '<div class="u-mb-16"><strong>' + escapeHtml(t('it.attachments')) + ':</strong> ' + attachments + '</div>' : '') +
@@ -8265,7 +8265,7 @@ body:has(#watchScreen.active)::before,body:has(#watchScreen.active)::after{ disp
       /* v14.13 — warned, not refused: the ticket stands, and the person is told
          once, with the two ways forward. */
       if (custodyApplies && custodyHas === false && window.emakPoolPcCount() === 0) {
-        EMAK.Toast.warning('الجهاز غير مسجّل باسمك — الفني هيتأكد من الجهاز. لو الجهاز مش بتاعك، افتح طلب جهاز أو غيّر نوع الطلب.');
+        EMAK.Toast.warning('الجهاز غير مسجّل باسمك — سيتحقق الفني من الجهاز. إذا لم يكن الجهاز تابعًا لك، فافتح طلب جهاز أو غيّر نوع الطلب.');
       }
       try { EMAK.Router.navigate('it-tickets'); } catch (eNavTk) {}
     } catch (error) {
@@ -8774,7 +8774,7 @@ body:has(#watchScreen.active)::before,body:has(#watchScreen.active)::after{ disp
             }).join('') +
             (Permissions.canWork && Permissions.canWork()
               ? '<button class="chip' + (status === 'mine' ? ' active' : '') + '" data-status="mine">' +
-                  escapeHtml('بتاعتي') + ' <span class="chip-n">' + all.filter(mineReq).length + '</span></button>'
+                  escapeHtml('الخاصة بي') + ' <span class="chip-n">' + all.filter(mineReq).length + '</span></button>'
               : '') +
           '</div>' +
           '<div id="requestsTable"></div>' +
@@ -9294,11 +9294,11 @@ body:has(#watchScreen.active)::before,body:has(#watchScreen.active)::after{ disp
   }
 
   async function partArrived (id) {
-    await patchRequest(id, { status: 'working' }, 'PART_ARRIVED', 'القطعة وصلت — رجع للتنفيذ', t('msg.saved'));
+    await patchRequest(id, { status: 'working' }, 'PART_ARRIVED', 'وصلت القطعة — أُعيد إلى التنفيذ', t('msg.saved'));
   }
 
   async function empReplied (id) {
-    await patchRequest(id, { status: 'working' }, 'EMP_REPLIED', 'رد الموظف — رجع للتنفيذ', t('msg.saved'));
+    await patchRequest(id, { status: 'working' }, 'EMP_REPLIED', 'رد الموظف — أُعيد إلى التنفيذ', t('msg.saved'));
   }
 
   async function startWork (id) {
@@ -11780,7 +11780,7 @@ body:has(#watchScreen.active)::before,body:has(#watchScreen.active)::after{ disp
         }
         /* v14.04 - it read like a warning. It only appears when this browser has
            signed in before, and it greets instead of warning. */
-        hint.textContent = 'أهلًا بيك تاني — سجّل الدخول عشان نكمل';
+        hint.textContent = 'أهلًا بعودتك — سجّل الدخول للمتابعة';
       }
     } catch (eHint) {}
     const login = qs('#loginScreen');
@@ -12073,7 +12073,7 @@ body:has(#watchScreen.active)::before,body:has(#watchScreen.active)::after{ disp
       if (err) {
         err.textContent = (res && res.error === 'pw_weak')
           ? 'كلمة المرور ما زالت لا تحقق الشروط'
-          : 'اللينك انتهى أو استُخدم من قبل — اطلب لينك جديد من شاشة الدخول';
+          : 'انتهى الرابط أو استُخدم من قبل — اطلب رابطًا جديدًا من شاشة الدخول';
       }
       return;
     }
