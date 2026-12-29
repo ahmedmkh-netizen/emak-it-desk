@@ -1250,6 +1250,15 @@ body[data-view="wall"] .demo{display:none}
         <div class="card list-card" id="accWorkCard">
           <div class="list-head"><h3>عناوين الإشعارات الناقصة <span class="count skel" id="accWorkCount"></span></h3></div>
           <div class="card-body" style="padding:0 18px 8px"><div class="hint" style="margin:10px 0">كل حساب هنا بلا عنوان صالح على دومين الشركة، فلن يصله إشعار. اكتب عنوانًا بديلًا واضغط حفظ.</div></div>
+          <div class="filters" role="toolbar" aria-label="تصفية العناوين الناقصة">
+            <input class="input" type="search" id="accWorkQ" placeholder="ابحث بالاسم" aria-label="بحث بالاسم" style="max-width:220px">
+            <span class="hint" id="accWorkShown"></span>
+            <div style="flex:1"></div>
+            <select class="select" id="accWorkJob" aria-label="الوظيفة"><option value="">كل الوظائف</option></select>
+            <select class="select" id="accWorkDept" aria-label="الإدارة"><option value="">كل الإدارات</option></select>
+            <select class="select" id="accWorkSect" aria-label="القسم"><option value="">كل الأقسام</option></select>
+            <button class="btn btn-sm btn-secondary" id="accWorkClear">مسح الفلاتر</button>
+          </div>
           <div class="table-wrap">
             <table><thead><tr><th>الاسم</th><th>الوظيفة</th><th>الإدارة</th><th>القسم</th><th>عنوان بديل</th><th></th></tr></thead><tbody id="accWorkRows"></tbody></table>
           </div>
@@ -1466,7 +1475,7 @@ body[data-view="wall"] .demo{display:none}
 </script>
 
 <script>
-var BUILD = 'v16.55'; /* EMAK_ITD_SHELL */
+var BUILD = 'v16.56'; /* EMAK_ITD_SHELL */
 /* ===== seam: real data into his DOM. No markup changes beyond this block. ===== */
 (function(){
   var API='https://broken-snowflake-1d26.ahmedmkh.workers.dev';
@@ -1922,18 +1931,49 @@ var BUILD = 'v16.55'; /* EMAK_ITD_SHELL */
     if(next) next.disabled = (start+ACC.size)>=ACC.shown.length;
     accWork();
   }
+  var ACCW={q:'',job:'',dept:'',sect:''};
+  function accWOpt(sel,bad,get,allLabel,key){
+    var el=$(sel); if(!el) return;
+    var cur=el.value, seen={}, list=[];
+    bad.forEach(function(a){ var v=String(get(a)||'').trim(); if(v && !seen[v]){ seen[v]=1; list.push(v); } });
+    list.sort(function(x,y){ return x.localeCompare(y,'ar'); });
+    el.innerHTML='<option value="">'+allLabel+'</option>'+list.map(function(v){ return '<option value="'+esc(v)+'"'+(v===cur?' selected':'')+'>'+esc(v)+'</option>'; }).join('');
+    if(cur && list.indexOf(cur)<0){ el.value=''; ACCW[key]=''; }
+  }
   function accWork(){
     var tb=$('#accWorkRows'), cnt=$('#accWorkCount'); if(!tb) return;
     var bad=ACC.all.filter(function(a){ return !accUsable(a); });
-    if(cnt){ cnt.textContent=fa(bad.length); cnt.classList.remove('skel'); }
-    tb.innerHTML = bad.length ? bad.slice(0,40).map(function(a){
+    if(!tb.__wf){
+      tb.__wf=true;
+      var qi=$('#accWorkQ'), jb=$('#accWorkJob'), dp=$('#accWorkDept'), sc=$('#accWorkSect'), cl=$('#accWorkClear'), tmr2=null;
+      if(qi){ qi.addEventListener('input',function(){ if(tmr2) clearTimeout(tmr2); tmr2=setTimeout(function(){ ACCW.q=qi.value; accWork(); },150); }); }
+      [['#accWorkJob','job'],['#accWorkDept','dept'],['#accWorkSect','sect']].forEach(function(pr){
+        var el=$(pr[0]); if(el) el.addEventListener('change',function(){ ACCW[pr[1]]=el.value; accWork(); }); });
+      if(cl) cl.addEventListener('click',function(){ ACCW={q:'',job:'',dept:'',sect:''};
+        if(qi) qi.value=''; [jb,dp,sc].forEach(function(el){ if(el) el.value=''; }); accWork(); });
+    }
+    var nq=accNorm(ACCW.q);
+    var list=bad.filter(function(a){
+      if(nq && accNorm((a.name||'')+' '+(a.nameEN||'')).indexOf(nq)<0) return false;
+      if(ACCW.job && String(a.jobAR||a.jobEN||'')!==ACCW.job) return false;
+      if(ACCW.dept && String(a.department||'')!==ACCW.dept) return false;
+      if(ACCW.sect && String(a.section||'')!==ACCW.sect) return false;
+      return true;
+    });
+    accWOpt('#accWorkJob',bad,function(a){ return a.jobAR||a.jobEN||''; },'كل الوظائف','job');
+    accWOpt('#accWorkDept',bad,function(a){ return a.department||''; },'كل الإدارات','dept');
+    accWOpt('#accWorkSect',bad,function(a){ return a.section||''; },'كل الأقسام','sect');
+    var active=!!(ACCW.q||ACCW.job||ACCW.dept||ACCW.sect);
+    if(cnt){ cnt.textContent = active ? (fa(list.length)+' من '+fa(bad.length)) : fa(bad.length); cnt.classList.remove('skel'); }
+    var sh=$('#accWorkShown'); if(sh) sh.textContent = list.length>100 ? ('عرض أول ١٠٠ من '+fa(list.length)) : '';
+    tb.innerHTML = list.length ? list.slice(0,100).map(function(a){
       return '<tr><td>'+esc(a.name||'—')+'</td><td>'+esc(a.jobAR||a.jobEN||'—')+'</td><td>'+esc(a.department||'—')+'</td><td>'+esc(a.section||'—')+'</td>'
         +'<td><input class="input ltr" data-accalt="'+esc(a.id)+'" placeholder="name@kharafi-egypt.com" style="max-width:240px" value="'+esc(a.emailAlt||'')+'"></td>'
         +'<td><div class="u-row" style="gap:6px;justify-content:flex-end">'
           +'<button class="btn btn-sm btn-primary" data-acc="savealt" data-id="'+esc(a.id)+'">حفظ</button>'
           +'<button class="btn btn-sm btn-secondary" data-acc="nomail" data-id="'+esc(a.id)+'" title="ليس له بريد — استبعده من القائمة">بدون بريد</button>'
           +'</div></td></tr>';
-    }).join('') : '<tr><td colspan="5" class="muted" style="text-align:center;padding:22px">كل الحسابات لها عنوان صالح.</td></tr>';
+    }).join('') : '<tr><td colspan="6" class="muted" style="text-align:center;padding:22px">'+(active?'لا حساب مطابق للفلتر الحالي.':'كل الحسابات لها عنوان صالح.')+'</td></tr>';
   }
   async function accLoad(){
     if(!accCan()){ var tb=$('#accRows'); if(tb) tb.innerHTML='<tr><td colspan="8" class="muted" style="text-align:center;padding:26px">شاشة الحسابات لمدير النظام فقط.</td></tr>'; return; }
