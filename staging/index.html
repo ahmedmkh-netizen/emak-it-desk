@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v15.00';
+  var BUILD = 'v15.01';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -9987,11 +9987,12 @@ window.emakDateFieldsAudit = function () {
     if (!ok) return;
 
     try {
-      await EMAK.API.printers.saveMeter(printerId, Number(value));
+      await window.emakMeterSave(printerId, Number(value));
       EMAK.Toast.success(t('msg.meterSaved'));
       try { await openPrinterCard(printerId); } catch (eMeterOpen) {}
     } catch (error) {
-      if (error && error.code === 'conflict') EMAK.Toast.warning(t('msg.meterLocked'));
+      if (error && error.message) EMAK.Toast.error(error.message);
+      else if (error && error.code === 'conflict') EMAK.Toast.warning(t('msg.meterLocked'));
       else if (EMAK.Net) EMAK.Net.saveError(error);
       else EMAK.Toast.error(t('msg.saveFailed'));
     }
@@ -15075,6 +15076,40 @@ window.__emakStartSso = async function () {
     });
   };
   window.emakToken = token;
+  /* v15.01 — قراءة العدّاد كانت بتتكتب في متصفح الفني. شاشة الطابعات وشاشة
+     الحائط بتنادوا EMAK.API.printers.saveMeter، والميثود دي مش متغطية بعد
+     الطبقة القديمة، فبتروح للـdriver المحلي (localStorage) وتقول «تم الحفظ».
+     هنا النداء الصح: الـWorker هو اللي بيتحقق من الفترة والقراءة الأقل من
+     السابق ويكتب الصف في EMAK_MeterReads. */
+  window.emakMeterSave = async function (printerId, mono, color, day) {
+    var base = String(window.EMAK_API || '').replace(/\/+$/, '');
+    var tok = '';
+    try { tok = sessionStorage.getItem('emakToken') || localStorage.getItem('emakToken') || ''; } catch (e0) {}
+    var d = String(day || '').trim();
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) {
+      d = (typeof window.cairoDayKey === 'function') ? window.cairoDayKey(new Date()) : new Date().toISOString().slice(0, 10);
+    }
+    var f = { PrinterId: String(printerId || '').trim(), ReadingDate: d };
+    if (mono !== undefined && mono !== null && mono !== '') f.Mono = Number(mono);
+    if (color !== undefined && color !== null && color !== '') f.Color = Number(color);
+    var r = await fetch(base + '/api?b=' + (window.EMAK_BUILD || ''), {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + tok },
+      body: JSON.stringify({ list: 'meterReads', action: 'create', fields: f })
+    });
+    var j = await r.json().catch(function () { return {}; });
+    if (j && j.ok) return j;
+    var msg = 'تعذّر حفظ القراءة، حاول مرة أخرى.';
+    if (r.status === 409 && j && j.error === 'below_last_reading') msg = 'القراءة أقل من آخر قراءة مسجّلة على هذه الماكينة.';
+    else if (j && j.error === 'reading_exists') msg = 'توجد قراءة لهذه الفترة بالفعل.';
+    else if (j && j.error === 'reading_not_required') msg = 'هذه الماكينة لا تحتاج قراءة عدّاد.';
+    else if (j && j.error === 'unknown_printer') msg = 'الماكينة غير موجودة على السيرفر.';
+    var err = new Error(msg);
+    err.code = (r.status === 409 ? 'conflict' : 'save');
+    err.status = r.status;
+    err.server = (j && j.error) || '';
+    throw err;
+  };
   window.emakBase = base;
 
   var localAccounts = EMAK.API.accounts.list;
@@ -19559,13 +19594,13 @@ window.__emakStartSso = async function () {
       if (!/^\d+$/.test(raw) || Number(raw) <= 0) return fail('أدخل قراءة رقمية أكبر من صفر.');
       btn.disabled = true;
       try {
-        await EMAK.API.printers.saveMeter(row.p.id, Number(raw), day || undefined);
+        await window.emakMeterSave(row.p.id, Number(raw), undefined, day || undefined);
         EMAK.Modal.close();
         EMAK.Toast.success('تم تسجيل القراءة');
         await printerLife.render(root);
       } catch (e) {
         btn.disabled = false;
-        if (e && e.code === 'conflict') fail('القراءة مقفلة ولا تُستبدل؛ التصحيح قيد جديد.');
+        if (e && e.message) fail(e.message);
         else fail('تعذّر حفظ القراءة، حاول مرة أخرى.');
       }
     });
