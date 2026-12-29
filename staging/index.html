@@ -1475,7 +1475,7 @@ body[data-view="wall"] .demo{display:none}
 </script>
 
 <script>
-var BUILD = 'v16.64'; /* EMAK_ITD_SHELL */
+var BUILD = 'v16.65'; /* EMAK_ITD_SHELL */
 /* ===== seam: real data into his DOM. No markup changes beyond this block. ===== */
 (function(){
   var API='https://broken-snowflake-1d26.ahmedmkh.workers.dev';
@@ -2873,7 +2873,9 @@ var BUILD = 'v16.64'; /* EMAK_ITD_SHELL */
         +'<select class="select" id="ttStatus">'+ST_OPTS.map(function(o){ return '<option value="'+o[0]+'"'+(o[0]===st?' selected':'')+'>'+o[1]+'</option>'; }).join('')+'</select>'
         +'<button class="btn btn-primary btn-sm" data-tt="status">حفظ الحالة</button></div>';
     }
-    if(b.canAssignTicket){
+    var ASSIGNERS=['40','1536','1038','SYS-ADMIN-01'];
+    var mayAssign=b.canAssignTicket && ASSIGNERS.indexOf(String((ME&&(ME.employeeId||ME.username))||'').trim())>=0;
+    if(mayAssign){
       html+='<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;width:100%;margin-top:8px">'
         +'<label class="label" for="ttTech" style="margin:0">'+(tech?'إعادة إسناد':'إسناد إلى فني')+'</label>'
         +'<select class="select" id="ttTech"><option value="">اختر الفني…</option></select>'
