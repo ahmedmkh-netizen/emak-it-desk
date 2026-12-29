@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v14.81';
+  var BUILD = 'v14.82';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -5767,7 +5767,7 @@ window.emakDateFieldsAudit = function () {
     /* v11.6 phase 3 */
     'projects':   { title:'nav.projects',   section:'nav.section.pd',    view:'projects',   perm:() => Permissions.roleKind() !== 'consult' && EMAK.views && EMAK.views.projects ? EMAK.views.projects.can() : false },
     'asset-audit':{ title:'nav.assetAudit', section:'nav.section.pd',    view:'assetAudit', perm:() => EMAK.views && EMAK.views.assetAudit ? EMAK.views.assetAudit.can() : false },
-    'display':    { title:'nav.display',    section:'nav.section.main',  view:'display',    perm:() => EMAK.views && EMAK.views.display ? EMAK.views.display.can() : false },
+    'display':    { title:'nav.display',    section:'nav.section.main',  view:'display',    perm:() => !!(window.emakIsDisplay && window.emakIsDisplay()) || !!(EMAK.Permissions && EMAK.Permissions.canViewApprovals && EMAK.Permissions.canViewApprovals()) },
     'reports':    { title:'nav.reports',    section:'nav.section.admin', view:'reports',    perm:() => Permissions.canUseAdmin() || Permissions.roleKind() === 'consult' },
     'settings':   { title:'nav.settings',   section:'nav.section.admin', view:'settings',   perm:() => Permissions.canUseAdmin() },
     'profile':    { title:'profile.title',  section:null,                view:'profile',    perm:() => !isDisplayRole() },
@@ -5875,6 +5875,10 @@ window.emakDateFieldsAudit = function () {
         location.replace('#/' + own);
         return;
       }
+    }
+
+    if (def.perm() && parsed.route === 'display' && window.emakWallStart) {
+      try { if (window.emakWallStart()) return; } catch (eWall) {}
     }
 
     if (!def.perm()) {
@@ -13329,7 +13333,8 @@ window.emakDateFieldsAudit = function () {
     var q = String(location.search || '');
     var m = q.match(/[?&]display=([^&]+)/);
     if (m) { wallWrite('emak_display_key', decodeURIComponent(m[1])); }
-    if (String(location.hash || '') !== '#display') return false;
+    var hh = String(location.hash || '').replace(/^#\/?/, '');
+    if (hh !== 'display') return false;
     /* The kiosk keeps its own token, never the portal's: opening #display in a
        browser where an admin is signed in must not borrow his session, and the
        display account must not replace it either. */
@@ -13501,6 +13506,15 @@ window.emakDateFieldsAudit = function () {
       }
     });
   }
+
+  /* v14.82 — الشاشة تُفتح من المسار أيضًا، لا من أول تحميل فقط: راوتر #display
+     كان يرفض الحساب لأن مكوّن العرض القديم أُزيل. */
+  window.emakWallStart = function () {
+    WALL.token = wallRead('emak_wall_token');
+    WALL.key = wallRead('emak_display_key');
+    wallBoot();
+    return true;
+  };
 
   function wallBoot () {
     if (WALL.running) return;
