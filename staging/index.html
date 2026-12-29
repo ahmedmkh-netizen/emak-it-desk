@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v14.59';
+  var BUILD = 'v14.60';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -5312,6 +5312,27 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
         '<div class="spinner" style="margin:0 auto 10px"></div>' +
         '<div style="opacity:.7">' + escapeHtml(t('common.loading')) + '</div></div></div>';
     }
+    /* v14.60 — a same-route re-render (after a delete, a save, an approval) cleared
+       the content and awaited the fresh data, so the page went white and the screen
+       moved under the user's hand. The old screen is now held in place over the
+       content until the new one is ready: nothing flashes, nothing jumps. The copy
+       carries no ids and no data-action attributes, so the view's own lookups can
+       never land on it. */
+    var renderHold = null, holdTimer = null;
+    if (isSameRoute) {
+      try {
+        var rect = main.getBoundingClientRect();
+        renderHold = main.cloneNode(true);
+        renderHold.removeAttribute('id');
+        renderHold.setAttribute('aria-hidden', 'true');
+        Array.prototype.forEach.call(renderHold.querySelectorAll('[id]'), function (n) { n.removeAttribute('id'); });
+        Array.prototype.forEach.call(renderHold.querySelectorAll('[data-action]'), function (n) { n.removeAttribute('data-action'); });
+        renderHold.style.cssText = 'position:fixed;left:' + rect.left + 'px;top:' + rect.top + 'px;width:' + rect.width +
+          'px;height:' + rect.height + 'px;overflow:hidden;z-index:4;pointer-events:none;background:var(--pd-bg,#fff)';
+        document.body.appendChild(renderHold);
+        holdTimer = setTimeout(function () { try { renderHold.remove(); } catch (eH) {} }, 5000);
+      } catch (eHold) { renderHold = null; }
+    }
     try {
       await view.render(main, parsed.params);
     } catch (error) {
@@ -5332,6 +5353,9 @@ body.dark-mode .notes-band .tk-note-body{color:#E2E8F0}
           escapeHtml(t('common.retry')) + '</button></div></div></div>';
         if (window.console) console.error('[route]', error);
       }
+    } finally {
+      if (holdTimer) { clearTimeout(holdTimer); holdTimer = null; }
+      if (renderHold) { try { renderHold.remove(); } catch (eH2) {} renderHold = null; }
     }
 
     // move focus to the content for keyboard and screen-reader users, but not
