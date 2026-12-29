@@ -1021,6 +1021,7 @@ body[data-view="wall"] .demo{display:none}
       <div><h1>التذاكر</h1><div class="sub">الثلاثاء ٢٩ ديسمبر ٢٠٢٦ · آخر تحديث قبل دقيقة</div></div>
       <div class="search"><svg class="ic"><use href="#i-search"/></svg><input class="input" type="search" placeholder="ابحث برقم التذكرة أو الموقع أو الفني" aria-label="بحث"><kbd>Ctrl K</kbd></div>
       <button class="icon-btn" data-theme aria-label="تبديل المظهر" title="الوضع الليلي"><svg class="ic"><use href="#i-moon"/></svg></button>
+      <button class="icon-btn" data-action="toggleLanguage" aria-label="اللغة"><svg class="ic"><use href="#i-board"/></svg></button>
       <button class="icon-btn" aria-label="الإشعارات"><svg class="ic"><use href="#i-bell"/></svg><span class="pip"></span></button>
       <button class="btn btn-primary" data-open-modal><svg class="ic"><use href="#i-plus"/></svg>تذكرة جديدة</button>
     </header>
@@ -1311,7 +1312,7 @@ body[data-view="wall"] .demo{display:none}
 </script>
 
 <script>
-var BUILD = 'v16.14'; /* EMAK_ITD_SHELL */
+var BUILD = 'v16.16'; /* EMAK_ITD_SHELL */
 /* ===== seam: real data into his DOM. No markup changes beyond this block. ===== */
 (function(){
   var API='https://broken-snowflake-1d26.ahmedmkh.workers.dev';
@@ -1392,6 +1393,74 @@ var BUILD = 'v16.14'; /* EMAK_ITD_SHELL */
       box.hidden=!box.hidden;
     }); }
 
+
+  /* ---- language: one dictionary, one switch, remembered ---- */
+  var I18N = {
+    'الدعم الفني — إيماك':'EMAK IT Service Desk',
+    'إدارة نظم المعلومات — EMAK CONTRACTING Co. S.A.E':'Information Systems — EMAK CONTRACTING Co. S.A.E',
+    'رقم الموظف':'Employee number','كلمة المرور':'Password','تذكر بيانات الدخول':'Remember me',
+    'نسيت كلمة المرور؟':'Forgot password?','دخول إلى النظام':'Sign In','دخول الموردين':'Supplier sign-in',
+    'دخول الموظفين':'Employee sign-in','رقم المورد':'Supplier number','وضع داكن':'Dark mode','English':'العربية',
+    'جميع الحقوق محفوظة © 2026':'All rights reserved © 2026','الإصدار':'Version',
+    'أدخل رقم الموظف':'Enter your employee number','أدخل كلمة المرور':'Enter password',
+    'مفتوحة':'Open','قيد التنفيذ':'In progress','بانتظار الاعتماد':'Awaiting approval','متأخرة عن الموعد':'Overdue','أُغلقت اليوم':'Closed today',
+    'التذاكر خلال ٧ أيام':'Tickets over 7 days','المفتوحة مقابل المغلقة يوميًا':'Opened vs closed per day',
+    'حسب الموقع':'By location','التذاكر المفتوحة':'Open tickets','آخر ٣٠ يومًا':'Last 30 days',
+    'قائمة التذاكر':'Ticket list','تصدير CSV':'Export CSV','طباعة ورقة اليوم':'Print today sheet',
+    'الكل':'All','متأخرة':'Overdue','مكتملة اليوم':'Closed today','بحث في القائمة':'Search the list',
+    'كل المواقع':'All locations','كل الفنيين':'All technicians','المرجع':'Reference','الموضوع':'Subject','النوع':'Type',
+    'الموقع':'Location','الأولوية':'Priority','الحالة':'Status','الفني':'Technician','الموعد المستهدف':'Target time','آخر تحديث':'Last update',
+    'تذكرة جديدة':'New ticket','نوع الطلب':'Request type','وصف المشكلة':'Problem description','مرفقات':'Attachments',
+    'إرسال التذكرة':'Send ticket','إلغاء':'Cancel','أخرى':'Other','عهدة':'Custody','هاتف':'Phone','برمجيات':'Software','شبكة':'Network',
+    'ماكينة تصوير':'Copier','جهاز مكتبي':'Desktop','جهاز محمول':'Laptop','عادية':'Normal','مهم':'High','عاجل':'Urgent',
+    'لوحة متابعة الدعم الفني':'IT support board','شاشة الحيطة':'Wall screen','شاشة الحائط':'Wall screen',
+    'التذاكر':'Tickets','الرئيسية':'Home','طلبات الطابعات':'Printer requests','الأجهزة والعهد':'Devices & custody',
+    'الفريق وSLA':'Team & SLA','لوحة المتابعة':'Dashboard','التقارير':'Reports','الحسابات':'Accounts','سجل التدقيق':'Audit log','الإعدادات':'Settings',
+    'العمل':'Work','المتابعة':'Follow-up','الإدارة':'Administration'
+  };
+  var lang = 'ar';
+  var REV = {};
+  Object.keys(I18N).forEach(function(k){ REV[I18N[k]]=k; });
+  function t(s){ if(lang==='en'){ return I18N[s]||s; } return REV[s]||s; }
+  function walk(node, fn){
+    var kids=node.childNodes;
+    for(var i=0;i<kids.length;i++){
+      var n=kids[i];
+      if(n.nodeType===3){ fn(n); }
+      else if(n.nodeType===1 && !/^(SCRIPT|STYLE|SVG)$/.test(n.tagName)) walk(n, fn);
+    }
+  }
+  function applyLang(l){
+    lang = l;
+    try{ localStorage.setItem('emakLang', l); }catch(e){}
+    document.documentElement.lang = (l==='en'?'en':'ar');
+    document.documentElement.dir = (l==='en'?'ltr':'rtl');
+    walk(document.body, function(n){
+      var s=n.nodeValue; if(!s || !s.trim()) return;
+      var k=s.trim();
+      if(l==='en'){ if(I18N[k]) n.nodeValue = s.replace(k, I18N[k]); }
+      else { if(REV[k]) n.nodeValue = s.replace(k, REV[k]); }
+    });
+    $$('[data-i18n]').forEach(function(el){ var k=el.dataset.i18n; });
+    var lab=$('#langLabel'); if(lab) lab.textContent = (l==='en'?'العربية':'English');
+    // re-render the data-driven parts in the chosen language
+    try{ if(typeof render==='function'){ render(); } }catch(e){}
+    try{ if(typeof kpiRender==='function'){ kpiRender(); } }catch(e){}
+    try{ if(typeof wallRender==='function'){ wallRender(); } }catch(e){}
+  }
+  function wireLang(){
+    $$('[data-action="toggleLanguage"]').forEach(function(b){ if(b.__lang) return; b.__lang=true;
+      b.addEventListener('click', function(){ applyLang(lang==='en'?'ar':'en'); }); });
+  }
+  var LANGFALLBACK = {
+    'رقم الموظف أو كلمة المرور غير صحيحة':'Wrong employee number or password',
+    'محاولات كثيرة — انتظر ١٥ دقيقة وحاول تاني':'Too many attempts — wait 15 minutes and try again',
+    'هذا الحساب موقوف — راجع الدعم الفني':'This account is inactive — contact IT support',
+    'الحساب مقفول مؤقتًا — راجع الدعم الفني':'Account temporarily locked — contact IT support',
+    'تعذر الاتصال بخدمة الدخول — تحقق من الشبكة':'Could not reach the sign-in service — check the network'
+  };
+  Object.keys(LANGFALLBACK).forEach(function(k){ I18N[k]=LANGFALLBACK[k]; REV[LANGFALLBACK[k]]=k; });
+
   function gate(){
     var f=$('#internalLoginForm'); if(!f || f.__gate) return; f.__gate=true;
     var btn=$('#loginSubmitBtn');
@@ -1407,8 +1476,15 @@ var BUILD = 'v16.14'; /* EMAK_ITD_SHELL */
       try{
         var j=await call('/login',{employeeId:emp,password:pw},false);
         setTok(j.token, !!($('#rememberMe')||{}).checked); ME=j;
+        try{ localStorage.setItem('emak_had_session','1'); }catch(e){}
         showView('app'); await boot();
-      }catch(e2){ setErr('#loginPassError', emsg(e2)); }
+      }catch(e2){
+        var code=(e2&&e2.code)||'';
+        var MAP={ bad_credentials:'رقم الموظف أو كلمة المرور غير صحيحة', ip_locked_try_later:'محاولات كثيرة — انتظر ١٥ دقيقة وحاول تاني',
+          account_locked:'الحساب مقفول مؤقتًا — راجع الدعم الفني', inactive:'هذا الحساب موقوف — راجع الدعم الفني',
+          network:'تعذر الاتصال بخدمة الدخول — تحقق من الشبكة', timeout:'تعذر الاتصال بخدمة الدخول — تحقق من الشبكة' };
+        setErr('#loginPassError', t(MAP[code]||'تعذر الاتصال بخدمة الدخول — تحقق من الشبكة'));
+      }
       finally{ busy(false); }
     });
     // password reveal
@@ -1417,6 +1493,29 @@ var BUILD = 'v16.14'; /* EMAK_ITD_SHELL */
       t.type = t.type==='password' ? 'text':'password'; b.setAttribute('aria-pressed', String(t.type==='text'));
     }); });
     // password reset — the Worker's own /reset-request
+    // returning-user hint, as the old screen showed it
+    try{ if(localStorage.getItem('emak_had_session')==='1'){
+      var form=$('#internalLoginForm');
+      if(form && !document.getElementById('returnHint')){
+        var h=document.createElement('div'); h.id='returnHint'; h.className='login-hint';
+        h.style.cssText='background:var(--pd-bg,#f5f7fc);border:1px solid var(--pd-border,#e3e8f1);border-radius:10px;padding:10px 12px;margin-bottom:14px;font-size:.9rem';
+        h.textContent='أهلًا بعودتك — سجّل الدخول للمتابعة';
+        form.parentNode.insertBefore(h, form);
+      } } }catch(e){}
+    // supplier door
+    var vLink=document.querySelector('[data-action="showVendorLogin"]'), iLink=document.querySelector('[data-action="showInternalLogin"]');
+    function showForm(which){ var iF=$('#internalLoginForm'), vF=$('#vendorLoginForm');
+      if(!iF||!vF) return; var vendor = which==='vendor';
+      iF.hidden=vendor; vF.hidden=!vendor; iF.classList.toggle('active',!vendor); vF.classList.toggle('active',vendor);
+      if(vLink) vLink.hidden=vendor; if(iLink) iLink.hidden=!vendor; }
+    if(vLink) vLink.addEventListener('click',function(e){ e.preventDefault(); showForm('vendor'); });
+    if(iLink) iLink.addEventListener('click',function(e){ e.preventDefault(); showForm('internal'); });
+    var vf=$('#vendorLoginForm');
+    if(vf && !vf.__gate){ vf.__gate=true; vf.addEventListener('submit', async function(e){ e.preventDefault();
+      var u=($('#vendorUser').value||'').trim(), p=($('#vendorPass').value||'').trim();
+      if(!u||!p){ setErr('#vendorUserError','أدخل رقم المورد'); return; }
+      try{ var j2=await call('/login',{employeeId:u,password:p},false); setTok(j2.token,true); ME=j2; showView('app'); await boot(); }
+      catch(err){ setErr('#vendorUserError', t('رقم الموظف أو كلمة المرور غير صحيحة')); } }); }
     var fl=document.querySelector('.forgot-link');
     if(fl) fl.addEventListener('click', async function(e){ e.preventDefault();
       var box=$('#resetBox');
@@ -1426,7 +1525,7 @@ var BUILD = 'v16.14'; /* EMAK_ITD_SHELL */
         $('#resetSend').addEventListener('click', async function(){
           var id=($('#resetEmp').value||'').trim(), m=$('#resetMsg'); if(!id){ m.textContent='اكتب رقم الموظف.'; return; }
           m.textContent='جارٍ الإرسال…';
-          try{ await call('/reset-request',{employeeId:id},false); m.textContent='إن كان الرقم مسجلًا لدينا فسيصل رابط إعادة التعيين إلى بريد الشركة خلال دقائق.'; }
+          try{ await call('/reset-request',{employeeId:id},false); m.textContent='تواصل مع قسم IT لاستعادة كلمة المرور: it.support@kharafi-egypt.com'; }
           catch(err){ m.textContent='تعذّر إرسال الطلب — أعد المحاولة أو اتصل بالدعم.'; }
         });
       }
@@ -1675,7 +1774,8 @@ var BUILD = 'v16.14'; /* EMAK_ITD_SHELL */
   var wired=false;
   function wireOnce(){ if(wired) return; wired=true; wire(); }
   async function start(){
-    gate(); modalWire();
+    gate(); modalWire(); wireLang();
+    try{ var sl=localStorage.getItem('emakLang'); if(sl==='en') applyLang('en'); }catch(e){}
     if(!tok()){ showView('login'); return; }
     showView('app');
     await boot();
