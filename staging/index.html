@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v14.91';
+  var BUILD = 'v14.92';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -19974,6 +19974,12 @@ window.__emakStartSso = async function () {
         var v = String(i.value || '').trim();
         var sp = document.createElement('span'); sp.className = 'tk-lb'; sp.textContent = v;
         i.replaceWith(sp);
+      });
+      /* v14.92 — «الحالة» تُطبع مرة واحدة: شبكة الحقول تحملها، فتُحذف نسختها
+         التي كانت تحت «الفني المسؤول». */
+      Array.prototype.forEach.call(c.querySelectorAll('.form-group'), function (g) {
+        var lb = g.querySelector('label');
+        if (lb && /^\s*الحالة\s*$/.test(String(lb.textContent || ''))) g.remove();
       });
       /* v14.89 — لا تُطبع تسمية بلا قيمة («ملاحظات» فارغة). */
       Array.prototype.forEach.call(c.querySelectorAll('.form-group'), function (g) {
