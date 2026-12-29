@@ -1466,7 +1466,7 @@ body[data-view="wall"] .demo{display:none}
 </script>
 
 <script>
-var BUILD = 'v16.53'; /* EMAK_ITD_SHELL */
+var BUILD = 'v16.54'; /* EMAK_ITD_SHELL */
 /* ===== seam: real data into his DOM. No markup changes beyond this block. ===== */
 (function(){
   var API='https://broken-snowflake-1d26.ahmedmkh.workers.dev';
@@ -1879,7 +1879,7 @@ var BUILD = 'v16.53'; /* EMAK_ITD_SHELL */
       if(ACC.active==='1' && a.active===false) return false;
       if(ACC.active==='0' && a.active!==false) return false;
       if(!q) return true;
-      return accNorm([a.name,a.nameEN,a.username,a.employeeId,a.mobile,a.email].filter(Boolean).join(' ')).indexOf(q)>=0;
+      return accNorm([a.name,a.nameEN,a.username,a.employeeId,a.mobile,a.email,a.jobAR,a.jobEN,a.department,a.section].filter(Boolean).join(' ')).indexOf(q)>=0;
     }).sort(function(x,y){ return String(x.name||'').localeCompare(String(y.name||''),'ar'); });
     var pages=Math.max(1,Math.ceil(ACC.shown.length/ACC.size));
     if(ACC.page>=pages) ACC.page=pages-1;
