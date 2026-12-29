@@ -443,7 +443,11 @@ body.modal-open .modal{transform:none}
 @media (max-height:700px){.col-body .wcard:nth-child(3){display:none}.wall-clock .t{font-size:clamp(36px,3.6vw,60px)}}
 @media (prefers-reduced-motion:reduce){*{animation:none !important;transition:none !important}}
 /* v16.51 — على الهاتف العمود الأيمن يسرق نصف الشاشة ويضغط النموذج؛ يُخفى ويأخذ النموذج العرض كله */
+/* v16.77 — نموذج التذكرة على ٣٩٠: الأعمدة المزدوجة (الموقع/الأولوية) تنزل تحت
+   بعضها، فلا تُضغط التسمية والشرح في عمود ضيق. */
 @media (max-width:560px){
+  #ntForm div[style*="grid-template-columns:1fr 1fr"]{grid-template-columns:1fr !important}
+  #ntForm .seg{flex-wrap:wrap}
   #view-login .login-card{grid-template-columns:1fr !important;max-width:100% !important}
   #view-login .login-card .brand-side{display:none !important}
   #view-login .login-card .form-side{padding:18px 14px !important}
@@ -1492,7 +1496,7 @@ body[data-view="wall"] .demo{display:none}
 </script>
 
 <script>
-var BUILD = 'v16.76'; /* EMAK_ITD_SHELL */
+var BUILD = 'v16.77'; /* EMAK_ITD_SHELL */
 /* ===== seam: real data into his DOM. No markup changes beyond this block. ===== */
 (function(){
   var API='https://broken-snowflake-1d26.ahmedmkh.workers.dev';
