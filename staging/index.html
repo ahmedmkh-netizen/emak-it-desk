@@ -1475,7 +1475,7 @@ body[data-view="wall"] .demo{display:none}
 </script>
 
 <script>
-var BUILD = 'v16.65'; /* EMAK_ITD_SHELL */
+var BUILD = 'v16.66'; /* EMAK_ITD_SHELL */
 /* ===== seam: real data into his DOM. No markup changes beyond this block. ===== */
 (function(){
   var API='https://broken-snowflake-1d26.ahmedmkh.workers.dev';
@@ -2882,7 +2882,9 @@ var BUILD = 'v16.65'; /* EMAK_ITD_SHELL */
         +'<button class="btn btn-secondary btn-sm" data-tt="assign">إسناد</button></div>';
       try{
         var accs=await data('accounts');
-        var techs=accs.filter(function(a){ var r=String(a.role||'').toLowerCase(); return (r==='technician'||r==='it') && a.active!==false; });
+        /* v16.66 — قائمة المُسنَد إليه: من يعمل على التذاكر فعلًا (فني/دعم فني/أدمن/مدير)،
+           ومنهم 1038 ليُسند إلى نفسه، لا السجل كله. */
+        var techs=accs.filter(function(a){ var r=String(a.role||'').toLowerCase(); return (r==='technician'||r==='it'||r==='admin'||r==='manager') && a.active!==false; });
         var sel=acts.querySelector('#ttTech');
         if(sel) sel.insertAdjacentHTML('beforeend',techs.map(function(a){ return '<option value="'+esc(a.username||a.employeeId||'')+'">'+esc(a.name||a.username||'')+'</option>'; }).join(''));
       }catch(e){ var sel0=acts.querySelector('#ttTech'); if(sel0) sel0.insertAdjacentHTML('afterend','<span class="hint">تعذّر تحميل قائمة الفنيين</span>'); }
