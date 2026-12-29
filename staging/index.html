@@ -1344,7 +1344,7 @@ body[data-view="wall"] .demo{display:none}
         <span class="hint" id="ntDevHint"></span>
         <div id="ntDevList" style="margin-top:8px"></div></div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-4)">
-        <div class="field"><label for="ntSite">الموقع <span style="color:var(--danger)">*</span></label><select class="select" id="ntSite"><option>اختر الموقع…</option><option>الإدارة العامة</option><option>مشروع العاصمة الإدارية</option><option>مشروع العلمين</option><option>مشروع السخنة</option></select><span class="hint">لدينا ٢٥ موقعًا — اكتب للبحث بالاسم أو الكود.</span></div>
+        <div class="field"><label for="ntSite">الموقع <span style="color:var(--danger)">*</span></label><select class="select" id="ntSite"><option>اختر الموقع…</option></select><span class="hint" id="ntSiteHint">لدينا ٢٥ موقعًا — اكتب للبحث بالاسم أو الكود.</span></div>
         <div class="field"><label for="ntPrio">الأولوية</label>
           <div class="seg" id="ntPrio" style="width:100%"><label><input type="radio" name="prio" checked><span><i class="dot dot-normal"></i>عادية</span></label><label><input type="radio" name="prio"><span><i class="dot dot-high"></i>مهم</span></label><label><input type="radio" name="prio"><span><i class="dot dot-urgent"></i>عاجل</span></label></div>
           <span class="hint">العاجل للتعطّل الكامل أو الأثر على التسليم.</span></div>
@@ -1482,7 +1482,7 @@ body[data-view="wall"] .demo{display:none}
 </script>
 
 <script>
-var BUILD = 'v16.68'; /* EMAK_ITD_SHELL */
+var BUILD = 'v16.69'; /* EMAK_ITD_SHELL */
 /* ===== seam: real data into his DOM. No markup changes beyond this block. ===== */
 (function(){
   var API='https://broken-snowflake-1d26.ahmedmkh.workers.dev';
@@ -2738,7 +2738,7 @@ var BUILD = 'v16.68'; /* EMAK_ITD_SHELL */
 
   /* ---- the chrome tells the truth: badges, date, last sync, location count ---- */
   var LOC_N=0;
-  function locHint(){ var h=document.querySelector('#ntForm .hint'); if(h && LOC_N){ h.textContent='لدينا '+fa(LOC_N)+' موقعًا — اكتب للبحث بالاسم أو الكود.'; } }
+  function locHint(){ var h=document.getElementById('ntSiteHint') || document.querySelector('#ntForm .hint'); if(h && LOC_N){ h.textContent='لدينا '+fa(LOC_N)+' موقعًا — اكتب للبحث بالاسم أو الكود.'; } }
   function chromeRender(){
     var open=ALL.filter(function(x){return !x.done;});
     var printers=open.filter(function(x){return x.typeIcon==='i-printer';});
