@@ -1334,7 +1334,7 @@ body[data-view="wall"] .demo{display:none}
 </script>
 
 <script>
-var BUILD = 'v16.21'; /* EMAK_ITD_SHELL */
+var BUILD = 'v16.22'; /* EMAK_ITD_SHELL */
 /* ===== seam: real data into his DOM. No markup changes beyond this block. ===== */
 (function(){
   var API='https://broken-snowflake-1d26.ahmedmkh.workers.dev';
@@ -1814,7 +1814,7 @@ var BUILD = 'v16.21'; /* EMAK_ITD_SHELL */
     var u=document.querySelector('.user'); if(!u) return;
     var name=ME.name || ME.nameEN || ME.employeeId || '';
     var role=ROLE_AR[String(ME.role||ME.legacyRole||'').toLowerCase()] || (ME.jobAR||'');
-    var b=u.querySelector('b'), sp=u.querySelector('div > span'), av=u.querySelector('.avatar');
+    var b=u.querySelector('b'), sp=(b&&b.parentNode)?b.parentNode.querySelector('span'):null, av=u.querySelector('.avatar');
     if(b) b.textContent=name;
     if(av){ var w=String(name).trim().split(/\s+/); av.textContent=(w[0]||'').charAt(0)+' '+(w[1]||'').charAt(0); }
     if(sp) sp.textContent=role + (ME.locationName? (' — '+ME.locationName) : (ME.department? (' — '+ME.department):''));
