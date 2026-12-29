@@ -205,6 +205,17 @@ textarea.input{height:auto;min-height:120px;padding:var(--sp-3);resize:vertical;
 .kpis{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:var(--sp-4)}
 .kpi{padding:var(--sp-4) var(--sp-4) var(--sp-4);display:flex;flex-direction:column;gap:6px;position:relative;overflow:hidden}
 .kpi .label{font-size:var(--fs-1);color:var(--ink-2);font-weight:600;display:flex;align-items:center;gap:8px}
+.skel{position:relative;color:transparent!important;background:linear-gradient(90deg,#e8edf5 25%,#f4f7fb 37%,#e8edf5 63%);background-size:400% 100%;border-radius:6px;animation:skelPulse 1.2s ease-in-out infinite;overflow:hidden;user-select:none}
+.skel *{visibility:hidden}
+@keyframes skelPulse{0%{background-position:100% 0}100%{background-position:0 0}}
+.kpi .value.skel{width:3.4ch;height:.92em;display:inline-block}
+.kpi .delta.skel{width:14ch;height:.8em;display:inline-block;margin-top:6px}
+.count.skel{width:2.6ch;height:.95em;display:inline-block;vertical-align:middle}
+svg.chart.skel{min-height:190px;border-radius:12px}
+.hbar.skel{height:16px;margin:10px 0}
+.tile .v.skel{width:2.4ch;height:.9em;display:inline-block}
+.user b.skel,.user .avatar.skel{width:8ch;height:1em;display:inline-block}
+.topbar .sub.skel{width:26ch;height:.9em;display:inline-block}
 .kpi .value{font-size:var(--fs-6);font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums;letter-spacing:-.5px}
 .kpi .delta{font-size:var(--fs-0);font-weight:600;display:inline-flex;align-items:center;gap:4px;color:var(--ok)}
 .kpi .delta.up-bad{color:var(--danger)} .kpi .delta.neutral{color:var(--ink-2)}
@@ -1024,7 +1035,7 @@ body[data-view="wall"] .demo{display:none}
     </header>
     <main class="content">
       <div class="card list-card">
-        <div class="list-head"><h3>طلباتي <span class="count" id="vCount">٠</span></h3></div>
+        <div class="list-head"><h3>طلباتي <span class="count skel" id="vCount"></span></h3></div>
         <div class="table-wrap">
           <table>
             <thead><tr><th>المرجع</th><th>الموضوع</th><th>النوع</th><th>الماكينة</th><th>الحالة</th><th>آخر تحديث</th></tr></thead>
@@ -1057,8 +1068,8 @@ body[data-view="wall"] .demo{display:none}
     <div class="nav">
       <div class="nav-label">العمل</div>
       <a href="#"><svg class="ic"><use href="#i-home"/></svg>الرئيسية</a>
-      <a href="#" class="active"><svg class="ic"><use href="#i-inbox"/></svg>التذاكر<span class="badge-nav accent">9</span></a>
-      <a href="#"><svg class="ic"><use href="#i-printer"/></svg>طلبات الطابعات<span class="badge-nav">3</span></a>
+      <a href="#" class="active"><svg class="ic"><use href="#i-inbox"/></svg>التذاكر</a>
+      <a href="#"><svg class="ic"><use href="#i-printer"/></svg>طلبات الطابعات</a>
       <a href="#"><svg class="ic"><use href="#i-monitor"/></svg>الأجهزة والعهد</a>
       <a href="#"><svg class="ic"><use href="#i-users"/></svg>الفريق وSLA</a>
       <a href="#"><svg class="ic"><use href="#i-board"/></svg>لوحة المتابعة</a>
@@ -1070,13 +1081,13 @@ body[data-view="wall"] .demo{display:none}
       <a href="#"><svg class="ic"><use href="#i-shield"/></svg>سجل التدقيق</a>
       <a href="#"><svg class="ic"><use href="#i-settings"/></svg>الإعدادات</a>
     </div>
-    <div class="user"><span class="avatar">أ س</span><div><b>أحمد سامي</b><span>دعم فني — الإدارة العامة</span></div><button aria-label="تسجيل الخروج" data-go="login"><svg class="ic"><use href="#i-logout"/></svg></button></div>
+    <div class="user"><span class="avatar skel"></span><div><b class="skel"></b><span class="skel"></span></div><button aria-label="تسجيل الخروج" data-go="login"><svg class="ic"><use href="#i-logout"/></svg></button></div>
   </nav>
 
   <div class="main">
     <header class="topbar">
       <button class="icon-btn menu-btn" aria-label="القائمة" onclick="document.body.classList.toggle('nav-open')"><svg class="ic"><use href="#i-menu"/></svg></button>
-      <div><h1>التذاكر</h1><div class="sub">الثلاثاء ٢٩ ديسمبر ٢٠٢٦ · آخر تحديث قبل دقيقة</div></div>
+      <div><h1>التذاكر</h1><div class="sub skel"></div></div>
       <div class="search"><svg class="ic"><use href="#i-search"/></svg><input class="input" type="search" placeholder="ابحث برقم التذكرة أو الموقع أو الفني" aria-label="بحث"><kbd>Ctrl K</kbd></div>
       <button class="icon-btn" data-theme aria-label="تبديل المظهر" title="الوضع الليلي"><svg class="ic"><use href="#i-moon"/></svg></button>
       <button class="icon-btn" data-action="toggleLanguage" aria-label="اللغة" title="English / العربية"><svg class="ic"><use href="#i-globe"/></svg></button>
@@ -1086,64 +1097,46 @@ body[data-view="wall"] .demo{display:none}
 
     <main id="main" class="content" tabindex="-1">
       <div class="kpis">
-        <div class="card kpi"><div class="label">مفتوحة</div><div class="value">38</div><div class="delta up-bad"><svg class="ic flip"><use href="#i-trend-up"/></svg>5 عن أمس</div></div>
-        <div class="card kpi"><div class="label">قيد التنفيذ</div><div class="value">14</div><div class="delta neutral">4 لدى فنيين، 10 بانتظار استلام</div></div>
-        <div class="card kpi accent"><div class="label">بانتظار الاعتماد</div><div class="value">9</div><div class="delta up-bad">3 منها عاجلة</div></div>
-        <div class="card kpi danger"><div class="label">متأخرة عن الموعد</div><div class="value">4</div><div class="delta up-bad"><svg class="ic flip"><use href="#i-trend-down"/></svg>2 أقدمها 1.4 يوم</div></div>
-        <div class="card kpi"><div class="label">أُغلقت اليوم</div><div class="value">11</div><div class="delta neutral">متوسط الإغلاق <span class="ltr">6.4</span> ساعة</div></div>
+        <div class="card kpi"><div class="label">مفتوحة</div><div class="value skel"></div><div class="delta skel"></div></div>
+        <div class="card kpi"><div class="label">قيد التنفيذ</div><div class="value skel"></div><div class="delta skel"></div></div>
+        <div class="card kpi accent"><div class="label">بانتظار الاعتماد</div><div class="value skel"></div><div class="delta skel"></div></div>
+        <div class="card kpi danger"><div class="label">متأخرة عن الموعد</div><div class="value skel"></div><div class="delta skel"></div></div>
+        <div class="card kpi"><div class="label">أُغلقت اليوم</div><div class="value skel"></div><div class="delta skel"></div></div>
       </div>
 
       <div class="grid-2">
         <div class="card">
           <div class="card-head"><div><h3>التذاكر خلال ٧ أيام</h3><p>المفتوحة مقابل المغلقة يوميًا</p></div><button class="btn btn-ghost btn-sm">آخر ٣٠ يومًا<svg class="ic ic-sm"><use href="#i-chev-d"/></svg></button></div>
           <div class="card-body">
-            <svg class="chart" viewBox="0 0 560 210" role="img" aria-label="رسم بياني: التذاكر خلال ٧ أيام">
-              <g class="grid-line"><line x1="16" x2="544" y1="16" y2="16"/><line x1="16" x2="544" y1="56" y2="56"/><line x1="16" x2="544" y1="96" y2="96"/><line x1="16" x2="544" y1="136" y2="136"/><line x1="16" x2="544" y1="176" y2="176"/></g>
-              <g text-anchor="start"><text x="548" y="20">20</text><text x="548" y="60">15</text><text x="548" y="100">10</text><text x="548" y="140">5</text><text x="548" y="180">0</text></g>
-              <g>
-                <rect class="bar" x="484" y="64" width="36" height="112" rx="6"/>
-                <rect class="bar" x="404" y="80" width="36" height="96" rx="6"/>
-                <rect class="bar" x="324" y="152" width="36" height="24" rx="6"/>
-                <rect class="bar" x="244" y="144" width="36" height="32" rx="6"/>
-                <rect class="bar" x="164" y="40" width="36" height="136" rx="6"/>
-                <rect class="bar" x="84" y="56" width="36" height="120" rx="6"/>
-                <rect class="bar today" x="4" y="72" width="36" height="104" rx="6"/>
-              </g>
-              <g text-anchor="middle" class="val"><text x="502" y="58">14</text><text x="422" y="74">12</text><text x="342" y="146">3</text><text x="262" y="138">4</text><text x="182" y="34">17</text><text x="102" y="50">15</text><text x="22" y="66">13</text></g>
-              <g text-anchor="middle"><text x="502" y="198">الأربعاء</text><text x="422" y="198">الخميس</text><text x="342" y="198">الجمعة</text><text x="262" y="198">السبت</text><text x="182" y="198">الأحد</text><text x="102" y="198">الاثنين</text><text x="22" y="198">اليوم</text></g>
-            </svg>
+            <svg class="chart skel" viewBox="0 0 560 210" role="img" aria-label="رسم بياني: التذاكر خلال ٧ أيام"></svg>
           </div>
         </div>
         <div class="card">
           <div class="card-head"><div><h3>حسب الموقع</h3><p>التذاكر المفتوحة</p></div></div>
           <div class="card-body">
-            <div class="hbar"><span>الإدارة العامة</span><span class="track"><i style="width:34%"></i></span><span class="pct">13</span></div>
-            <div class="hbar"><span>مشروع العاصمة</span><span class="track"><i style="width:18%"></i></span><span class="pct">7</span></div>
-            <div class="hbar"><span>مشروع العلمين</span><span class="track"><i style="width:13%"></i></span><span class="pct">5</span></div>
-            <div class="hbar"><span>مشروع السخنة</span><span class="track"><i class="soft" style="width:8%"></i></span><span class="pct">3</span></div>
-            <div class="hbar"><span>مواقع أخرى</span><span class="track"><i class="soft" style="width:26%"></i></span><span class="pct">10</span></div>
+            <div class="hbar skel"></div><div class="hbar skel"></div><div class="hbar skel"></div><div class="hbar skel"></div><div class="hbar skel"></div>
           </div>
         </div>
       </div>
 
       <div class="card list-card">
         <div class="list-head">
-          <h3>قائمة التذاكر <span class="count">128</span></h3>
+          <h3>قائمة التذاكر <span class="count skel"></span></h3>
           <div class="page-actions">
             <button class="btn btn-secondary btn-sm"><svg class="ic ic-sm"><use href="#i-download"/></svg>تصدير CSV</button>
             <button class="btn btn-secondary btn-sm"><svg class="ic ic-sm"><use href="#i-paperclip"/></svg>طباعة ورقة اليوم</button>
           </div>
         </div>
         <div class="filters" role="toolbar" aria-label="تصفية">
-          <button class="chip active">الكل <span class="count">128</span></button>
-          <button class="chip">بانتظار الاعتماد <span class="count">9</span></button>
-          <button class="chip">قيد التنفيذ <span class="count">14</span></button>
-          <button class="chip chip-danger">متأخرة <span class="count">4</span></button>
-          <button class="chip">مكتملة اليوم <span class="count">11</span></button>
+          <button class="chip active">الكل <span class="count skel"></span></button>
+          <button class="chip">بانتظار الاعتماد <span class="count skel"></span></button>
+          <button class="chip">قيد التنفيذ <span class="count skel"></span></button>
+          <button class="chip chip-danger">متأخرة <span class="count skel"></span></button>
+          <button class="chip">مكتملة اليوم <span class="count skel"></span></button>
           <div style="flex:1"></div>
           <input class="input" type="search" placeholder="بحث في القائمة" aria-label="بحث في القائمة">
-          <select class="select" aria-label="الموقع"><option>كل المواقع</option><option>الإدارة العامة</option><option>مشروع العاصمة الإدارية</option></select>
-          <select class="select" aria-label="الفني"><option>كل الفنيين</option><option>أحمد سامي</option><option>كريم فوزي</option></select>
+          <select class="select" aria-label="الموقع"><option>كل المواقع</option></select>
+          <select class="select" aria-label="الفني"><option>كل الفنيين</option></select>
         </div>
         <div class="table-wrap">
         <table>
@@ -1151,7 +1144,7 @@ body[data-view="wall"] .demo{display:none}
           <tbody id="rows"></tbody>
         </table>
         </div>
-        <div class="tfoot"><span>عرض <span class="ltr">1–10</span> من <span class="num">128</span> تذكرة</span><div class="pager"><button disabled aria-label="السابق"><svg class="ic ic-sm flip"><use href="#i-chev-l"/></svg></button><button class="active">1</button><button>2</button><button>3</button><button>…</button><button>13</button><button aria-label="التالي"><svg class="ic ic-sm flip"><use href="#i-chev-r"/></svg></button></div></div>
+        <div class="tfoot"><span id="tfCount" class="skel">عرض</span><div class="pager"><button disabled aria-label="السابق"><svg class="ic ic-sm flip"><use href="#i-chev-l"/></svg></button><button class="active">1</button><button>2</button><button>3</button><button>…</button><button>13</button><button aria-label="التالي"><svg class="ic ic-sm flip"><use href="#i-chev-r"/></svg></button></div></div>
       </div>
     </main>
   </div>
@@ -1172,8 +1165,8 @@ body[data-view="wall"] .demo{display:none}
     <div class="tabs" role="tablist">
       <button role="tab" aria-selected="true" data-tab="p1">نظرة عامة</button>
       <button role="tab" aria-selected="false" data-tab="p2">سجل النشاط</button>
-      <button role="tab" aria-selected="false" data-tab="p3">الملاحظات<span class="n">3</span></button>
-      <button role="tab" aria-selected="false" data-tab="p4">المرفقات<span class="n">2</span></button>
+      <button role="tab" aria-selected="false" data-tab="p3">الملاحظات<span class="n skel"></span></button>
+      <button role="tab" aria-selected="false" data-tab="p4">المرفقات<span class="n skel"></span></button>
     </div>
     <section class="tabpane" id="p1" role="tabpanel">
       <dl class="meta">
@@ -1188,30 +1181,9 @@ body[data-view="wall"] .demo{display:none}
       </dl>
       <div><div class="section-title">وصف المشكلة</div><div class="desc">الماكينة الموجودة بالطابق الثالث تتوقف بعد طباعة كل ١٥ صفحة وتظهر على الشاشة الرسالة <span class="ltr">E0003</span>. جرى إعادة تشغيلها أكثر من مرة دون نتيجة. التسليم مطلوب اليوم لاعتماد عقد، فالحالة عاجلة.</div></div>
     </section>
-    <section class="tabpane" id="p2" role="tabpanel" hidden>
-      <ul class="timeline">
-        <li class="done"><b>بدأ التنفيذ</b><span>أحمد سامي استلم التذكرة وبدأ الفحص في الموقع</span><time>اليوم <span class="ltr">10:30</span> ص</time></li>
-        <li class="done"><b>أُسندت التذكرة</b><span>أسندها محمد عبد الرحمن (مدير الدعم) إلى أحمد سامي مع الاعتماد</span><time>اليوم <span class="ltr">10:12</span> ص</time></li>
-        <li class="done"><b>اعتُمدت التذكرة</b><span>أُرسل إشعار الاعتماد إلى فريق الصيانة</span><time>اليوم <span class="ltr">10:12</span> ص</time></li>
-        <li><b>فُتحت التذكرة</b><span>حسام الدين ع. · أولوية عاجل · صيانة ماكينة</span><time>اليوم <span class="ltr">9:42</span> ص</time></li>
-      </ul>
-    </section>
-    <section class="tabpane" id="p3" role="tabpanel" hidden>
-      <div class="note"><div class="note-head"><span class="avatar">أ س</span><b>أحمد سامي</b><span class="badge b-done">للعموم</span><time>اليوم <span class="ltr">10:48</span> ص</time></div><p>وصلت إلى الموقع. المشكلة من وحدة التغذية الورقية؛ جاري التنظيف والاختبار، وسأحدّث الحالة خلال الساعة.</p></div>
-      <div class="note internal"><div class="note-head"><span class="avatar">م ع</span><b>محمد عبد الرحمن</b><span class="badge b-pending">ملاحظة داخلية</span><time>اليوم <span class="ltr">10:12</span> ص</time></div><p>المستخدم يطلب إنهاء العمل قبل الساعة ١ ظهرًا لتسليم العقد. أبلغ المورد باحتمال الحاجة إلى قطعة بديلة.</p></div>
-      <div class="note"><div class="note-head"><span class="avatar">ح د</span><b>حسام الدين ع.</b><time>اليوم <span class="ltr">9:45</span> ص</time></div><p>الرسالة تظهر بالإنجليزية وتلتصق بها ورقتان في الدرج الأول.</p></div>
-      <div class="composer">
-        <textarea class="input" placeholder="اكتب ملاحظة أو تحديثًا على التذكرة…" aria-label="ملاحظة جديدة"></textarea>
-        <div class="composer-row"><label class="checkbox"><input type="checkbox"><span>ملاحظة داخلية — يراها فريق الدعم فقط</span></label><div style="flex:1"></div><button class="btn btn-secondary btn-sm">إرفاق ملف</button><button class="btn btn-primary btn-sm">إضافة ملاحظة</button></div>
-      </div>
-    </section>
-    <section class="tabpane" id="p4" role="tabpanel" hidden>
-      <div class="files">
-        <div class="file"><span class="ext">PNG</span><div style="min-width:0"><b>صورة-الشاشة-الماكينة.png</b><span><span class="ltr">412</span> ك.ب · حسام الدين ع. · اليوم</span></div></div>
-        <div class="file"><span class="ext" style="background:var(--danger-bg);color:var(--danger)">PDF</span><div style="min-width:0"><b>تقرير-قراءة-العداد.pdf</b><span><span class="ltr">220</span> ك.ب · النظام · 28 ديسمبر</span></div></div>
-      </div>
-      <div class="dropzone"><svg class="ic"><use href="#i-paperclip"/></svg>اسحب ملفًا هنا أو اضغط للاختيار — صور أو PDF بحد أقصى <span class="ltr">10</span> م.ب</div>
-    </section>
+    <section class="tabpane" id="p2" role="tabpanel" hidden><ul class="timeline"></ul></section>
+    <section class="tabpane" id="p3" role="tabpanel" hidden></section>
+    <section class="tabpane" id="p4" role="tabpanel" hidden></section>
   </div>
   <div class="actions">
     <button class="btn btn-primary"><svg class="ic"><use href="#i-check"/></svg>تم الإنجاز — طلب تأكيد الإغلاق</button>
@@ -1289,54 +1261,22 @@ body[data-view="wall"] .demo{display:none}
     <div><h1>لوحة متابعة الدعم الفني</h1><p>EMAK IT Desk · إدارة نظم المعلومات</p></div>
     <div class="wall-clock"><div class="t ltr"><span id="wallClock">--:--:--</span><span class="ap" id="wallAp"></span></div><div class="d" id="wallDate">—</div></div>
   </header>
-  <div class="tiles">
-    <div class="tile"><div class="v">38</div><div class="l">مفتوحة</div></div>
-    <div class="tile accent"><div class="v">9</div><div class="l">بانتظار الاعتماد</div></div>
-    <div class="tile danger"><div class="v">6</div><div class="l">عاجلة</div></div>
-    <div class="tile"><div class="v">14</div><div class="l">قيد التنفيذ</div></div>
-    <div class="tile"><div class="v">8</div><div class="l">في الانتظار</div></div>
-    <div class="tile danger"><div class="v">4</div><div class="l">متأخرة عن الموعد</div></div>
-    <div class="tile ok"><div class="v">11</div><div class="l">أُغلقت اليوم</div></div>
+  <div class="tiles"><div class="tile "><div class="v skel"></div><div class="l">مفتوحة</div></div><div class="tile accent"><div class="v skel"></div><div class="l">بانتظار الاعتماد</div></div><div class="tile danger"><div class="v skel"></div><div class="l">عاجلة</div></div><div class="tile "><div class="v skel"></div><div class="l">قيد التنفيذ</div></div><div class="tile "><div class="v skel"></div><div class="l">في الانتظار</div></div><div class="tile danger"><div class="v skel"></div><div class="l">متأخرة عن الموعد</div></div><div class="tile ok"><div class="v skel"></div><div class="l">أُغلقت اليوم</div></div></div></div>
   </div>
   <div class="cols">
-    <div class="col c-pending"><div class="col-head"><i></i>بانتظار الاعتماد<span class="n">9</span></div>
-      <div class="col-body">
-        <div class="wcard"><div class="t">حبر أسود — كانتون <span class="ltr">1155800017</span></div><div class="m"><span>الإدارة العامة</span><span class="sep"></span><span>عادية</span><span class="age ltr">0:25</span></div></div>
-        <div class="wcard"><div class="t">صلاحية وصول لمجلد مشروع — ٣ مستخدمين</div><div class="m"><span>العاصمة الإدارية</span><span class="sep"></span><span>مهم</span><span class="age ltr">0:05</span></div></div>
-        <div class="wcard late"><div class="t">شبكة واي‑فاي لا تعمل في موقع الاستقبال</div><div class="m"><span>مشروع السخنة</span><span class="sep"></span><span>مهم</span><span class="age ltr">1.2 د</span></div></div>
-        <div class="wcard"><div class="t">جهاز محمول جديد — تجهيز وضم للنطاق</div><div class="m"><span>الإدارة العامة</span><span class="sep"></span><span>مهم</span><span class="age ltr">0:20</span></div></div>
-        <div class="wmore">+ 5 تذاكر أخرى</div>
+    <div class="col c-pending"><div class="col-head"><i></i>بانتظار الاعتماد<span class="n skel"></span></div>
+      <div class="col-body"><div class="wmore">+ 5 تذاكر أخرى</div>
       </div></div>
-    <div class="col c-urgent"><div class="col-head"><i></i>عاجل<span class="n">6</span></div>
-      <div class="col-body">
-        <div class="wcard"><div class="t">ماكينة كانون لا تستجيب — الطابق الثالث</div><div class="m"><span>العاصمة الإدارية</span><span class="sep"></span><span class="tech">أحمد سامي</span><span class="age ltr">1:00</span></div></div>
-        <div class="wcard late"><div class="t">انقطاع الشبكة — مبنى الهندسة، ١٤ جهازًا</div><div class="m"><span>مشروع العلمين</span><span class="sep"></span><span class="tech">كريم فوزي</span><span class="age ltr">1:20</span></div></div>
-        <div class="wcard"><div class="t">خادم الملفات لا يفتح لمجموعة المحاسبة</div><div class="m"><span>الإدارة العامة</span><span class="sep"></span><span class="tech">مصطفى عادل</span><span class="age ltr">0:45</span></div></div>
-        <div class="wcard"><div class="t">ماكينة تصوير — ورق عالق متكرر</div><div class="m"><span>مشروع السخنة</span><span class="sep"></span><span class="tech">أحمد سامي</span><span class="age ltr">2:30</span></div></div>
-        <div class="wmore">+ 2 تذكرتان أخريان</div>
+    <div class="col c-urgent"><div class="col-head"><i></i>عاجل<span class="n skel"></span></div>
+      <div class="col-body"><div class="wmore">+ 2 تذكرتان أخريان</div>
       </div></div>
-    <div class="col c-progress"><div class="col-head"><i></i>قيد التنفيذ<span class="n">14</span></div>
-      <div class="col-body">
-        <div class="wcard"><div class="t">تثبيت AutoCAD — مهندس موقع جديد</div><div class="m"><span>مشروع السخنة</span><span class="sep"></span><span class="tech">مصطفى عادل</span><span class="age ltr">0:50</span></div></div>
-        <div class="wcard"><div class="t">شاشة زرقاء — جهاز المحاسبة</div><div class="m"><span>الإدارة العامة</span><span class="sep"></span><span class="tech">أحمد سامي</span><span class="age ltr">3:10</span></div></div>
-        <div class="wcard"><div class="t">هاتف IP غرفة الاجتماعات — تحديث</div><div class="m"><span>الإدارة العامة</span><span class="sep"></span><span class="tech">كريم فوزي</span><span class="age ltr">1:15</span></div></div>
-        <div class="wcard"><div class="t">ترحيل بيانات جهاز لموظف منتقل</div><div class="m"><span>العاصمة الإدارية</span><span class="sep"></span><span class="tech">مصطفى عادل</span><span class="age ltr">4:00</span></div></div>
-        <div class="wmore">+ 10 تذاكر أخرى</div>
+    <div class="col c-progress"><div class="col-head"><i></i>قيد التنفيذ<span class="n skel"></span></div>
+      <div class="col-body"><div class="wmore">+ 10 تذاكر أخرى</div>
       </div></div>
-    <div class="col c-wait"><div class="col-head"><i></i>في الانتظار<span class="n">8</span></div>
-      <div class="col-body">
-        <div class="wcard"><div class="t">بانتظار قطعة — ذاكرة ٨ جيجا لجهاز محاسبة</div><div class="m"><span>الإدارة العامة</span><span class="sep"></span><span>مورد</span><span class="age ltr">1.4 د</span></div></div>
-        <div class="wcard"><div class="t">بانتظار رد الموظف — موعد الزيارة</div><div class="m"><span>مشروع السخنة</span><span class="sep"></span><span class="tech">مصطفى عادل</span><span class="age ltr">0.9 د</span></div></div>
-        <div class="wcard"><div class="t">بانتظار تأكيد الإغلاق — طابعة العمود الأوسط</div><div class="m"><span>مشروع العلمين</span><span class="sep"></span><span class="tech">مصطفى عادل</span><span class="age ltr">2:00</span></div></div>
-        <div class="wcard"><div class="t">بانتظار قطعة — وحدة تغذية ورقية</div><div class="m"><span>العاصمة الإدارية</span><span class="sep"></span><span>مورد</span><span class="age ltr">0:15</span></div></div>
-      </div></div>
-    <div class="col c-done"><div class="col-head"><i></i>مكتملة اليوم<span class="n">11</span></div>
-      <div class="col-body">
-        <div class="wcard"><div class="t">خطوط سوداء في الطباعة — تنظيف رأس الطباعة</div><div class="m"><span>مشروع العلمين</span><span class="sep"></span><span class="tech">مصطفى عادل</span><span class="age ltr">2:10</span></div></div>
-        <div class="wcard"><div class="t">لوحة مفاتيح بديلة — عهدة <span class="ltr">AST-03902</span></div><div class="m"><span>مشروع السخنة</span><span class="sep"></span><span class="tech">أحمد سامي</span><span class="age ltr">5:30</span></div></div>
-        <div class="wcard"><div class="t">إعادة تفعيل حساب بريد لموظف عائد</div><div class="m"><span>الإدارة العامة</span><span class="sep"></span><span class="tech">كريم فوزي</span><span class="age ltr">0:40</span></div></div>
-        <div class="wcard"><div class="t">توصيل نقطة شبكة جديدة — مكتب ٢٠٤</div><div class="m"><span>الإدارة العامة</span><span class="sep"></span><span class="tech">كريم فوزي</span><span class="age ltr">1:10</span></div></div>
-        <div class="wmore">+ 7 تذاكر أخرى</div>
+    <div class="col c-wait"><div class="col-head"><i></i>في الانتظار<span class="n skel"></span></div>
+      <div class="col-body"></div></div>
+    <div class="col c-done"><div class="col-head"><i></i>مكتملة اليوم<span class="n skel"></span></div>
+      <div class="col-body"><div class="wmore">+ 7 تذاكر أخرى</div>
       </div></div>
   </div>
   <footer class="wall-foot"><span class="live"><i></i>متصل</span><span>آخر تحديث <span class="ltr" id="wallStamp">--:--:--</span></span><span>تُحدَّث كل دقيقة</span><button class="wall-exit" data-go="app">العودة للبوابة · Esc</button></footer>
@@ -1378,7 +1318,18 @@ body[data-view="wall"] .demo{display:none}
     if(e.key==='Tab' && body.classList.contains('drawer-open')){ /* keep focus inside drawer */ }
   });
   $('#loginForm').addEventListener('submit',function(e){ e.preventDefault(); show('app'); });
-  $$('#rows tr').forEach(function(tr){ tr.addEventListener('click',function(){ $$('#rows tr').forEach(function(r){r.classList.remove('selected')}); tr.classList.add('selected'); drawer(true); }); });
+  /* v16.36 — the rows are re-rendered, so the listener lives on the table, not on
+     rows that vanish; and it opens the ticket that was clicked. */
+  var rowsBox=document.getElementById('rows');
+  if(rowsBox && !rowsBox.__pick){ rowsBox.__pick=true;
+    rowsBox.addEventListener('click',function(e){
+      var tr=e.target.closest('tr[data-st]'); if(!tr) return;
+      var list=[].slice.call(this.querySelectorAll('tr[data-st]'));
+      var i=list.indexOf(tr); var x=SHOWN[i]; if(!x) return;
+      list.forEach(function(r){ r.classList.remove('selected'); }); tr.classList.add('selected');
+      drawerOpen(x);
+    });
+  }
   $$('.chip').forEach(function(c){ c.addEventListener('click',function(){ c.parentElement.querySelectorAll('.chip').forEach(function(x){x.classList.remove('active')}); c.classList.add('active'); }); });
   $$('#typeGrid .type-opt').forEach(function(b){ b.addEventListener('click',function(){ $$('#typeGrid .type-opt').forEach(function(x){x.classList.remove('active')}); b.classList.add('active'); }); });
   var ack=$('#ntAck'), submit=$('#ntSubmit'), hint=$('#ntHint');
@@ -1398,7 +1349,7 @@ body[data-view="wall"] .demo{display:none}
 </script>
 
 <script>
-var BUILD = 'v16.35'; /* EMAK_ITD_SHELL */
+var BUILD = 'v16.37'; /* EMAK_ITD_SHELL */
 /* ===== seam: real data into his DOM. No markup changes beyond this block. ===== */
 (function(){
   var API='https://broken-snowflake-1d26.ahmedmkh.workers.dev';
@@ -1601,7 +1552,7 @@ var BUILD = 'v16.35'; /* EMAK_ITD_SHELL */
     }
     rows.sort(function(a,b){ return new Date(b.Created)-new Date(a.Created); });
     VROWS=rows.map(norm);
-    var c=$('#vCount'); if(c) c.textContent=fa(VROWS.length);
+    var c=$('#vCount'); if(c){ c.textContent=fa(VROWS.length); c.classList.remove('skel'); }
     var tb2=$('#vRows');
     if(tb2) tb2.innerHTML = VROWS.length ? VROWS.map(function(x){
       return '<tr><td><b class="ltr">'+esc(x.ref)+'</b></td><td>'+esc(x.subj)+'</td><td>'+esc(x.typeLabel)+'</td>'
@@ -1772,11 +1723,22 @@ var BUILD = 'v16.35'; /* EMAK_ITD_SHELL */
       if(hay.indexOf(q)<0) return false; }
     return true;
   }
+  var SHOWN=[];
   function render(){
     var rows=ALL.filter(match), body=$('#rows');
+    SHOWN=rows;
     body.innerHTML = rows.length ? rows.map(rowHTML).join('') : '<tr><td colspan="10" class="muted" style="text-align:center;padding:28px">لا توجد تذاكر مطابقة</td></tr>';
-    var n=$('.list-head .count'); if(n) n.textContent=rows.length;
-    var all=$('.filters .chip:first-child .count'); if(all) all.textContent=ALL.length;
+    var n=$('.list-head .count'); if(n){ n.textContent=fa(rows.length); n.classList.remove('skel'); }
+    /* v16.36 — كل رقم في الشريط من البيانات، وكل شريحة تُحسب من نفس القائمة */
+    var cAll=ALL.length;
+    var cPending=ALL.filter(function(x){return x.stKey==='new'||x.stKey==='pending'||x.stKey==='open';}).length;
+    var cProg=ALL.filter(function(x){return x.stKey==='working'||x.stKey==='in_progress'||x.stKey==='progress';}).length;
+    var cLate=ALL.filter(function(x){return !x.done && x.left<0;}).length;
+    var cDone=ALL.filter(function(x){return x.done && dstr(x.modified||x.created)===todayCairo();}).length;
+    var order=[cAll,cPending,cProg,cLate,cDone];
+    $$('.filters .chip').forEach(function(c,i){ var b=c.querySelector('.count');
+      if(b && order[i]!==undefined){ b.textContent=fa(order[i]); b.classList.remove('skel'); } });
+    var tf=$('#tfCount'); if(tf){ tf.textContent='عرض '+fa(rows.length)+' من '+fa(cAll)+' تذكرة'; tf.classList.remove('skel'); }
   }
   function counts(){
     var chips=$$('.filters .chip');
@@ -1915,7 +1877,7 @@ var BUILD = 'v16.35'; /* EMAK_ITD_SHELL */
     var urgentP=pending.filter(function(x){return x.prioLabel==='عاجل';});
     var assigned=progress.filter(function(x){return !!x.tech;}).length;
     var oldest=late.length? Math.max.apply(null, late.map(function(x){return Math.abs(x.left);})) : 0;
-    var set=function(i,v,d){ var c=cards[i]; if(!c) return; var vv=c.querySelector('.value'); if(vv) vv.textContent=fa(v);
+    var set=function(i,v,d){ var c=cards[i]; if(!c) return; var vv=c.querySelector('.value'); if(vv){ vv.textContent=fa(v); vv.classList.remove('skel'); }
       var dd=c.querySelector('.delta'); if(dd){ dd.innerHTML=d; dd.className='delta neutral'; } };
     set(0, open.length, 'من إجمالي '+fa(ALL.length)+' تذكرة');
     set(1, progress.length, fa(assigned)+' مسندة، '+fa(progress.length-assigned)+' بانتظار استلام');
@@ -1939,6 +1901,7 @@ var BUILD = 'v16.35'; /* EMAK_ITD_SHELL */
       var names=days.map(function(d,idx){ var x=484-idx*80+18; var n=d.toLocaleDateString('ar-EG',{timeZone:CAI,weekday:'long'});
         if(idx===6) n='اليوم'; return '<text x="'+x+'" y="198" text-anchor="middle">'+n+'</text>'; }).join('');
       var axis=[top, Math.round(top*0.75), Math.round(top*0.5), Math.round(top*0.25), 0].map(function(v,i){ return '<text x="548" y="'+(20+i*40)+'">'+fa(v)+'</text>'; }).join('');
+      svg.classList.remove('skel');
       svg.innerHTML='<g class="grid-line">'+[16,56,96,136,176].map(function(y){return '<line x1="16" x2="544" y1="'+y+'" y2="'+y+'"/>';}).join('')+'</g>'
         +'<g text-anchor="start">'+axis+'</g><g>'+bars+'</g><g>'+names+'</g>';
     }
@@ -1962,9 +1925,9 @@ var BUILD = 'v16.35'; /* EMAK_ITD_SHELL */
     var name=ME.name || ME.nameEN || ME.employeeId || '';
     var role=ROLE_AR[String(ME.role||ME.legacyRole||'').toLowerCase()] || (ME.jobAR||'');
     var b=u.querySelector('b'), sp=(b&&b.parentNode)?b.parentNode.querySelector('span'):null, av=u.querySelector('.avatar');
-    if(b) b.textContent=name;
-    if(av){ var w=String(name).trim().split(/\s+/); av.textContent=(w[0]||'').charAt(0)+' '+(w[1]||'').charAt(0); }
-    if(sp) sp.textContent=role + (ME.locationName? (' — '+ME.locationName) : (ME.department? (' — '+ME.department):''));
+    if(b){ b.textContent=name; b.classList.remove('skel'); }
+    if(av){ var w=String(name).trim().split(/\s+/); av.textContent=(w[0]||'').charAt(0)+' '+(w[1]||'').charAt(0); av.classList.remove('skel'); }
+    if(sp){ sp.textContent=role + (ME.locationName? (' — '+ME.locationName) : (ME.department? (' — '+ME.department):'')); sp.classList.remove('skel'); }
   }
   async function resolveLocation(){
     if(!ME || !ME.locationId || ME.locationName) return;
@@ -1996,7 +1959,7 @@ var BUILD = 'v16.35'; /* EMAK_ITD_SHELL */
     var now=new Date();
     var dstrAr=now.toLocaleDateString('ar-EG',{timeZone:CAI,weekday:'long',day:'numeric',month:'long',year:'numeric'});
     var tstr=now.toLocaleTimeString('ar-EG',{timeZone:CAI,hour:'2-digit',minute:'2-digit'});
-    if(meta){ meta.textContent = dstrAr + ' · آخر تحديث ' + tstr; }
+    if(meta){ meta.textContent = dstrAr + ' · آخر تحديث ' + tstr; meta.classList.remove('skel'); }
   }
 
 
