@@ -1070,7 +1070,7 @@ body[data-view="wall"] .demo{display:none}
       <a href="#"><svg class="ic"><use href="#i-home"/></svg>الرئيسية</a>
       <a href="#" class="active" data-pane="tickets"><svg class="ic"><use href="#i-inbox"/></svg>التذاكر</a>
       <a href="#"><svg class="ic"><use href="#i-printer"/></svg>طلبات الطابعات</a>
-      <a href="#"><svg class="ic"><use href="#i-monitor"/></svg>الأجهزة والعهد</a>
+      <a href="#" data-pane="devices"><svg class="ic"><use href="#i-monitor"/></svg>الأجهزة والعهد</a>
       <a href="#"><svg class="ic"><use href="#i-users"/></svg>الفريق وSLA</a>
       <a href="#"><svg class="ic"><use href="#i-board"/></svg>لوحة المتابعة</a>
       <div class="nav-label">المتابعة</div>
@@ -1148,6 +1148,36 @@ body[data-view="wall"] .demo{display:none}
         <div class="tfoot"><span id="tfCount" class="skel">عرض</span><div class="pager"><button disabled aria-label="السابق"><svg class="ic ic-sm flip"><use href="#i-chev-l"/></svg></button><button class="active">1</button></div></div>
       </div>
 
+      </div>
+
+
+      <!-- v16.44 — سجل الأجهزة والعهد، من EMAK_Assets -->
+      <div id="pane-devices" hidden>
+        <div class="card list-card">
+          <div class="list-head">
+            <h3>الأجهزة والعهد <span class="count skel" id="devCount"></span></h3>
+            <div class="page-actions">
+              <button class="btn btn-secondary btn-sm" id="devExport"><svg class="ic ic-sm"><use href="#i-download"/></svg>تصدير CSV</button>
+            </div>
+          </div>
+          <div class="filters" role="toolbar" aria-label="تصفية الأجهزة">
+            <input class="input" type="search" id="devSearch" placeholder="ابحث بالجهاز أو السيريال أو الكود أو اسم حامل العهدة" aria-label="بحث في الأجهزة" style="max-width:360px">
+            <span class="hint" id="devSearchCount"></span>
+            <div style="flex:1"></div>
+            <select class="select" id="devFType" aria-label="النوع"><option value="">كل الأنواع</option></select>
+            <select class="select" id="devFProject" aria-label="المشروع"><option value="">كل المشاريع</option></select>
+            <select class="select" id="devFHolder" aria-label="نوع العهدة"><option value="">كل العهد</option><option value="موظف">موظف</option><option value="عهدة مشروع">عهدة مشروع</option></select>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>الجهاز</th><th>النوع</th><th>السيريال</th><th>الكود</th><th>المشروع</th><th>العهدة</th><th>الاستلام</th></tr></thead>
+              <tbody id="devRows"></tbody>
+            </table>
+          </div>
+          <div class="tfoot"><span id="devPageInfo" class="skel"></span>
+            <div class="pager"><button id="devPrev" aria-label="السابق">‹</button><button id="devNext" aria-label="التالي">›</button></div>
+          </div>
+        </div>
       </div>
 
       <!-- v16.40 — شاشة الحسابات: نفس أعمدة الشاشة القديمة وأفعالها، على EMAK_Accounts -->
@@ -1398,7 +1428,7 @@ body[data-view="wall"] .demo{display:none}
 </script>
 
 <script>
-var BUILD = 'v16.43'; /* EMAK_ITD_SHELL */
+var BUILD = 'v16.44'; /* EMAK_ITD_SHELL */
 /* ===== seam: real data into his DOM. No markup changes beyond this block. ===== */
 (function(){
   var API='https://broken-snowflake-1d26.ahmedmkh.workers.dev';
@@ -1573,6 +1603,71 @@ var BUILD = 'v16.43'; /* EMAK_ITD_SHELL */
     });
   }
 
+
+  /* ================= v16.44 — شاشة الأجهزة والعهد ================= */
+  var DEV={all:[],shown:[],page:0,size:15,q:'',type:'',project:'',holder:''};
+  function devRender(){
+    var q=accNorm(DEV.q);
+    DEV.shown=DEV.all.filter(function(d){
+      if(DEV.type && String(d.DeviceTypeAR||d.DeviceTypeEN||'')!==DEV.type) return false;
+      if(DEV.project && String(d.ProjectName||'')!==DEV.project) return false;
+      if(DEV.holder && String(d.HolderType||'')!==DEV.holder) return false;
+      if(!q) return true;
+      return accNorm([d.DeviceName,d.Title,d.SerialNumber,d.AssetCode,d.Barcode,d.HolderName,d.ProjectName].filter(Boolean).join(' ')).indexOf(q)>=0;
+    }).sort(function(x,y){ return String(x.HolderName||'').localeCompare(String(y.HolderName||''),'ar'); });
+    var pages=Math.max(1,Math.ceil(DEV.shown.length/DEV.size)); if(DEV.page>=pages) DEV.page=pages-1;
+    var tb=$('#devRows'); if(!tb) return;
+    var start=DEV.page*DEV.size, page=DEV.shown.slice(start,start+DEV.size);
+    tb.innerHTML = page.length ? page.map(function(d){
+      var rec=d.LastReceived? dstr(d.LastReceived) : '—';
+      var ht=String(d.HolderType||'');
+      return '<tr><td><b>'+esc(d.DeviceName||d.Title||'—')+'</b></td>'
+        +'<td>'+esc(d.DeviceTypeAR||d.DeviceTypeEN||'—')+'</td>'
+        +'<td class="ltr">'+esc(d.SerialNumber||'—')+'</td>'
+        +'<td class="ltr">'+esc(d.AssetCode||'—')+'</td>'
+        +'<td>'+esc(d.ProjectName||'—')+'</td>'
+        +'<td>'+esc(d.HolderName||'—')+(ht?' <span class="badge '+(ht==='موظف'?'b-approved':'b-waiting')+'">'+esc(ht)+'</span>':'')+'</td>'
+        +'<td class="ltr">'+esc(rec)+'</td></tr>';
+    }).join('') : '<tr><td colspan="7" class="muted" style="text-align:center;padding:26px">لا توجد أجهزة مطابقة</td></tr>';
+    var c=$('#devCount'); if(c){ c.textContent=fa(DEV.shown.length); c.classList.remove('skel'); }
+    var sc=$('#devSearchCount'); if(sc) sc.textContent = (DEV.q||DEV.type||DEV.project||DEV.holder) ? (fa(DEV.shown.length)+' من '+fa(DEV.all.length)+' جهاز') : '';
+    var pi=$('#devPageInfo');
+    if(pi){ pi.textContent = DEV.shown.length ? ('عرض '+fa(start+1)+'–'+fa(Math.min(start+DEV.size,DEV.shown.length))+' من '+fa(DEV.shown.length)+' جهاز') : 'لا توجد أجهزة'; pi.classList.remove('skel'); }
+    var pv=$('#devPrev'), nx=$('#devNext');
+    if(pv) pv.disabled = DEV.page<=0;
+    if(nx) nx.disabled = (start+DEV.size)>=DEV.shown.length;
+  }
+  async function devLoad(){
+    try{ DEV.all=await data('assets'); }
+    catch(e){ var b=$('#devRows'); if(b) b.innerHTML='<tr><td colspan="7" class="muted" style="text-align:center;padding:26px">تعذّر تحميل الأجهزة — '+esc(e.message||'')+'</td></tr>'; return; }
+    var ts=$('#devFType'), ps=$('#devFProject');
+    if(ts && ts.options.length===1){
+      var types={}; DEV.all.forEach(function(d){ var t=String(d.DeviceTypeAR||d.DeviceTypeEN||'').trim(); if(t) types[t]=1; });
+      Object.keys(types).sort().forEach(function(t){ ts.insertAdjacentHTML('beforeend','<option value="'+esc(t)+'">'+esc(t)+'</option>'); });
+    }
+    if(ps && ps.options.length===1){
+      var projs={}; DEV.all.forEach(function(d){ var t=String(d.ProjectName||'').trim(); if(t) projs[t]=1; });
+      Object.keys(projs).sort().forEach(function(t){ ps.insertAdjacentHTML('beforeend','<option value="'+esc(t)+'">'+esc(t)+'</option>'); });
+    }
+    DEV.page=0; devRender();
+  }
+  function devWire(){
+    var sr=$('#devSearch'); if(sr && !sr.__w){ sr.__w=true; var tmr=null;
+      sr.addEventListener('input',function(){ if(tmr) clearTimeout(tmr); tmr=setTimeout(function(){ DEV.q=sr.value; DEV.page=0; devRender(); },150); }); }
+    [['devFType','type'],['devFProject','project'],['devFHolder','holder']].forEach(function(pair){
+      var el=$('#'+pair[0]); if(el && !el.__w){ el.__w=true; el.addEventListener('change',function(){ DEV[pair[1]]=el.value; DEV.page=0; devRender(); }); } });
+    var pv=$('#devPrev'), nx=$('#devNext');
+    if(pv && !pv.__w){ pv.__w=true; pv.addEventListener('click',function(){ if(DEV.page>0){ DEV.page--; devRender(); } }); }
+    if(nx && !nx.__w){ nx.__w=true; nx.addEventListener('click',function(){ DEV.page++; devRender(); }); }
+    var ex=$('#devExport'); if(ex && !ex.__w){ ex.__w=true; ex.addEventListener('click',function(){
+      var head=['الجهاز','النوع','السيريال','الكود','المشروع','العهدة','نوع العهدة','الاستلام'];
+      var lines=[head.join(',')].concat(DEV.shown.map(function(d){ return [d.DeviceName||d.Title,d.DeviceTypeAR||d.DeviceTypeEN,d.SerialNumber,d.AssetCode,d.ProjectName,d.HolderName,d.HolderType,d.LastReceived?dstr(d.LastReceived):''].map(function(v){ return '"'+String(v==null?'':v).replace(/"/g,'""')+'"'; }).join(','); }));
+      var blob=new Blob(['\ufeff'+lines.join('\n')],{type:'text/csv;charset=utf-8'});
+      var url=URL.createObjectURL(blob), link=document.createElement('a'); link.href=url; link.download='assets.csv'; link.click();
+      setTimeout(function(){ URL.revokeObjectURL(url); },1500);
+    }); }
+  }
+
   /* ================= v16.40 — شاشة الحسابات =================
      من الشاشة القديمة: نفس الأعمدة، نفس الأفعال الستة، نفس البحث والعدّ،
      ونفس بطاقة العناوين الناقصة. البيانات من EMAK_Accounts عبر الـ Worker. */
@@ -1714,11 +1809,14 @@ var BUILD = 'v16.43'; /* EMAK_ITD_SHELL */
       a.addEventListener('click',function(e){ e.preventDefault();
         var want=a.dataset.pane;
         $$('.nav a').forEach(function(x){ x.classList.remove('active'); }); a.classList.add('active');
-        var t=$('#pane-tickets'), acc=$('#pane-accounts');
+        var t=$('#pane-tickets'), acc=$('#pane-accounts'), dv=$('#pane-devices');
         if(t) t.hidden=(want!=='tickets');
         if(acc) acc.hidden=(want!=='accounts');
-        var h=document.querySelector('#view-app .topbar h1'); if(h) h.textContent=(want==='accounts'?'الحسابات':'التذاكر');
+        if(dv) dv.hidden=(want!=='devices');
+        var titles={accounts:'الحسابات',devices:'الأجهزة والعهد',tickets:'التذاكر'};
+        var h=document.querySelector('#view-app .topbar h1'); if(h) h.textContent=titles[want]||'التذاكر';
         if(want==='accounts') accLoad();
+        if(want==='devices') devLoad();
       }); });
     var sr=$('#accSearch'); if(sr && !sr.__w){ sr.__w=true; var tmr=null;
       sr.addEventListener('input',function(){ if(tmr) clearTimeout(tmr); tmr=setTimeout(function(){ ACC.q=sr.value; ACC.page=0; accRender(); },150); }); }
@@ -2344,7 +2442,7 @@ var BUILD = 'v16.43'; /* EMAK_ITD_SHELL */
   var wired=false;
   function wireOnce(){ if(wired) return; wired=true; wire(); }
   async function start(){
-    gate(); modalWire(); wireLang(); resetWire(); wireDark(); accWire();
+    gate(); modalWire(); wireLang(); resetWire(); wireDark(); accWire(); devWire();
     try{ if(localStorage.getItem('emakDark')==='1') applyDark(true); }catch(e){}
     try{ var sl=localStorage.getItem('emakLang'); if(sl==='en') applyLang('en'); }catch(e){}
     if(!tok()){ showView('login');  return; }
