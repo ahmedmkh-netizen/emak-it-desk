@@ -1058,7 +1058,7 @@ body[data-view="wall"] .demo{display:none}
       <a href="#" data-go="wall"><svg class="ic"><use href="#i-display"/></svg>شاشة الحيطة</a>
       <div class="nav-label">الإدارة</div>
       <a href="#" data-pane="accounts"><svg class="ic"><use href="#i-users"/></svg>الحسابات</a>
-      <a href="#"><svg class="ic"><use href="#i-shield"/></svg>سجل التدقيق</a>
+      <a href="#" data-pane="audit"><svg class="ic"><use href="#i-shield"/></svg>سجل التدقيق</a>
       <a href="#"><svg class="ic"><use href="#i-settings"/></svg>الإعدادات</a>
     </div>
     <div class="user"><span class="avatar skel"></span><div><b class="skel"></b><span class="skel"></span></div><button aria-label="تسجيل الخروج" data-go="login"><svg class="ic"><use href="#i-logout"/></svg></button></div>
@@ -1130,6 +1130,35 @@ body[data-view="wall"] .demo{display:none}
 
       </div>
 
+
+
+      <!-- v16.52 — سجل التدقيق: نفس أعمدة الشاشة القديمة ونفس المرشّحات -->
+      <div id="pane-audit" hidden>
+        <div class="card list-card">
+          <div class="list-head">
+            <h3>سجل التدقيق <span class="count skel" id="audCount"></span></h3>
+            <div class="page-actions">
+              <button class="btn btn-secondary btn-sm" id="audExport"><svg class="ic ic-sm"><use href="#i-download"/></svg>تصدير CSV</button>
+            </div>
+          </div>
+          <div class="filters" role="toolbar" aria-label="تصفية السجل">
+            <input class="input" type="search" id="audSearch" placeholder="ابحث في الإجراء أو المرجع أو المستخدم أو التفاصيل" aria-label="بحث في السجل" style="max-width:340px">
+            <span class="hint" id="audSearchCount"></span>
+            <div style="flex:1"></div>
+            <select class="select" id="audRange" aria-label="المدة"><option value="today">اليوم</option><option value="7">٧ أيام</option><option value="30">٣٠ يومًا</option><option value="all">الكل</option></select>
+            <select class="select" id="audFilter" aria-label="النوع"><option value="work">أعمال</option><option value="vendor">المورد</option><option value="login">دخول وخروج</option><option value="all">الكل</option></select>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>الوقت</th><th>الإجراء</th><th>المرجع</th><th>المستخدم</th><th>التفاصيل</th></tr></thead>
+              <tbody id="audRows"></tbody>
+            </table>
+          </div>
+          <div class="tfoot"><span id="audPageInfo" class="skel"></span>
+            <div class="pager"><button id="audPrev" aria-label="السابق">‹</button><button id="audNext" aria-label="التالي">›</button></div>
+          </div>
+        </div>
+      </div>
 
       <!-- v16.44 — سجل الأجهزة والعهد، من EMAK_Assets -->
       <div id="pane-devices" hidden>
@@ -1437,7 +1466,7 @@ body[data-view="wall"] .demo{display:none}
 </script>
 
 <script>
-var BUILD = 'v16.51'; /* EMAK_ITD_SHELL */
+var BUILD = 'v16.54'; /* EMAK_ITD_SHELL */
 /* ===== seam: real data into his DOM. No markup changes beyond this block. ===== */
 (function(){
   var API='https://broken-snowflake-1d26.ahmedmkh.workers.dev';
@@ -1688,6 +1717,79 @@ var BUILD = 'v16.51'; /* EMAK_ITD_SHELL */
     }); }
   }
 
+
+  /* ================= v16.52 — سجل التدقيق ================= */
+  var AUD_AR={'LOGIN':'تسجيل دخول','LOGOUT':'تسجيل خروج','TICKET_VIEW':'عرض تذكرة','TICKET_CREATE':'إنشاء تذكرة','TICKET_UPDATE':'تحديث تذكرة',
+    'mail.sent':'إرسال بريد','mail.prime':'بريد إلى شركة برايم','mail.refused':'منع إرسال بريد','ticket.status':'تغيير حالة تذكرة','mail.closed':'إغلاق تذكرة (بريد)',
+    'mail.working':'بريد بدء التنفيذ','mail.waiting_part':'بريد انتظار قطعة غيار','mail.done':'بريد إنهاء الطلب','mail.accept':'بريد قبول الطلب','mail.failed':'تعذّر إرسال بريد',
+    'mail.test.blocked':'بريد اختبار (لم يُرسل)','password.reset.forced':'إلزام تغيير كلمة المرور','accounts.create':'إنشاء حساب','accounts.role_change':'تغيير دور حساب',
+    'accounts.notifyEmail':'تغيير بريد الإشعارات','LOGIN_FAILED':'دخول فاشل','profile.change.rejected':'رفض تعديل بيانات'};
+  var AUD={all:[],shown:[],page:0,size:25,q:'',range:'30',kind:'work'};
+  function audTime(e){ return String(e.Time||e.time||e.Created||e.created||''); }
+  function audAction(e){ return String(e.Action||e.action||''); }
+  function audRef(e){ return String(e.RefId||e.refId||e.ticketId||e.requestId||''); }
+  function audUser(e){ return String(e.User||e.user||''); }
+  function audDetails(e){ return String(e.Details||e.details||e.Title||e.title||''); }
+  function audIsLogin(e){ return /^(LOGIN|LOGOUT|LOGIN_FAILED)$/i.test(audAction(e)); }
+  function audIsVendor(e){ return audAction(e).toLowerCase().indexOf('vendor')===0; }
+  function audLabel(a){ return AUD_AR[a]||a||'—'; }
+  function audRender(){
+    var q=accNorm(AUD.q);
+    var from=0;
+    if(AUD.range!=='all'){ var d=new Date(); d.setDate(d.getDate()-(AUD.range==='today'?0:Number(AUD.range)-1)); d.setHours(0,0,0,0); from=d.getTime(); }
+    AUD.shown=AUD.all.filter(function(e){
+      var t=Date.parse(audTime(e))||0;
+      if(from && t<from) return false;
+      if(AUD.kind==='login' && !audIsLogin(e)) return false;
+      if(AUD.kind==='work' && (audIsLogin(e)||audIsVendor(e))) return false;
+      if(AUD.kind==='vendor' && !audIsVendor(e)) return false;
+      if(!q) return true;
+      return accNorm([audAction(e),audLabel(audAction(e)),audRef(e),audUser(e),audDetails(e)].join(' ')).indexOf(q)>=0;
+    }).sort(function(x,y){ return (Date.parse(audTime(y))||0)-(Date.parse(audTime(x))||0); });
+    var pages=Math.max(1,Math.ceil(AUD.shown.length/AUD.size)); if(AUD.page>=pages) AUD.page=pages-1;
+    var tb=$('#audRows'); if(!tb) return;
+    var start=AUD.page*AUD.size, page=AUD.shown.slice(start,start+AUD.size);
+    tb.innerHTML = page.length ? page.map(function(e){
+      var a=audAction(e);
+      var cls=audIsVendor(e)?'b-approved':(audIsLogin(e)?'b-pending':'b-progress');
+      var t=Date.parse(audTime(e));
+      var when=t? new Date(t).toLocaleString('ar-EG',{timeZone:CAI,day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}) : '—';
+      return '<tr><td class="muted ltr" style="white-space:nowrap">'+esc(when)+'</td>'
+        +'<td><span class="badge '+cls+'">'+esc(audLabel(a))+'</span></td>'
+        +'<td class="ltr">'+esc(audRef(e)||'—')+'</td>'
+        +'<td>'+esc(audUser(e)||'—')+'</td>'
+        +'<td class="muted" style="max-width:420px;overflow:hidden;text-overflow:ellipsis">'+esc(audDetails(e).slice(0,220)||'—')+'</td></tr>';
+    }).join('') : '<tr><td colspan="5" class="muted" style="text-align:center;padding:26px">لا توجد سجلات في هذه المدة</td></tr>';
+    var c=$('#audCount'); if(c){ c.textContent=fa(AUD.shown.length); c.classList.remove('skel'); }
+    var sc=$('#audSearchCount'); if(sc) sc.textContent=(AUD.q||AUD.kind!=='work'||AUD.range!=='30')?(fa(AUD.shown.length)+' من '+fa(AUD.all.length)+' سجل'):'';
+    var pi=$('#audPageInfo');
+    if(pi){ pi.textContent = AUD.shown.length ? ('عرض '+fa(start+1)+'–'+fa(Math.min(start+AUD.size,AUD.shown.length))+' من '+fa(AUD.shown.length)+' سجل') : 'لا توجد سجلات'; pi.classList.remove('skel'); }
+    var pv=$('#audPrev'), nx=$('#audNext');
+    if(pv) pv.disabled = AUD.page<=0;
+    if(nx) nx.disabled = (start+AUD.size)>=AUD.shown.length;
+  }
+  async function audLoad(){
+    try{ AUD.all=await data('audit'); }
+    catch(e){ var b=$('#audRows'); if(b) b.innerHTML='<tr><td colspan="5" class="muted" style="text-align:center;padding:26px">تعذّر تحميل السجل — '+esc(e.message||'')+'</td></tr>'; return; }
+    AUD.page=0; audRender();
+  }
+  function audWire(){
+    var sr=$('#audSearch'); if(sr && !sr.__w){ sr.__w=true; var tmr=null;
+      sr.addEventListener('input',function(){ if(tmr) clearTimeout(tmr); tmr=setTimeout(function(){ AUD.q=sr.value; AUD.page=0; audRender(); },150); }); }
+    [['audRange','range'],['audFilter','kind']].forEach(function(pair){
+      var el=$('#'+pair[0]); if(el && !el.__w){ el.__w=true; el.addEventListener('change',function(){ AUD[pair[1]]=el.value; AUD.page=0; audRender(); }); } });
+    var pv=$('#audPrev'), nx=$('#audNext');
+    if(pv && !pv.__w){ pv.__w=true; pv.addEventListener('click',function(){ if(AUD.page>0){ AUD.page--; audRender(); } }); }
+    if(nx && !nx.__w){ nx.__w=true; nx.addEventListener('click',function(){ AUD.page++; audRender(); }); }
+    var ex=$('#audExport'); if(ex && !ex.__w){ ex.__w=true; ex.addEventListener('click',function(){
+      var head=['الوقت','الإجراء','المرجع','المستخدم','التفاصيل'];
+      var lines=[head.join(',')].concat(AUD.shown.map(function(e){ return [audTime(e),audLabel(audAction(e)),audRef(e),audUser(e),audDetails(e)].map(function(v){ return '"'+String(v==null?'':v).replace(/"/g,'""')+'"'; }).join(','); }));
+      var blob=new Blob(['\ufeff'+lines.join('\n')],{type:'text/csv;charset=utf-8'});
+      var url=URL.createObjectURL(blob), link=document.createElement('a'); link.href=url; link.download='audit_trail.csv'; link.click();
+      setTimeout(function(){ URL.revokeObjectURL(url); },1500);
+    }); }
+  }
+
   /* ================= v16.44 — شاشة الأجهزة والعهد ================= */
   var DEV={all:[],shown:[],page:0,size:15,q:'',type:'',project:'',holder:''};
   function devRender(){
@@ -1777,7 +1879,7 @@ var BUILD = 'v16.51'; /* EMAK_ITD_SHELL */
       if(ACC.active==='1' && a.active===false) return false;
       if(ACC.active==='0' && a.active!==false) return false;
       if(!q) return true;
-      return accNorm([a.name,a.nameEN,a.username,a.employeeId,a.mobile,a.email].filter(Boolean).join(' ')).indexOf(q)>=0;
+      return accNorm([a.name,a.nameEN,a.username,a.employeeId,a.mobile,a.email,a.jobAR,a.jobEN,a.department,a.section].filter(Boolean).join(' ')).indexOf(q)>=0;
     }).sort(function(x,y){ return String(x.name||'').localeCompare(String(y.name||''),'ar'); });
     var pages=Math.max(1,Math.ceil(ACC.shown.length/ACC.size));
     if(ACC.page>=pages) ACC.page=pages-1;
@@ -1861,6 +1963,8 @@ var BUILD = 'v16.51'; /* EMAK_ITD_SHELL */
       +'<div class="field"><label class="label" for="afName">الاسم <span style="color:var(--danger)">*</span></label><input class="input" id="afName" value="'+esc(a?a.name||'':'')+'"></div>'
       +'<div class="field"><label class="label" for="afUser">الرقم الوظيفي / اسم المستخدم <span style="color:var(--danger)">*</span></label><input class="input ltr" id="afUser" value="'+esc(a?a.employeeId||a.username||'':'')+'"'+(isEdit?' readonly':'')+'></div>'
       +(!isEdit?'<div class="field"><label class="label" for="afPw">كلمة المرور <span style="color:var(--danger)">*</span></label><input class="input ltr" id="afPw" type="password" autocomplete="new-password"><div class="hint">٨ أحرف على الأقل، وتشمل حرفًا ورقمًا ورمزًا خاصًا (مثل !@#$%)</div></div>':'')
+      /* v16.53 — الوظيفة تُعرض كما في الصف. الشاشة القديمة لم تكن تكتبها، فهي للقراءة فقط هنا. */
+      +'<div class="field"><label class="label" for="afJob">الوظيفة</label><input class="input" id="afJob" value="'+esc(a?(a.jobAR||a.jobEN||''):'')+'" readonly'+(a?'':' disabled')+'><div class="hint">'+(a?'تُحدَّث من سجل الموارد البشرية، لا من هنا.':'تُكتب بعد إنشاء الحساب من سجل الموارد البشرية.')+'</div></div>'
       +'<div class="field"><label class="label" for="afRole">الدور</label><select class="input" id="afRole">'+roles+'</select></div>'
       +'<div class="field"><label class="label" for="afScope">النطاق</label><select class="input" id="afScope">'+scopes+'</select></div>'
       +'<div class="field"><label class="label" for="afLoc">الموقع</label><input class="input ltr" id="afLoc" value="'+esc(a?a.locationId||'':'')+'" placeholder="كود الموقع"></div>'
@@ -1899,14 +2003,16 @@ var BUILD = 'v16.51'; /* EMAK_ITD_SHELL */
       a.addEventListener('click',function(e){ e.preventDefault();
         var want=a.dataset.pane;
         $$('.nav a').forEach(function(x){ x.classList.remove('active'); }); a.classList.add('active');
-        var t=$('#pane-tickets'), acc=$('#pane-accounts'), dv=$('#pane-devices');
+        var t=$('#pane-tickets'), acc=$('#pane-accounts'), dv=$('#pane-devices'), au=$('#pane-audit');
         if(t) t.hidden=(want!=='tickets');
         if(acc) acc.hidden=(want!=='accounts');
         if(dv) dv.hidden=(want!=='devices');
-        var titles={accounts:'الحسابات',devices:'الأجهزة والعهد',tickets:'التذاكر'};
+        if(au) au.hidden=(want!=='audit');
+        var titles={accounts:'الحسابات',devices:'الأجهزة والعهد',audit:'سجل التدقيق',tickets:'التذاكر'};
         var h=document.querySelector('#view-app .topbar h1'); if(h) h.textContent=titles[want]||'التذاكر';
         if(want==='accounts') accLoad();
         if(want==='devices') devLoad();
+        if(want==='audit') audLoad();
       }); });
     var sr=$('#accSearch'); if(sr && !sr.__w){ sr.__w=true; var tmr=null;
       sr.addEventListener('input',function(){ if(tmr) clearTimeout(tmr); tmr=setTimeout(function(){ ACC.q=sr.value; ACC.page=0; accRender(); },150); }); }
@@ -2544,7 +2650,7 @@ var BUILD = 'v16.51'; /* EMAK_ITD_SHELL */
   var wired=false;
   function wireOnce(){ if(wired) return; wired=true; wire(); }
   async function start(){
-    gate(); modalWire(); wireLang(); resetWire(); wireDark(); accWire(); devWire(); prnWire();
+    gate(); modalWire(); wireLang(); resetWire(); wireDark(); accWire(); devWire(); prnWire(); audWire();
     try{ if(localStorage.getItem('emakDark')==='1') applyDark(true); }catch(e){}
     try{ var sl=localStorage.getItem('emakLang'); if(sl==='en') applyLang('en'); }catch(e){}
     if(!tok()){ showView('login');  return; }
