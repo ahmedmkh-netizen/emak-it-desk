@@ -1510,7 +1510,7 @@ body[data-view="wall"] .demo{display:none}
 </script>
 
 <script>
-var BUILD = 'v16.85'; /* EMAK_ITD_SHELL */
+var BUILD = 'v16.86'; /* EMAK_ITD_SHELL */
 /* ===== seam: real data into his DOM. No markup changes beyond this block. ===== */
 (function(){
   var API='https://broken-snowflake-1d26.ahmedmkh.workers.dev';
@@ -2303,7 +2303,7 @@ var BUILD = 'v16.85'; /* EMAK_ITD_SHELL */
           +'<div class="ltr" id="tmpPw" style="font-size:1.25rem;font-weight:700;letter-spacing:1px;background:#f4f7fb;border:1px solid #e3e8f1;border-radius:10px;padding:12px;text-align:center">'+esc(tmp)+'</div>'
           +'<div style="display:flex;justify-content:flex-end;margin-top:12px"><button type="button" class="btn btn-primary" id="tmpClose">تم</button></div></div>');
         var tc=$('#tmpClose'); if(tc) tc.addEventListener('click',function(){ $('#tmpPw').textContent='—'; accModalClose(); });
-      }catch(e){ alert('تعذّر التعيين ('+((e&&e.code)||'')+')'); } finally{ b.disabled=false; }
+      }catch(e){ alert('تعذّر إعادة تعيين كلمة المرور ('+((e&&e.code)||'')+')'); } finally{ b.disabled=false; }
       return;
     }
     if(kind==='devices'){
