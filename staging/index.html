@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v15.01';
+  var BUILD = 'v15.02';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -9901,7 +9901,7 @@ window.emakDateFieldsAudit = function () {
 
   async function openPrinterCard (id) {
     const [printers, locations, meterMap, requestsAll] = await Promise.all([
-      EMAK.API.printers.list(), EMAK.API.printers.locations(), EMAK.API.printers.meterReads(), EMAK.API.requests.list()
+      EMAK.API.printers.list(), EMAK.API.printers.locations(), window.emakMeterMap(), EMAK.API.requests.list()
     ]);
     const printer = printers.find(p => p.id === id);
     if (!printer) return;
@@ -15081,6 +15081,27 @@ window.__emakStartSso = async function () {
      الطبقة القديمة، فبتروح للـdriver المحلي (localStorage) وتقول «تم الحفظ».
      هنا النداء الصح: الـWorker هو اللي بيتحقق من الفترة والقراءة الأقل من
      السابق ويكتب الصف في EMAK_MeterReads. */
+  /* v15.02 — كارت الطابعة وشاشة الحائط كانوا بيقروا القراءات من الطبقة
+     القديمة (localStorage)، فالماكينة اللي لها قراءة على السيرفر كانت تظهر
+     «مفيش قراءة»، والقراءة الجديدة ما كانتش تظهر بعد الحفظ. الخريطة بقت من
+     قراءة السيرفر بنفس الشكل الذي تتوقعه الشاشات. */
+  window.emakMeterMap = async function () {
+    var rows = [];
+    try { rows = await window.emakData('meterReads'); } catch (e) { rows = []; }
+    var map = {};
+    (rows || []).forEach(function (r) {
+      var id = String(r.PrinterId || r.PrinterCode || '');
+      if (!id) return;
+      var v = (r.Mono != null && r.Mono !== '') ? r.Mono : r.Value;
+      var at = r.ReadingDate || r.ReadAt || r.RecordedAt || '';
+      (map[id] = map[id] || []).push({ value: v, by: String(r.RecordedBy || ''), at: at, id: r.id });
+    });
+    Object.keys(map).forEach(function (k) {
+      map[k].sort(function (a, b) { return String(a.at).localeCompare(String(b.at)); });
+    });
+    return map;
+  };
+
   window.emakMeterSave = async function (printerId, mono, color, day) {
     var base = String(window.EMAK_API || '').replace(/\/+$/, '');
     var tok = '';
@@ -15098,7 +15119,18 @@ window.__emakStartSso = async function () {
       body: JSON.stringify({ list: 'meterReads', action: 'create', fields: f })
     });
     var j = await r.json().catch(function () { return {}; });
-    if (j && j.ok) return j;
+    if (j && j.ok) {
+      /* الصف اتأكد على السيرفر: بنضيفه لقائمة الصفحة في مكانه فورًا، بدل ما
+         الفني يحفظ وما يشوفش حاجة لحد ما تنتهي كاشات الـWorker. */
+      try {
+        var arr = await window.emakData('meterReads');
+        if (Array.isArray(arr)) {
+          arr.push({ id: j.id, PrinterId: f.PrinterId, ReadingDate: d, Mono: f.Mono, Color: f.Color,
+                     RecordedBy: '', RecordedAt: new Date().toISOString() });
+        }
+      } catch (e1) {}
+      return j;
+    }
     var msg = 'تعذّر حفظ القراءة، حاول مرة أخرى.';
     if (r.status === 409 && j && j.error === 'below_last_reading') msg = 'القراءة أقل من آخر قراءة مسجّلة على هذه الماكينة.';
     else if (j && j.error === 'reading_exists') msg = 'توجد قراءة لهذه الفترة بالفعل.';
@@ -19638,7 +19670,7 @@ window.__emakStartSso = async function () {
       var T = function (ar, en) { return ((EMAK.state && EMAK.state.lang) === 'en') ? en : ar; };
       var printers = await EMAK.API.printers.list();
       var meterMap = {};
-      try { meterMap = (await EMAK.API.printers.meterReads()) || {}; } catch (e) { meterMap = {}; }
+      try { meterMap = (await window.emakMeterMap()) || {}; } catch (e) { meterMap = {}; }
       var settings = {};
       try { settings = (await EMAK.API.settings.get()) || {}; } catch (e) { settings = {}; }
 
@@ -19761,7 +19793,7 @@ window.__emakStartSso = async function () {
     render: async function (root) {
       var printers = await EMAK.API.printers.list();
       var meterMap = {};
-      try { meterMap = (await EMAK.API.printers.meterReads()) || {}; } catch (e) { meterMap = {}; }
+      try { meterMap = (await window.emakMeterMap()) || {}; } catch (e) { meterMap = {}; }
       var settings = {};
       try { settings = (await EMAK.API.settings.get()) || {}; } catch (e) { settings = {}; }
 
