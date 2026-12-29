@@ -1377,6 +1377,15 @@ body[data-view="wall"] .demo{display:none}
           <div class="seg" id="ntPrio" style="width:100%"><label><input type="radio" name="prio" checked><span><i class="dot dot-normal"></i>عادية</span></label><label><input type="radio" name="prio"><span><i class="dot dot-high"></i>مهم</span></label><label><input type="radio" name="prio"><span><i class="dot dot-urgent"></i>عاجل</span></label></div>
           <span class="hint">العاجل للتعطّل الكامل أو الأثر على التسليم.</span></div>
       </div>
+      <div class="field"><label for="ntImpact">نطاق تأثر العمل <span style="color:var(--danger)">*</span></label>
+        <select class="select" id="ntImpact">
+          <option value="شخصي" selected>شخصي</option>
+          <option value="فريقي">فريقي</option>
+          <option value="القسم">القسم</option>
+          <option value="توقف كامل للعمل">توقف كامل للعمل</option>
+        </select>
+        <span class="hint">حدّد أثر العطل على العمل حتى تُرتَّب التذاكر بأولوية صحيحة.</span>
+      </div>
       <div class="field"><label for="ntDesc">وصف المشكلة <span style="color:var(--danger)">*</span></label><textarea class="input" id="ntDesc" placeholder="ماذا حدث؟ وما الذي جرّبته؟ (٥ أحرف على الأقل)"></textarea><span class="hint">لا تكتب كلمات مرور أو بيانات سرية في الوصف.</span></div>
       <div class="field"><span class="field-label">مرفقات</span><div class="dropzone" type="button"><svg class="ic"><use href="#i-paperclip"/></svg>صورة أو PDF يوضّح المشكلة (اختياري)</div></div>
       <label class="ack"><span class="checkbox"><input type="checkbox" id="ntAck"><span></span></span><span><b>أقرّ أنني تحقّقت من صحة البيانات</b><small>وأن هذه تذكرة عمل حقيقية وليست تجربة. علّم الإقرار لتفعيل زر الإرسال.</small></span></label>
@@ -1510,7 +1519,7 @@ body[data-view="wall"] .demo{display:none}
 </script>
 
 <script>
-var BUILD = 'v16.86'; /* EMAK_ITD_SHELL */
+var BUILD = 'v16.87'; /* EMAK_ITD_SHELL */
 /* ===== seam: real data into his DOM. No markup changes beyond this block. ===== */
 (function(){
   var API='https://broken-snowflake-1d26.ahmedmkh.workers.dev';
@@ -2503,7 +2512,7 @@ var BUILD = 'v16.86'; /* EMAK_ITD_SHELL */
       site:r.LocationName||'—', prioLabel:prio[0], prioDot:prio[1], stLabel:s2[0], stBadge:s2[1], stKey:st,
       tech:r.AssignedName||'', techInit:initials(r.AssignedName), code:r.PrinterCode||'',
       model:r.PrinterModel||'', by:r.CreatedByName||'', created:r.Created, modified:r.Modified,
-      why:String(r.RejectReason||''),
+      why:String(r.RejectReason||''), impact:String(r.ImpactScope||''),
       left:left, pct:pct, created:r.Created, modified:r.Modified, done:!!DONE[st] };
   }
   function rowHTML(x){
@@ -2713,7 +2722,7 @@ var BUILD = 'v16.86'; /* EMAK_ITD_SHELL */
             if(send) send.disabled=false; return;
           }
         }
-        var j=await call('/request',{ type:type, description:desc, priority:prVal,
+        var j=await call('/request',{ type:type, description:desc, priority:prVal, impact:String(($('#ntImpact')||{}).value||''),
           assetCode: codeVal,
           assetModel: chosenAsset ? String(chosenAsset.name||'') : '',
           MeterMono: (isPrn && mBox && !mBox.hidden) ? Number(String(($('#ntMeterMono')||{}).value||'').trim()) : undefined,
