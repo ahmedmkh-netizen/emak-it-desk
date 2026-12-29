@@ -1475,7 +1475,7 @@ body[data-view="wall"] .demo{display:none}
 </script>
 
 <script>
-var BUILD = 'v16.60'; /* EMAK_ITD_SHELL */
+var BUILD = 'v16.62'; /* EMAK_ITD_SHELL */
 /* ===== seam: real data into his DOM. No markup changes beyond this block. ===== */
 (function(){
   var API='https://broken-snowflake-1d26.ahmedmkh.workers.dev';
@@ -2764,9 +2764,58 @@ var BUILD = 'v16.60'; /* EMAK_ITD_SHELL */
     // actions: only what this role may actually do, ported from the old screen
     var acts=d.querySelector('.actions'); if(acts) acts.hidden=true;
     drawerActions(x);
+    drawerComments(x);
     document.body.classList.add('drawer-open');
     d.setAttribute('aria-hidden','false');
     var c=d.querySelector('[data-close-drawer]'); if(c) c.onclick=function(){ document.body.classList.remove('drawer-open'); d.setAttribute('aria-hidden','true'); };
+  }
+
+  /* v16.61 — «الملاحظات»: تعليقات التذكرة من القائمة نفسها التي يكتب فيها الكود
+     القديم (EMAK_TicketComments عبر /comment). القراءة للجميع، والكتابة لمن
+     canComment — أي كل من يرى التذكرة. */
+  async function drawerComments(x){
+    var d=$('#drawer'); if(!d || !x) return;
+    var p3=d.querySelector('#p3'); if(!p3) return;
+    var tabBtn=d.querySelector('.drawer-body .tabs [data-tab="p3"]');
+    if(!tabBtn) return;
+    var b=P.get(); if(!b.canComment){ tabBtn.hidden=true; return; }
+    tabBtn.hidden=false;
+    tabBtn.onclick=function(){
+      $$('.drawer-body .tabs [data-tab]').forEach(function(t){ t.setAttribute('aria-selected', t===tabBtn?'true':'false'); });
+      $$('.drawer-body .tabpane').forEach(function(p){ p.hidden = (p.id!=='p3'); });
+    };
+    p3.innerHTML='<div class="hint" style="padding:10px 0">جارٍ تحميل الملاحظات…</div>';
+    try{
+      var rows=await data('comments');
+      var mine=rows.filter(function(c){ return String(c.TicketId||'')===String(x.id); });
+      mine.sort(function(a,c){ return new Date(a.CreatedAt||0)-new Date(c.CreatedAt||0); });
+      p3.innerHTML=(mine.length? mine.map(function(c){
+        return '<div style="border:1px solid var(--line);border-radius:10px;padding:10px;margin-bottom:8px">'
+          +'<div style="display:flex;gap:8px;align-items:center;margin-bottom:6px"><b>'+esc(c.AuthorName||'—')+'</b>'
+          +'<span class="hint" style="margin:0">'+esc(c.CreatedAt?new Date(c.CreatedAt).toLocaleString('ar-EG'):'')+'</span>'
+          +(c.IsInternal?'<span class="badge b-waiting">داخلي</span>':'')+'</div>'
+          +'<div style="white-space:pre-wrap">'+esc(c.Body||'')+'</div></div>';
+      }).join('') : '<div class="hint">لا ملاحظات بعد.</div>')
+      +'<div style="display:flex;gap:8px;align-items:flex-start;margin-top:10px">'
+      +'<textarea class="input" id="cmtText" rows="2" style="flex:1" placeholder="أضف ملاحظة على التذكرة…"></textarea>'
+      +'<button class="btn btn-primary btn-sm" id="cmtSend">إرسال</button></div>';
+      var btn=p3.querySelector('#cmtSend');
+      if(btn) btn.onclick=async function(){
+        var ta=p3.querySelector('#cmtText'); var text=(ta&&ta.value||'').trim();
+        if(!text){ return; }
+        btn.disabled=true;
+        try{
+          await call('/comment',{ticketId:String(x.id),body:text},true);
+          var t=document.getElementById('toast');
+          if(t){ t.textContent='تمت إضافة الملاحظة'; t.classList.add('show'); setTimeout(function(){ t.classList.remove('show'); },2000); }
+          drawerComments(x);
+        }catch(e){
+          var t2=document.getElementById('toast');
+          if(t2){ t2.textContent='تعذّر إرسال الملاحظة ('+((e&&e.code)||'')+')'; t2.classList.add('show'); setTimeout(function(){ t2.classList.remove('show'); },2600); }
+          btn.disabled=false;
+        }
+      };
+    }catch(e){ p3.innerHTML='<div class="hint">تعذّر تحميل الملاحظات — '+esc(e.message||'')+'</div>'; }
   }
 
   var ST_OPTS=[['pending','بانتظار الاعتماد'],['approved','معتمدة'],['working','قيد التنفيذ'],['waiting','بانتظار رد الموظف'],['done','مكتملة'],['closed','مغلقة'],['rejected','مرفوضة']];
