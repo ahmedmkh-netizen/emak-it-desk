@@ -1496,7 +1496,7 @@ body[data-view="wall"] .demo{display:none}
 </script>
 
 <script>
-var BUILD = 'v16.78'; /* EMAK_ITD_SHELL */
+var BUILD = 'v16.79'; /* EMAK_ITD_SHELL */
 /* ===== seam: real data into his DOM. No markup changes beyond this block. ===== */
 (function(){
   var API='https://broken-snowflake-1d26.ahmedmkh.workers.dev';
@@ -3071,6 +3071,19 @@ var BUILD = 'v16.78'; /* EMAK_ITD_SHELL */
         +'<button class="btn btn-primary btn-sm" data-tt="status">حفظ الحالة</button></div>';
     }
     var ASSIGNERS=['40','1536','1038','SYS-ADMIN-01'];
+    /* v16.79 — اعتماد/رفض/إخفاء/حذف: كلها للأدمن كما في الكود القديم */
+    if(b.canApprove && st!=='approved' && !closed){
+      html+='<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;width:100%;margin-top:8px">'
+        +'<button class="btn btn-primary btn-sm" data-tt="approve">اعتماد</button>'
+        +'<input class="input" id="ttReject" placeholder="سبب الرفض (مطلوب للرفض)" style="flex:1;min-width:180px">'
+        +'<button class="btn btn-secondary btn-sm" data-tt="reject">رفض</button></div>';
+    }
+    if(b.canHideTicket || b.canDeleteTicket){
+      html+='<div style="display:flex;gap:8px;justify-content:flex-end;width:100%;margin-top:8px">'
+        +(b.canHideTicket?'<button class="btn btn-ghost btn-sm" data-tt="hide">إخفاء التذكرة</button>':'')
+        +(b.canDeleteTicket?'<button class="btn btn-ghost btn-sm" data-tt="delete" style="color:var(--danger)">حذف التذكرة</button>':'')
+        +'</div>';
+    }
     var mayAssign=b.canAssignTicket && ASSIGNERS.indexOf(String((ME&&(ME.employeeId||ME.username))||'').trim())>=0;
     if(mayAssign){
       html+='<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;width:100%;margin-top:8px">'
@@ -3096,6 +3109,21 @@ var BUILD = 'v16.78'; /* EMAK_ITD_SHELL */
           var fields={};
           if(kind==='claim'){ fields={AssignedTo:String(ME.username||ME.employeeId||''),AssignedName:String(ME.name||'')}; }
           if(kind==='status'){ var sv=(acts.querySelector('#ttStatus')||{}).value; if(sv) fields={RequestStatus:sv}; }
+          if(kind==='approve'){ fields={RequestStatus:'approved',ApprovedBy:String(ME.name||''),ApprovedAt:new Date().toISOString()}; }
+          if(kind==='reject'){
+            var rv=String((acts.querySelector('#ttReject')||{}).value||'').trim();
+            if(!rv){ var er0=acts.querySelector('#ttReject'); if(er0){ er0.style.borderColor='#b42318'; er0.focus(); } btn.disabled=false; return; }
+            fields={RequestStatus:'rejected',RejectReason:rv,RejectedBy:String(ME.name||''),RejectedAt:new Date().toISOString()};
+          }
+          if(kind==='hide'){ fields={IsHidden:true,HiddenAt:new Date().toISOString()}; }
+          if(kind==='delete'){
+            if(!confirm('حذف التذكرة نهائيًا؟')){ btn.disabled=false; return; }
+            await call('/api',{list:'requests',action:'delete',id:x.id},true);
+            var t3=document.getElementById('toast'); if(t3){ t3.textContent='حُذفت التذكرة'; t3.classList.add('show'); setTimeout(function(){ t3.classList.remove('show'); },2200); }
+            await refreshList();
+            document.body.classList.remove('drawer-open'); d.setAttribute('aria-hidden','true');
+            btn.disabled=false; return;
+          }
           if(kind==='assign'){
             var tv=(acts.querySelector('#ttTech')||{}).value; if(!tv){ btn.disabled=false; return; }
             var op=acts.querySelector('#ttTech option[value="'+tv.replace(/"/g,'')+'"]');
