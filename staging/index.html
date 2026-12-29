@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v14.87';
+  var BUILD = 'v14.88';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -19912,9 +19912,29 @@ window.__emakStartSso = async function () {
     function emakSheetFrom (root) {
       var c = root.cloneNode(true);
       Array.prototype.forEach.call(c.querySelectorAll('button,.btn,.icon-btn,.modal-footer,.tk-actions,.no-print,.field-error,[role="button"],.fab-container,.modal-header,.tk-detail-head'), function (e) { e.remove(); });
+      /* v14.88 — «رد جاهز» قائمة اختيار لا تُطبع: تُحذف هي وعنوانها قبل التحويل. */
       Array.prototype.forEach.call(c.querySelectorAll('select'), function (s) {
+        var first = (s.options && s.options[0]) ? String(s.options[0].textContent || '') : '';
+        if (first.indexOf('اختر رد') >= 0) {
+          var lb = s.previousElementSibling;
+          if (lb && /رد جاهز/.test(lb.textContent || '')) lb.remove();
+          var wrap = s.closest('.form-group');
+          if (wrap && /رد جاهز/.test(wrap.textContent || '')) wrap.remove(); else s.remove();
+          return;
+        }
         var t = (s.options && s.selectedIndex >= 0 && s.options[s.selectedIndex]) ? String(s.options[s.selectedIndex].textContent || '') : '';
         var sp = document.createElement('span'); sp.className = 'tk-lb'; sp.textContent = t; s.replaceWith(sp);
+      });
+      /* v14.88 — «مراحل الطلب» و«سجل الإجراءات» يرويان الحدث نفسه؛ الورقة تُبقي
+         الأكمل (سجل الإجراءات: التاريخ والاسم على كل سطر) وتحذف الأخرى. */
+      Array.prototype.forEach.call(c.querySelectorAll('.u-mb-16'), function (b) {
+        if (/^\s*مراحل الطلب/.test(String(b.innerText || ''))) b.remove();
+      });
+      /* v14.88 — «(اختياري)» لا تُطبع: الورقة تقول ما هو، لا ما يمكن. */
+      Array.prototype.forEach.call(c.querySelectorAll('label,span,strong,div'), function (e) {
+        if (e.children.length === 0 && String(e.textContent || '').indexOf('(اختياري)') >= 0) {
+          e.textContent = String(e.textContent || '').replace(/\s*\(اختياري\)/g, '').trim();
+        }
       });
       Array.prototype.forEach.call(c.querySelectorAll('input,textarea'), function (i) {
         var v = String(i.value || '').trim();
