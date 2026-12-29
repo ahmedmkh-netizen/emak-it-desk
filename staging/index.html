@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v14.62';
+  var BUILD = 'v14.63';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -13447,22 +13447,7 @@ body:has(#watchScreen.active)::before,body:has(#watchScreen.active)::after{ disp
     wallCss();
     document.title = 'شاشة المتابعة — EMAK IT Desk';
     document.body.className = 'wk-on';
-    document.body.innerHTML =
-      '<div class="wk" id="wk-root">' +
-        '<header class="wk-head">' +
-          '<div class="wk-brand"><img src="/img/logo-feb7bbdc.png" alt="EMAK"><div><b>EMAK IT Desk</b><span>شاشة المتابعة</span></div></div>' +
-          '<div class="wk-clock"><b id="wkTime">--:--:--</b><em id="wkDate">—</em></div>' +
-          '<div class="wk-live" id="wkLive"><i></i> مباشر</div>' +
-        '</header>' +
-        '<section class="wk-hero" id="wkHero"></section>' +
-        '<section class="wk-cols" id="wkCols"></section>' +
-        '<footer class="wk-foot">' +
-          '<div class="wk-tick"><span class="wk-tick-label">آخر ما أُغلق</span><div class="wk-tick-wrap"><div class="wk-tick-track" id="wkTick"></div></div></div>' +
-          '<div class="wk-stamp" id="wkStamp">—</div>' +
-        '</footer>' +
-      '</div>' +
-      '<div class="wk-pop" id="wkPop" hidden></div>' +
-      '<div class="wk-exit" id="wkExit"></div>';
+    document.body.innerHTML = wallShell();
     wallClock();
     if (WALL.clock) clearInterval(WALL.clock);
     WALL.clock = setInterval(wallClock, 1000);
@@ -13485,28 +13470,10 @@ body:has(#watchScreen.active)::before,body:has(#watchScreen.active)::after{ disp
 
   /* A column with more cards than fit scrolls itself slowly, pauses at the end and
      returns to the top: everything is readable, nothing is cut, nothing is hidden. */
-  function wallAutoScroll () {
-    if (WALL.scroll) clearInterval(WALL.scroll);
-    var reduced = false;
-    try { reduced = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); } catch (e) {}
-    if (reduced) return;
-    var hold = {};
-    WALL.scroll = setInterval(function () {
-      for (var i = 0; i < WALL_COLS.length; i++) {
-        var key = WALL_COLS[i][0];
-        var el = document.getElementById('wk-b-' + key);
-        if (!el) continue;
-        var max = el.scrollHeight - el.clientHeight;
-        if (max <= 4) { if (el.scrollTop) el.scrollTop = 0; hold[key] = 0; continue; }
-        if (hold[key]) { if (Date.now() >= hold[key]) { hold[key] = 0; el.scrollTop = 0; } continue; }
-        el.scrollTop = el.scrollTop + 1;
-        if (el.scrollTop >= max - 1) hold[key] = Date.now() + 4000;
-      }
-    }, 90);
-  }
+  function wallAutoScroll () { /* v14.63 — أعمدة أحمد تتحرك بـ CSS، لا تمرير برمجي */ }
 
   function wallClock () {
-    var d = new Date(), t = document.getElementById('wkTime'), dt = document.getElementById('wkDate');
+    var d = new Date(), t = document.getElementById('watchClock'), dt = document.getElementById('watchDate');
     function two (n) { return (n < 10 ? '0' : '') + n; }
     if (t) t.textContent = two(d.getHours()) + ':' + two(d.getMinutes()) + ':' + two(d.getSeconds());
     if (dt) dt.textContent = d.toLocaleDateString('ar-EG-u-nu-latn', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
@@ -13531,22 +13498,7 @@ body:has(#watchScreen.active)::before,body:has(#watchScreen.active)::after{ disp
 
   /* The shell is built once; after that only text changes, so the wall never
      blinks and never shows an empty frame between refreshes. */
-  function wallBuildShell () {
-    var hero = document.getElementById('wkHero');
-    hero.innerHTML = WALL_HERO.map(function (x) {
-      return '<div class="h' + (x[0] === 'late' ? ' alert' : '') + (x[0] === 'closedToday' ? ' calm' : '') + '" style="--c:' + x[2] + '">' +
-        '<b id="wk-t-' + x[0] + '">0</b><span>' + x[1] + '</span></div>';
-    }).join('');
-    var cols = document.getElementById('wkCols');
-    cols.innerHTML = WALL_COLS.map(function (c) {
-      return '<div class="wk-col empty" data-k="' + c[0] + '" style="--c:' + c[2] + '">' +
-        '<div class="wk-col-h"><h3>' + c[1] + '</h3><b id="wk-c-' + c[0] + '">0</b></div>' +
-        '<div class="wk-col-b" id="wk-b-' + c[0] + '"></div>' +
-        '</div>';
-    }).join('');
-    WALL.seen = {};
-    WALL.nodes = {};
-  }
+  function wallBuildShell () { WALL.seen = {}; WALL.nodes = {}; }
 
   function wallCardNode (c) {
     var el = document.createElement('div');
@@ -13628,59 +13580,135 @@ body:has(#watchScreen.active)::before,body:has(#watchScreen.active)::after{ disp
     return 'منذ ' + dd + ' ' + wallAr(dd, 'يوم', 'يومين', 'أيام', 'يوم');
   }
 
+  /* v14.63 — شاشة أحمد. كل الأرقام من /display: priCounts للمؤشرات، وcolsPri
+     للأعمدة الخمسة (بانتظار الموافقة، عاجل، مهم، عادي، مكتمل). الكارت عنوانه
+     نص الطلب، وشارة الحالة، والفني بأول حرف، والعمر بأيقونة ساعة — أحمر بعد المهلة.
+     لا اسم طالب ولا رقم موظف. */
+  function wallEscTxt (v) {
+    return String(v == null ? '' : v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+  function wallShell () {
+    function col (cls, title, bodyId, countId) {
+      return '<div class="w-col col-' + cls + '">' +
+        '<header class="w-col-head"><div class="w-col-title"><span class="w-col-dot ' + cls + '"></span><h3>' + title + '</h3></div>' +
+        '<span class="w-col-count" id="' + countId + '">0</span></header>' +
+        '<div class="w-col-body"><div class="w-col-track" id="' + bodyId + '"></div></div></div>';
+    }
+    function kpi (cls, id, label) {
+      return '<div class="w-kpi ' + cls + '"><span class="w-kpi-num" id="' + id + '">0</span><span class="w-kpi-label">' + label + '</span></div>';
+    }
+    return '<div id="watchScreen" class="active">' +
+      '<div class="watch-bg" aria-hidden="true"><div class="watch-grid-bg"></div></div>' +
+      '<div id="watchMainContent" class="active">' +
+        '<header class="w-header">' +
+          '<div class="w-brand"><img src="https://i.postimg.cc/9MnXvxMn/EMAK-Logo.png" alt="EMAK">' +
+            '<div><h1>EMAK IT Dep.</h1><span>نظم المعلومات</span></div></div>' +
+          '<div class="w-clock"><span id="watchClock">--:--:--</span><em id="watchDate">---</em></div>' +
+          '<div class="w-actions"><span class="w-live"><i></i> مباشر</span>' +
+            '<span class="w-conn" id="watchConnStatus"><i></i> متصل</span>' +
+            '<button class="w-btn" data-action="toggle-kiosk" title="وضع كامل">⛶</button>' +
+            '<button class="w-btn danger" data-action="close-watch" title="إغلاق">✕</button></div>' +
+        '</header>' +
+        '<section class="w-kpis">' +
+          kpi('kpi-total', 'wTotal', 'إجمالي') + kpi('kpi-urgent', 'wUrgent', '🔴 عاجل') +
+          kpi('kpi-important', 'wImportant', '🟡 مهم') + kpi('kpi-normal', 'wNormal', '🟢 عادي') +
+          kpi('kpi-work', 'wWorking', '⏳ جاري') + kpi('kpi-done', 'wDone', '✅ مكتمل') +
+          kpi('kpi-pending', 'wPending', '⏰ موافقة') +
+        '</section>' +
+        '<section class="w-kanban">' +
+          col('pending', '📥 بانتظار الموافقة', 'wColPending', 'wColPendingCount') +
+          col('urgent', '🔴 عاجل', 'wColUrgent', 'wColUrgentCount') +
+          col('important', '🟡 مهم', 'wColImportant', 'wColImportantCount') +
+          col('normal', '🟢 عادي', 'wColNormal', 'wColNormalCount') +
+          col('done', '✅ مكتمل', 'wColDone', 'wColDoneCount') +
+        '</section>' +
+        '<footer class="w-footer">' +
+          '<div class="w-ticker w-ticker-done"><span class="w-ticker-label">🎉 آخر ما تم إنجازه</span>' +
+            '<div class="w-ticker-wrap"><div class="w-ticker-track" id="wCompletedList"></div></div></div>' +
+          '<div class="w-ticker w-ticker-news"><span class="w-ticker-label">🔔 إشعارات</span>' +
+            '<div class="w-ticker-wrap"><div class="w-ticker-track" id="wNewsTrack"></div></div></div>' +
+        '</footer>' +
+      '</div></div>';
+  }
+  function wallTaskHtml (c) {
+    var st = String(c.st || '');
+    var cls = /بانتظار/.test(st) ? 'pending' : (/قيد التنفيذ|جاري/.test(st) ? 'progress' : (/مكتمل/.test(st) ? 'done' : 'new'));
+    var label = cls === 'pending' ? 'بانتظار الموافقة' : (cls === 'progress' ? 'جارية' : (cls === 'done' ? 'مكتملة' : 'جديدة'));
+    var tech = String(c.tech || '');
+    var initial = (tech || '؟').charAt(0).toUpperCase();
+    var over = !!c.late && cls !== 'pending' && cls !== 'done';
+    return '<article class="w-task" data-task-id="' + wallEscTxt(c.id) + '" tabindex="0" role="button">' +
+      '<h4 class="w-task-title">' + wallEscTxt(c.t || '—') + '</h4>' +
+      '<span class="w-task-status-badge ' + cls + '">' + label + '</span>' +
+      '<div class="w-task-meta">' +
+        '<div class="w-task-assignee"><span class="w-task-avatar">' + wallEscTxt(initial) + '</span><span>' + wallEscTxt(tech || '—') + '</span></div>' +
+        '<span class="w-task-due' + (over ? ' overdue' : '') + '">🕐 ' + wallSince(c.since) + '</span>' +
+      '</div></article>';
+  }
+  function wallFill (trackId, list, emptyMsg) {
+    var el = document.getElementById(trackId);
+    if (!el) return;
+    if (!list || !list.length) {
+      el.classList.remove('scrolling');
+      el.style.removeProperty('--scroll-duration');
+      el.innerHTML = '<div class="w-col-empty"><div>📭</div><div>' + emptyMsg + '</div></div>';
+      return;
+    }
+    var html = list.map(wallTaskHtml).join('');
+    if (list.length > 3) {
+      el.innerHTML = html + html;
+      el.classList.add('scrolling');
+      el.style.setProperty('--scroll-duration', Math.min(60, Math.max(20, list.length * 4)) + 's');
+    } else {
+      el.classList.remove('scrolling');
+      el.style.removeProperty('--scroll-duration');
+      el.innerHTML = html;
+    }
+  }
+  function wallSet (id, v) { var e = document.getElementById(id); if (e) e.textContent = String(v); }
   function wallRender (d) {
-    var i, key;
-    var tiles = d.tiles || {};
-    var ALL_T = WALL_HERO;
-    for (i = 0; i < ALL_T.length; i++) {
-      key = ALL_T[i][0];
-      var tEl = document.getElementById('wk-t-' + key);
-      var v = String(tiles[key] == null ? 0 : tiles[key]);
-      if (tEl && tEl.textContent !== v) tEl.textContent = v;
+    var c = d.colsPri || {};
+    var n = d.priCounts || {};
+    wallSet('wTotal', n.total || 0); wallSet('wUrgent', n.urgent || 0); wallSet('wImportant', n.important || 0);
+    wallSet('wNormal', n.normal || 0); wallSet('wWorking', n.working || 0); wallSet('wDone', n.done || 0);
+    wallSet('wPending', n.pending || 0);
+    wallSet('wColPendingCount', n.pending || 0); wallSet('wColUrgentCount', n.urgent || 0);
+    wallSet('wColImportantCount', n.important || 0); wallSet('wColNormalCount', n.normal || 0);
+    wallSet('wColDoneCount', n.done || 0);
+    wallFill('wColPending', c.pending || [], 'لا توجد مهام معلقة');
+    wallFill('wColUrgent', c.urgent || [], 'لا توجد مهام عاجلة');
+    wallFill('wColImportant', c.important || [], 'لا توجد مهام مهمة');
+    wallFill('wColNormal', c.normal || [], 'لا توجد مهام عادية');
+    wallFill('wColDone', c.done || [], 'لا توجد مهام مكتملة');
+    var done = (c.done || []).slice(0, 15);
+    var doneEl = document.getElementById('wCompletedList');
+    if (doneEl) {
+      doneEl.innerHTML = done.length ? done.map(function (x) {
+        return '<span class="w-ticker-item">' + wallEscTxt(x.t || '') + '<em>' + wallEscTxt(x.tech || '—') + ' · ' + wallSince(x.since) + '</em></span>';
+      }).join('').repeat(2) : '<span class="w-ticker-empty">لا توجد مهام مكتملة بعد</span>';
     }
-    var cols = d.cols || {}, more = d.more || {};
-    for (i = 0; i < WALL_COLS.length; i++) {
-      key = WALL_COLS[i][0];
-      var list = cols[key] || [];
-      var cEl = document.getElementById('wk-c-' + key);
-      if (cEl) {
-        var n = String(d.colCounts && d.colCounts[key] != null ? d.colCounts[key] : list.length);
-        if (cEl.textContent !== n) cEl.textContent = n;
-      }
-      /* an empty state keeps its header but folds to a strip, so the states that
-         carry work take the room instead of five equal boxes with four holes */
-      var colEl = document.querySelector('.wk-col[data-k="' + key + '"]');
-      if (colEl) {
-        var isEmpty = !list.length && !(d.colCounts && d.colCounts[key]);
-        if (colEl.classList.contains('empty') !== isEmpty) colEl.classList.toggle('empty', isEmpty);
-      }
-      var body = document.getElementById('wk-b-' + key);
-      if (body) {
-        wallPatch(body, list, key);
-        if (more[key]) {
-          var mEl = document.getElementById('wk-m-' + key);
-          if (!mEl) { mEl = document.createElement('div'); mEl.className = 'wk-more'; mEl.id = 'wk-m-' + key; body.appendChild(mEl); }
-          var mt = '+' + more[key] + ' أخرى';
-          if (mEl.textContent !== mt) mEl.textContent = mt;
-        } else {
-          var old = document.getElementById('wk-m-' + key);
-          if (old) old.parentNode.removeChild(old);
-        }
-      }
+    var news = [];
+    if ((n.pending || 0) > 0) news.push({ text: '📥 ' + n.pending + ' تذكرة بانتظار الموافقة', cls: 'is-pending' });
+    (c.urgent || []).filter(function (x) { return String(x.p || '') === 'عاجل'; }).slice(0, 4).forEach(function (x) {
+      news.push({ text: '🔴 عاجل: ' + String(x.t || ''), cls: 'is-urgent' });
+    });
+    var lateN = (c.urgent || []).filter(function (x) { return x.late; }).length;
+    if (lateN) news.push({ text: '⚠️ ' + lateN + ' تذكرة متأخرة', cls: 'is-warning' });
+    if ((n.working || 0) > 0) news.push({ text: '⏳ ' + n.working + ' قيد التنفيذ', cls: '' });
+    if (!news.length) news.push({ text: 'مرحبًا بكم — EMAK IT Dep.', cls: '' });
+    var newsEl = document.getElementById('wNewsTrack');
+    if (newsEl) {
+      var nh = news.map(function (x) { return '<span class="w-ticker-item ' + x.cls + '">' + wallEscTxt(x.text) + '</span>'; }).join('');
+      newsEl.innerHTML = nh + nh;
     }
-    var tick = (d.recent || []).map(function (x) {
-      return (x.code || x.st || '') + (x.site ? ' — ' + x.site : '') + ' — ' + (x.st || '');
-    }).join('   •   ');
-    var tickEl = document.getElementById('wkTick');
-    if (tickEl && tickEl.textContent !== (tick || 'لا شيء بعد')) tickEl.textContent = tick || 'لا شيء بعد';
     wallStamp();
-    wallUrgent(d);
   }
 
   function wallStamp () {
     var el = document.getElementById('wkStamp');
     if (!el) return;
-    var live = document.getElementById('wkLive');
+    var live = document.getElementById('watchConnStatus');
     function two (n) { return (n < 10 ? '0' : '') + n; }
     if (!WALL.lastOk) { el.textContent = 'لم يصل تحديث بعد'; el.className = 'wk-stamp bad'; return; }
     var d = new Date(WALL.lastOk);
@@ -13692,7 +13720,7 @@ body:has(#watchScreen.active)::before,body:has(#watchScreen.active)::after{ disp
     if (live) {
       var off = WALL.failed || age >= 5;
       live.className = 'wk-live' + (off ? ' off' : '');
-      live.innerHTML = '<i></i> ' + (off ? 'غير متصل' : 'مباشر');
+      live.innerHTML = '<i></i> ' + (off ? 'غير متصل' : 'متصل');
     }
   }
 
