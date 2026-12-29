@@ -90,7 +90,7 @@ a:hover{text-decoration:underline}
 :focus-visible{outline:none;box-shadow:var(--focus)}
 [hidden]{display:none !important}
 .ltr{direction:ltr;unicode-bidi:isolate;font-variant-numeric:tabular-nums}
-.num{font-variant-numeric:tabular-nums}
+
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .ic{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
 .ic-sm{width:16px;height:16px}
@@ -152,7 +152,7 @@ textarea.input{height:auto;min-height:120px;padding:var(--sp-3);resize:vertical;
 .sla{display:flex;flex-direction:column;gap:5px;min-width:112px}
 .sla .bar{height:4px;border-radius:2px;background:var(--surface-3);overflow:hidden}
 .sla .bar i{display:block;height:100%;background:var(--ok);border-radius:2px}
-.sla.warn .bar i{background:var(--warn)} .sla.late .bar i{background:var(--danger)}
+ .sla.late .bar i{background:var(--danger)}
 .sla small{font-size:var(--fs-0);color:var(--ink-2)} .sla.late small{color:var(--danger);font-weight:600}
 
 /* ---------- 4) Shell ---------- */
@@ -210,7 +210,7 @@ svg.chart.skel{min-height:190px;border-radius:12px}
 .topbar .sub.skel{width:26ch;height:.9em;display:inline-block}
 .kpi .value{font-size:var(--fs-6);font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums;letter-spacing:-.5px}
 .kpi .delta{font-size:var(--fs-0);font-weight:600;display:inline-flex;align-items:center;gap:4px;color:var(--ok)}
-.kpi .delta.up-bad{color:var(--danger)} .kpi .delta.neutral{color:var(--ink-2)}
+ .kpi .delta.neutral{color:var(--ink-2)}
 .kpi .delta .ic{width:14px;height:14px}
 .kpi.accent{border-color:var(--brand-tint-2);background:linear-gradient(180deg,var(--brand-tint) 0%,var(--surface) 70%)}
 .kpi.danger .value{color:var(--danger)}
@@ -230,7 +230,7 @@ svg.chart.skel{min-height:190px;border-radius:12px}
 .hbar+.hbar{border-top:1px solid var(--line-2)}
 .hbar .track{height:8px;border-radius:4px;background:var(--surface-3);overflow:hidden}
 .hbar .track i{display:block;height:100%;background:var(--brand);border-radius:4px}
-.hbar .track i.soft{background:var(--brand-tint-2)}
+
 .hbar .pct{text-align:end;color:var(--ink-2);font-variant-numeric:tabular-nums}
 
 .list-card{overflow:hidden}
@@ -291,13 +291,13 @@ body.drawer-open .drawer{transform:none}
 .timeline b{display:block;font-weight:600}
 .timeline span{font-size:var(--fs-1);color:var(--ink-2)}
 .timeline time{display:block;font-size:var(--fs-0);color:var(--ink-3);margin-top:2px}
-.note{border:1px solid var(--line);border-radius:var(--r);padding:var(--sp-3) var(--sp-4)}
-.note.internal{border-inline-start:3px solid var(--warn)}
-.note p{font-size:var(--fs-2);line-height:1.8}
-.file{display:flex;align-items:center;gap:12px;padding:var(--sp-3);border:1px solid var(--line);border-radius:var(--r)}
-.file .ext{width:40px;height:40px;border-radius:8px;display:grid;place-items:center;font-size:11px;font-weight:700;background:var(--brand-tint);color:var(--brand);flex:none}
-.file b{display:block;font-size:var(--fs-1);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.file span{font-size:var(--fs-0);color:var(--ink-2)}
+
+
+
+
+
+
+
 .dropzone{border:1.5px dashed var(--line);border-radius:var(--r);padding:var(--sp-5);text-align:center;color:var(--ink-2);font-size:var(--fs-1);display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer}
 .dropzone:hover{border-color:var(--brand);color:var(--brand);background:var(--brand-tint)}
 
@@ -332,7 +332,7 @@ body.modal-open .modal{transform:none}
 
 /* login */
 .login{min-height:100dvh;display:grid;grid-template-columns:1fr 1fr;background:var(--surface)}
-.feat .ic{color:#8DB0F8;width:24px;height:24px;margin-top:2px}
+
 .login-form{display:grid;place-items:center;padding:var(--sp-8) var(--sp-6);position:relative}
 .login-card{width:min(440px,100%);display:flex;flex-direction:column;gap:var(--sp-5)}
 .login-card h2{font-size:var(--fs-5);font-weight:700}
@@ -346,7 +346,7 @@ body.modal-open .modal{transform:none}
 .pw .icon-btn{position:absolute;inset-inline-end:4px;top:2px;width:36px;height:36px}
 .divider{display:flex;align-items:center;gap:12px;color:var(--ink-3);font-size:var(--fs-0)}
 .divider::before,.divider::after{content:"";flex:1;height:1px;background:var(--line)}
-.sso{display:flex;align-items:center;gap:12px}
+
 .ms{width:18px;height:18px;display:grid;grid-template-columns:1fr 1fr;gap:2px}
 .ms i{display:block} .ms i:nth-child(1){background:#F25022} .ms i:nth-child(2){background:#7FBA00} .ms i:nth-child(3){background:#00A4EF} .ms i:nth-child(4){background:#FFB900}
 
@@ -475,8 +475,8 @@ body.modal-open .modal{transform:none}
 .demo button{padding:7px 12px;border-radius:9px;font-weight:600;color:rgba(255,255,255,.8)}
 .demo button:hover{background:rgba(255,255,255,.08);color:#fff}
 .demo button.active{background:var(--brand);color:#fff}
-.demo-toggle{display:inline-flex;align-items:center;gap:6px}
-.demo>*:not(.demo-toggle){display:none}
+
+.demo>*:not(
 .demo.open>*{display:inline-flex}
 body[data-view="wall"] .demo{display:none}
 .demo .label{padding:0 4px 0 8px;color:rgba(255,255,255,.5)}
@@ -1510,7 +1510,7 @@ body[data-view="wall"] .demo{display:none}
 </script>
 
 <script>
-var BUILD = 'v16.83'; /* EMAK_ITD_SHELL */
+var BUILD = 'v16.84'; /* EMAK_ITD_SHELL */
 /* ===== seam: real data into his DOM. No markup changes beyond this block. ===== */
 (function(){
   var API='https://broken-snowflake-1d26.ahmedmkh.workers.dev';
