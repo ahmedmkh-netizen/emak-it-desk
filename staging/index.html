@@ -871,7 +871,7 @@ body[data-view="wall"] .demo{display:none}
 <div style="position:fixed;bottom:0;right:0;z-index:9999;background:#0b1f3a;color:#fff;font:600 12px/1.6 system-ui;padding:6px 14px;border-top-left-radius:10px;direction:rtl">معاينة شكل — ليست البوابة · القائمة تقرأ بيانات حقيقية · الأرقام والرسوم تجريبية</div>
 
 <script>
-var BUILD = 'v16.02'; /* EMAK_ITD_SHELL */
+var BUILD = 'v16.03'; /* EMAK_ITD_SHELL */
 /* ===== seam: real data into his DOM. No markup changes beyond this block. ===== */
 (function(){
   var API='https://broken-snowflake-1d26.ahmedmkh.workers.dev';
@@ -920,7 +920,6 @@ var BUILD = 'v16.02'; /* EMAK_ITD_SHELL */
   var lf=document.getElementById('loginForm');
   if(lf){
     var ms=lf.querySelector('button.btn-secondary'); if(ms){ var dv=lf.querySelector('.divider'); if(dv) dv.remove(); ms.remove(); }
-    var fp=lf.querySelector('.login-row a'); if(fp) fp.remove();
     var e2=document.createElement('p'); e2.id='emakLoginErr'; e2.className='hint'; e2.style.cssText='color:#b42318;text-align:center;min-height:18px;margin:6px 0 0';
     var sub=lf.querySelector('button[type=submit]'); sub.parentNode.insertBefore(e2, sub.nextSibling);
     var n2=document.createElement('p'); n2.id='emakPwNote'; n2.className='hint'; n2.hidden=true; n2.style.cssText='color:#b45309;text-align:center';
