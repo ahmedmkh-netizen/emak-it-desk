@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v14.83';
+  var BUILD = 'v14.84';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -19892,26 +19892,54 @@ window.__emakStartSso = async function () {
       'body.emak-printing .no-print,body.emak-printing .icon-btn,body.emak-printing button,body.emak-printing .btn,' +
       'body.emak-printing .modal-footer,body.emak-printing .tk-actions,body.emak-printing .fab-container{display:none!important}' +
       'body.emak-printing .modal-backdrop,body.emak-printing #modalBackdrop{position:static!important;background:#fff!important;display:block!important}' +
+      'body.emak-printing .emak-print-host{background:#fff!important;color:#000!important;padding:14mm 12mm!important;font-size:12pt!important;line-height:1.7!important}' +
+      'body.emak-printing .emak-print-host *{background:#fff!important;color:#000!important;border-color:#999!important;box-shadow:none!important;text-shadow:none!important}' +
+      'body.emak-printing .emak-print-host .tk-desc,body.emak-printing .emak-print-host .tk-desc *{unicode-bidi:plaintext!important;text-align:start!important;white-space:pre-wrap!important}' +
+      'body.emak-printing .emak-print-host .notes-band{border:1px solid #999!important;border-radius:0!important}' +
       '@page{margin:14mm}' +
       '}';
     document.head.appendChild(st);
     /* v14.75 — الزر يعمل من التذكرة نفسها، ومن أي صندوق مفتوح، لأي دور. */
+    /* v14.84 — ورقة طباعة حقيقية: بيضاء، بلا أزرار ولا قوائم ولا خلفية معتمة،
+       والمرجع أول شيء فيها. تُبنى من نسخة التذكرة بعد تحويل القوائم والحقول
+       إلى نص، فلا يُطبع عنصر تحكم أبدًا. */
+    function emakSheetFrom (root) {
+      var c = root.cloneNode(true);
+      Array.prototype.forEach.call(c.querySelectorAll('button,.btn,.icon-btn,.modal-footer,.tk-actions,.no-print,.field-error,[role="button"],.fab-container'), function (e) { e.remove(); });
+      Array.prototype.forEach.call(c.querySelectorAll('select'), function (s) {
+        var t = (s.options && s.selectedIndex >= 0 && s.options[s.selectedIndex]) ? String(s.options[s.selectedIndex].textContent || '') : '';
+        var sp = document.createElement('span'); sp.className = 'tk-lb'; sp.textContent = t; s.replaceWith(sp);
+      });
+      Array.prototype.forEach.call(c.querySelectorAll('input,textarea'), function (i) {
+        var v = String(i.value || '').trim();
+        var sp = document.createElement('span'); sp.className = 'tk-lb'; sp.textContent = v;
+        i.replaceWith(sp);
+      });
+      var ref = (String(root.innerText || '').match(/(ITD|PRN|TSK)-\d+/) || [''])[0];
+      var head = '<div style="border-bottom:2px solid #000;margin:0 0 14px;padding:0 0 8px">' +
+        '<div style="font-size:11pt;font-weight:700">EMAK — إدارة نظم المعلومات · الدعم الفني</div>' +
+        '<div style="font-size:20pt;font-weight:900;margin-top:4px">' + (ref ? 'تذكرة ' + ref : 'تذكرة') + '</div>' +
+        '<div style="font-size:10pt">مرجع التذكرة: <bdi dir="ltr" style="unicode-bidi:isolate">' + (ref || '—') + '</bdi></div>' +
+        '</div>';
+      return head + c.innerHTML;
+    }
     function emakPrintOpenDialog (btn) {
       var root = btn.closest('[role="dialog"], .modal, .modal-card, .tk-modal, #modalBackdrop > *') ||
                  document.querySelector('#modalBackdrop > *') || document.querySelector('.modal.show, .modal');
       if (!root) { window.print(); return; }
-      var host = root.closest('#modalBackdrop') || root.parentNode;
+      var host = document.createElement('div');
+      host.className = 'emak-print-host';
+      host.setAttribute('data-print-root', '1');
+      host.innerHTML = emakSheetFrom(root);
+      document.body.appendChild(host);
       document.body.classList.add('emak-printing');
-      if (host && host !== document.body) host.classList.add('emak-print-host');
-      root.setAttribute('data-print-root', '1');
       var done = function () {
         document.body.classList.remove('emak-printing');
-        root.removeAttribute('data-print-root');
-        if (host) host.classList.remove('emak-print-host');
+        if (host.parentNode) host.parentNode.removeChild(host);
         window.removeEventListener('afterprint', done);
       };
       window.addEventListener('afterprint', done);
-      setTimeout(function () { window.print(); setTimeout(done, 1500); }, 60);
+      setTimeout(function () { window.print(); setTimeout(done, 2500); }, 80);
     }
     document.addEventListener('click', function (ev) {
       var t = ev.target && ev.target.closest ? ev.target.closest('#tkPrintBtn,[data-action="printTicket"]') : null;
