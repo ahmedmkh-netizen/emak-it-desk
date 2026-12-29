@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v14.72';
+  var BUILD = 'v14.73';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -14603,6 +14603,7 @@ window.__emakStartSso = async function () {
     try {
       r = await fetch(base + '/data?b=' + BUILD, {
         method: 'POST',
+        cache: 'no-store',
         headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token() },
         body: JSON.stringify({ list: list })
       });
@@ -16885,6 +16886,22 @@ window.__emakStartSso = async function () {
 <script>
 /* ---- PWA: offline shell + install prompt ---- */
 (function () {
+  /* v14.73 — نسخة جديدة تُلتقط عند العودة إلى التبويب: لا حاجة إلى تحديث قسري. */
+  (function () {
+    var reloading = false;
+    function checkVersion () {
+      if (reloading) return;
+      fetch('version.json?t=' + Date.now(), { cache: 'no-store' })
+        .then(function (r) { return r.json(); })
+        .then(function (j) {
+          var v = String((j && (j.build || j.version)) || '');
+          if (v && window.BUILD && v !== window.BUILD) { reloading = true; location.reload(); }
+        }).catch(function () {});
+    }
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) checkVersion(); });
+    window.addEventListener('focus', checkVersion);
+  })();
+
   if ('serviceWorker' in navigator) {
     window.addEventListener('load', function () {
       navigator.serviceWorker.register('./sw.js', { scope: './' }).catch(function () {});
