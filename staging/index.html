@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v14.86';
+  var BUILD = 'v14.87';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -19895,7 +19895,11 @@ window.__emakStartSso = async function () {
       'body.emak-printing .emak-print-host{background:#fff!important;color:#000!important;padding:14mm 12mm!important;font-size:12pt!important;line-height:1.7!important}' +
       'body.emak-printing .emak-print-host *{background:#fff!important;color:#000!important;border-color:#999!important;box-shadow:none!important;text-shadow:none!important}' +
       'body.emak-printing .emak-print-host .tk-desc,body.emak-printing .emak-print-host .tk-desc *{unicode-bidi:plaintext!important;text-align:start!important;white-space:pre-wrap!important}' +
-      'body.emak-printing .emak-print-host .notes-band{border:1px solid #999!important;border-radius:0!important}' +
+      'body.emak-printing .emak-print-host .notes-band{border:0!important;border-radius:0!important;background:#fff!important;padding:0!important;margin:6px 0 0!important}' +
+      'body.emak-printing .emak-print-host .notes-band-head{display:none!important}' +
+      'body.emak-printing .emak-print-host .tk-note{border:0!important;background:#fff!important;padding:2px 0!important;margin:0 0 6px!important;box-shadow:none!important}' +
+      'body.emak-printing .emak-print-host .tk-note-head{font-weight:700!important}' +
+      'body.emak-printing .emak-print-host .tk-note-body{white-space:pre-wrap!important;unicode-bidi:plaintext!important}' +
       'body.emak-printing .emak-print-host .form-group{display:flex!important;gap:10px!important;align-items:baseline!important;margin:2px 0!important;min-height:0!important}' +
       'body.emak-printing .emak-print-host .form-group>label{min-width:120px!important;font-weight:700!important}' +
       '@page{margin:14mm}' +
@@ -20881,7 +20885,10 @@ table.data tbody td.nowrap,.table tbody td.nowrap{white-space:nowrap;text-overfl
 #itTicketsTable .tk-meta{display:flex;flex-wrap:wrap;gap:8px 22px;margin:0}
 #itTicketsTable .tk-meta div{display:flex;align-items:baseline;gap:6px;min-width:0}
 #itTicketsTable .tk-meta dt{color:#9AA4B8;font-size:11.5px;font-weight:600;white-space:nowrap}
-#itTicketsTable .tk-meta dd{margin:0;color:#101E3C;font-size:13px;font-weight:600;white-space:normal;overflow:visible;text-overflow:clip;word-break:break-word}
+#itTicketsTable .tk-meta dd{margin:0;color:#101E3C;font-size:13px;font-weight:600;white-space:normal;overflow:visible;text-overflow:clip;word-break:break-word;overflow-wrap:anywhere}
+/* v14.87 — اسم الموقع/المشروع يلتف كاملًا في الكارت، لا يُقصّ بـ«…» */
+#itTicketsTable .tk-meta div{flex-wrap:wrap}
+#itTicketsTable .tk-meta dd,#itTicketsTable .tk-title{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;-webkit-line-clamp:unset!important;display:block!important}
 #itTicketsTable .tk-side{display:flex;align-items:center}
 #itTicketsTable .tk-open{display:inline-flex;align-items:center;gap:9px;height:44px;padding:0 18px 0 8px;border-radius:999px;background:#101E3C;color:#fff;border:0;font:inherit;font-weight:700;font-size:13.5px;cursor:pointer;white-space:nowrap;box-shadow:0 8px 18px rgba(16,30,64,.18)}
 #itTicketsTable .tk-open .disc{width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.16);display:grid;place-items:center;font-size:12px}
