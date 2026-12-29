@@ -1334,7 +1334,7 @@ body[data-view="wall"] .demo{display:none}
 </script>
 
 <script>
-var BUILD = 'v16.20'; /* EMAK_ITD_SHELL */
+var BUILD = 'v16.21'; /* EMAK_ITD_SHELL */
 /* ===== seam: real data into his DOM. No markup changes beyond this block. ===== */
 (function(){
   var API='https://broken-snowflake-1d26.ahmedmkh.workers.dev';
@@ -1523,7 +1523,7 @@ var BUILD = 'v16.20'; /* EMAK_ITD_SHELL */
         var j=await call('/login',{employeeId:emp,password:pw},false);
         setTok(j.token, !!($('#rememberMe')||{}).checked); ME=j;
         try{ localStorage.setItem('emak_had_session','1'); }catch(e){}
-        showView('app'); await boot();
+        showView('app'); await boot(); bindUser();
       }catch(e2){
         var code=(e2&&e2.code)||'';
         var MAP={ bad_credentials:'رقم الموظف أو كلمة المرور غير صحيحة', ip_locked_try_later:'محاولات كثيرة — انتظر ١٥ دقيقة وحاول تاني',
@@ -1806,11 +1806,32 @@ var BUILD = 'v16.20'; /* EMAK_ITD_SHELL */
     }
   }
 
+
+  /* ---- the sidebar user is the signed-in session, never his sample ---- */
+  var ROLE_AR={ admin:'مدير النظام', manager:'مدير', it:'دعم فني', technician:'فني', hq:'الإدارة العامة', consult:'مستشار', consultant:'مستشار', vendor:'مورد', display:'شاشة عرض', user:'موظف' };
+  function bindUser(){
+    if(!ME) return;
+    var u=document.querySelector('.user'); if(!u) return;
+    var name=ME.name || ME.nameEN || ME.employeeId || '';
+    var role=ROLE_AR[String(ME.role||ME.legacyRole||'').toLowerCase()] || (ME.jobAR||'');
+    var b=u.querySelector('b'), sp=u.querySelector('div > span'), av=u.querySelector('.avatar');
+    if(b) b.textContent=name;
+    if(av){ var w=String(name).trim().split(/\s+/); av.textContent=(w[0]||'').charAt(0)+' '+(w[1]||'').charAt(0); }
+    if(sp) sp.textContent=role + (ME.locationName? (' — '+ME.locationName) : (ME.department? (' — '+ME.department):''));
+  }
+  async function resolveLocation(){
+    if(!ME || !ME.locationId || ME.locationName) return;
+    try{ var rows=await data('locations'); var hit=rows.filter(function(r){ return String(r.id||r.ID||'')===String(ME.locationId) || String(r.LocationId||'')===String(ME.locationId); })[0];
+      if(hit) ME.locationName = hit.Title || hit.Name || hit.LocationName || '';
+    }catch(e){}
+  }
+
   async function boot(){
     try{
       var rows=(await data('requests')).filter(function(r){ return !r.IsHidden; });
       rows.sort(function(a,b){ return new Date(b.Created)-new Date(a.Created); });
       ALL=rows.map(norm); counts(); render(); wireOnce(); modalWire(); wallRender(); kpiRender();
+      await resolveLocation(); bindUser();
       window.__emakList={rows:ALL.length,shown:function(){return $$('#rows tr[data-st]').length}};
     }catch(e){
       if(e && (e.status===401 || e.code==='invalid_session' || e.code==='no_token')){ clearTok(); showView('login'); return; }
