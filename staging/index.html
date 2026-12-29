@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v14.70';
+  var BUILD = 'v14.71';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -14486,6 +14486,10 @@ window.__emakStartSso = async function () {
        kept in memory only, never in storage, and dropped once it is used. */
     /* v14.63 — لم يبقَ سبب للاحتفاظ بكلمة المرور في الذاكرة. */
     try { window.__emakLoginPw = ''; } catch (e) {}
+    /* v14.71 — كلمة المرور كانت تبقى في حقل شاشة الدخول بعد الدخول، والحقل يظل
+       في الصفحة مخفيًا، فزر «إظهار كلمة المرور» يعرضها في أي وقت. تُفرَّغ فورًا. */
+    try { var lp = document.getElementById('loginPass'); if (lp) lp.value = ''; } catch (e) {}
+    try { var vp = document.getElementById('vendorPass'); if (vp) vp.value = ''; } catch (e) {}
     try { sessionStorage.setItem('emakToken', j.token); } catch (e) {}
     try { localStorage.setItem('emak_had_session', '1'); } catch (e) {}
     /* C4: with "remember me" the user object survives a browser restart, so the
