@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v14.80';
+  var BUILD = 'v14.81';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -14864,6 +14864,7 @@ window.__emakStartSso = async function () {
        (حساب 672 مشروعه في القسم: «تطوير مداخل العاصمة الادارية»)، والماكينة تحمله
        في field_4 ويُقرأ هنا locationId. */
     var fromAcc = String(u.project || u.projectName || u.locationName || u.department || u.section || '').trim();
+    /* v14.81 — المشروع يصل مع الجلسة من السيرفر (project). */
     if (fromAcc) out.push(fromAcc);
     /* v14.80 — الحساب المُوقَّع لا يحمل القسم في جلسته، فالمشروع يُقرأ من صف
        الحساب نفسه (Department أو LocationName) قبل الأصول. */
