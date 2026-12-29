@@ -1510,7 +1510,7 @@ body[data-view="wall"] .demo{display:none}
 </script>
 
 <script>
-var BUILD = 'v16.84'; /* EMAK_ITD_SHELL */
+var BUILD = 'v16.85'; /* EMAK_ITD_SHELL */
 /* ===== seam: real data into his DOM. No markup changes beyond this block. ===== */
 (function(){
   var API='https://broken-snowflake-1d26.ahmedmkh.workers.dev';
@@ -1666,7 +1666,7 @@ var BUILD = 'v16.84'; /* EMAK_ITD_SHELL */
   }
   var LANGFALLBACK = {
     'رقم الموظف أو كلمة المرور غير صحيحة':'Wrong employee number or password',
-    'محاولات كثيرة — انتظر ١٥ دقيقة وحاول تاني':'Too many attempts — wait 15 minutes and try again',
+    'محاولات كثيرة — انتظر ١٥ دقيقة وحاول مرة أخرى':'Too many attempts — wait 15 minutes and try again',
     'هذا الحساب موقوف — راجع الدعم الفني':'This account is inactive — contact IT support',
     'الحساب مقفول مؤقتًا — راجع الدعم الفني':'Account temporarily locked — contact IT support',
     'تعذر الاتصال بخدمة الدخول — تحقق من الشبكة':'Could not reach the sign-in service — check the network'
@@ -2441,7 +2441,7 @@ var BUILD = 'v16.84'; /* EMAK_ITD_SHELL */
         /* v16.30 — every refusal the Worker can answer with has its own line here,
            so the screen never says "check the network" for a locked account. */
         var MAP={ bad_credentials:'الرقم الوظيفي أو كلمة المرور غير صحيحة',
-          ip_locked_try_later:'محاولات كثيرة — انتظر ١٥ دقيقة وحاول تاني',
+          ip_locked_try_later:'محاولات كثيرة — انتظر ١٥ دقيقة وحاول مرة أخرى',
           account_locked:'الحساب مقفول مؤقتًا — راجع الدعم الفني',
           inactive:'هذا الحساب موقوف — راجع الدعم الفني',
           network:'تعذر الاتصال بخدمة الدخول — تحقق من الشبكة',
