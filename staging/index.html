@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v14.79';
+  var BUILD = 'v14.80';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -14865,6 +14865,21 @@ window.__emakStartSso = async function () {
        في field_4 ويُقرأ هنا locationId. */
     var fromAcc = String(u.project || u.projectName || u.locationName || u.department || u.section || '').trim();
     if (fromAcc) out.push(fromAcc);
+    /* v14.80 — الحساب المُوقَّع لا يحمل القسم في جلسته، فالمشروع يُقرأ من صف
+       الحساب نفسه (Department أو LocationName) قبل الأصول. */
+    if (!out.length && me) {
+      try {
+        var accs = await EMAK.API.accounts.list();
+        var mine = (accs || []).filter(function (a) {
+          return String(a.employeeId || '').trim().toLowerCase() === me.toLowerCase() ||
+                 String(a.username || '').trim().toLowerCase() === me.toLowerCase();
+        })[0];
+        if (mine) {
+          var fromRow = String(mine.department || mine.locationName || mine.project || mine.locationId || '').trim();
+          if (fromRow) out.push(fromRow);
+        }
+      } catch (e) {}
+    }
     if (me && window.emakData) {
       try {
         var assets = await window.emakData('assets');
