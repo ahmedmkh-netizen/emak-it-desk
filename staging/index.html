@@ -1519,7 +1519,7 @@ body[data-view="wall"] .demo{display:none}
 </script>
 
 <script>
-var BUILD = 'v16.87'; /* EMAK_ITD_SHELL */
+var BUILD = 'v16.88'; /* EMAK_ITD_SHELL */
 /* ===== seam: real data into his DOM. No markup changes beyond this block. ===== */
 (function(){
   var API='https://broken-snowflake-1d26.ahmedmkh.workers.dev';
@@ -2810,6 +2810,22 @@ var BUILD = 'v16.87'; /* EMAK_ITD_SHELL */
     set(3, late.length, late.length? 'أقدمها متأخر '+hm(oldest) : 'لا توجد متأخرات');
     set(4, closed.length, 'أُغلقت اليوم');
 
+    /* v16.88 — توزيع «نطاق تأثر العمل» على التذاكر، سطر خفيف تحت البطاقات. */
+    try{
+      var kpBox=document.querySelector('.kpis');
+      if(kpBox){
+        var scopes=['شخصي','فريقي','القسم','توقف كامل للعمل'];
+        var cntScope={}; scopes.forEach(function(sc){ cntScope[sc]=0; });
+        ALL.forEach(function(x){ if(x.impact && cntScope[x.impact]!==undefined) cntScope[x.impact]++; });
+        var strip=document.getElementById('impactStrip');
+        if(!strip){ strip=document.createElement('div'); strip.id='impactStrip'; strip.className='hint';
+          strip.style.cssText='display:flex;flex-wrap:wrap;gap:12px;margin:-4px 2px 14px';
+          kpBox.parentNode.insertBefore(strip, kpBox.nextSibling); }
+        strip.innerHTML='<span style="font-weight:600">نطاق تأثر العمل:</span>'
+          + scopes.map(function(sc){ return '<span>'+esc(sc)+': '+fa(cntScope[sc])+'</span>'; }).join('');
+      }
+    }catch(e){}
+
     /* 7-day chart: opened per day */
     var svg=document.querySelector('svg.chart'); if(svg){
       var days=[], now=new Date();
@@ -3102,6 +3118,15 @@ var BUILD = 'v16.87'; /* EMAK_ITD_SHELL */
     var tech=String(x.tech||'').trim();
     var closed=(st==='done'||st==='closed');
     var html='';
+    /* v16.88 — عدّاد بسيط: تذاكر نفس الموظف وكم منها «توقف كامل للعمل». */
+    try{
+      var byName=String(x.by||'').trim();
+      if(byName){
+        var mine=ALL.filter(function(y){ return String(y.by||'').trim()===byName; });
+        var full=mine.filter(function(y){ return y.impact==='توقف كامل للعمل'; }).length;
+        html+='<div class="hint" style="width:100%;margin-bottom:8px">تذاكر هذا الموظف: '+fa(mine.length)+'، منها '+fa(full)+' بتوقف كامل للعمل.</div>';
+      }
+    }catch(e){}
     /* v16.81 — سبب الرفض يظهر في الدرج، كما في الكود القديم (صندوق أحمر). */
     if(st==='rejected' && String(x.why||'').trim()){
       html+='<div style="background:#F8D7DA;color:#721C24;padding:12px;border-radius:8px;margin-bottom:10px;width:100%"><strong>سبب الرفض (إلزامي):</strong> '+esc(txt(x.why))+'</div>';
