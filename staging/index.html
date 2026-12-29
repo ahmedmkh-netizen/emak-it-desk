@@ -843,6 +843,41 @@ body[data-view="wall"] .demo{display:none}
 #view-login .dc-card .btn-icon{width:38px;height:38px;font-size:16px}
 #view-login body.dark-mode .btn-secondary, #view-login body.dark-mode .btn-outline{background:#1D2F52!important;color:#DCE6FB!important;border-color:#2C4270!important}
 </style>
+<style>
+/* compact login so the card fits 1366x768, 1440x900 and 390x844 without scrolling */
+#view-login .login-card{max-width:960px}
+#view-login .login-card .form-side{padding:26px 34px}
+#view-login .login-actions{margin-bottom:10px;gap:6px}
+#view-login .login-actions button{padding:4px 10px;font-size:.78rem}
+#view-login .login-logo{margin-bottom:14px}
+#view-login .login-logo img{width:42px;height:42px}
+#view-login .login-logo-text{font-size:1.02rem}
+#view-login .login-title{font-size:1.28rem;margin:0 0 4px}
+#view-login .login-subtitle{font-size:.8rem;margin-bottom:14px}
+#view-login .form-group{margin-bottom:10px}
+#view-login .form-control{padding:9px 12px;font-size:.92rem}
+#view-login .login-meta{font-size:.82rem}
+#view-login .btn-lg{padding:10px 14px;font-size:.95rem}
+#view-login .login-footer{margin-top:12px;font-size:.72rem}
+#view-login .brand-content{padding:22px}
+#view-login .brand-logo{width:58px;height:58px;margin-bottom:10px}
+#view-login .brand-content h3{font-size:1.15rem}
+#view-login .brand-content p{font-size:.8rem;margin-top:6px}
+#view-login .brand-icons{margin-top:14px;gap:18px}
+#view-login .brand-icons svg{width:24px;height:24px}
+@media (max-height:820px){
+  #view-login .login-card{max-width:900px}
+  #view-login .login-title{font-size:1.15rem}
+  #view-login .login-subtitle{display:none}
+  #view-login .login-logo{margin-bottom:8px}
+  #view-login .form-group{margin-bottom:8px}
+}
+@media (max-width:900px){
+  #view-login .login-card{max-width:520px}
+  #view-login .brand-side{min-height:150px}
+  #view-login .brand-icons{display:none}
+}
+</style>
 </head>
 <body data-view="login">
 <a class="skip" href="#main">تخطَّ إلى المحتوى</a>
@@ -920,9 +955,9 @@ body[data-view="wall"] .demo{display:none}
       <form id="internalLoginForm" class="login-form active" role="tabpanel" aria-labelledby="tabInternal"
             autocomplete="on" novalidate data-form="internalLogin">
         <div class="form-group">
-          <label for="loginUser" class="required"><span aria-hidden="true">👤</span><span data-i18n="login.username">رقم الموظف</span></label>
+          <label for="loginUser" class="required"><span aria-hidden="true">👤</span><span data-i18n="login.username">رقم الدخول</span></label>
           <input type="text" class="form-control" id="loginUser" required autocomplete="username"
-                 data-i18n-placeholder="login.usernamePh" placeholder="أدخل رقم الموظف"
+                 data-i18n-placeholder="login.usernamePh" placeholder="أدخل رقم الدخول"
                  aria-describedby="loginUserError">
           <div class="field-error" id="loginUserError" role="alert"></div>
         </div>
@@ -938,40 +973,15 @@ body[data-view="wall"] .demo{display:none}
         <div class="login-meta">
           <label for="rememberMe" class="remember"><input type="checkbox" id="rememberMe" class="checkbox-lg"> <span data-i18n="login.remember">تذكر بيانات الدخول</span></label>
           <a href="#/reset" class="forgot-link" id="forgotHref" data-i18n="login.forgot">نسيت كلمة المرور؟</a>
-          <a href="#" class="forgot-link" data-action="showVendorLogin" style="margin-inline-start:10px">دخول الموردين</a>
-          <a href="#" class="forgot-link" data-action="showInternalLogin" style="margin-inline-start:10px" hidden>دخول الموظفين</a>
         </div>
         <button type="submit" class="btn btn-primary btn-block btn-lg" id="loginSubmitBtn">
-          <span class="btn-text">→ <span data-i18n="login.submit">دخول إلى النظام</span></span>
+          <span class="btn-text">→ <span data-i18n="login.submit">تسجيل الدخول</span></span>
           <span class="btn-loading" style="display:none"><span class="spinner"></span> <span data-i18n="common.loading">جاري التحميل...</span></span>
         </button>
       </form>
 
-      <!-- v14.28 — the vendor's door. handleLogin already understood kind='vendor'
-           but the form itself had been removed, so a vendor account had no way in. -->
-      <form id="vendorLoginForm" class="login-form" role="tabpanel" hidden
-            autocomplete="on" novalidate data-form="vendorLogin">
-        <div class="form-group">
-          <label for="vendorUser" class="required"><span aria-hidden="true">👤</span>رقم المورد</label>
-          <input type="text" class="form-control" id="vendorUser" required autocomplete="username"
-                 placeholder="أدخل رقم المورد" aria-describedby="vendorUserError">
-          <div class="field-error" id="vendorUserError" role="alert"></div>
-        </div>
-        <div class="form-group">
-          <label for="vendorPass" class="required"><span aria-hidden="true">🔑</span>كلمة المرور</label>
-          <input type="password" class="form-control" id="vendorPass" required autocomplete="current-password"
-                 placeholder="أدخل كلمة المرور" aria-describedby="vendorPassError">
-          <div class="field-error" id="vendorPassError" role="alert"></div>
-        </div>
-        <button type="submit" class="btn btn-primary btn-block btn-lg" id="vendorSubmitBtn">
-          <span class="btn-text">→ دخول الموردين</span>
-          <span class="btn-loading" style="display:none"><span class="spinner"></span> جاري التحميل...</span>
-        </button>
-        <p style="margin:12px 0 0;font-size:.85rem;opacity:.75">للموردين المعتمدين فقط. لو حسابك موظف، استخدم «دخول الموظفين».</p>
-      </form>
-
       <div class="login-footer">
-        <span data-i18n="login.footer">جميع الحقوق محفوظة © 2026</span><br>
+        <span data-i18n="login.footer">جميع الحقوق محفوظة © 2027</span><br>
         <small>إدارة نظم المعلومات — EMAK CONTRACTING Co. S.A.E</small><br>
         <small style="opacity:.55;font-size:11px"><span data-i18n="app.version">الإصدار</span> <span id="buildStamp">build</span></small>
       </div>
@@ -995,6 +1005,49 @@ body[data-view="wall"] .demo{display:none}
 </section>
 
 <!-- ============================ APP ============================ -->
+<!-- v16.30 — the supplier's own screen. One door on the login; the Worker decides
+     which kind of account came through, and a supplier lands here and nowhere else. -->
+<div id="view-vendor" class="app" hidden style="grid-template-columns:1fr">
+  <div class="main">
+    <header class="topbar">
+      <div style="display:flex;align-items:center;gap:12px">
+        <img src="/img/logo-feb7bbdc.png" alt="EMAK" width="34" height="34">
+        <div><h1 style="margin:0">طلبات الطابعات</h1><div class="sub" id="vSub"></div></div>
+      </div>
+      <div style="flex:1"></div>
+      <span class="badge b-pending">مورد</span>
+      <button class="btn btn-primary" id="vNew"><svg class="ic"><use href="#i-plus"/></svg>طلب جديد</button>
+      <button class="icon-btn" data-go="login" aria-label="تسجيل الخروج"><svg class="ic"><use href="#i-logout"/></svg></button>
+    </header>
+    <main class="content">
+      <div class="card list-card">
+        <div class="list-head"><h3>طلباتي <span class="count" id="vCount">٠</span></h3></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>المرجع</th><th>الموضوع</th><th>النوع</th><th>الماكينة</th><th>الحالة</th><th>آخر تحديث</th></tr></thead>
+            <tbody id="vRows"></tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="vModal" hidden style="position:fixed;inset:0;z-index:9998;background:rgba(11,23,33,.55);display:flex;align-items:center;justify-content:center;padding:16px">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="vTitle" style="max-width:min(480px,100%);background:#fff;border-radius:16px;box-shadow:0 24px 60px rgba(0,0,0,.35);max-height:calc(100vh - 32px);overflow:auto">
+    <div class="modal-head"><div><h2 id="vTitle">طلب جديد</h2><p>يذهب إلى فريق الدعم الفني مباشرة</p></div><button class="icon-btn" id="vClose" aria-label="إغلاق">✕</button></div>
+    <form id="vForm" novalidate>
+      <div class="field"><label class="label" for="vType">نوع الطلب</label><select class="input" id="vType"></select></div>
+      <div class="field"><label class="label" for="vDesc">الوصف</label><textarea class="input" id="vDesc" rows="4" placeholder="اكتب العطل أو الطلب"></textarea></div>
+      <div class="hint" id="vErr"></div>
+      <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:8px">
+        <button type="button" class="btn btn-secondary" id="vCancel">إلغاء</button>
+        <button type="submit" class="btn btn-primary" id="vSend">إرسال الطلب</button>
+      </div>
+    </form>
+  </div>
+</div>
+
 <div id="view-app" class="app" hidden>
   <nav class="sidebar" aria-label="القائمة الرئيسية">
     <div class="brand"><svg class="mark" aria-hidden="true"><use href="#mark"/></svg><div><b>EMAK IT Desk</b><span>بوابة الدعم الفني</span></div></div>
@@ -1197,23 +1250,31 @@ body[data-view="wall"] .demo{display:none}
 </div>
 
 
-<div id="resetModal" hidden style="position:fixed;inset:0;z-index:9998;background:rgba(11,23,33,.55);display:flex;align-items:center;justify-content:center;padding:16px">
-  <div class="login-card" style="grid-template-columns:1fr;max-width:440px;width:100%;position:relative;background:#fff;box-shadow:0 24px 60px rgba(0,0,0,.35)">
-    <button type="button" id="resetClose" aria-label="إغلاق" style="position:absolute;top:10px;inset-inline-start:12px;background:none;border:0;font-size:20px;cursor:pointer;color:#63728c">✕</button>
-    <div class="form-side" style="padding:28px">
-      <h2 class="login-title" style="font-size:1.2rem">إعادة تعيين كلمة المرور</h2>
-      <p class="login-subtitle" style="margin-bottom:16px">اكتب رقم الموظف وسنرسل رابط إعادة التعيين إلى بريد الشركة.</p>
-      <form id="resetForm" novalidate>
-        <div class="form-group">
-          <label for="resetEmp" class="required">رقم الموظف</label>
-          <input type="text" class="form-control" id="resetEmp" placeholder="أدخل رقم الموظف">
-          <div class="field-error" id="resetErr" role="alert"></div>
-        </div>
-        <button type="submit" class="btn btn-primary btn-block" id="resetBtn">أرسل رابط إعادة التعيين</button>
-      </form>
-      <div class="login-footer" style="margin-top:12px"><small>تواصل مع قسم IT لاستعادة كلمة المرور: it.support@kharafi-egypt.com — 01200003193</small></div>
+<div class="modal-backdrop" id="resetModal" hidden style="position:fixed;inset:0;z-index:9998;background:rgba(11,23,33,.55);display:flex;align-items:center;justify-content:center;padding:16px">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="rsTitle" style="max-width:min(480px,100%);background:#fff;border-radius:16px;box-shadow:0 24px 60px rgba(0,0,0,.35);max-height:calc(100vh - 32px);overflow:auto">
+    <div class="modal-head">
+      <div><h2 id="rsTitle">إعادة تعيين كلمة المرور</h2><p>اكتب رقم الموظف وسيصل رابط إعادة التعيين إلى بريد الشركة.</p></div>
+      <button class="icon-btn" type="button" id="resetClose" aria-label="إغلاق"><svg class="ic"><use href="#i-x"/></svg></button>
     </div>
+    <form class="modal-body" id="resetForm" novalidate>
+      <div class="field">
+        <label for="resetEmp">رقم الموظف <span style="color:var(--danger)">*</span></label>
+        <input class="input ltr" id="resetEmp" autocomplete="username" placeholder="أدخل رقم الموظف">
+        <span class="hint" id="resetErr"></span>
+      </div>
+      <div class="hint" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+        <span>تعذّر الدخول؟ تواصل مع قسم IT:</span>
+        <span class="ltr" style="direction:ltr;unicode-bidi:isolate;white-space:nowrap">it.support@kharafi-egypt.com</span>
+        <span class="ltr" style="direction:ltr;unicode-bidi:isolate;white-space:nowrap">01200003193</span>
+      </div>
+      <div class="actions" style="display:flex;gap:8px;justify-content:flex-end">
+        <button class="btn btn-ghost" type="button" id="resetCancel">إلغاء</button>
+        <button class="btn btn-primary" type="submit" id="resetBtn"><svg class="ic"><use href="#i-check"/></svg>أرسل رابط إعادة التعيين</button>
+      </div>
+    </form>
   </div>
+</div>
+
 </div>
 
 <div class="toast" id="toast" role="status"><svg class="ic"><use href="#i-check"/></svg><span id="toastText">تم إرسال التذكرة</span></div>
@@ -1334,7 +1395,7 @@ body[data-view="wall"] .demo{display:none}
 </script>
 
 <script>
-var BUILD = 'v16.24'; /* EMAK_ITD_SHELL */
+var BUILD = 'v16.30'; /* EMAK_ITD_SHELL */
 /* ===== seam: real data into his DOM. No markup changes beyond this block. ===== */
 (function(){
   var API='https://broken-snowflake-1d26.ahmedmkh.workers.dev';
@@ -1369,7 +1430,7 @@ var BUILD = 'v16.24'; /* EMAK_ITD_SHELL */
     account_locked:'الحساب مقفل مؤقتًا — أعد المحاولة بعد قليل.', ip_locked_try_later:'محاولات كثيرة من هذا الجهاز — أعد المحاولة بعد قليل.',
     bad_request:'الرقم الوظيفي وكلمة المرور مطلوبان.', network:'تعذّر الوصول إلى السيرفر — تحقق من الشبكة.', timeout:'السيرفر لم يستجب — أعد المحاولة.' };
   function emsg(e){ var c=(e&&e.code)||''; return ERRMSG[c] || 'تعذّر الدخول — أعد المحاولة، وإن تكرر أبلغ إدارة نظم المعلومات.'; }
-  function showView(v){ ['login','app','wall'].forEach(function(k){ var el=document.getElementById('view-'+k); if(el) el.hidden=(k!==v); }); document.body.dataset.view=v; }
+  function showView(v){ ['login','app','wall','vendor'].forEach(function(k){ var el=document.getElementById('view-'+k); if(el) el.hidden=(k!==v); }); document.body.dataset.view=v; }
   async function call(path,body,withAuth){
     var h={'content-type':'application/json'}; if(withAuth!==false) h.authorization='Bearer '+tok();
     var r=await fetch(API+path,{method:'POST',cache:'no-store',headers:h,body:JSON.stringify(body||{})});
@@ -1421,9 +1482,9 @@ var BUILD = 'v16.24'; /* EMAK_ITD_SHELL */
     'الدعم الفني — إيماك':'EMAK IT Service Desk',
     'إدارة نظم المعلومات — EMAK CONTRACTING Co. S.A.E':'Information Systems — EMAK CONTRACTING Co. S.A.E',
     'رقم الموظف':'Employee number','كلمة المرور':'Password','تذكر بيانات الدخول':'Remember me',
-    'نسيت كلمة المرور؟':'Forgot password?','دخول إلى النظام':'Sign In','دخول الموردين':'Supplier sign-in',
-    'دخول الموظفين':'Employee sign-in','رقم المورد':'Supplier number','وضع داكن':'Dark mode','English':'العربية',
-    'جميع الحقوق محفوظة © 2026':'All rights reserved © 2026','الإصدار':'Version',
+    'نسيت كلمة المرور؟':'Forgot password?','تسجيل الدخول':'Sign in','رقم الدخول':'Sign-in number','أدخل رقم الدخول':'Enter your sign-in number',
+    'وضع داكن':'Dark mode','English':'العربية',
+    'جميع الحقوق محفوظة © 2027':'All rights reserved © 2026','الإصدار':'Version',
     'أدخل رقم الموظف':'Enter your employee number','أدخل كلمة المرور':'Enter password',
     'مفتوحة':'Open','قيد التنفيذ':'In progress','بانتظار الاعتماد':'Awaiting approval','متأخرة عن الموعد':'Overdue','أُغلقت اليوم':'Closed today',
     'التذاكر خلال ٧ أيام':'Tickets over 7 days','المفتوحة مقابل المغلقة يوميًا':'Opened vs closed per day',
@@ -1495,6 +1556,7 @@ var BUILD = 'v16.24'; /* EMAK_ITD_SHELL */
     var link=$('#forgotHref')||document.querySelector('.forgot-link');
     if(link && !link.__r){ link.__r=true; link.addEventListener('click', function(e){ e.preventDefault(); showReset(true); }); }
     var c=$('#resetClose'); if(c && !c.__r){ c.__r=true; c.addEventListener('click', function(){ showReset(false); }); }
+    var cc=$('#resetCancel'); if(cc && !cc.__r){ cc.__r=true; cc.addEventListener('click', function(){ showReset(false); }); }
     var m=$('#resetModal'); if(m && !m.__r){ m.__r=true; m.addEventListener('click', function(e){ if(e.target===m) showReset(false); }); }
     if(!f || f.__w) return; f.__w=true;
     f.addEventListener('submit', async function(e){ e.preventDefault();
@@ -1507,6 +1569,65 @@ var BUILD = 'v16.24'; /* EMAK_ITD_SHELL */
       finally{ b.disabled=false; }
     });
   }
+  /* v16.30 — one door. The Worker answers with the identity and its kind, and the
+     page opens that account's screen. What a supplier may read or write is decided
+     on the server (isVendorAcc on every read and write), never by this routing. */
+  async function routeByKind(j){
+    if(j) ME=j;
+    var kind=String((ME&&ME.kind)||'').toLowerCase();
+    if(kind==='supplier'){ showView('vendor'); await vendorBoot(); return; }
+    showView('app'); await boot(); bindUser();
+  }
+  var VTYPES={ printer:'صيانة ماكينة', toner:'حبر / تونر' };
+  var VROWS=[];
+  async function vendorBoot(){
+    var sub=$('#vSub');
+    if(sub){ var bits=[]; if(ME&&ME.vendorCompany) bits.push(ME.vendorCompany);
+      if(ME&&ME.employeeId) bits.push('الحساب '+fa(ME.employeeId));
+      sub.textContent=bits.join(' · '); }
+    var sel=$('#vType');
+    if(sel && !sel.__w){ sel.__w=true;
+      var ty=(ME&&ME.allowedTypes&&ME.allowedTypes.length)?ME.allowedTypes:['printer','toner'];
+      sel.innerHTML=ty.map(function(k){ return '<option value="'+esc(k)+'">'+esc(VTYPES[k]||k)+'</option>'; }).join(''); }
+    var rows=[];
+    try{ rows=(await data('requests')).filter(function(r){ return !r.IsHidden; }); }
+    catch(e){
+      if(e && (e.status===401 || e.code==='invalid_session' || e.code==='no_token')){ clearTok(); showView('login'); return; }
+      var tb=$('#vRows'); if(tb) tb.innerHTML='<tr><td colspan="6" class="muted" style="text-align:center;padding:24px">تعذّر تحميل الطلبات — '+esc(e.message||'')+'</td></tr>';
+      return;
+    }
+    rows.sort(function(a,b){ return new Date(b.Created)-new Date(a.Created); });
+    VROWS=rows.map(norm);
+    var c=$('#vCount'); if(c) c.textContent=fa(VROWS.length);
+    var tb2=$('#vRows');
+    if(tb2) tb2.innerHTML = VROWS.length ? VROWS.map(function(x){
+      return '<tr><td><b class="ltr">'+esc(x.ref)+'</b></td><td>'+esc(x.subj)+'</td><td>'+esc(x.typeLabel)+'</td>'
+        +'<td class="ltr">'+esc(x.code||'—')+'</td><td><span class="badge '+esc(x.stBadge)+'">'+esc(x.stLabel)+'</span></td>'
+        +'<td class="muted">'+esc(ago(x.modified||x.created))+'</td></tr>';
+    }).join('') : '<tr><td colspan="6" class="muted" style="text-align:center;padding:24px">لا توجد طلبات بعد — «طلب جديد» يفتح أول طلب.</td></tr>';
+    vendorWire();
+  }
+  function vendorWire(){
+    var m=$('#vModal'), open=$('#vNew'), close=$('#vClose'), cancel=$('#vCancel'), f=$('#vForm');
+    function show(on){ if(!m) return; m.hidden=!on; if(on){ var d=$('#vDesc'); if(d) setTimeout(function(){ d.focus(); },60); } }
+    if(open && !open.__w){ open.__w=true; open.addEventListener('click', function(){ var e2=$('#vErr'); if(e2) e2.textContent=''; show(true); }); }
+    if(close && !close.__w){ close.__w=true; close.addEventListener('click', function(){ show(false); }); }
+    if(cancel && !cancel.__w){ cancel.__w=true; cancel.addEventListener('click', function(){ show(false); }); }
+    if(m && !m.__w){ m.__w=true; m.addEventListener('click', function(e2){ if(e2.target===m) show(false); }); }
+    if(!f || f.__w) return; f.__w=true;
+    f.addEventListener('submit', async function(e2){ e2.preventDefault();
+      var ty=($('#vType')||{}).value||'printer', d=(($('#vDesc')||{}).value||'').trim(), er=$('#vErr'), b=$('#vSend');
+      if(d.length<5){ if(er){ er.style.color='#b42318'; er.textContent='اكتب وصفًا للعطل — خمسة أحرف على الأقل.'; } return; }
+      if(er){ er.style.color=''; er.textContent='جارٍ الإرسال…'; }
+      if(b) b.disabled=true;
+      try{ await call('/request',{type:ty,description:d,clientRequestId:'v-'+Date.now()},true);
+        if(er){ er.style.color='#0a7d3c'; er.textContent='تم إرسال الطلب — سيظهر في القائمة.'; }
+        await vendorBoot();
+        setTimeout(function(){ show(false); if(er) er.textContent=''; }, 1200);
+      }catch(err){ if(er){ er.style.color='#b42318'; er.textContent='تعذّر إرسال الطلب — أعد المحاولة.'; } }
+      finally{ if(b) b.disabled=false; }
+    });
+  }
   function gate(){
     var f=$('#internalLoginForm'); if(!f || f.__gate) return; f.__gate=true;
     var btn=$('#loginSubmitBtn');
@@ -1516,20 +1637,32 @@ var BUILD = 'v16.24'; /* EMAK_ITD_SHELL */
     f.addEventListener('submit', async function(e){ e.preventDefault();
       var emp=($('#loginUser').value||'').trim(), pw=$('#loginPass').value||'';
       setErr('#loginUserError',''); setErr('#loginPassError','');
-      if(!emp){ setErr('#loginUserError','أدخل رقم الموظف.'); return; }
+      /* v16.30 — the sign-in call carries the password, so a plain-http page never
+         sends one. The old screen said this too. */
+      if(location.protocol==='http:' && !/^(localhost|127\.0\.0\.1)$/.test(location.hostname)){
+        setErr('#loginPassError','الصفحة مفتوحة على اتصال غير آمن — افتحها عبر https ثم أعد المحاولة'); return; }
+      if(!emp){ setErr('#loginUserError','أدخل رقم الدخول.'); return; }
       if(!pw){ setErr('#loginPassError','أدخل كلمة المرور.'); return; }
       busy(true);
       try{
         var j=await call('/login',{employeeId:emp,password:pw},false);
         setTok(j.token, !!($('#rememberMe')||{}).checked); ME=j;
         try{ localStorage.setItem('emak_had_session','1'); }catch(e){}
-        showView('app'); await boot(); bindUser();
+        await routeByKind(j);
       }catch(e2){
         var code=(e2&&e2.code)||'';
-        var MAP={ bad_credentials:'رقم الموظف أو كلمة المرور غير صحيحة', ip_locked_try_later:'محاولات كثيرة — انتظر ١٥ دقيقة وحاول تاني',
-          account_locked:'الحساب مقفول مؤقتًا — راجع الدعم الفني', inactive:'هذا الحساب موقوف — راجع الدعم الفني',
-          network:'تعذر الاتصال بخدمة الدخول — تحقق من الشبكة', timeout:'تعذر الاتصال بخدمة الدخول — تحقق من الشبكة' };
-        setErr('#loginPassError', t(MAP[code]||'تعذر الاتصال بخدمة الدخول — تحقق من الشبكة'));
+        /* v16.30 — every refusal the Worker can answer with has its own line here,
+           so the screen never says "check the network" for a locked account. */
+        var MAP={ bad_credentials:'رقم الدخول أو كلمة المرور غير صحيحة',
+          ip_locked_try_later:'محاولات كثيرة — انتظر ١٥ دقيقة وحاول تاني',
+          account_locked:'الحساب مقفول مؤقتًا — راجع الدعم الفني',
+          inactive:'هذا الحساب موقوف — راجع الدعم الفني',
+          network:'تعذر الاتصال بخدمة الدخول — تحقق من الشبكة',
+          timeout:'تعذر الاتصال بخدمة الدخول — تحقق من الشبكة',
+          insecure:'الصفحة مفتوحة على اتصال غير آمن — افتحها عبر https ثم أعد المحاولة',
+          service:'خدمة الدخول لا تستجيب الآن — أعد المحاولة بعد دقيقة' };
+        var msg = MAP[code] || (code ? MAP.service : MAP.network);
+        setErr('#loginPassError', t(msg));
       }
       finally{ busy(false); }
     });
@@ -1548,35 +1681,6 @@ var BUILD = 'v16.24'; /* EMAK_ITD_SHELL */
         h.textContent='أهلًا بعودتك — سجّل الدخول للمتابعة';
         form.parentNode.insertBefore(h, form);
       } } }catch(e){}
-    // supplier door
-    var vLink=document.querySelector('[data-action="showVendorLogin"]'), iLink=document.querySelector('[data-action="showInternalLogin"]');
-    function showForm(which){ var iF=$('#internalLoginForm'), vF=$('#vendorLoginForm');
-      if(!iF||!vF) return; var vendor = which==='vendor';
-      iF.hidden=vendor; vF.hidden=!vendor; iF.classList.toggle('active',!vendor); vF.classList.toggle('active',vendor);
-      if(vLink) vLink.hidden=vendor; if(iLink) iLink.hidden=!vendor; }
-    if(vLink) vLink.addEventListener('click',function(e){ e.preventDefault(); showForm('vendor'); });
-    if(iLink) iLink.addEventListener('click',function(e){ e.preventDefault(); showForm('internal'); });
-    var vf=$('#vendorLoginForm');
-    if(vf && !vf.__gate){ vf.__gate=true; vf.addEventListener('submit', async function(e){ e.preventDefault();
-      var u=($('#vendorUser').value||'').trim(), p=($('#vendorPass').value||'').trim();
-      if(!u||!p){ setErr('#vendorUserError','أدخل رقم المورد'); return; }
-      try{ var j2=await call('/login',{employeeId:u,password:p},false); setTok(j2.token,true); ME=j2; showView('app'); await boot(); }
-      catch(err){ setErr('#vendorUserError', t('رقم الموظف أو كلمة المرور غير صحيحة')); } }); }
-    var fl=document.querySelector('.forgot-link');
-    if(fl) fl.addEventListener('click', async function(e){ e.preventDefault();
-      var box=$('#resetBox');
-      if(!box){ box=document.createElement('div'); box.id='resetBox'; box.style.cssText='margin-top:12px';
-        box.innerHTML='<div class="form-group"><label for="resetEmp">رقم الموظف لإعادة تعيين كلمة المرور</label><input class="form-control" id="resetEmp" placeholder="رقم الموظف"></div><button type="button" class="btn btn-primary btn-block" id="resetSend">أرسل رابط إعادة التعيين</button><div class="field-error" id="resetMsg"></div>';
-        fl.closest('.login-meta').parentNode.appendChild(box);
-        $('#resetSend').addEventListener('click', async function(){
-          var id=($('#resetEmp').value||'').trim(), m=$('#resetMsg'); if(!id){ m.textContent='اكتب رقم الموظف.'; return; }
-          m.textContent='جارٍ الإرسال…';
-          try{ await call('/reset-request',{employeeId:id},false); m.textContent='تواصل مع قسم IT لاستعادة كلمة المرور: it.support@kharafi-egypt.com'; }
-          catch(err){ m.textContent='تعذّر إرسال الطلب — أعد المحاولة أو اتصل بالدعم.'; }
-        });
-      }
-      box.hidden=!box.hidden;
-    });
     document.addEventListener('click',function(e){ var b2=e.target.closest('[data-go="login"]'); if(b2){ clearTok(); ME=null; showView('login'); } });
   }
   var TYPES={ toner:['حبر / تونر','i-printer'], printer:['صيانة ماكينة','i-printer'], repair:['صيانة ماكينة','i-printer'],
@@ -1596,11 +1700,15 @@ var BUILD = 'v16.24'; /* EMAK_ITD_SHELL */
     var t=TYPES[ty]||[r.RequestType||'أخرى','i-file'], s2=STAT[st]||[r.RequestStatus||'—','b-pending'];
     var hours=SLA[ty]||24, target=new Date(new Date(r.Created).getTime()+hours*3600000);
     var now=Date.now(), left=target-now, pct=Math.min(100,Math.max(0,Math.round((now-new Date(r.Created).getTime())/(hours*3600000)*100)));
-    var prio= DONE[st] ? ['عادية','dot-normal'] : (left<0 ? ['عاجل','dot-urgent'] : (left<4*3600000 ? ['مهم','dot-high'] : ['عادية','dot-normal']));
+    /* v16.30 — الأولوية من الصف كما كتبها المستخدم. لا اختراع قيمة من عمر
+       التذكرة: صف بلا أولوية يظهر «—». */
+    var storedPrio = String(r.Priority||'').trim();
+    var prio=[storedPrio||'—', storedPrio==='عاجل'?'dot-urgent':(storedPrio==='مهم'?'dot-high':'dot-normal')];
     var subj=txt(r.FaultDescription)||txt(r.Title)||'—';
     return { id:r.id, ref:ref(r.Created,r.id), subj:subj, typeLabel:t[0], typeIcon:t[1],
       site:r.LocationName||'—', prioLabel:prio[0], prioDot:prio[1], stLabel:s2[0], stBadge:s2[1], stKey:st,
       tech:r.AssignedName||'', techInit:initials(r.AssignedName), code:r.PrinterCode||'',
+      model:r.PrinterModel||'', by:r.CreatedByName||'', created:r.Created, modified:r.Modified,
       left:left, pct:pct, created:r.Created, modified:r.Modified, done:!!DONE[st] };
   }
   function rowHTML(x){
@@ -1669,6 +1777,13 @@ var BUILD = 'v16.24'; /* EMAK_ITD_SHELL */
     var ca=$('thead input[type=checkbox]');
     if(ca) ca.addEventListener('change',function(){ $$('#rows input[type=checkbox]').forEach(function(b){ b.checked=ca.checked; b.closest('tr').classList.toggle('selected',ca.checked); }); });
     document.addEventListener('change',function(e){ var b=e.target; if(b&&b.type==='checkbox'&&b.closest('#rows')) b.closest('tr').classList.toggle('selected',b.checked); });
+    document.addEventListener('click', function(e){
+      var tr=e.target.closest('#rows tr[data-st]'); if(!tr) return;
+      if(e.target.closest('input[type=checkbox]')) return;
+      var refEl=tr.querySelector('.ref'); var refTxt=refEl?refEl.textContent:'';
+      var hit=ALL.filter(function(x){return x.ref===refTxt;})[0];
+      if(hit) drawerOpen(hit);
+    });
   }
 
   /* ---- new ticket modal → POST /request ---- */
@@ -1695,7 +1810,10 @@ var BUILD = 'v16.24'; /* EMAK_ITD_SHELL */
       if(ack && !ack.checked){ msg.textContent='لازم توافق على الإقرار قبل الإرسال.'; msg.style.color='#b42318'; return; }
       if(send) send.disabled=true; msg.style.color=''; msg.textContent='جارٍ الإرسال…';
       try{
-        var j=await call('/request',{ type:type, description:desc,
+        var prSel=document.querySelectorAll('#ntPrio input[name=prio]');
+        var prIdx=0; prSel.forEach(function(r,i){ if(r.checked) prIdx=i; });
+        var prVal=['عادية','مهم','عاجل'][prIdx]||'عادية';
+        var j=await call('/request',{ type:type, description:desc, priority:prVal,
           locationName: site && site.selectedIndex>0 ? site.value : '',
           clientRequestId: (crypto.randomUUID? crypto.randomUUID(): String(Date.now())) });
         msg.style.color='#0a7d3c'; msg.textContent='تم فتح التذكرة — المرجع EMAK-ITD-'+String(j.id||'').padStart(4,'0')+'.';
@@ -1834,7 +1952,7 @@ var BUILD = 'v16.24'; /* EMAK_ITD_SHELL */
   function chromeRender(){
     var open=ALL.filter(function(x){return !x.done;});
     var printers=open.filter(function(x){return x.typeIcon==='i-printer';});
-    var nav=$$('.nav-list a');
+    var nav=$$('.nav a');
     function badgeFor(label, n){
       var a=nav.filter(function(x){ return (x.textContent||'').indexOf(label)>=0; })[0]; if(!a) return;
       var b=a.querySelector('.badge-nav');
@@ -1850,6 +1968,39 @@ var BUILD = 'v16.24'; /* EMAK_ITD_SHELL */
     var dstrAr=now.toLocaleDateString('ar-EG',{timeZone:CAI,weekday:'long',day:'numeric',month:'long',year:'numeric'});
     var tstr=now.toLocaleTimeString('ar-EG',{timeZone:CAI,hour:'2-digit',minute:'2-digit'});
     if(meta){ meta.textContent = dstrAr + ' · آخر تحديث ' + tstr; }
+  }
+
+
+  /* ---- the drawer shows the ticket the user clicked, nothing else ---- */
+  function drawerOpen(x){
+    var d=$('#drawer'); if(!d || !x) return;
+    var ref=d.querySelector('.drawer-head .ref'); if(ref) ref.textContent=x.ref;
+    var h=d.querySelector('#dTitle'); if(h) h.textContent=x.subj;
+    var bd=d.querySelector('.drawer-head .badges');
+    if(bd) bd.innerHTML='<span class="badge '+x.stBadge+'">'+esc(x.stLabel)+'</span>'
+      +'<span class="badge '+(x.prioLabel==='عاجل'?'b-rejected':(x.prioLabel==='مهم'?'b-pending':(x.prioLabel==='عادية'?'b-approved':'b-waiting')))+'">'+esc(x.prioLabel)+'</span>'
+      +'<span class="badge b-approved">'+esc(x.typeLabel)+'</span>';
+    var dl=d.querySelector('#p1 dl.meta');
+    if(dl){
+      var left = x.done ? '—' : (x.left<0 ? ('متأخر '+hm(Math.abs(x.left))) : ('متبقٍ '+hm(x.left)));
+      dl.innerHTML =
+        '<div><dt>الموقع</dt><dd>'+esc(x.site)+'</dd></div>'
+        +'<div><dt>الماكينة</dt><dd><span class="ltr">'+esc(x.code||'—')+'</span>'+(x.model?(' · '+esc(x.model)):'')+'</dd></div>'
+        +'<div><dt>مقدم التذكرة</dt><dd>'+esc(x.by||'—')+'</dd></div>'
+        +'<div><dt>الفني المسؤول</dt><dd>'+(x.tech?('<span class="type"><span class="avatar">'+esc(x.techInit)+'</span>'+esc(x.tech)+'</span>'):'<span class="muted">لم يُسند</span>')+'</dd></div>'
+        +'<div><dt>تاريخ الفتح</dt><dd>'+esc(ago(x.created))+'</dd></div>'
+        +'<div><dt>الموعد المستهدف</dt><dd>'+esc(left)+'</dd></div>'
+        +'<div><dt>آخر تحديث</dt><dd>'+esc(ago(x.modified||x.created))+'</dd></div>';
+    }
+    var desc=d.querySelector('#p1 .desc'); if(desc) desc.textContent=x.subj;
+    // tabs we have no data for are not shown
+    $$('.drawer-body .tabs [data-tab]').forEach(function(t){ var k=t.dataset.tab; t.hidden = (k!=='p1'); });
+    $$('.drawer-body .tabpane').forEach(function(p){ p.hidden = (p.id!=='p1'); });
+    // actions we cannot perform are not shown
+    var acts=d.querySelector('.actions'); if(acts) acts.hidden=true;
+    document.body.classList.add('drawer-open');
+    d.setAttribute('aria-hidden','false');
+    var c=d.querySelector('[data-close-drawer]'); if(c) c.onclick=function(){ document.body.classList.remove('drawer-open'); d.setAttribute('aria-hidden','true'); };
   }
 
   async function boot(){
@@ -1871,8 +2022,11 @@ var BUILD = 'v16.24'; /* EMAK_ITD_SHELL */
     try{ if(localStorage.getItem('emakDark')==='1') applyDark(true); }catch(e){}
     try{ var sl=localStorage.getItem('emakLang'); if(sl==='en') applyLang('en'); }catch(e){}
     if(!tok()){ showView('login');  return; }
-    showView('app');
-    await boot();
+    /* v16.30 — a reloaded page asks the server who it is, so the supplier lands on
+       his own screen and the chrome never shows a name from the markup. */
+    try{ ME=await call('/me',{},true); }
+    catch(e){ if(e && (e.status===401 || e.code==='invalid_session' || e.code==='no_token')){ clearTok(); showView('login'); return; } }
+    await routeByKind(ME);
     
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',start); else start();
