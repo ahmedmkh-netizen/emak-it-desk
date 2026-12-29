@@ -1349,7 +1349,7 @@ body[data-view="wall"] .demo{display:none}
 </script>
 
 <script>
-var BUILD = 'v16.38'; /* EMAK_ITD_SHELL */
+var BUILD = 'v16.39'; /* EMAK_ITD_SHELL */
 /* ===== seam: real data into his DOM. No markup changes beyond this block. ===== */
 (function(){
   var API='https://broken-snowflake-1d26.ahmedmkh.workers.dev';
@@ -2016,8 +2016,15 @@ var BUILD = 'v16.38'; /* EMAK_ITD_SHELL */
     if(!tok()){ showView('login');  return; }
     /* v16.30 — a reloaded page asks the server who it is, so the supplier lands on
        his own screen and the chrome never shows a name from the markup. */
+    /* v16.39 — a single refused /me must not throw the session away: one retry,
+       and only a second refusal signs the user out. */
     try{ ME=await call('/me',{},true); }
-    catch(e){ if(e && (e.status===401 || e.code==='invalid_session' || e.code==='no_token')){ clearTok(); showView('login'); return; } }
+    catch(e){
+      if(e && (e.status===401 || e.code==='invalid_session' || e.code==='no_token')){
+        try{ ME=await call('/me',{},true); }
+        catch(e2){ clearTok(); showView('login'); return; }
+      }
+    }
     await routeByKind(ME);
     
   }
