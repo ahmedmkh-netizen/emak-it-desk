@@ -1153,7 +1153,11 @@ body[data-view="wall"] .demo{display:none}
 
       <!-- v16.44 — سجل الأجهزة والعهد، من EMAK_Assets -->
       <div id="pane-devices" hidden>
-        <div class="card list-card">
+        <div class="filters" role="toolbar" aria-label="اختيار السجل" style="background:transparent;border:0;padding:0 0 4px">
+          <button class="chip active" id="regDev">الأجهزة والعهد <span class="count skel" id="regDevN"></span></button>
+          <button class="chip" id="regPrn">الطابعات <span class="count skel" id="regPrnN"></span></button>
+        </div>
+        <div class="card list-card" id="devCard">
           <div class="list-head">
             <h3>الأجهزة والعهد <span class="count skel" id="devCount"></span></h3>
             <div class="page-actions">
@@ -1176,6 +1180,31 @@ body[data-view="wall"] .demo{display:none}
           </div>
           <div class="tfoot"><span id="devPageInfo" class="skel"></span>
             <div class="pager"><button id="devPrev" aria-label="السابق">‹</button><button id="devNext" aria-label="التالي">›</button></div>
+          </div>
+        </div>
+
+        <div class="card list-card" id="prnCard" hidden>
+          <div class="list-head">
+            <h3>الطابعات <span class="count skel" id="prnCount"></span></h3>
+            <div class="page-actions">
+              <button class="btn btn-secondary btn-sm" id="prnExport"><svg class="ic ic-sm"><use href="#i-download"/></svg>تصدير CSV</button>
+            </div>
+          </div>
+          <div class="filters" role="toolbar" aria-label="تصفية الطابعات">
+            <input class="input" type="search" id="prnSearch" placeholder="ابحث بالكود أو الموديل أو الموقع أو حامل العهدة" aria-label="بحث في الطابعات" style="max-width:360px">
+            <span class="hint" id="prnSearchCount"></span>
+            <div style="flex:1"></div>
+            <select class="select" id="prnFType" aria-label="النوع"><option value="">كل الأنواع</option></select>
+            <select class="select" id="prnFLoc" aria-label="الموقع"><option value="">كل المواقع</option></select>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>الكود</th><th>الموديل</th><th>النوع</th><th>الموقع</th><th>العهدة</th><th>اللون</th></tr></thead>
+              <tbody id="prnRows"></tbody>
+            </table>
+          </div>
+          <div class="tfoot"><span id="prnPageInfo" class="skel"></span>
+            <div class="pager"><button id="prnPrev" aria-label="السابق">‹</button><button id="prnNext" aria-label="التالي">›</button></div>
           </div>
         </div>
       </div>
@@ -1428,7 +1457,7 @@ body[data-view="wall"] .demo{display:none}
 </script>
 
 <script>
-var BUILD = 'v16.44'; /* EMAK_ITD_SHELL */
+var BUILD = 'v16.45'; /* EMAK_ITD_SHELL */
 /* ===== seam: real data into his DOM. No markup changes beyond this block. ===== */
 (function(){
   var API='https://broken-snowflake-1d26.ahmedmkh.workers.dev';
@@ -1604,6 +1633,84 @@ var BUILD = 'v16.44'; /* EMAK_ITD_SHELL */
   }
 
 
+
+  /* ================= v16.45 — سجل الطابعات =================
+     أعمدة الشاشة القديمة نفسها: field_1 الكود، field_2 الموديل، field_3 النوع،
+     field_4 الموقع، field_5/6 العهدة. */
+  var PRN={all:[],shown:[],page:0,size:15,q:'',type:'',loc:''};
+  function prnCode(p){ return String(p.field_1||p.Title||''); }
+  function prnModel(p){ return String(p.field_2||''); }
+  function prnType(p){ return String(p.field_3||''); }
+  function prnLoc(p){ return String(p.field_4||''); }
+  function prnHolder(p){ return String(p.field_6||p.field_5||''); }
+  function prnRender(){
+    var q=accNorm(PRN.q);
+    PRN.shown=PRN.all.filter(function(p){
+      if(PRN.type && prnType(p)!==PRN.type) return false;
+      if(PRN.loc && prnLoc(p)!==PRN.loc) return false;
+      if(!q) return true;
+      return accNorm([prnCode(p),prnModel(p),prnType(p),prnLoc(p),prnHolder(p),p.Title].filter(Boolean).join(' ')).indexOf(q)>=0;
+    }).sort(function(x,y){ return prnCode(x).localeCompare(prnCode(y),'ar',{numeric:true}); });
+    var pages=Math.max(1,Math.ceil(PRN.shown.length/PRN.size)); if(PRN.page>=pages) PRN.page=pages-1;
+    var tb=$('#prnRows'); if(!tb) return;
+    var start=PRN.page*PRN.size, page=PRN.shown.slice(start,start+PRN.size);
+    tb.innerHTML = page.length ? page.map(function(p){
+      return '<tr><td class="ltr"><b>'+esc(prnCode(p)||'—')+'</b></td>'
+        +'<td>'+esc(prnModel(p)||'—')+'</td>'
+        +'<td>'+esc(prnType(p)||'—')+'</td>'
+        +'<td>'+esc(prnLoc(p)||'—')+'</td>'
+        +'<td>'+esc(prnHolder(p)||'—')+'</td>'
+        +'<td>'+esc(String(p.ColorMode||'—'))+'</td></tr>';
+    }).join('') : '<tr><td colspan="6" class="muted" style="text-align:center;padding:26px">لا توجد طابعات مطابقة</td></tr>';
+    var c=$('#prnCount'); if(c){ c.textContent=fa(PRN.shown.length); c.classList.remove('skel'); }
+    var rc=$('#regPrnN'); if(rc){ rc.textContent=fa(PRN.all.length); rc.classList.remove('skel'); }
+    var sc=$('#prnSearchCount'); if(sc) sc.textContent=(PRN.q||PRN.type||PRN.loc)?(fa(PRN.shown.length)+' من '+fa(PRN.all.length)+' طابعة'):'';
+    var pi=$('#prnPageInfo');
+    if(pi){ pi.textContent = PRN.shown.length ? ('عرض '+fa(start+1)+'–'+fa(Math.min(start+PRN.size,PRN.shown.length))+' من '+fa(PRN.shown.length)+' طابعة') : 'لا توجد طابعات'; pi.classList.remove('skel'); }
+    var pv=$('#prnPrev'), nx=$('#prnNext');
+    if(pv) pv.disabled = PRN.page<=0;
+    if(nx) nx.disabled = (start+PRN.size)>=PRN.shown.length;
+  }
+  async function prnLoad(){
+    try{ PRN.all=await data('printers'); }
+    catch(e){ var b=$('#prnRows'); if(b) b.innerHTML='<tr><td colspan="6" class="muted" style="text-align:center;padding:26px">تعذّر تحميل الطابعات — '+esc(e.message||'')+'</td></tr>'; return; }
+    var ts=$('#prnFType'), ls=$('#prnFLoc');
+    if(ts && ts.options.length===1){
+      var types={}; PRN.all.forEach(function(p){ var t=prnType(p).trim(); if(t) types[t]=1; });
+      Object.keys(types).sort().forEach(function(t){ ts.insertAdjacentHTML('beforeend','<option value="'+esc(t)+'">'+esc(t)+'</option>'); });
+    }
+    if(ls && ls.options.length===1){
+      var locs={}; PRN.all.forEach(function(p){ var t=prnLoc(p).trim(); if(t) locs[t]=1; });
+      Object.keys(locs).sort().forEach(function(t){ ls.insertAdjacentHTML('beforeend','<option value="'+esc(t)+'">'+esc(t)+'</option>'); });
+    }
+    PRN.page=0; prnRender();
+  }
+  function prnWire(){
+    var bd=$('#regDev'), bp=$('#regPrn');
+    function showPrn(on){
+      var dc=$('#devCard'), pc=$('#prnCard');
+      if(dc) dc.hidden=on; if(pc) pc.hidden=!on;
+      if(bd) bd.classList.toggle('active',!on); if(bp) bp.classList.toggle('active',on);
+      if(on) prnLoad();
+    }
+    if(bd && !bd.__w){ bd.__w=true; bd.addEventListener('click',function(){ showPrn(false); }); }
+    if(bp && !bp.__w){ bp.__w=true; bp.addEventListener('click',function(){ showPrn(true); }); }
+    var sr=$('#prnSearch'); if(sr && !sr.__w){ sr.__w=true; var tmr=null;
+      sr.addEventListener('input',function(){ if(tmr) clearTimeout(tmr); tmr=setTimeout(function(){ PRN.q=sr.value; PRN.page=0; prnRender(); },150); }); }
+    [['prnFType','type'],['prnFLoc','loc']].forEach(function(pair){
+      var el=$('#'+pair[0]); if(el && !el.__w){ el.__w=true; el.addEventListener('change',function(){ PRN[pair[1]]=el.value; PRN.page=0; prnRender(); }); } });
+    var pv=$('#prnPrev'), nx=$('#prnNext');
+    if(pv && !pv.__w){ pv.__w=true; pv.addEventListener('click',function(){ if(PRN.page>0){ PRN.page--; prnRender(); } }); }
+    if(nx && !nx.__w){ nx.__w=true; nx.addEventListener('click',function(){ PRN.page++; prnRender(); }); }
+    var ex=$('#prnExport'); if(ex && !ex.__w){ ex.__w=true; ex.addEventListener('click',function(){
+      var head=['الكود','الموديل','النوع','الموقع','العهدة','اللون'];
+      var lines=[head.join(',')].concat(PRN.shown.map(function(p){ return [prnCode(p),prnModel(p),prnType(p),prnLoc(p),prnHolder(p),p.ColorMode].map(function(v){ return '"'+String(v==null?'':v).replace(/"/g,'""')+'"'; }).join(','); }));
+      var blob=new Blob(['\ufeff'+lines.join('\n')],{type:'text/csv;charset=utf-8'});
+      var url=URL.createObjectURL(blob), link=document.createElement('a'); link.href=url; link.download='printers.csv'; link.click();
+      setTimeout(function(){ URL.revokeObjectURL(url); },1500);
+    }); }
+  }
+
   /* ================= v16.44 — شاشة الأجهزة والعهد ================= */
   var DEV={all:[],shown:[],page:0,size:15,q:'',type:'',project:'',holder:''};
   function devRender(){
@@ -1630,6 +1737,7 @@ var BUILD = 'v16.44'; /* EMAK_ITD_SHELL */
         +'<td class="ltr">'+esc(rec)+'</td></tr>';
     }).join('') : '<tr><td colspan="7" class="muted" style="text-align:center;padding:26px">لا توجد أجهزة مطابقة</td></tr>';
     var c=$('#devCount'); if(c){ c.textContent=fa(DEV.shown.length); c.classList.remove('skel'); }
+    var rc=$('#regDevN'); if(rc){ rc.textContent=fa(DEV.all.length); rc.classList.remove('skel'); }
     var sc=$('#devSearchCount'); if(sc) sc.textContent = (DEV.q||DEV.type||DEV.project||DEV.holder) ? (fa(DEV.shown.length)+' من '+fa(DEV.all.length)+' جهاز') : '';
     var pi=$('#devPageInfo');
     if(pi){ pi.textContent = DEV.shown.length ? ('عرض '+fa(start+1)+'–'+fa(Math.min(start+DEV.size,DEV.shown.length))+' من '+fa(DEV.shown.length)+' جهاز') : 'لا توجد أجهزة'; pi.classList.remove('skel'); }
@@ -2442,7 +2550,7 @@ var BUILD = 'v16.44'; /* EMAK_ITD_SHELL */
   var wired=false;
   function wireOnce(){ if(wired) return; wired=true; wire(); }
   async function start(){
-    gate(); modalWire(); wireLang(); resetWire(); wireDark(); accWire(); devWire();
+    gate(); modalWire(); wireLang(); resetWire(); wireDark(); accWire(); devWire(); prnWire();
     try{ if(localStorage.getItem('emakDark')==='1') applyDark(true); }catch(e){}
     try{ var sl=localStorage.getItem('emakLang'); if(sl==='en') applyLang('en'); }catch(e){}
     if(!tok()){ showView('login');  return; }
