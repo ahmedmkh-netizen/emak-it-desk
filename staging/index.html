@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v14.69';
+  var BUILD = 'v14.70';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -9352,7 +9352,21 @@ body:has(#watchScreen.active)::before,body:has(#watchScreen.active)::after{ disp
     if (!Permissions.canCreate()) { EMAK.Toast.error(t('msg.error')); return; }
 
     const [printersAll, requestsAll] = await Promise.all([EMAK.API.printers.list(), EMAK.API.requests.list()]);
-    const printers = printersAll.filter(p => Permissions.canSeeLocation(p.locationId));
+    /* v14.70 — الماكينات المعروضة هي ماكينات مشروع صاحب الحساب فقط. */
+    const seesWhole = window.emakSeesWholeEstate ? window.emakSeesWholeEstate() : true;
+    const myProjects = seesWhole ? [] : await (window.emakMyProjectNames ? window.emakMyProjectNames() : Promise.resolve([]));
+    const printers = seesWhole ? printersAll : printersAll.filter(p => window.emakPrinterInScope(p, myProjects));
+    if (!seesWhole && !printers.length) {
+      EMAK.Modal.open(
+        '<div class="modal-header"><span class="modal-title">➕ ' + escapeHtml(t('req.create')) + '</span>' +
+        '<button class="icon-btn" data-action="closeModal" aria-label="' + escapeHtml(t('a11y.close')) + '">✕</button></div>' +
+        '<div class="modal-body"><p style="margin:0;line-height:1.9">' +
+          escapeHtml(myProjects.length
+            ? 'لا توجد ماكينات مسجّلة على مشروع حسابك. يُرجى مراجعة إدارة نظم المعلومات لضبط المشروع أو الماكينات.'
+            : 'لا يوجد مشروع مسجّل على حسابك. يُرجى طلب ضبط المشروع من إدارة نظم المعلومات قبل فتح الطلب.') +
+        '</p></div>');
+      return;
+    }
     const balance = EMAK.rules.monthlyBalance(requestsAll, EMAK.state.user.username);
 
     const printerOptions = printers.map(function (p) {
@@ -14792,6 +14806,40 @@ window.__emakStartSso = async function () {
     el.appendChild(span);
     el.appendChild(btn);
     document.body.appendChild(el);
+  };
+
+
+  /* v14.70 — نطاق المشروع: حساب له مشروع لا يرى إلا ماكينات مشروعه.
+     المشروع يأتي من صف الحساب أو من الأصول المحمولة باسمه. لا مشروع ← لا شيء،
+     ولا رجوع إلى كل الماكينات. صاحب النظام فقط يرى «كل المشاريع». */
+  window.emakMyProjectNames = async function () {
+    var u = (window.EMAK && EMAK.state && EMAK.state.user) || {};
+    var me = String(u.employeeId || u.username || '').trim();
+    var out = [];
+    var fromAcc = String(u.project || u.projectName || u.locationName || '').trim();
+    if (fromAcc) out.push(fromAcc);
+    if (me && window.emakData) {
+      try {
+        var assets = await window.emakData('assets');
+        (assets || []).forEach(function (a) {
+          if (String(a.HolderCode || '').trim() !== me) return;
+          var pr = String(a.ProjectName || '').trim();
+          if (pr && out.indexOf(pr) < 0) out.push(pr);
+        });
+      } catch (e) {}
+    }
+    return out;
+  };
+  window.emakPrinterInScope = function (p, projects) {
+    var loc = String((p && (p.locationId || p.location)) || '').trim();
+    if (!loc) return false;
+    for (var i = 0; i < (projects || []).length; i++) if (String(projects[i]).trim() === loc) return true;
+    return false;
+  };
+  window.emakSeesWholeEstate = function () {
+    var u = (window.EMAK && EMAK.state && EMAK.state.user) || {};
+    if (u.isOwner === true) return true;
+    try { return !!(window.EMAK.Permissions && EMAK.Permissions.canSeeAllLocations()); } catch (e) { return false; }
   };
 
   window.emakDmy = function (v) {
