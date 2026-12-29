@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v14.66';
+  var BUILD = 'v14.67';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -10731,6 +10731,11 @@ body:has(#watchScreen.active)::before,body:has(#watchScreen.active)::after{ disp
       EMAK.Modal.close();
       EMAK.Toast.success(t('msg.saved'));
       try {
+        window.emakNotice(isEdit
+          ? 'تم حفظ بيانات الحساب بنجاح.'
+          : 'تم إنشاء الحساب بنجاح. سلّم الموظف كلمة المرور المؤقتة، وسيُطلب منه تغييرها عند أول دخول.');
+      } catch (eN) {}
+      try {
         await EMAK.Router.handle();
         if (window.__emakAccounts && window.__emakAccounts.show) window.__emakAccounts.show();
       } catch (eAccRefresh) {}
@@ -11329,7 +11334,7 @@ body:has(#watchScreen.active)::before,body:has(#watchScreen.active)::after{ disp
              كانت بتقول «تُغيَّر عن طريق إدارة نظم المعلومات» والـ Worker ما كانش
              عنده إجراء changePassword أصلًا، فأي محاولة كانت بترجع «تعذّر الحفظ». */
           '<div id="pwBox" style="background:var(--pd-bg);border-radius:10px;padding:12px 14px">' +
-            '<div style="font-size:.9rem;line-height:1.8;margin-bottom:10px"><strong>كلمة المرور</strong> — غيّرها بنفسك من هنا في أي وقت.</div>' +
+            '<div style="font-size:.9rem;line-height:1.8;margin-bottom:10px"><strong>كلمة المرور</strong> — يمكنك تغيير كلمة المرور في أي وقت من هنا.</div>' +
             '<div class="form-group"><label for="pwCur">كلمة المرور الحالية</label>' +
               '<input class="form-control" id="pwCur" type="password" autocomplete="current-password"></div>' +
             '<div class="form-group"><label for="pwNew">كلمة المرور الجديدة</label>' +
@@ -11338,6 +11343,7 @@ body:has(#watchScreen.active)::before,body:has(#watchScreen.active)::after{ disp
             '<div class="form-group"><label for="pwNew2">تأكيد كلمة المرور الجديدة</label>' +
               '<input class="form-control" id="pwNew2" type="password" autocomplete="new-password"></div>' +
             '<div class="field-error" id="pwErr" role="alert"></div>' +
+            '<div id="pwOk" role="status" style="display:none;margin:6px 0 10px;padding:10px 12px;border-radius:10px;background:var(--st-done-bg,#e8f7f1);color:var(--st-done,#0d7a55);font-weight:700;font-size:.9rem"></div>' +
             '<button type="button" class="btn btn-primary" id="pwSave">💾 تغيير كلمة المرور</button>' +
           '</div>' +
         '</div>' +
@@ -11388,6 +11394,8 @@ body:has(#watchScreen.active)::before,body:has(#watchScreen.active)::after{ disp
             return fail('تعذّر الحفظ (' + ((out && out.error) || resp.status) + ') — حاول مرة أخرى');
           }
           ['#pwCur', '#pwNew', '#pwNew2'].forEach(function (sel) { var e = root.querySelector(sel); if (e) e.value = ''; });
+          var okEl = root.querySelector('#pwOk');
+          if (okEl) { okEl.style.display = 'block'; okEl.textContent = 'تم تغيير كلمة المرور بنجاح. استخدم كلمة المرور الجديدة في الدخول القادم.'; }
           if (EMAK.Toast && EMAK.Toast.success) EMAK.Toast.success('تم تغيير كلمة المرور');
         } catch (e) {
           fail('تعذّر الحفظ — حاول مرة أخرى');
@@ -12482,8 +12490,8 @@ body:has(#watchScreen.active)::before,body:has(#watchScreen.active)::after{ disp
   }
   function showForgotPassword () {
     var oneAnswer = (EMAK.state && EMAK.state.lang === 'en')
-      ? 'If a company address is on your account, a reset link is on its way. If not, contact IT support and we will set it for you.'
-      : 'لو في بريد شركة مسجّل على حسابك، لينك إعادة التعيين في طريقه إليك. لو مفيش، كلّم الدعم الفني ونظبطها معاك.';
+      ? 'An email has been sent to your mailbox — please check your inbox and spam folder.'
+      : 'تم إرسال بريد إلى صندوق بريدك — تحقق من الوارد والسبام.';
     EMAK.Modal.open(
       '<div class="modal-header accent-info">' +
         '<span class="modal-title">🔑 ' + escapeHtml(t('login.forgot')) + '</span>' +
@@ -12500,7 +12508,7 @@ body:has(#watchScreen.active)::before,body:has(#watchScreen.active)::after{ disp
       '</div>' +
       '<div class="modal-footer">' +
         '<button class="btn btn-secondary" data-action="closeModal">' + escapeHtml(t('common.close')) + '</button>' +
-        '<button class="btn btn-primary" data-action="sendResetLink">' + escapeHtml('أرسل لينك إعادة التعيين') + '</button>' +
+        '<button class="btn btn-primary" data-action="sendResetLink">' + escapeHtml('إرسال رابط إعادة التعيين') + '</button>' +
       '</div>'
     );
     window.__emakForgotAnswer = oneAnswer;
@@ -12515,8 +12523,8 @@ body:has(#watchScreen.active)::before,body:has(#watchScreen.active)::after{ disp
     if (!emp) { if (err) err.textContent = 'اكتب رقم الموظف'; if (inp) inp.focus(); return; }
     if (btn) { btn.disabled = true; btn.textContent = '...'; }
     try { await emakPublicPost('/reset-request', { employeeId: emp }); } catch (e) {}
-    if (btn) { btn.disabled = false; btn.textContent = 'أرسل لينك إعادة التعيين'; }
-    if (msg) { msg.style.display = 'block'; msg.textContent = window.__emakForgotAnswer || 'لو في بريد شركة مسجّل على حسابك، لينك إعادة التعيين في طريقه إليك.'; }
+    if (btn) { btn.disabled = false; btn.textContent = 'إرسال رابط إعادة التعيين'; }
+    if (msg) { msg.style.display = 'block'; msg.textContent = 'تم إرسال بريد إلى صندوق بريدك — تحقق من الوارد والسبام.'; }
     if (inp) { inp.value = ''; inp.disabled = true; }
   }
   window.emakSendResetLink = sendResetLink;
@@ -14761,6 +14769,31 @@ window.__emakStartSso = async function () {
   /* v12.71 — حقل التاريخ يقرأ ويكتب يوم/شهر/سنة. المتصفح يرسم منتقي التاريخ
      بترتيب لغته هو (mm/dd/yyyy) مهما كتبنا في الوسم، فالحقل صار نصًا نتحكم في
      ترتيبه، والتحويل إلى الصيغة المخزَّنة يحدث هنا. */
+
+  /* v14.67 — رسالة تبقى على الشاشة حتى يغلقها القارئ، لا Toast يختفي قبل أن يُقرأ. */
+  window.emakNotice = function (text) {
+    var old = document.getElementById('emakNotice');
+    if (old && old.parentNode) old.parentNode.removeChild(old);
+    var el = document.createElement('div');
+    el.id = 'emakNotice';
+    el.setAttribute('role', 'status');
+    el.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:24px;z-index:9999;' +
+      'max-width:min(680px,92vw);background:#0d7a55;color:#fff;padding:14px 18px;border-radius:12px;' +
+      'font-weight:800;font-size:.95rem;line-height:1.7;box-shadow:0 14px 40px rgba(0,0,0,.28);' +
+      'display:flex;gap:12px;align-items:flex-start';
+    var span = document.createElement('span');
+    span.textContent = text;
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.textContent = '✕';
+    btn.setAttribute('aria-label', 'إغلاق');
+    btn.style.cssText = 'background:transparent;border:0;color:#fff;font-size:1rem;cursor:pointer;font-weight:900';
+    btn.addEventListener('click', function () { if (el.parentNode) el.parentNode.removeChild(el); });
+    el.appendChild(span);
+    el.appendChild(btn);
+    document.body.appendChild(el);
+  };
+
   window.emakDmy = function (v) {
     var m = String(v || '').match(/^(\d{4})-(\d{2})-(\d{2})/);
     return m ? (m[3] + '/' + m[2] + '/' + m[1]) : '';
