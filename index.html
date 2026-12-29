@@ -1457,7 +1457,7 @@ body[data-view="wall"] .demo{display:none}
 </script>
 
 <script>
-var BUILD = 'v16.45'; /* EMAK_ITD_SHELL */
+var BUILD = 'v16.47'; /* EMAK_ITD_SHELL */
 /* ===== seam: real data into his DOM. No markup changes beyond this block. ===== */
 (function(){
   var API='https://broken-snowflake-1d26.ahmedmkh.workers.dev';
@@ -1806,7 +1806,7 @@ var BUILD = 'v16.45'; /* EMAK_ITD_SHELL */
   function accRowHTML(a){
     var active=a.active!==false;
     var uname=String(a.username||a.employeeId||'');
-    var prot=a.isOwner===true;
+    var prot=(a.isOwner===true && /admin|manager/i.test(String(a.role||'')));
     var pwBtns = (prot && String(a.role||'').toLowerCase()!=='display') ? '' :
       '<button class="btn btn-sm btn-secondary" data-acc="setpw" data-u="'+esc(uname)+'" title="تغيير كلمة السر" aria-label="تغيير كلمة السر">🔐</button>'
       +'<button class="btn btn-sm btn-secondary" data-acc="reset" data-u="'+esc(uname)+'" title="إعادة تعيين كلمة المرور" aria-label="إعادة تعيين كلمة المرور">🔑</button>'
@@ -1991,7 +1991,7 @@ var BUILD = 'v16.45'; /* EMAK_ITD_SHELL */
     var err=null;
     if(kind==='edit'){ accModalOpen('تعديل الحساب',a.name||'', ''); $('#accBody').innerHTML=accFormHTML(a); accBindForm(a); return; }
     if(kind==='toggle'){
-      if(a.isOwner===true){ alert('حساب محمي — لا يُعطَّل من هنا.'); return; }
+      if(a.isOwner===true && /admin|manager/i.test(String(a.role||''))){ alert('حساب محمي — لا يُعطَّل من هنا.'); return; }
       b.disabled=true;
       try{ await accWrite('update',{id:a.id,fields:{Active:a.active===false, EmployeeId:a.employeeId||a.username}}); a.active=(a.active===false); accRender(); }
       catch(e){ alert('تعذّر التغيير ('+((e&&e.code)||'')+')'); } finally{ b.disabled=false; }
@@ -2158,7 +2158,13 @@ var BUILD = 'v16.45'; /* EMAK_ITD_SHELL */
       if(!pw){ setErr('#loginPassError','أدخل كلمة المرور.'); return; }
       busy(true);
       try{
-        var j=await call('/login',{employeeId:emp,password:pw},false);
+        /* v16.46 — the Worker's legacy rows compare the derived value, not the plain
+           password (verifyPassword: a row with no Algo is legacy). The old page sent
+           both; ours sent only the plain, so an account created from the accounts
+           screen could never sign in. Send both. */
+        var derived='';
+        try{ derived=await accDerive(emp,pw); }catch(e3){}
+        var j=await call('/login',{employeeId:emp,password:pw,derived:derived},false);
         setTok(j.token, !!($('#rememberMe')||{}).checked); ME=j;
         try{ localStorage.setItem('emak_had_session','1'); }catch(e){}
         await routeByKind(j);
