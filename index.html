@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v14.90';
+  var BUILD = 'v14.95';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -2668,7 +2668,7 @@ window.emakDateFieldsAudit = function () {
   }
   /** Clock time only, localised. */
   function fmtTime (iso) {
-    try { return new Date(iso).toLocaleTimeString(locale(), { hour:'2-digit', minute:'2-digit' }); } catch (e) { return ''; }
+    try { return new Date(iso).toLocaleTimeString(locale(), { hour:'2-digit', minute:'2-digit', hour12: true }); } catch (e) { return ''; }
   }
   /** "قبل 3 دقائق" style relative label, falling back to the absolute date. */
   function fmtRelative (iso) {
@@ -2987,7 +2987,7 @@ window.emakDateFieldsAudit = function () {
       'it.slaLate':'متأخرة عن SLA','it.remaining':'متبقي','it.lessThanHour':'أقل من ساعة',
       'unit.hour':'س','it.serial':'السيريال','it.missing':'بيانات ناقصة',
       'it.readTotal':'إجمالي القراءة','it.bwColor':'(أبيض وأسود + ألوان)',
-      'it.editDesc':'✏️ تعديل وصف المشكلة','it.editHint':'تقدر تعدّل الوصف لحد ما التذكرة تبدأ التنفيذ.',
+      'it.editDesc':'✏️ تعديل وصف المشكلة','it.editHint':'يمكن تعديل الوصف حتى يبدأ تنفيذ التذكرة.',
       'it.rating':'تقييم الخدمة','it.of5':'من 5','it.rated':'سجّلت',
       'it.ratePrompt':'قيّم الخدمة من 1 إلى 5','it.stepCreated':'أُنشئت التذكرة',
       'svc.toner':'حبر وتونر','svc.drum':'درم','svc.fuser':'سخان','svc.maint':'صيانة',
@@ -3030,7 +3030,7 @@ window.emakDateFieldsAudit = function () {
       'req.empReplied':'الموظف رد','req.waitWhy':'سبب الانتظار (اختياري)',
       'msg.waitingPart':'التذكرة بانتظار قطعة غيار — عدّاد الـSLA متوقف','msg.waitingEmp':'التذكرة بانتظار رد الموظف — عدّاد الـSLA متوقف',
       'notif.needInfo':'فيه سؤال مستني ردك على تذكرة',
-      'req.claim':'استلام التذكرة','req.claimHint':'التذكرة غير مستلمة — استلمها الأول قبل ما تبدأ التنفيذ.',
+      'req.claim':'استلام التذكرة','req.claimHint':'التذكرة غير مستلمة — استلمها أولًا قبل بدء التنفيذ.',
       'msg.claimFirst':'استلم التذكرة الأول','msg.claimed':'تم استلام التذكرة',
       'req.completeDetails':'تفاصيل التوريد أو الإصلاح','req.monthlyLimit':'الرصيد الشهري',
       'req.limitReached':'وصلت للحد الشهري — يمكنك تقديم بلاغ صيانة',
@@ -7757,7 +7757,7 @@ window.emakDateFieldsAudit = function () {
   /* --------------------------- hide / restore --------------------------- */
   async function hideTicket (id) {
     if (!Permissions.canHideTicket()) return;
-    if (!(await window.emakConfirm({ title: 'إخفاء التذكرة ' + id, text: 'هتختفي من كل القوائم والأعداد عند الجميع، وتقدر تستعيدها من فلتر «المخفية».', confirmText: 'إخفاء' }))) return;
+    if (!(await window.emakConfirm({ title: 'إخفاء التذكرة ' + id, text: 'تختفي من جميع القوائم والأعداد لدى الجميع، ويمكنك استعادتها من مرشّح «المخفية».', confirmText: 'إخفاء' }))) return;
     var me = (EMAK.state && EMAK.state.user) || {};
     try {
       await window.emakApiWrite('requests', 'update', String(id), {
@@ -11259,7 +11259,7 @@ window.emakDateFieldsAudit = function () {
             if (!info.alt) by.textContent = '';
             else if (info.altBy) {
               var d = info.altAt ? new Date(info.altAt) : null;
-              var when = d ? (d.toLocaleDateString('ar-EG') + ' ' + d.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit' })) : '';
+              var when = d ? (d.toLocaleDateString('ar-EG') + ' ' + d.toLocaleTimeString('ar-EG', { hour: '2-digit', minute: '2-digit', hour12: true })) : '';
               by.textContent = (lang === 'en' ? 'Approved by ' : 'اعتمده ') + info.altBy + (when ? ' — ' + when : '');
             } else {
               by.textContent = lang === 'en' ? 'Recorded by IT — not yet approved' : 'مُسجَّل من الإدارة — غير معتمد بعد';
@@ -11349,7 +11349,7 @@ window.emakDateFieldsAudit = function () {
               (account.emailAlt ? '<span class="ltr">' + escapeHtml(account.emailAlt) + '</span>' : escapeHtml('—')) + '</span>' +
               '<span id="profAltBy" style="display:block;font-size:.8rem;opacity:.8"></span></div>' +
             /* v13.78 — the one line that answers «على أي عنوان هيوصلني النظام» */
-            '<div><strong>' + escapeHtml(lang === 'en' ? 'The system reaches you on' : 'هيتواصل معاك النظام على') + ':</strong> <span id="profChannel">…</span></div>' +
+            '<div><strong>' + escapeHtml(lang === 'en' ? 'The system reaches you on' : 'يتواصل معك النظام عبر') + ':</strong> <span id="profChannel">…</span></div>' +
             '<div id="notifyPrefBlock"><strong>' + escapeHtml(lang === 'en' ? 'Notices go to' : 'بريد الإشعارات') + ':</strong>' +
               '<span id="notifyPending" hidden class="chip" style="margin-inline-start:8px;background:#FFF7E6;color:#5A3E00;border:1px solid #F5D48A">' +
                 escapeHtml(lang === 'en' ? 'A change request is pending' : 'فيه طلب تعديل معلّق') + '</span>' +
@@ -15937,7 +15937,7 @@ window.__emakStartSso = async function () {
       var hint = document.createElement('div');
       hint.id = 'tkLocAuto';
       hint.style.cssText = 'font-size:.78rem;color:#2E7D32;margin-top:4px';
-      hint.textContent = L('تم تحديد الموقع تلقائيًا من بياناتك — تقدر تغيّره.', 'Filled from your own record — you can change it.');
+      hint.textContent = L('تم تحديد الموقع تلقائيًا من بياناتك — يمكنك تغييره.', 'Filled from your own record — you can change it.');
       locEl.parentNode.appendChild(hint);
       locEl.addEventListener('change', function () {
         locEl.style.borderColor = '';
@@ -16417,7 +16417,7 @@ window.__emakStartSso = async function () {
                 row(en ? 'Approved alternate' : 'البريد البديل المعتمد', info.alt
                   ? (info.alt + (info.altBy ? (en ? '  — approved by ' + info.altBy : '  — اعتمده ' + info.altBy) : (en ? '  — not yet approved' : '  — غير معتمد بعد')))
                   : (en ? 'none' : 'لا يوجد')) +
-                row(en ? 'Notices go to' : 'هيتواصل معاه النظام على', info.channelKind === 'none'
+                row(en ? 'Notices go to' : 'يتواصل معه النظام عبر', info.channelKind === 'none'
                   ? (en ? 'no address — internal notices only' : 'لا يوجد عنوان — إشعارات داخلية فقط')
                   : (info.channel + (info.channelKind === 'alt' ? (en ? '  (approved alternate)' : '  (البديل المعتمد)') : ''))) +
               '</div></div>';
@@ -17527,7 +17527,7 @@ window.__emakStartSso = async function () {
               '<div class="field-error" id="spReadErr" role="alert"></div></div>' +
             '<div class="form-group"><label for="spLoc">الموقع</label>' +
               '<select class="form-control" id="spLoc"><option value="">— بدون —</option></select>' +
-              '<div id="spLocAuto" style="font-size:.78rem;color:#2E7D32;margin-top:4px;display:none">تم تحديد الموقع تلقائيًا من بياناتك — تقدر تغيّره.</div></div>' +
+              '<div id="spLocAuto" style="font-size:.78rem;color:#2E7D32;margin-top:4px;display:none">تم تحديد الموقع تلقائيًا من بياناتك — يمكنك تغييره.</div></div>' +
             '<div class="form-group"><label for="spNotes">ملاحظات</label>' +
               '<textarea class="form-control" id="spNotes" rows="3" placeholder="أي تفاصيل تساعد الفني"></textarea>' +
               /* v13.75 — the test-request option is removed from this form too */
@@ -19975,12 +19975,26 @@ window.__emakStartSso = async function () {
         var sp = document.createElement('span'); sp.className = 'tk-lb'; sp.textContent = v;
         i.replaceWith(sp);
       });
+      /* v14.92 — «الحالة» تُطبع مرة واحدة: شبكة الحقول تحملها، فتُحذف نسختها
+         التي كانت تحت «الفني المسؤول». */
+      Array.prototype.forEach.call(c.querySelectorAll('.form-group'), function (g) {
+        var lb = g.querySelector('label');
+        if (lb && /^\s*الحالة\s*$/.test(String(lb.textContent || ''))) g.remove();
+      });
       /* v14.89 — لا تُطبع تسمية بلا قيمة («ملاحظات» فارغة). */
       Array.prototype.forEach.call(c.querySelectorAll('.form-group'), function (g) {
         var v = g.querySelector('.tk-lb');
         if (v && !String(v.textContent || '').trim()) g.remove();
       });
       /* v14.89 — تاريخ الورقة كتاريخ الشاشات: يوم/شهر/سنة، لا سنة/شهر/يوم. */
+      /* v14.94 — علامات RLM في تاريخ الشاشة تجعل «٢٩‏/١٢‏/٢٠٢٦» يُقرأ معكوسًا
+         على الورق. تُزال، ويُعزل التاريخ والوقت في اتجاه LTR فيُقرأ كما هو. */
+      var stripMarks = function (txt) { return String(txt || '').replace(/[\u200e\u200f\u061c]/g, ''); };
+      Array.prototype.forEach.call(c.querySelectorAll('*'), function (e) {
+        if (e.children.length === 0 && /[\u200e\u200f\u061c]/.test(String(e.textContent || ''))) {
+          e.textContent = stripMarks(e.textContent);
+        }
+      });
       var fixDate = function (txt) {
         return String(txt || '').replace(/(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})/g, function (m, y, mo, d) { return d + '/' + mo + '/' + y; })
           .replace(/([\u0660-\u0669]{4})[\-\/]([\u0660-\u0669]{1,2})[\-\/]([\u0660-\u0669]{1,2})/g, function (m, y, mo, d) { return d + '/' + mo + '/' + y; });
@@ -20008,6 +20022,9 @@ window.__emakStartSso = async function () {
       host.className = 'emak-print-host';
       host.setAttribute('data-print-root', '1');
       host.innerHTML = emakSheetFrom(root);
+      /* v14.95 — إزالة علامات الاتجاه من الورقة كلها بعد بنائها: «٢٩‏/١٢‏/٢٠٢٦»
+         كانت تُقرأ معكوسة على الورق بسببها. */
+      host.innerHTML = host.innerHTML.replace(/[\u200e\u200f\u061c]/g, '');
       document.body.appendChild(host);
       document.body.classList.add('emak-printing');
       var done = function () {
