@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v14.98';
+  var BUILD = 'v14.99';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -15304,7 +15304,10 @@ window.__emakStartSso = async function () {
       : (st === 'waiting_part') ? 'بانتظار قطعة غيار'
       : (st === 'waiting_emp') ? 'بانتظار رد الموظف'
       : (st === 'awaiting_confirm') ? 'بانتظار تأكيد الإغلاق'
-      : 'مكتمل';
+      : (st === 'done' || st === 'completed' || st === 'closed') ? 'مكتمل'
+      /* v14.99 — حالة غير معروفة لم تكن تُعرض كما هي بل تُقرأ «مكتمل»، فتبدو
+         التذكرة الحيّة منجزة. الآن تُعرض «غير محددة» ولا تُعدّ منجزة. */
+      : 'غير محددة';
     return {
       id: String(r.__id || r.Id || (i + 1)),
       /* v14.09 - minutes this ticket has spent waiting, computed by the Worker from
