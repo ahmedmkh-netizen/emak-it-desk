@@ -913,7 +913,7 @@ body[data-view="wall"] .demo{display:none}
 <div style="position:fixed;bottom:0;right:0;z-index:9999;background:#0b1f3a;color:#fff;font:600 12px/1.6 system-ui;padding:6px 14px;border-top-left-radius:10px;direction:rtl">معاينة شكل — ليست البوابة · القائمة تقرأ بيانات حقيقية · الأرقام والرسوم تجريبية</div>
 
 <script>
-var BUILD = 'v16.06'; /* EMAK_ITD_SHELL */
+var BUILD = 'v16.07'; /* EMAK_ITD_SHELL */
 /* ===== seam: real data into his DOM. No markup changes beyond this block. ===== */
 (function(){
   var API='https://broken-snowflake-1d26.ahmedmkh.workers.dev';
@@ -1122,8 +1122,13 @@ var BUILD = 'v16.06'; /* EMAK_ITD_SHELL */
     var site=$('#ntSite');
     if(site && site.options.length<3 && ALL.length){ /* keep his options; add ours after load */ }
     var msg=document.createElement('p'); msg.id='ntMsg'; msg.className='hint'; msg.style.cssText='margin:8px 0 0;text-align:center;min-height:18px';
-    var send=[].slice.call(f.querySelectorAll('button')).filter(function(b){return /إرسال التذكرة/.test(b.textContent||'')})[0];
+    var send=$('#ntSubmit') || [].slice.call(document.querySelectorAll('button')).filter(function(b){return /إرسال التذكرة/.test(b.textContent||'')})[0];
     if(send && send.parentNode) send.parentNode.insertBefore(msg, send.nextSibling);
+    var ackEl=$('#ntAck');
+    if(ackEl && send){ send.disabled=!ackEl.checked;
+      ackEl.addEventListener('change', function(){ send.disabled=!ackEl.checked; }); }
+    if(send) send.addEventListener('click', function(ev){ ev.preventDefault(); if(send.disabled) return;
+      if(f.requestSubmit) f.requestSubmit(); else f.dispatchEvent(new Event('submit',{cancelable:true,bubbles:true})); });
     f.addEventListener('submit', async function(e){ e.preventDefault();
       var act=$('.type-opt.active',grid), type=TYPEMAP[(act?act.textContent:'').trim()]||'other';
       var desc=($('#ntDesc').value||'').trim(), ack=$('#ntAck');
