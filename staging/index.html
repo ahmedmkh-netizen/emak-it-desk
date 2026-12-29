@@ -1398,7 +1398,7 @@ body[data-view="wall"] .demo{display:none}
 </script>
 
 <script>
-var BUILD = 'v16.40'; /* EMAK_ITD_SHELL */
+var BUILD = 'v16.42'; /* EMAK_ITD_SHELL */
 /* ===== seam: real data into his DOM. No markup changes beyond this block. ===== */
 (function(){
   var API='https://broken-snowflake-1d26.ahmedmkh.workers.dev';
@@ -1579,7 +1579,7 @@ var BUILD = 'v16.40'; /* EMAK_ITD_SHELL */
   var ACC_ROLE={admin:'مدير النظام',manager:'مدير',it:'دعم فني',technician:'دعم فني',hq:'مستخدم الإدارة',project:'مستخدم',user:'مستخدم',vendor:'شركة الصيانة',consultant:'مستشار — قراءة وتعليق',consult:'مستشار — قراءة وتعليق',display:'شاشة العرض'};
   var ACC_SCOPE={all:'الكل',hq:'الإدارة',project:'مشروع',vendor:'شركة الصيانة'};
   var ACC_ROLES=['admin','it','project','vendor','consultant','display'];
-  var ACC={all:[],shown:[],page:0,size:10,q:'',role:'',scope:'',active:''};
+  var ACC={all:[],shown:[],page:0,size:10,q:'',role:'',scope:'',active:'',assets:null};
   function accCan(){ return String((ME&&ME.role)||'').toLowerCase()==='admin'; }
   function accRoleLabel(r){ return ACC_ROLE[String(r||'').toLowerCase()]||String(r||'—'); }
   function accScopeLabel(v){ return ACC_SCOPE[String(v||'').toLowerCase()]||'—'; }
@@ -1617,6 +1617,7 @@ var BUILD = 'v16.40'; /* EMAK_ITD_SHELL */
       +'<td>'+esc(a.locationId||'—')+'</td>'
       +'<td>'+(active?'<span class="badge b-done">نشط</span>':'<span class="badge b-rejected">موقوف</span>')+'</td>'
       +'<td><div class="u-row" style="gap:6px;flex-wrap:wrap;justify-content:flex-end">'
+        +'<button class="btn btn-sm btn-secondary" data-acc="devices" data-u="'+esc(uname)+'" title="أجهزة الموظف" aria-label="أجهزة الموظف">🖥️</button>'
         +'<button class="btn btn-sm btn-secondary" data-acc="edit" data-u="'+esc(uname)+'" title="تعديل" aria-label="تعديل">✏️</button>'
         +pwBtns
         +'<button class="btn btn-sm '+(active?'btn-danger':'btn-success')+'" data-acc="toggle" data-u="'+esc(uname)+'" title="'+(active?'تعطيل':'تفعيل')+'" aria-label="'+(active?'تعطيل':'تفعيل')+'">'+(active?'🚫':'✅')+'</button>'
@@ -1831,7 +1832,29 @@ var BUILD = 'v16.40'; /* EMAK_ITD_SHELL */
       }catch(e){ alert('تعذّر التعيين ('+((e&&e.code)||'')+')'); } finally{ b.disabled=false; }
       return;
     }
-    if(kind==='devices'){ alert('أجهزة '+(a.name||a.username)+': الشاشة القادمة.'); return; }
+    if(kind==='devices'){
+      if(!ACC.assets){ try{ ACC.assets=await data('assets'); }catch(e){ alert('تعذّر تحميل الأجهزة ('+((e&&e.code)||'')+')'); return; } }
+      /* v16.42 — العهدة على الكود (HolderCode) أولًا، ثم بالاسم كالشاشة القديمة */
+      var code=String(a.employeeId||a.username||'').trim().toLowerCase();
+      var nm=accNorm(a.name||'');
+      var mine=ACC.assets.filter(function(d){
+        var hc=String(d.HolderCode||'').trim().toLowerCase();
+        if(code && hc && hc===code) return true;
+        return !!(nm && accNorm(d.HolderName)===nm);
+      });
+      var html='<div style="padding:0 18px 16px">'
+        +'<p class="hint" style="margin-top:0">'+(mine.length? (fa(mine.length)+' جهاز في عهدة '+(a.name||a.username)) : ('لا يوجد جهاز مسجّل باسم '+(a.name||a.username)))+'</p>'
+        +(mine.length? '<div class="table-wrap"><table><thead><tr><th>الجهاز</th><th>النوع</th><th>السيريال</th><th>الكود</th><th>المشروع</th><th>الاستلام</th></tr></thead><tbody>'
+          + mine.map(function(d){
+              var dt=d.DeviceTypeAR||d.DeviceTypeEN||'';
+              var rec=d.LastReceived? dstr(d.LastReceived) : '—';
+              return '<tr><td><b>'+esc(d.DeviceName||d.Title||'—')+'</b></td><td>'+esc(dt)+'</td><td class="ltr">'+esc(d.SerialNumber||'—')+'</td><td class="ltr">'+esc(d.AssetCode||'—')+'</td><td>'+esc(d.ProjectName||'—')+'</td><td class="ltr">'+esc(rec)+'</td></tr>';
+            }).join('')+'</tbody></table></div>' : '')
+        +'<div style="display:flex;justify-content:flex-end;margin-top:12px"><button type="button" class="btn btn-primary" id="devClose">تم</button></div></div>';
+      accModalOpen('أجهزة '+(a.name||a.username),'من سجل الأجهزة EMAK_Assets',html);
+      var dc=$('#devClose'); if(dc) dc.addEventListener('click',accModalClose);
+      return;
+    }
   }
 
   /* v16.30 — one door. The Worker answers with the identity and its kind, and the
