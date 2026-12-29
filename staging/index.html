@@ -1457,7 +1457,7 @@ body[data-view="wall"] .demo{display:none}
 </script>
 
 <script>
-var BUILD = 'v16.45'; /* EMAK_ITD_SHELL */
+var BUILD = 'v16.46'; /* EMAK_ITD_SHELL */
 /* ===== seam: real data into his DOM. No markup changes beyond this block. ===== */
 (function(){
   var API='https://broken-snowflake-1d26.ahmedmkh.workers.dev';
@@ -2158,7 +2158,13 @@ var BUILD = 'v16.45'; /* EMAK_ITD_SHELL */
       if(!pw){ setErr('#loginPassError','أدخل كلمة المرور.'); return; }
       busy(true);
       try{
-        var j=await call('/login',{employeeId:emp,password:pw},false);
+        /* v16.46 — the Worker's legacy rows compare the derived value, not the plain
+           password (verifyPassword: a row with no Algo is legacy). The old page sent
+           both; ours sent only the plain, so an account created from the accounts
+           screen could never sign in. Send both. */
+        var derived='';
+        try{ derived=await accDerive(emp,pw); }catch(e3){}
+        var j=await call('/login',{employeeId:emp,password:pw,derived:derived},false);
         setTok(j.token, !!($('#rememberMe')||{}).checked); ME=j;
         try{ localStorage.setItem('emak_had_session','1'); }catch(e){}
         await routeByKind(j);
