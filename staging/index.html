@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v14.96';
+  var BUILD = 'v14.97';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -16032,6 +16032,7 @@ window.__emakStartSso = async function () {
     if (ackBox && sendBtn) {
       ackBox.addEventListener('change', function () {
         sendBtn.disabled = !ackBox.checked;
+        syncWhy();
         sendBtn.style.opacity = ackBox.checked ? '1' : '.5';
         sendBtn.style.cursor = ackBox.checked ? 'pointer' : 'not-allowed';
         var ae = document.getElementById('tkAckError');
@@ -16061,6 +16062,7 @@ window.__emakStartSso = async function () {
       previewEl.hidden = false;
       if (ackBox) ackBox.checked = false;
       if (sendBtn) { sendBtn.disabled = true; sendBtn.style.opacity = '.5'; sendBtn.style.cursor = 'not-allowed'; }
+      syncWhy();
       previewEl.scrollIntoView({ block: 'center' });
     });
 
@@ -16136,6 +16138,7 @@ window.__emakStartSso = async function () {
           : L('تعذّر إرسال التذكرة — راجع البيانات ثم أعد المحاولة.', 'The ticket was not accepted — review the fields and try again.');
         err.classList.add('show');
         sendBtn.disabled = false;
+        syncWhy();
         sendBtn.style.opacity = '1';
       }
     });
