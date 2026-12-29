@@ -876,7 +876,7 @@ body[data-view="wall"] .demo{display:none}
 <div style="position:fixed;bottom:0;right:0;z-index:9999;background:#0b1f3a;color:#fff;font:600 12px/1.6 system-ui;padding:6px 14px;border-top-left-radius:10px;direction:rtl">معاينة شكل — ليست البوابة · القائمة تقرأ بيانات حقيقية · الأرقام والرسوم تجريبية</div>
 
 <script>
-var BUILD = 'v16.00'; /* EMAK_ITD_SHELL */
+var BUILD = 'v16.01'; /* EMAK_ITD_SHELL */
 /* ===== seam: real data into his DOM. No markup changes beyond this block. ===== */
 (function(){
   var API='https://broken-snowflake-1d26.ahmedmkh.workers.dev';
@@ -1042,11 +1042,45 @@ var BUILD = 'v16.00'; /* EMAK_ITD_SHELL */
     if(ca) ca.addEventListener('change',function(){ $$('#rows input[type=checkbox]').forEach(function(b){ b.checked=ca.checked; b.closest('tr').classList.toggle('selected',ca.checked); }); });
     document.addEventListener('change',function(e){ var b=e.target; if(b&&b.type==='checkbox'&&b.closest('#rows')) b.closest('tr').classList.toggle('selected',b.checked); });
   }
+
+  /* ---- new ticket modal → POST /request ---- */
+  var TYPEMAP={ 'جهاز محمول':'laptop','جهاز مكتبي':'computer','ماكينة تصوير':'printer','شبكة':'network','هاتف':'other','برمجيات':'software','عهدة':'other','أخرى':'other' };
+  function modalWire(){
+    var f=$('#ntForm'); if(!f || f.__wired) return; f.__wired=true;
+    var grid=$('#typeGrid');
+    if(grid) grid.addEventListener('click',function(e){ var b=e.target.closest('.type-opt'); if(!b) return;
+      $$('.type-opt',grid).forEach(function(o){o.classList.remove('active')}); b.classList.add('active'); });
+    var site=$('#ntSite');
+    if(site && site.options.length<3 && ALL.length){ /* keep his options; add ours after load */ }
+    var msg=document.createElement('p'); msg.id='ntMsg'; msg.className='hint'; msg.style.cssText='margin:8px 0 0;text-align:center;min-height:18px';
+    var send=[].slice.call(f.querySelectorAll('button')).filter(function(b){return /إرسال التذكرة/.test(b.textContent||'')})[0];
+    if(send && send.parentNode) send.parentNode.insertBefore(msg, send.nextSibling);
+    f.addEventListener('submit', async function(e){ e.preventDefault();
+      var act=$('.type-opt.active',grid), type=TYPEMAP[(act?act.textContent:'').trim()]||'other';
+      var desc=($('#ntDesc').value||'').trim(), ack=$('#ntAck');
+      if(desc.length<5){ msg.textContent='اكتب وصفًا للمشكلة (٥ أحرف على الأقل).'; msg.style.color='#b42318'; return; }
+      if(ack && !ack.checked){ msg.textContent='لازم توافق على الإقرار قبل الإرسال.'; msg.style.color='#b42318'; return; }
+      if(send) send.disabled=true; msg.style.color=''; msg.textContent='جارٍ الإرسال…';
+      try{
+        var j=await call('/request',{ type:type, description:desc,
+          locationName: site && site.selectedIndex>0 ? site.value : '',
+          clientRequestId: (crypto.randomUUID? crypto.randomUUID(): String(Date.now())) });
+        msg.style.color='#0a7d3c'; msg.textContent='تم فتح التذكرة — المرجع EMAK-ITD-'+String(j.id||'').padStart(4,'0')+'.';
+        $('#ntDesc').value=''; if(ack) ack.checked=false;
+        await boot();
+        setTimeout(function(){ var b=$('#ntBackdrop'); if(b){ document.body.classList.remove('modal-open'); } }, 1200);
+      }catch(e2){
+        var m={invalid_type:'نوع الطلب غير مقبول.',description_required:'الوصف قصير جدًا.',forbidden:'حسابك لا يفتح هذا النوع من التذاكر.',network:'تعذّر الوصول إلى السيرفر — تحقق من الشبكة.'};
+        msg.style.color='#b42318'; msg.textContent=m[(e2&&e2.code)||'']||'تعذّر فتح التذكرة — أعد المحاولة.';
+      } finally { if(send) send.disabled=false; }
+    });
+  }
+
   async function boot(){
     try{
       var rows=(await data('requests')).filter(function(r){ return !r.IsHidden; });
       rows.sort(function(a,b){ return new Date(b.Created)-new Date(a.Created); });
-      ALL=rows.map(norm); counts(); render(); wireOnce();
+      ALL=rows.map(norm); counts(); render(); wireOnce(); modalWire();
       window.__emakList={rows:ALL.length,shown:function(){return $$('#rows tr[data-st]').length}};
     }catch(e){
       if(e && (e.status===401 || e.code==='invalid_session' || e.code==='no_token')){ clearTok(); showView('login'); return; }
@@ -1056,7 +1090,7 @@ var BUILD = 'v16.00'; /* EMAK_ITD_SHELL */
   var wired=false;
   function wireOnce(){ if(wired) return; wired=true; wire(); }
   async function start(){
-    gate();
+    gate(); modalWire();
     if(!tok()){ showView('login'); return; }
     showView('app');
     await boot();
