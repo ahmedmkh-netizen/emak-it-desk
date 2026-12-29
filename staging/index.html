@@ -399,6 +399,9 @@ body.modal-open .modal{transform:none}
   .search{width:220px}
 }
 @media (max-width:1024px){
+  /* v16.73 — الشريط الجانبي المنزلق خارج الشاشة كان يضيف ٢٢ بكسل تمرير أفقي على
+     ٣٩٠ بكسل. القص هنا يمنع التمرير الأفقي ولا يمسّ المحتوى. */
+  html,body{overflow-x:clip}
   .app{grid-template-columns:1fr}
   .sidebar{position:fixed;inset-block:0;inset-inline-start:0;width:min(300px,86vw);z-index:var(--z-drawer);transform:translateX(105%);transition:transform .28s var(--ease);box-shadow:var(--sh-3)}
   [dir="ltr"] .sidebar{transform:translateX(-105%)}
@@ -1482,7 +1485,7 @@ body[data-view="wall"] .demo{display:none}
 </script>
 
 <script>
-var BUILD = 'v16.72'; /* EMAK_ITD_SHELL */
+var BUILD = 'v16.73'; /* EMAK_ITD_SHELL */
 /* ===== seam: real data into his DOM. No markup changes beyond this block. ===== */
 (function(){
   var API='https://broken-snowflake-1d26.ahmedmkh.workers.dev';
