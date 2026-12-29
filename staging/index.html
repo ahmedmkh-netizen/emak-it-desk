@@ -1339,13 +1339,20 @@ body[data-view="wall"] .demo{display:none}
           <button type="button" class="type-opt"><svg class="ic"><use href="#i-more"/></svg>أخرى</button>
         </div>
       </div>
-      <div class="field"><label for="ntAsset">الجهاز المتأثر</label>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px">
-          <button type="button" class="btn btn-sm btn-secondary" id="ntMyDevices">اختر من أجهزتي</button>
-        </div>
-        <input class="input ltr" id="ntAsset" autocomplete="off" placeholder="اكتب كود الأصل">
-        <span class="hint" id="ntDevHint"></span>
-        <div id="ntDevList" style="margin-top:8px"></div></div>
+      <div class="field"><span class="field-label">نوع الأصل</span>
+        <div class="seg" id="ntAssetKind" style="width:100%">
+          <label><input type="radio" name="akind" value="printer"><span>ماكينة تصوير / طباعة</span></label>
+          <label><input type="radio" name="akind" value="device" checked><span>جهاز</span></label>
+        </div></div>
+      <div class="field"><label for="ntAssetCode">كود الأصل</label>
+        <input class="input ltr" id="ntAssetCode" autocomplete="off" placeholder="اكتب أول أرقام الكود…">
+        <span class="hint" id="ntAssetHint">اكتب الكود أو اختر من القائمة — القائمة تتغيّر حسب النوع والموقع.</span>
+        <div id="ntAssetList" style="margin-top:8px"></div></div>
+      <div id="ntMeterBox" hidden>
+        <div class="field"><label for="ntMeterMono">قراءة العدّاد — أبيض وأسود <span style="color:var(--danger)">*</span></label><input class="input ltr" id="ntMeterMono" inputmode="numeric" placeholder="0"></div>
+        <div class="field" id="ntMeterColorWrap" hidden><label for="ntMeterColor">قراءة العدّاد — ألوان <span style="color:var(--danger)">*</span></label><input class="input ltr" id="ntMeterColor" inputmode="numeric" placeholder="0"></div>
+        <span class="hint" id="ntMeterHint">القراءة مطلوبة لتذاكر الماكينات — والعدّاد لا يرجع للخلف.</span>
+      </div>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-4)">
         <div class="field"><label for="ntSite">الموقع <span style="color:var(--danger)">*</span></label><select class="select" id="ntSite"><option>اختر الموقع…</option></select><span class="hint" id="ntSiteHint">لدينا ٢٥ موقعًا — اكتب للبحث بالاسم أو الكود.</span></div>
         <div class="field"><label for="ntPrio">الأولوية</label>
@@ -1485,7 +1492,7 @@ body[data-view="wall"] .demo{display:none}
 </script>
 
 <script>
-var BUILD = 'v16.75'; /* EMAK_ITD_SHELL */
+var BUILD = 'v16.76'; /* EMAK_ITD_SHELL */
 /* ===== seam: real data into his DOM. No markup changes beyond this block. ===== */
 (function(){
   var API='https://broken-snowflake-1d26.ahmedmkh.workers.dev';
@@ -2559,43 +2566,71 @@ var BUILD = 'v16.75'; /* EMAK_ITD_SHELL */
     var grid=$('#typeGrid');
     if(grid) grid.addEventListener('click',function(e){ var b=e.target.closest('.type-opt'); if(!b) return;
       $$('.type-opt',grid).forEach(function(o){o.classList.remove('active')}); b.classList.add('active'); });
-    /* v16.68 — «الجهاز المتأثر»: الموظف يختار من أجهزته المسجلة في EMAK_Assets
-       (HolderCode = رقمه، وليس «عهدة مشروع»)، بنفس ما كانت الشاشة القديمة تعرضه:
-       الكود · اسم الجهاز · المشروع، والاختيار يملأ الموقع أيضًا. */
-    var devBtn=$('#ntMyDevices');
-    var chosenDev=null;
-    function drawDevs(){
-      var listEl=$('#ntDevList'), hintEl=$('#ntDevHint');
-      if(!listEl||!hintEl) return;
-      listEl.innerHTML='';
-      var emp=String((ME&&(ME.employeeId||ME.username))||'').trim();
-      if(!emp){ hintEl.textContent='تعذّر تحديد رقم الموظف'; return; }
-      data('assets').then(function(assets){
-        var mine=(assets||[]).filter(function(a){
-          return String(a.HolderCode||'').trim()===emp && String(a.HolderType||'').trim()!=='عهدة مشروع';
-        });
-        if(!mine.length){ hintEl.textContent='لا توجد أجهزة مسجلة باسمك — أدخل الكود.'; return; }
-        hintEl.textContent='أجهزتك — اختر الجهاز';
-        mine.forEach(function(a){
-          var b=document.createElement('button');
-          b.type='button'; b.className='btn btn-sm btn-secondary';
-          b.style.cssText='display:block;width:100%;text-align:start;margin-bottom:6px';
-          b.textContent=(a.AssetCode||'')+' · '+(a.DeviceName||'')+' · '+(a.ProjectName||'');
-          b.onclick=function(){
-            chosenDev=a;
-            $('#ntAsset').value=a.AssetCode||'';
-            listEl.innerHTML='';
-            hintEl.textContent='تم اختيار: '+(a.DeviceName||'')+' — '+(a.ProjectName||'');
-            var sel=$('#ntSite');
-            if(sel && a.ProjectName){
-              for(var i=0;i<sel.options.length;i++){ if(sel.options[i].value===a.ProjectName){ sel.selectedIndex=i; break; } }
-            }
-          };
-          listEl.appendChild(b);
-        });
-      }).catch(function(){ hintEl.textContent='تعذّر تحميل أجهزتك.'; });
+    /* v16.76 — اختيار الأصل بالترتيب القديم: النوع أولًا (ماكينة/جهاز)، ثم الموقع،
+       ثم الكود مع اقتراحات حيّة. وتذكرة الماكينة تطلب قراءة العدّاد في النموذج نفسه،
+       وعدّاد الألوان يظهر فقط للماكينة الألوان. */
+    var chosenAsset=null, ASSET_CACHE=null;
+    function assetKind(){ var r=document.querySelector('#ntAssetKind input:checked'); return r?r.value:'device'; }
+    async function loadAssets(){
+      if(ASSET_CACHE) return ASSET_CACHE;
+      var a=await data('assets'); var p=await data('printers');
+      ASSET_CACHE={assets:a||[], printers:p||[]};
+      return ASSET_CACHE;
     }
-    if(devBtn && !devBtn.__w){ devBtn.__w=true; devBtn.addEventListener('click',drawDevs); }
+    function kindRows(){
+      if(!ASSET_CACHE) return [];
+      if(assetKind()==='printer'){
+        return ASSET_CACHE.printers.map(function(p){
+          return {code:String(p.field_1||p.Title||''), name:String(p.field_2||''), loc:String(p.field_4||''), color:String(p.ColorMode||'').toLowerCase()==='color', raw:p};
+        });
+      }
+      return ASSET_CACHE.assets.map(function(a){
+        return {code:String(a.AssetCode||a.Title||''), name:String(a.DeviceName||''), loc:String(a.ProjectName||''), color:false, raw:a};
+      });
+    }
+    function drawAssetList(){
+      var box=$('#ntAssetList'), hint=$('#ntAssetHint'), codeEl=$('#ntAssetCode');
+      if(!box||!hint) return;
+      var q=accNorm(codeEl?codeEl.value:'');
+      var locSel=$('#ntSite'); var loc=locSel&&locSel.selectedIndex>0?locSel.value:'';
+      var rows=kindRows();
+      if(loc) rows=rows.filter(function(r){ return !r.loc || accNorm(r.loc)===accNorm(loc) || accNorm(r.loc).indexOf(accNorm(loc))>=0; });
+      if(q) rows=rows.filter(function(r){ return accNorm(r.code).indexOf(q)>=0 || accNorm(r.name).indexOf(q)>=0; });
+      rows=rows.slice(0,8);
+      if(!q && !loc){ box.innerHTML=''; hint.textContent='اكتب الكود أو اختر الموقع ثم اختر من القائمة.'; return; }
+      if(!rows.length){ box.innerHTML=''; hint.textContent='لا يوجد أصل مطابق لهذا الكود في '+(assetKind()==='printer'?'الماكينات':'الأجهزة')+'.'; return; }
+      hint.textContent='اختر من القائمة ('+rows.length+')';
+      box.innerHTML=rows.map(function(r,i){
+        return '<button type="button" class="btn btn-sm btn-secondary" data-asset="'+i+'" style="display:block;width:100%;text-align:start;margin-bottom:6px">'
+          +'<span class="ltr">'+esc(r.code)+'</span> · '+esc(r.name||'—')+(r.loc?(' · '+esc(r.loc)):'')+'</button>';
+      }).join('');
+      box.querySelectorAll('[data-asset]').forEach(function(b){
+        b.addEventListener('click',function(){
+          var r=rows[Number(b.dataset.asset)];
+          chosenAsset=r;
+          if(codeEl) codeEl.value=r.code;
+          box.innerHTML='';
+          hint.textContent='تم اختيار: '+(r.name||r.code)+(r.loc?(' — '+r.loc):'');
+          var sel=$('#ntSite');
+          if(sel && r.loc){ for(var i=0;i<sel.options.length;i++){ if(sel.options[i].value===r.loc){ sel.selectedIndex=i; break; } } }
+          if(assetKind()==='printer') showMeter(r);
+        });
+      });
+    }
+    function showMeter(r){
+      var box=$('#ntMeterBox'), cw=$('#ntMeterColorWrap'), hint=$('#ntMeterHint');
+      if(!box) return;
+      box.hidden=false;
+      if(cw) cw.hidden=!(r && r.color);
+      if(hint) hint.textContent=(r&&r.color)?'هذه الماكينة ألوان — العدّادان مطلوبان، والقراءة لا تقل عن آخر قراءة مسجلة.':'ماكينة أبيض وأسود — عدّاد واحد، والقراءة لا تقل عن آخر قراءة مسجلة.';
+    }
+    (function initAssetPicker(){
+      var kind=$('#ntAssetKind'), codeEl=$('#ntAssetCode'), sel=$('#ntSite');
+      if(kind && !kind.__w){ kind.__w=true; kind.addEventListener('change',function(){ chosenAsset=null; $('#ntMeterBox').hidden=(assetKind()!=='printer'); drawAssetList(); }); }
+      if(codeEl && !codeEl.__w){ codeEl.__w=true; var t2=null; codeEl.addEventListener('input',function(){ if(t2) clearTimeout(t2); t2=setTimeout(drawAssetList,150); }); }
+      if(sel && !sel.__w2){ sel.__w2=true; sel.addEventListener('change',drawAssetList); }
+      loadAssets().then(function(){ drawAssetList(); }).catch(function(){ var h=$('#ntAssetHint'); if(h) h.textContent='تعذّر تحميل قائمة الأصول.'; });
+    })();
     var site=$('#ntSite');
     var opener=document.querySelector('[data-open-modal]');
     if(opener && !opener.__nt){ opener.__nt=true; opener.addEventListener('click',function(){ ntSiteFill(); }); }
@@ -2617,10 +2652,25 @@ var BUILD = 'v16.75'; /* EMAK_ITD_SHELL */
         var prSel=document.querySelectorAll('#ntPrio input[name=prio]');
         var prIdx=0; prSel.forEach(function(r,i){ if(r.checked) prIdx=i; });
         var prVal=['عادية','مهم','عاجل'][prIdx]||'عادية';
-        var assetEl=$('#ntAsset');
+        var codeEl=$('#ntAssetCode');
+        var codeVal=codeEl?String(codeEl.value||'').trim():'';
+        var isPrn=(document.querySelector('#ntAssetKind input:checked')||{}).value==='printer';
+        var mBox=$('#ntMeterBox');
+        if(isPrn && mBox && !mBox.hidden){
+          var mv=($('#ntMeterMono')||{}).value||'';
+          var cv=($('#ntMeterColor')||{}).value||'';
+          var colorReq=!($('#ntMeterColorWrap')||{}).hidden;
+          if(!/^\d+$/.test(String(mv).trim()) || (colorReq && !/^\d+$/.test(String(cv).trim()))){
+            msg.textContent='قراءة العدّاد مطلوبة لتذاكر الماكينات'+(colorReq?' — العدّادان':'')+'.'; msg.style.color='#b42318';
+            if(send) send.disabled=false; return;
+          }
+        }
         var j=await call('/request',{ type:type, description:desc, priority:prVal,
-          assetCode: assetEl ? String(assetEl.value||'').trim() : '',
-          assetModel: chosenDev ? String(chosenDev.DeviceName||'') : '',
+          assetCode: codeVal,
+          assetModel: chosenAsset ? String(chosenAsset.name||'') : '',
+          MeterMono: (isPrn && mBox && !mBox.hidden) ? Number(String(($('#ntMeterMono')||{}).value||'').trim()) : undefined,
+          MeterColor: (isPrn && mBox && !mBox.hidden && !($('#ntMeterColorWrap')||{}).hidden) ? Number(String(($('#ntMeterColor')||{}).value||'').trim()) : undefined,
+          MeterDate: (isPrn && mBox && !mBox.hidden) ? new Date().toISOString().slice(0,10) : undefined,
           locationName: site && site.selectedIndex>0 ? site.value : '',
           clientRequestId: (crypto.randomUUID? crypto.randomUUID(): String(Date.now())) });
         msg.style.color='#0a7d3c'; msg.textContent='تم فتح التذكرة — المرجع EMAK-ITD-'+String(j.id||'').padStart(4,'0')+'.';
