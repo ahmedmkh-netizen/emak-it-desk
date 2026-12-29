@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v14.64';
+  var BUILD = 'v14.65';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -2121,6 +2121,13 @@ body:has(#watchScreen.active)::before,body:has(#watchScreen.active)::after{ disp
   #watchScreen .w-task{ padding:12px 14px; min-height:80px; }
 }
 
+
+/* v14.65 — شاشة أحمد: الشريطان سطرين كاملين فوق بعض، لا عمودين جنب بعض،
+   والبار الأبيض في المؤشر أسفله (قاعدة أقدم كانت تحطه فوق). */
+#watchScreen #watchMainContent{grid-template-rows:56px auto minmax(0,1fr) auto;}
+#watchScreen .w-footer{grid-template-columns:1fr;gap:10px;}
+#watchScreen .w-ticker{height:52px;}
+#watchScreen .w-kpi::before{top:auto;bottom:0;inset-inline:22%;height:3px;background:rgba(255,255,255,.65);}
 </style>
 </head>
 <body>
