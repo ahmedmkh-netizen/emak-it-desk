@@ -11,7 +11,7 @@
 /* build gate: always compare with the server before using this copy of the page */
 (function () {
   'use strict';
-  var BUILD = 'v15.05';
+  var BUILD = 'v15.06';
   try { window.EMAK_PAGE_BUILD = BUILD; } catch (e) {}
   var KEY = 'emak_build_reload';
   /* v12.38 - do not hit version.json on every focus change, and only ever touch
@@ -9261,11 +9261,29 @@ body:has(#watchScreen.active)::before,body:has(#watchScreen.active)::after{ disp
       confirmText: t('common.save')
     });
     if (note === null || !note) return;
-    const requests = await EMAK.API.requests.list();
-    const request = requests.find(r => r.id === id);
-    if (!request) return;
-    const notes = (request.notes || []).concat([{ text:note, by:EMAK.state.user.name, time:new Date().toISOString() }]);
-    await patchRequest(id, { notes: notes }, 'ADD_NOTE', note, t('msg.saved'));
+    /* v15.06 — «إضافة تحديث» كانت بتبني {notes:[…]} وتنادي patchRequest،
+       وpatchToFields ما يعرفش مفتاح notes، فالصف بيتكتب فاضي والـAPI يرجّع
+       نجاح، والشاشة تقول «تم الحفظ» والملاحظة تضيع. الملاحظة بقت صف تعليق
+       حقيقي على التذكرة (نفس ما بتعمله نافذة التذكرة)، والنجاح ما يتقالش
+       إلا بعد ما السيرفر يأكّد. */
+    const me0 = (EMAK.state && EMAK.state.user) || {};
+    try {
+      await window.emakApiWrite('comments', 'create', null, {
+        Title: 'c-' + id + '-' + Date.now(),
+        TicketId: String(id),
+        AuthorEmployeeId: String(me0.employeeId || me0.username || ''),
+        AuthorName: String(me0.name || ''),
+        Body: String(note).slice(0, 4000),
+        CreatedAt: new Date().toISOString(),
+        IsInternal: false
+      });
+    } catch (eNote) {
+      EMAK.Toast.error('لم تُحفظ الملاحظة — حاول مرة أخرى.');
+      return;
+    }
+    EMAK.Modal.close();
+    EMAK.Toast.success(t('msg.saved'));
+    try { if (EMAK.state.route === 'requests' || EMAK.state.route === 'approvals') await EMAK.Router.handle(); } catch (eR2) {}
   }
 
   /* ---------------------------- creation modal ----------------------------- */
