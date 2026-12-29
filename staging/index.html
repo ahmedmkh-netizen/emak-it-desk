@@ -1496,7 +1496,7 @@ body[data-view="wall"] .demo{display:none}
 </script>
 
 <script>
-var BUILD = 'v16.81'; /* EMAK_ITD_SHELL */
+var BUILD = 'v16.82'; /* EMAK_ITD_SHELL */
 /* ===== seam: real data into his DOM. No markup changes beyond this block. ===== */
 (function(){
   var API='https://broken-snowflake-1d26.ahmedmkh.workers.dev';
@@ -3062,7 +3062,7 @@ var BUILD = 'v16.81'; /* EMAK_ITD_SHELL */
     var html='';
     /* v16.81 — سبب الرفض يظهر في الدرج، كما في الكود القديم (صندوق أحمر). */
     if(st==='rejected' && String(x.why||'').trim()){
-      html+='<div style="background:#F8D7DA;color:#721C24;padding:12px;border-radius:8px;margin-bottom:10px;width:100%"><strong>سبب الرفض (إلزامي):</strong> '+esc(x.why)+'</div>';
+      html+='<div style="background:#F8D7DA;color:#721C24;padding:12px;border-radius:8px;margin-bottom:10px;width:100%"><strong>سبب الرفض (إلزامي):</strong> '+esc(txt(x.why))+'</div>';
     }
     if(!closed && !tech){
       html+='<div style="width:100%;background:#FFF7E6;border:1px solid #F5D48A;border-radius:10px;padding:12px;margin-bottom:10px">'
