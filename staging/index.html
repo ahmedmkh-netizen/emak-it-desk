@@ -470,6 +470,237 @@ body[data-view="wall"] .demo{display:none}
 .demo .label{padding:0 4px 0 8px;color:rgba(255,255,255,.5)}
 </style>
 <style>#ntMsg:empty{display:none}</style>
+<style>
+#view-login{
+  /* --- brand / surface (v10.0 — reference palette) --- */
+  /* 24 Dec — his approved design tokens, taken exactly as he sent them. */
+  --pd-bg:#f5f7fc;--pd-card:#ffffff;--pd-text:#162549;
+  --pd-navy:#162549;--pd-muted:#63728c;
+  --pd-border:#e3e8f1;--pd-accent:#2158e4;--pd-accent-hover:#174ED3;
+  --pd-tint:#eaf1ff;--pd-tint-2:#e9f0ff;--pd-theme:#2158e4;
+  --it-brand:#2158e4;--it-bg:#f5f7fc;--it-paper:#ffffff;--it-text:#162549;
+  --it-dim:#63728c;--it-line:#e3e8f1;--it-field:#f6f8fc;--it-hover:#f1f5ff;--it-active:#eaf1ff;
+  --it-grad-btn:linear-gradient(135deg,#174ED3,#2168EA);
+  --it-grad-active:linear-gradient(135deg,#154CCF,#2769EE);
+  --it-grad-banner:linear-gradient(135deg,#1556DF,#1543BF 55%,#1037A0);
+  --it-grad-logo:linear-gradient(135deg,#368AFF,#143ED6);
+  --it-st-pending:#ce800c;--it-st-pending-bg:#fff3dc;
+  --it-st-new:#215dea;--it-st-new-bg:#e9f0ff;
+  --it-st-doing:#8054da;--it-st-doing-bg:#f1eaff;
+  --it-st-done:#0d9968;--it-st-done-bg:#e2f8ee;
+  --it-st-rejected:#c74d5a;--it-st-rejected-bg:#ffe6eb;
+  --it-sv-support:#215dea;--it-sv-support-bg:#e9f0ff;
+  --it-sv-email:#8850dd;--it-sv-email-bg:#f2ebff;
+  --it-sv-devices:#0a99a5;--it-sv-devices-bg:#ddf7f6;
+  --it-sv-printer:#4762b9;--it-sv-printer-bg:#eaeefe;
+  --it-sv-orange:#ee700b;--it-sv-orange-bg:#fff0de;
+  --pd-sidebar-w:245px;--pd-topbar-h:64px;
+  --pd-radius:12px;--pd-shadow:0 2px 4px rgba(34,62,118,.04),0 5px 14px rgba(26,48,114,.03);
+  --ui-font:'Segoe UI',Tahoma,Arial,sans-serif;
+
+  /* --- semantic status colours (unchanged values) --- */
+  --pd-ok:#27ae60;--pd-ok-hover:#219a52;
+  --pd-warn:#f39c12;--pd-danger:#e74c3c;--pd-danger-hover:#c0392b;
+  --pd-info:#3498db;--pd-purple:#9b59b6;--pd-orange:#e67e22;
+
+  /* --- additive: depth / motion / layering --- */
+  --pd-radius-sm:8px;--pd-radius-lg:16px;--pd-radius-xl:20px;
+  --pd-shadow-lg:0 20px 60px rgba(0,0,0,.30);
+  --pd-shadow-menu:0 12px 32px rgba(22,42,59,.18);
+  --pd-ring:3px solid var(--pd-accent);
+  --pd-focus-offset:2px;
+  --pd-ease:cubic-bezier(.2,.8,.2,1);
+  --pd-fast:.15s;--pd-med:.25s;
+  --pd-z-sidebar:100;--pd-z-topbar:50;--pd-z-overlay:99;
+  --pd-z-fab:900;--pd-z-bottomnav:95;
+  --pd-z-modal:1000;--pd-z-toast:2000;
+  --pd-touch:44px;            /* minimum comfortable touch target */
+  --pd-content-max:1600px;
+}
+#view-login .filters .form-control, #view-login .filters select{background:#fff!important;min-height:36px}
+#view-login body.dark-mode .filters .form-control, #view-login body.dark-mode .filters select{background:var(--it-paper,#142139)!important;color:var(--it-text,#eef4ff)!important}
+#view-login .form-control, #view-login input, #view-login select, #view-login textarea{border-radius:10px!important;border:1px solid var(--pd-border)!important;background:var(--it-field,#f6f8fc)!important}
+#view-login .form-control:focus, #view-login input:focus, #view-login select:focus, #view-login textarea:focus{background:#fff!important;border-color:var(--pd-accent)!important;box-shadow:0 0 0 3px var(--it-active,#eaf1ff)!important}
+#view-login body.dark-mode .form-control, #view-login body.dark-mode input, #view-login body.dark-mode select, #view-login body.dark-mode textarea{background:var(--it-field,#192943)!important;color:var(--it-text,#eef4ff)!important;border-color:var(--it-line,#283955)!important}
+#view-login /* ===== 24 Dec — his design layer: gradients and the state/service colours ===== */
+.btn-primary{background:var(--it-grad-btn,#2158e4)!important;border-color:transparent!important;box-shadow:0 2px 6px rgba(23,78,211,.25)}
+#view-login .btn-primary:hover{filter:brightness(1.05)}
+#view-login .pd-logo, #view-login .logo-mark, #view-login .brand-logo, #view-login .side-logo{background:var(--it-grad-logo,#2158e4)!important}
+#view-login .btn-primary{background:var(--pd-accent);color:#fff}
+#view-login .btn-primary:hover{background:var(--pd-accent-hover)}
+#view-login .btn-primary:disabled{opacity:.5;cursor:not-allowed}
+#view-login .btn-block{width:100%}
+#view-login .btn-lg{padding:14px 24px;font-size:1.05rem}
+#view-login .btn .spinner{width:16px;height:16px;border:2px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:spin .6s linear infinite}
+#view-login /* ---------- Forms ---------- */
+.form-group{margin-bottom:18px}
+#view-login .form-group label{display:flex;align-items:center;gap:8px;font-weight:600;margin-bottom:8px;font-size:.9rem}
+#view-login .form-control, #view-login .form-select{width:100%;padding:12px 14px;border:2px solid var(--pd-border);border-radius:10px;font-size:1rem;background:var(--pd-card);color:var(--pd-text);font-family:inherit;transition:border-color .2s}
+#view-login .form-control:focus, #view-login .form-select:focus{border-color:var(--pd-accent);outline:none}
+#view-login .form-control.error, #view-login .form-select.error{border-color:#e74c3c}
+#view-login .form-control.success{border-color:#27ae60}
+#view-login .field-error{color:#e74c3c;font-size:.8rem;margin-top:4px;display:none}
+#view-login .field-error.show{display:block}
+#view-login body.dark-mode .field-error{color:#ff8f82}
+#view-login .tk-actions .btn-primary{background:#16293D;border:1.5px solid #16293D;color:#fff}
+#view-login .tk-actions .btn-primary:hover{background:#0F1E2E;border-color:#0F1E2E}
+#view-login body.dark-mode .tk-actions .btn-primary{background:#1E4A6B;border-color:#1E4A6B}
+#view-login /* v9.85b: force navy primary in the ticket action bar (later portal rules were winning) */
+.tk-actions .btn-primary{background:#16293D!important;background-image:none!important;border:1.5px solid #16293D!important;color:#fff!important}
+#view-login .tk-actions .btn-primary:hover{background:#0F1E2E!important;border-color:#0F1E2E!important}
+#view-login body.dark-mode .tk-actions .btn-primary{background:#1E4A6B!important;border-color:#1E4A6B!important}
+#view-login /* the two request forms: one calm panel, #view-login fields in a two-up grid on a desktop */
+.card-body>form .form-group, #view-login .card-body form .form-group{margin-bottom:0}
+#view-login .set-grid .form-group{margin:0}
+#view-login /* ============================================================================
+   Layout — login screen, #view-login app shell, #view-login sidebar, #view-login topbar, #view-login content area
+   ========================================================================== */
+
+/* ============================== Login ============================== */
+/* v13.72 — the sign-in backdrop follows the portal identity: deep navy, #view-login no purple */
+.login-wrapper{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(circle at 78% 18%,rgba(33,93,234,.16),transparent 58%),linear-gradient(135deg,#050C15 0%,#0B1721 48%,#132C46 100%)}
+#view-login .login-card{width:100%;max-width:1056px;background:var(--pd-card);border-radius:20px;box-shadow:0 20px 60px rgba(0,0,0,.3);overflow:hidden;display:grid;grid-template-columns:1fr 1fr}
+#view-login .login-card .form-side{padding:48px 44px;display:flex;flex-direction:column}
+#view-login /* brand panel: real printer photo + navy gradient, #view-login logo and copy on top */
+.login-card .brand-side{position:relative;display:flex;align-items:flex-end;justify-content:center;overflow:hidden;
+  background:linear-gradient(135deg,#162A3B,#1e3a4f);min-height:100%}
+#view-login .login-card .brand-side::before{content:'';position:absolute;inset:0;z-index:1;background:radial-gradient(circle at 30% 30%,rgba(216,70,57,.25),transparent 60%)}
+#view-login .login-card .brand-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:left center;z-index:0}
+#view-login .login-card .brand-overlay{position:absolute;inset:0;z-index:1;
+  background:linear-gradient(to top,rgba(11,23,33,.92) 0%,rgba(11,23,33,.45) 45%,rgba(22,42,59,.14) 100%)}
+#view-login .login-card .brand-content{position:relative;z-index:2;padding:40px;text-align:center;color:#fff;width:100%}
+#view-login .login-card .brand-logo{width:76px;height:76px;object-fit:contain;background:#fff;border-radius:16px;padding:6px;
+  box-shadow:0 10px 40px rgba(0,0,0,.4);margin-bottom:18px}
+#view-login .login-card .brand-content h3{color:#fff;margin:0;font-size:1.4rem;text-align:center}
+#view-login .login-card .brand-content p{color:rgba(255,255,255,.78);font-size:.9rem;margin:8px 0 0;text-align:center}
+#view-login .login-logo{display:flex;align-items:center;gap:12px;margin-bottom:28px}
+#view-login .login-logo img{width:56px;height:56px;object-fit:contain;background:white;border-radius:10px;padding:4px}
+#view-login .login-logo-text{font-weight:800;font-size:1.2rem}
+#view-login .login-title{font-size:1.6rem;font-weight:800;margin:0 0 8px}
+#view-login .login-subtitle{opacity:.65;font-size:.9rem;margin-bottom:24px}
+#view-login .login-tabs{display:flex;background:var(--pd-bg);border-radius:10px;padding:5px;margin-bottom:24px}
+#view-login .login-tab{flex:1;padding:12px;border:none;background:transparent;color:var(--pd-text);font-weight:600;border-radius:8px;cursor:pointer;font-size:.9rem;display:flex;align-items:center;justify-content:center;gap:6px;transition:all .2s}
+#view-login .login-tab.active{background:var(--pd-accent);color:#fff}
+#view-login .login-form{display:none}
+#view-login .login-form.active{display:block}
+#view-login .login-footer{margin-top:24px;text-align:center;font-size:.8rem;opacity:.7}
+#view-login .login-actions{display:flex;gap:8px;margin-bottom:20px}
+#view-login .login-actions button{background:var(--pd-bg);border:2px solid var(--pd-border);border-radius:10px;padding:8px 14px;cursor:pointer;color:var(--pd-text);font-weight:600;font-size:.85rem;display:inline-flex;align-items:center;gap:6px}
+#view-login .login-actions button:hover{background:var(--pd-border)}
+#view-login .forgot-link{color:var(--pd-accent);text-decoration:none;font-size:.85rem;display:inline-block;margin-top:12px}
+#view-login .forgot-link:hover{text-decoration:underline}
+#view-login .password-wrap{position:relative}
+#view-login .password-wrap .toggle-pw{position:absolute;top:50%;transform:translateY(-50%);inset-inline-end:12px;background:none;border:none;color:var(--pd-text);opacity:.6;cursor:pointer;padding:4px;font-size:1.1rem}
+#view-login /* additive: login helper row (remember + forgot on one line) */
+.login-meta{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px;flex-wrap:wrap}
+#view-login .login-meta .remember{display:flex;align-items:center;gap:8px;margin:0;font-weight:500}
+#view-login .login-meta .forgot-link{margin-top:0}
+#view-login .sidebar.collapsed .sidebar-brand div, #view-login .sidebar.collapsed .nav-item span:not(.badge):not(.nav-icon), #view-login .sidebar.collapsed .nav-section, #view-login .sidebar.collapsed .user-chip-info{display:none}
+#view-login .sidebar.collapsed .sidebar-brand{justify-content:center}
+#view-login .sidebar-brand{display:flex;align-items:center;gap:10px;padding:8px 10px 20px;border-bottom:1px solid var(--pd-border);margin-bottom:12px}
+#view-login .sidebar-brand img{width:40px;height:40px;object-fit:contain;background:white;border-radius:8px;padding:2px;flex-shrink:0}
+#view-login .sidebar-brand strong{font-size:.95rem}
+#view-login .sidebar-brand small{display:block;font-size:.7rem;opacity:.65;font-weight:400}
+#view-login /* v9.56 - vendor brand block: EMAK's mark small on top, #view-login PRIME directly beneath, #view-login one block on the sidebar's own navy (no second plate, #view-login no second header) */
+.sidebar-brand.prime{flex-direction:column;align-items:flex-start;gap:7px}
+#view-login .sidebar-brand.prime .prime-emak{display:flex;align-items:center;gap:10px;opacity:1;padding-bottom:10px;margin-bottom:10px;border-bottom:1px solid rgba(255,255,255,.18)}
+#view-login .sidebar-brand.prime .prime-emak img{width:46px;height:46px;flex:0 0 46px;background:#fff;border-radius:8px;padding:2px;object-fit:contain}
+#view-login .sidebar-brand.prime .prime-emak span{font-size:1rem;font-weight:700;letter-spacing:.01em;color:#fff;line-height:1.25}
+#view-login .sidebar-brand.prime .prime-mark{width:104px;max-width:100%;height:auto;background:transparent;padding:0;border-radius:0;object-fit:contain}
+#view-login .sidebar-brand.prime .prime-name{font-size:.64rem;font-weight:600;letter-spacing:.04em;color:#EAF0F6;opacity:.7;line-height:1.3;white-space:normal}
+#view-login .sidebar.collapsed .sidebar-brand.prime{align-items:center}
+#view-login .sidebar.collapsed .sidebar-brand.prime .prime-emak span, #view-login .sidebar.collapsed .sidebar-brand.prime .prime-name{display:none}
+#view-login .sidebar.collapsed .sidebar-brand.prime .prime-mark{width:46px}
+#view-login /* the same block on the white login card */
+.login-logo.prime{display:block;text-align:center}
+#view-login .login-logo.prime .prime-emak{display:flex;align-items:center;justify-content:center;gap:6px;margin-bottom:10px}
+#view-login .login-logo.prime .prime-emak img{width:46px;height:46px;background:#fff;border-radius:8px;padding:2px;object-fit:contain}
+#view-login .login-logo.prime .prime-emak span{font-size:1rem;font-weight:700;color:var(--pd-text);letter-spacing:.01em}
+#view-login .login-logo.prime .prime-mark{width:104px;max-width:60%;height:auto;margin:0 auto;display:block}
+#view-login .login-logo.prime .prime-name{display:block;margin-top:8px;font-size:.8rem;font-weight:600;color:var(--pd-text);letter-spacing:.03em}
+#view-login .brand-content.prime .prime-emak{display:flex;align-items:center;justify-content:center;gap:6px;margin-bottom:12px}
+#view-login .brand-content.prime .prime-emak img{width:22px;height:22px;background:#fff;border-radius:4px;padding:1px;object-fit:contain}
+#view-login .brand-content.prime .prime-emak span{font-size:.7rem;font-weight:600;color:rgba(255,255,255,.8);letter-spacing:.02em}
+#view-login .brand-content.prime .prime-mark{width:170px;max-width:80%;height:auto;margin:0 auto;display:block}
+#view-login .brand-content.prime .prime-name{display:block;margin-top:10px;font-size:.85rem;font-weight:600;color:#fff;letter-spacing:.03em}
+#view-login .btn, #view-login .form-control, #view-login .form-select{min-height:42px;border-radius:11px}
+#view-login /* login brand panel: navy + faint dot pattern, #view-login no image, #view-login no request */
+  .login-card .brand-side::after{content:'';position:absolute;inset:0;z-index:0;
+    background-image:radial-gradient(rgba(255,255,255,.075) 1px, transparent 1px);
+    background-size:20px 20px;opacity:.55;pointer-events:none}
+#view-login .login-card .brand-icons{display:flex;justify-content:center;align-items:center;gap:22px;
+    margin-top:24px;color:rgba(255,255,255,.82)}
+#view-login .login-card .brand-icons svg{width:30px;height:30px;flex:0 0 auto}
+#view-login .login-card .brand-side{background:#0B1721}
+#view-login .login-card .brand-photo{position:absolute;inset:0 0 auto 0;width:100%;height:52%;
+    object-fit:cover;object-position:50% 45%;z-index:0;filter:brightness(.94) saturate(1.05)}
+#view-login .login-card .brand-tint{position:absolute;inset:0;z-index:1;background:
+    linear-gradient(to bottom,rgba(11,23,33,0) 0%,rgba(11,23,33,.18) 36%,
+    rgba(11,23,33,.93) 53%,#0B1721 63%)}
+#view-login .login-card .brand-overlay{background:none}
+#view-login .login-card .brand-content{z-index:3;padding-top:0}
+#view-login .login-card .brand-content h3{font-size:1.25rem;font-weight:600;letter-spacing:.1px;
+    color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.6)}
+#view-login .login-card .brand-content p{font-size:.8rem;color:rgba(255,255,255,.82);
+    text-shadow:0 1px 8px rgba(0,0,0,.55);margin-top:8px}
+#view-login .sso-panel{margin-top:16px;padding:14px;border-radius:10px;background:var(--pd-bg);
+    font-size:.82rem;line-height:1.7;display:none}
+#view-login .sso-panel.show{display:block}
+#view-login .sso-panel b{display:block;margin-bottom:6px}
+#view-login .sso-panel code{font-size:.78rem;word-break:break-all}
+#view-login .sidebar-brand{min-width:0}
+#view-login .sidebar-brand>div{min-width:0;overflow:hidden}
+#view-login .sidebar-brand strong{display:block;font-size:.82rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#view-login .sidebar-brand small{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#view-login .sidebar-brand img{width:36px;height:36px}
+#view-login .sidebar-brand strong{color:#EAF0F6}
+#view-login .sidebar-brand small{color:#9FB0C2;opacity:1}
+#view-login .btn-primary{background:linear-gradient(135deg,#C00000,#8E1B12);border:none}
+#view-login .form-control, #view-login .form-select{border-radius:11px;border:1.5px solid #D7E1EC;padding:10px 12px;transition:border-color .15s ease,box-shadow .15s ease}
+#view-login .form-control:focus, #view-login .form-select:focus{border-color:#1F5FA8;box-shadow:0 0 0 3px rgba(31,95,168,.14);outline:none}
+#view-login .notes-band .form-control{background:#fff}
+#view-login body.dark-mode .notes-band .form-control{background:rgba(15,23,42,.6);color:#E2E8F0}
+#view-login /* --- v5.0: full image, #view-login no crop, #view-login dark letterbox --- */
+.login-card .brand-side{background:#0B1721}
+#view-login .login-card .brand-photo{position:absolute;inset:0;width:100%;height:100%;
+  object-fit:contain;object-position:center center;background:#0B1721;filter:none}
+#view-login /* --- v5.2: hero shows the original photo, #view-login no tint, #view-login no filter --- */
+.login-card .brand-photo{filter:none!important;opacity:1!important;mix-blend-mode:normal!important}
+#view-login .login-card .brand-tint, #view-login .login-card .brand-overlay{display:none!important}
+#view-login .login-card .brand-side{background:#0B1721}
+#view-login /* v13.70 — pin the login columns on desktop: the brand panel is always the right half of row 1 */
+@media (min-width:761px){
+  /* brand panel stays on the right in both directions, form on the other side */
+  .login-card .brand-side{grid-column:1;grid-row:1}
+  .login-card .form-side{grid-column:2;grid-row:1}
+  html[dir="ltr"] .login-card .form-side{grid-column:1;grid-row:1}
+  html[dir="ltr"] .login-card .brand-side{grid-column:2;grid-row:1}
+  .login-card .brand-photo-wrap{padding:6px 16px}
+}
+#view-login /* v5.12 hero order: logo + title on top, #view-login photo in the middle (uncropped), #view-login icons at the bottom */
+.login-card .brand-side{display:flex;flex-direction:column;justify-content:space-between;align-items:stretch;overflow:hidden}
+#view-login .login-card .brand-content.brand-head{order:1;padding:30px 26px 6px}
+#view-login .login-card .brand-photo-wrap{order:2;flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center;padding:6px 22px;overflow:hidden}
+#view-login .login-card .brand-side .brand-photo{position:static;inset:auto;width:auto;height:auto;max-width:100%;max-height:100%;object-fit:contain;border-radius:14px}
+#view-login .login-card .brand-side .brand-icons{order:3;padding:10px 0 26px;display:flex;justify-content:center;gap:22px}
+#view-login .btn-primary{background:var(--pd-accent)!important;border-color:var(--pd-accent)!important;color:#fff!important;
+  box-shadow:0 6px 16px rgba(216,70,57,.24)!important}
+#view-login .btn-primary:hover{background:var(--pd-accent-2)!important;transform:translateY(-1px)}
+#view-login .btn-primary:active{transform:translateY(0)}
+#view-login /* ---------- inputs ---------- */
+.form-control{border:1px solid var(--pd-border)!important;border-radius:var(--pd-radius-sm)!important;
+  padding:11px 14px!important;background:#fff!important;transition:border-color .15s ease, box-shadow .15s ease}
+#view-login .form-control:focus{border-color:var(--pd-accent)!important;box-shadow:0 0 0 4px rgba(216,70,57,.10)!important}
+#view-login .form-group label{font-weight:700!important;font-size:.87rem;color:#344054;margin-bottom:6px}
+#view-login /* ---------- login ---------- */
+.login-card{border-radius:22px!important;box-shadow:var(--pd-shadow-lg)!important}
+#view-login .login-title{letter-spacing:-.2px}
+#view-login .btn-lg{--btn-h:44px;padding:0 22px 0 9px;font-size:15px}
+#view-login html[dir="ltr"] .btn-lg{padding:0 9px 0 22px}
+#view-login .btn-primary{background:var(--pd-accent);color:#fff;border-color:var(--pd-accent)}
+#view-login .btn-primary:hover{background:#1B4FCC;box-shadow:0 6px 18px rgba(33,93,234,.30)}
+#view-login .btn-primary .btn-ico{color:var(--pd-accent)}
+</style>
 </head>
 <body data-view="login">
 <a class="skip" href="#main">تخطَّ إلى المحتوى</a>
@@ -517,72 +748,85 @@ body[data-view="wall"] .demo{display:none}
 </svg>
 
 <!-- ============================ LOGIN ============================ -->
-<style>
-#view-login.login{display:flex;align-items:center;justify-content:center;min-height:100vh;padding:20px;
-  background:radial-gradient(circle at 78% 18%,rgba(33,93,234,.16),transparent 58%),linear-gradient(135deg,#050C15 0%,#0B1721 48%,#132C46 100%)}
-#view-login .emak-login-card{width:100%;max-width:1056px;background:#fff;border-radius:20px;box-shadow:0 20px 60px rgba(0,0,0,.3);overflow:hidden;display:grid;grid-template-columns:1fr 1fr}
-#view-login .form-side{padding:40px 40px;display:flex;flex-direction:column;justify-content:center}
-#view-login .brand-side{position:relative;display:flex;align-items:flex-end;justify-content:center;overflow:hidden;background:linear-gradient(135deg,#162A3B,#1e3a4f);min-height:100%}
-#view-login .brand-side::before{content:'';position:absolute;inset:0;z-index:2;background:radial-gradient(circle at 30% 30%,rgba(216,70,57,.25),transparent 60%)}
-#view-login .brand-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:left center;z-index:0}
-#view-login .brand-overlay{position:absolute;inset:0;z-index:1;background:linear-gradient(to top,rgba(11,23,33,.92) 0%,rgba(11,23,33,.45) 45%,rgba(22,42,59,.14) 100%)}
-#view-login .brand-content{position:relative;z-index:3;padding:40px;text-align:center;color:#fff;width:100%}
-#view-login .brand-logo{width:76px;height:76px;object-fit:contain;background:#fff;border-radius:16px;padding:6px;box-shadow:0 10px 40px rgba(0,0,0,.4);margin-bottom:18px}
-#view-login .brand-content h3{color:#fff;margin:0;font-size:1.4rem;text-align:center}
-#view-login .brand-content p{color:rgba(255,255,255,.78);font-size:.9rem;margin:8px 0 0;text-align:center}
-#view-login .brand-icons{display:flex;justify-content:center;align-items:center;gap:22px;margin-top:22px;color:rgba(255,255,255,.85)}
-#view-login .brand-icons svg{width:30px;height:30px;flex:0 0 auto}
-@media (max-width:900px){
-  #view-login .emak-login-card{grid-template-columns:1fr;max-width:520px}
-  #view-login .brand-side{order:-1;min-height:172px;align-items:center}
-  #view-login .brand-content{padding:18px}
-  #view-login .brand-logo{width:52px;height:52px;margin-bottom:10px}
-  #view-login .brand-content h3{font-size:1.1rem}
-  #view-login .brand-icons{gap:16px;margin-top:12px}
-  #view-login .brand-icons svg{width:24px;height:24px}
-  #view-login .form-side{padding:24px 20px}
-}
-</style>
-<section id="view-login" class="login" aria-label="تسجيل الدخول">
-  <div class="emak-login-card">
+<section id="view-login" class="login-screen" aria-label="تسجيل الدخول">
+<div class="login-wrapper" id="loginScreen">
+  <div class="login-card">
+
     <div class="form-side">
-      <div class="login-logo" style="display:flex;align-items:center;gap:12px;margin-bottom:22px">
-        <img src="/img/logo-feb7bbdc.png" alt="EMAK" style="width:52px;height:52px;object-fit:contain;background:#fff;border-radius:10px;padding:4px">
-        <div><b style="display:block;font-size:1.1rem">EMAK IT Desk</b><span class="muted" style="font-size:12px">إدارة نظم المعلومات</span></div>
+      <div class="login-actions">
+        <button type="button" data-action="toggleLanguage" aria-label="تبديل اللغة">
+          <span aria-hidden="true">🌐</span><span id="langLabel">English</span>
+        </button>
+        <button type="button" data-action="toggleDarkMode" aria-label="تبديل المظهر" aria-pressed="false" id="themeBtn">
+          <span aria-hidden="true" id="themeIcon">🌙</span><span id="themeLabel">وضع داكن</span>
+        </button>
       </div>
-<form class="login-card" id="loginForm" novalidate style="background:#fff;border:1px solid var(--line,#e3e8f1);border-radius:14px;padding:22px">
-      <div class="seg" id="loginTabs" style="width:100%;margin-bottom:16px">
-        <label class="active" data-pane="emp"><input type="radio" name="loginKind" checked><span>دخول الموظفين</span></label>
-        <label data-pane="vendor"><input type="radio" name="loginKind"><span>دخول الموردين</span></label>
+
+      <div class="login-logo">
+        <img src="/img/logo-feb7bbdc.png" alt="EMAK" width="56" height="56">
+        <div class="login-logo-text">EMAK IT Desk</div>
       </div>
-      <div data-pane-body="emp">
-        <div class="field"><label for="loginUser">رقم الموظف</label><input class="input ltr" id="loginUser" inputmode="numeric" autocomplete="username" placeholder="رقم الموظف"></div>
-        <div class="field"><label for="loginPass">كلمة المرور</label><input class="input" id="loginPass" type="password" autocomplete="current-password" placeholder="كلمة المرور"></div>
-        <div class="login-row"><label class="checkbox"><input type="checkbox" id="loginRemember" checked><span>تذكر بيانات الدخول</span></label><a href="#" id="forgotLink">نسيت كلمة المرور؟</a></div>
-      </div>
-      <div data-pane-body="vendor" hidden>
-        <div class="field"><label for="vendorUser">رقم المورد</label><input class="input ltr" id="vendorUser" autocomplete="username" placeholder="رقم المورد"></div>
-        <div class="field"><label for="vendorPass">كلمة المرور</label><input class="input" id="vendorPass" type="password" autocomplete="current-password" placeholder="كلمة المرور"></div>
-      </div>
-      <button class="btn btn-primary btn-lg btn-block" type="submit" id="loginBtn">دخول إلى النظام</button>
-      <p class="hint" id="loginErr" style="text-align:center;color:#b42318;min-height:18px;margin:8px 0 0"></p>
-      <p class="hint" id="loginNote" hidden style="text-align:center;color:#b45309;margin:4px 0 0">كلمة المرور مؤقتة — غيّرها من البوابة القديمة (/old/) ثم ارجع.</p>
-    </form>
-      <div class="login-footer" style="margin-top:18px;text-align:center;font-size:12px;color:#63728c">
-        جميع الحقوق محفوظة © 2026<br>إدارة نظم المعلومات — EMAK CONTRACTING Co. S.A.E
+
+      <h2 class="login-title" data-i18n="login.title">الدعم الفني — إيماك</h2>
+      <p class="login-subtitle" data-i18n="login.subtitle">إدارة نظم المعلومات — EMAK CONTRACTING Co. S.A.E</p>
+
+      <div class="sso-panel" id="ssoPanel" hidden></div>
+
+      <!-- Internal login -->
+      <form id="internalLoginForm" class="login-form active" role="tabpanel" aria-labelledby="tabInternal"
+            autocomplete="on" novalidate data-form="internalLogin">
+        <div class="form-group">
+          <label for="loginUser" class="required"><span aria-hidden="true">👤</span><span data-i18n="login.username">رقم الموظف</span></label>
+          <input type="text" class="form-control" id="loginUser" required autocomplete="username"
+                 data-i18n-placeholder="login.usernamePh" placeholder="أدخل رقم الموظف"
+                 aria-describedby="loginUserError">
+          <div class="field-error" id="loginUserError" role="alert"></div>
+        </div>
+        <div class="form-group">
+          <label for="loginPass" class="required"><span aria-hidden="true">🔑</span><span data-i18n="login.password">كلمة المرور</span></label>
+          <div class="password-wrap">
+            <input type="password" class="form-control" id="loginPass" required autocomplete="current-password"
+                   data-i18n-placeholder="login.passwordPh" placeholder="أدخل كلمة المرور"
+                   aria-describedby="loginPassError">
+            <button type="button" class="toggle-pw" data-action="togglePassword" data-target="loginPass"
+                    aria-label="إظهار كلمة المرور" aria-pressed="false">👁</button>
+          </div>
+          <div class="field-error" id="loginPassError" role="alert"></div>
+        </div>
+        <div class="login-meta">
+          <label for="rememberMe" class="remember"><input type="checkbox" id="rememberMe" class="checkbox-lg"> <span data-i18n="login.remember">تذكر بيانات الدخول</span></label>
+          <a href="#" class="forgot-link" data-action="showForgotPassword" data-i18n="login.forgot">نسيت كلمة المرور؟</a>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block btn-lg" id="loginSubmitBtn">
+          <span class="btn-text">→ <span data-i18n="login.submit">دخول إلى النظام</span></span>
+          <span class="btn-loading" style="display:none"><span class="spinner"></span> <span data-i18n="common.loading">جاري التحميل...</span></span>
+        </button>
+      </form>
+
+
+
+      <div class="login-footer">
+        <span data-i18n="login.footer">جميع الحقوق محفوظة © 2026</span><br>
+        <small>إدارة نظم المعلومات — EMAK CONTRACTING Co. S.A.E</small><br>
+        <small style="opacity:.55;font-size:11px"><span data-i18n="app.version">الإصدار</span> <span id="buildStamp">build</span></small>
       </div>
     </div>
+
     <div class="brand-side">
-      <img class="brand-photo" alt="" aria-hidden="true" src="/img/brand-photo-1dcc1730.jpg">
+      <div class="brand-tint" aria-hidden="true"></div>
+      
       <div class="brand-overlay"></div>
-      <div class="brand-content">
-        <img class="brand-logo" src="/img/logo-feb7bbdc.png" alt="EMAK">
-        <h3>الدعم الفني — إيماك</h3>
-        <p>إدارة نظم المعلومات — EMAK CONTRACTING Co. S.A.E</p>
-        <div class="brand-icons" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M2 20h20"/></svg><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><path d="M12 20h.01"/></svg><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 9V3h12v6"/><rect x="6" y="14" width="12" height="8" rx="1"/></svg></div>
+      <div class="brand-content brand-head">
+        <img class="brand-logo" src="/img/logo-feb7bbdc.png" alt="EMAK" width="76" height="76">
+        <h3 data-i18n="login.brand.title">الدعم الفني — إيماك</h3>
+        <p data-i18n="login.brand.subtitle">إدارة نظم المعلومات — EMAK CONTRACTING Co. S.A.E</p>
       </div>
+      <div class="brand-photo-wrap"><img class="brand-photo" alt="" aria-hidden="true" src="/img/brand-photo-1dcc1730.jpg"></div>
+      <div class="brand-icons" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M2 20h20"/></svg><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><path d="M12 20h.01"/></svg><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 9V3h12v6"/><rect x="6" y="14" width="12" height="8" rx="1"/></svg></div>
     </div>
+
   </div>
+</div>
 </section>
 
 <!-- ============================ APP ============================ -->
@@ -914,7 +1158,7 @@ body[data-view="wall"] .demo{display:none}
 <div style="position:fixed;bottom:0;right:0;z-index:9999;background:#0b1f3a;color:#fff;font:600 12px/1.6 system-ui;padding:6px 14px;border-top-left-radius:10px;direction:rtl">معاينة شكل — ليست البوابة · القائمة تقرأ بيانات حقيقية · الأرقام والرسوم تجريبية</div>
 
 <script>
-var BUILD = 'v16.10'; /* EMAK_ITD_SHELL */
+var BUILD = 'v16.11'; /* EMAK_ITD_SHELL */
 /* ===== seam: real data into his DOM. No markup changes beyond this block. ===== */
 (function(){
   var API='https://broken-snowflake-1d26.ahmedmkh.workers.dev';
@@ -995,29 +1239,44 @@ var BUILD = 'v16.10'; /* EMAK_ITD_SHELL */
     }); }
 
   function gate(){
-    var f=$('#loginForm'); if(!f || f.__gate) return; f.__gate=true;
-    var btn=$('#loginBtn'), err=$('#loginErr');
-    var tabs=$$('#loginTabs label');
-    var pane='emp';
-    tabs.forEach(function(t){ t.addEventListener('click',function(e){ e.preventDefault();
-      pane=t.dataset.pane;
-      tabs.forEach(function(o){ o.classList.toggle('active', o===t); var r=o.querySelector('input'); if(r) r.checked=(o===t); });
-      $$('[data-pane-body]').forEach(function(p){ p.hidden = (p.dataset.paneBody!==pane); });
-      err.textContent='';
-    }); });
+    var f=$('#internalLoginForm'); if(!f || f.__gate) return; f.__gate=true;
+    var btn=$('#loginSubmitBtn');
+    function setErr(id,msg){ var e=$(id); if(e) e.textContent=msg||''; }
+    function busy(on){ if(!btn) return; btn.disabled=on; var t=btn.querySelector('.btn-text'), l=btn.querySelector('.btn-loading');
+      if(t) t.style.display=on?'none':''; if(l) l.style.display=on?'inline-flex':'none'; }
     f.addEventListener('submit', async function(e){ e.preventDefault();
-      var emp, pw, remember=true;
-      if(pane==='vendor'){ emp=($('#vendorUser').value||'').trim(); pw=$('#vendorPass').value||''; remember=false; }
-      else { emp=($('#loginUser').value||'').trim(); pw=$('#loginPass').value||''; remember=!!($('#loginRemember')||{}).checked; }
-      if(!emp||!pw){ err.textContent='رقم الموظف وكلمة المرور مطلوبان.'; return; }
-      err.textContent=''; btn.disabled=true; var old=btn.textContent; btn.textContent='جارٍ الدخول…';
+      var emp=($('#loginUser').value||'').trim(), pw=$('#loginPass').value||'';
+      setErr('#loginUserError',''); setErr('#loginPassError','');
+      if(!emp){ setErr('#loginUserError','أدخل رقم الموظف.'); return; }
+      if(!pw){ setErr('#loginPassError','أدخل كلمة المرور.'); return; }
+      busy(true);
       try{
         var j=await call('/login',{employeeId:emp,password:pw},false);
-        setTok(j.token, remember); ME=j;
+        setTok(j.token, !!($('#rememberMe')||{}).checked); ME=j;
         showView('app'); await boot();
-        if(j.mustChangePassword){ var n=$('#loginNote'); if(n) n.hidden=false; }
-      }catch(e2){ err.textContent=emsg(e2); }
-      finally{ btn.disabled=false; btn.textContent=old; }
+      }catch(e2){ setErr('#loginPassError', emsg(e2)); }
+      finally{ busy(false); }
+    });
+    // password reveal
+    $$('[data-action="togglePassword"]').forEach(function(b){ b.addEventListener('click',function(){
+      var t=$( '#'+(b.dataset.target||'loginPass') ); if(!t) return;
+      t.type = t.type==='password' ? 'text':'password'; b.setAttribute('aria-pressed', String(t.type==='text'));
+    }); });
+    // password reset — the Worker's own /reset-request
+    var fl=document.querySelector('.forgot-link');
+    if(fl) fl.addEventListener('click', async function(e){ e.preventDefault();
+      var box=$('#resetBox');
+      if(!box){ box=document.createElement('div'); box.id='resetBox'; box.style.cssText='margin-top:12px';
+        box.innerHTML='<div class="form-group"><label for="resetEmp">رقم الموظف لإعادة تعيين كلمة المرور</label><input class="form-control" id="resetEmp" placeholder="رقم الموظف"></div><button type="button" class="btn btn-primary btn-block" id="resetSend">أرسل رابط إعادة التعيين</button><div class="field-error" id="resetMsg"></div>';
+        fl.closest('.login-meta').parentNode.appendChild(box);
+        $('#resetSend').addEventListener('click', async function(){
+          var id=($('#resetEmp').value||'').trim(), m=$('#resetMsg'); if(!id){ m.textContent='اكتب رقم الموظف.'; return; }
+          m.textContent='جارٍ الإرسال…';
+          try{ await call('/reset-request',{employeeId:id},false); m.textContent='إن كان الرقم مسجلًا لدينا فسيصل رابط إعادة التعيين إلى بريد الشركة خلال دقائق.'; }
+          catch(err){ m.textContent='تعذّر إرسال الطلب — أعد المحاولة أو اتصل بالدعم.'; }
+        });
+      }
+      box.hidden=!box.hidden;
     });
     document.addEventListener('click',function(e){ var b2=e.target.closest('[data-go="login"]'); if(b2){ clearTok(); ME=null; showView('login'); } });
   }
