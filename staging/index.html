@@ -1073,7 +1073,7 @@ body[data-view="wall"] .demo{display:none}
       <a href="#" data-pane="printers"><svg class="ic"><use href="#i-printer"/></svg>طلبات الطابعات</a>
       <a href="#" data-pane="devices"><svg class="ic"><use href="#i-monitor"/></svg>الأجهزة والعهد</a>
       <a href="#"><svg class="ic"><use href="#i-users"/></svg>الفريق وSLA</a>
-      <a href="#"><svg class="ic"><use href="#i-board"/></svg>لوحة المتابعة</a>
+      <a href="#" data-pane="board"><svg class="ic"><use href="#i-board"/></svg>لوحة المتابعة</a>
       <div class="nav-label">المتابعة</div>
       <a href="#"><svg class="ic"><use href="#i-chart"/></svg>التقارير</a>
       <a href="#" data-go="wall"><svg class="ic"><use href="#i-display"/></svg>شاشة الحيطة</a>
@@ -1119,6 +1119,16 @@ body[data-view="wall"] .demo{display:none}
               <tbody id="homeActRows"></tbody>
             </table></div>
           </section>
+        </div>
+      </div>
+
+      <div id="pane-board" hidden>
+        <div class="cols" id="boardCols">
+          <div class="col c-pending"><div class="col-head"><i></i>بانتظار الاعتماد<span class="n">0</span></div><div class="col-body" data-bcol="pending"></div></div>
+          <div class="col c-urgent"><div class="col-head"><i></i>عاجل<span class="n">0</span></div><div class="col-body" data-bcol="urgent"></div></div>
+          <div class="col c-progress"><div class="col-head"><i></i>قيد التنفيذ<span class="n">0</span></div><div class="col-body" data-bcol="progress"></div></div>
+          <div class="col c-wait"><div class="col-head"><i></i>في الانتظار<span class="n">0</span></div><div class="col-body" data-bcol="wait"></div></div>
+          <div class="col c-done"><div class="col-head"><i></i>مكتملة اليوم<span class="n">0</span></div><div class="col-body" data-bcol="done"></div></div>
         </div>
       </div>
 
@@ -1544,7 +1554,7 @@ body[data-view="wall"] .demo{display:none}
 </script>
 
 <script>
-var BUILD = 'v16.90'; /* EMAK_ITD_SHELL */
+var BUILD = 'v16.91'; /* EMAK_ITD_SHELL */
 /* ===== seam: real data into his DOM. No markup changes beyond this block. ===== */
 (function(){
   var API='https://broken-snowflake-1d26.ahmedmkh.workers.dev';
@@ -1944,6 +1954,26 @@ var BUILD = 'v16.90'; /* EMAK_ITD_SHELL */
     if(pv) pv.disabled = AUD.page<=0;
     if(nx) nx.disabled = (start+AUD.size)>=AUD.shown.length;
   }
+  /* ================= v16.91 — لوحة المتابعة =================
+     نفس أعمدة الشاشة القديمة (بانتظار الاعتماد / عاجل / قيد التنفيذ / في الانتظار /
+     مكتملة اليوم) ونفس كروت الشاشة (wcard) — لكن بكل التذاكر لا بعيّنة. */
+  function boardRender(){
+    var cols={pending:[],urgent:[],progress:[],wait:[],done:[]};
+    ALL.forEach(function(x){
+      if(x.done){ if(x.done && String(x.modified||x.created||'').slice(0,10)===todayCairo()) cols.done.push(x); return; }
+      if(x.prioLabel==='عاجل'){ cols.urgent.push(x); return; }
+      if(x.stKey==='working'||x.stKey==='in_progress'||x.stKey==='progress'){ cols.progress.push(x); return; }
+      if(x.stKey==='waiting'||x.stKey==='confirm'){ cols.wait.push(x); return; }
+      cols.pending.push(x);
+    });
+    Object.keys(cols).forEach(function(k){
+      var body=document.querySelector('#pane-board .col-body[data-bcol="'+k+'"]');
+      var n=document.querySelector('#pane-board .col.c-'+k+' .n');
+      if(n){ n.textContent=fa(cols[k].length); n.classList.remove('skel'); }
+      if(body) body.innerHTML=wallCards(cols[k].sort(function(a,b){ return a.left-b.left; }), 50);
+    });
+  }
+
   /* ================= v16.89 — شاشة الرئيسية =================
      كل رقم وكل صف من نفس القوائم التي تقرأها بقية الشاشات: التذاكر من قائمة
      الطلبات، وآخر التحديثات من سجل التدقيق. لا أرقام مكتوبة ولا صفوف نموذجية. */
@@ -2263,12 +2293,14 @@ var BUILD = 'v16.90'; /* EMAK_ITD_SHELL */
         if(dv) dv.hidden=(want!=='devices');
         if(au) au.hidden=(want!=='audit');
         if(hm) hm.hidden=(want!=='home');
-        var titles={home:'الرئيسية',accounts:'الحسابات',devices:'الأجهزة والعهد',audit:'سجل التدقيق',tickets:'التذاكر',printers:'طلبات الطابعات'};
+        var bd=$('#pane-board'); if(bd) bd.hidden=(want!=='board');
+        var titles={home:'الرئيسية',board:'لوحة المتابعة',accounts:'الحسابات',devices:'الأجهزة والعهد',audit:'سجل التدقيق',tickets:'التذاكر',printers:'طلبات الطابعات'};
         var h=document.querySelector('#view-app .topbar h1'); if(h) h.textContent=titles[want]||'التذاكر';
         if(want==='accounts') accLoad();
         if(want==='devices') devLoad();
         if(want==='audit') audLoad();
         if(want==='home') homeLoad();
+        if(want==='board') boardRender();
       }); });
     var sr=$('#accSearch'); if(sr && !sr.__w){ sr.__w=true; var tmr=null;
       sr.addEventListener('input',function(){ if(tmr) clearTimeout(tmr); tmr=setTimeout(function(){ ACC.q=sr.value; ACC.page=0; accRender(); },150); }); }
