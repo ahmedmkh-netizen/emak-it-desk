@@ -1865,7 +1865,7 @@ body[data-view="wall"] .demo{display:none}
 </script>
 
 <script>
-var BUILD = 'v17.30'; /* EMAK_ITD_SHELL */
+var BUILD = 'v17.31'; /* EMAK_ITD_SHELL */
 /* ===== seam: real data into his DOM. No markup changes beyond this block. ===== */
 (function(){
   var API='https://broken-snowflake-1d26.ahmedmkh.workers.dev';
@@ -2423,7 +2423,8 @@ var BUILD = 'v17.30'; /* EMAK_ITD_SHELL */
     var dept=t.LocationName||t.Department||'';
     var contact=t.MobilePhone||'';
     var line=function(w){ return '<span class="hd-line" style="min-width:'+w+'"></span>'; };
-    var desc=String(t.FaultDescription||t.Title||'');
+    /* v17.31 — الوصف يصل من الخادم بـHTML داخلي؛ الورقة تطبع نصًا لا وسومًا */
+    var desc=txt(t.FaultDescription||'')||String(t.Title||'');
     return '<div class="hd-sheet" dir="ltr" style="direction:ltr;text-align:left">'
       +'<table class="hd-head"><tr>'
       +'<td class="hd-logo"><img src="/img/logo-feb7bbdc.png" alt="EMAK" style="height:30pt"></td>'
