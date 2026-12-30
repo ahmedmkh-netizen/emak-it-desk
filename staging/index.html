@@ -1088,6 +1088,12 @@ tbody tr:hover td{background:#F4F2FB}
   #view-app .content{padding-bottom:96px}
 }
 </style>
+<style id="v19-gates">
+/* v19.0 — القائمة مخفية لحد ما الدور يحدد بنودها (مافيش وميض بنود مش بتاعة الحساب)،
+   وأزرار الإدارة تختفي عن غير المسؤول. */
+#view-app .nav{visibility:hidden}
+body.role-ready #view-app .nav{visibility:visible}
+</style>
 </head>
 <body data-view="login">
 <a class="skip" href="#main">تخطَّ إلى المحتوى</a>
@@ -2066,7 +2072,7 @@ tbody tr:hover td{background:#F4F2FB}
 </script>
 
 <script>
-var BUILD = 'v18.9'; /* EMAK_ITD_SHELL */
+var BUILD = 'v19.0'; /* EMAK_ITD_SHELL */
 /* ===== seam: real data into his DOM. No markup changes beyond this block. ===== */
 (function(){
   var API='https://broken-snowflake-1d26.ahmedmkh.workers.dev';
@@ -2529,7 +2535,7 @@ var BUILD = 'v18.9'; /* EMAK_ITD_SHELL */
     if(rows) rows.innerHTML = pend.length ? pend.map(function(x){
       return '<tr><td class="ltr">'+esc(x.ref)+'</td><td>'+esc(String(x.subj||'').slice(0,60))+'</td><td>'+esc(x.typeLabel)+'</td>'
         +'<td>'+esc(x.site)+'</td><td>'+esc(x.by||'—')+'</td>'
-        +'<td>'+(mayApprove
+        +'<td>'+((mayApprove && P.get().isAdmin)
           ? '<button class="btn btn-primary btn-sm" data-apv="ok" data-id="'+esc(x.id)+'">اعتماد</button> '
             +'<button class="btn btn-ghost btn-sm" data-apv="no" data-id="'+esc(x.id)+'">رفض</button>'
           : '<span class="hint">للعرض فقط</span>')+'</td></tr>';
@@ -3993,7 +3999,8 @@ var BUILD = 'v18.9'; /* EMAK_ITD_SHELL */
       var url=URL.createObjectURL(blob), link=document.createElement('a'); link.href=url; link.download='accounts.csv'; link.click();
       setTimeout(function(){ URL.revokeObjectURL(url); },1500);
     }); }
-    var add=$('#accAdd'); if(add && !add.__w){ add.__w=true; add.addEventListener('click',function(){
+    var add=$('#accAdd'); if(add){ try{ var _ab=P.get(); var _may=!!_ab.isAdmin; add.hidden=!_may; add.style.display=_may?'':'none'; }catch(e0){} }
+    if(add && !add.__w){ add.__w=true; add.addEventListener('click',function(){
       if(!accCan()) return;
       accModalOpen('حساب جديد','يُكتب على الخادم فورًا','');
       $('#accBody').innerHTML=accFormHTML(null); accBindForm(null); }); }
@@ -4785,6 +4792,13 @@ var BUILD = 'v18.9'; /* EMAK_ITD_SHELL */
       var ok=!!b.canCreate;
       btn.hidden=!ok; btn.style.display=ok?'':'none';
     });
+    var navEl=document.querySelector('.nav'); if(navEl) navEl.style.visibility='visible';
+    try{ document.body.classList.add('role-ready'); }catch(eR){}
+    /* أزرار الإدارة لا تظهر لغير المسؤول */
+    try{
+      var adm=!!P.get().isAdmin;
+      ['#setSave'].forEach(function(sel){ var el=$(sel); if(el){ el.hidden=!adm; el.style.display=adm?'':'none'; } });
+    }catch(eA){}
     /* عنوان قسم بلا بنود ظاهرة يُخفى هو أيضًا — v17.42: العناوين هنا
        class="nav-label" لا "nav-title"، فكانت تبقى ظاهرة بقسمها الفاضي. */
     $$('.nav .nav-label, .nav .nav-title, .nav h6, .nav .section').forEach(function(h){
@@ -4961,7 +4975,7 @@ var BUILD = 'v18.9'; /* EMAK_ITD_SHELL */
           canUseAdmin:false,canUseRegisters:false,canUseIso:false,canWorkOnTicket:false,canAssignTicket:false,
           canHideTicket:false,canDeleteTicket:false,canViewAllIt:true,canSeeAllRequests:true,
           canSeeAllLocations:true,canSeeRegisters:true,canSeeHome:true,canSeeTeamDash:true,
-          canViewApprovals:true,canUseIt:true,canComment:true,roleKind:'consult'});
+          canViewApprovals:false,canUseIt:true,canComment:true,roleKind:'consult'});
       }
       c.__who=who;
       return c;
