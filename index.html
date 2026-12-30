@@ -1101,6 +1101,7 @@ body[data-view="wall"] .demo{display:none}
       <a href="#" data-go="wall"><svg class="ic"><use href="#i-display"/></svg>شاشة الحيطة</a>
       <div class="nav-label">الإدارة</div>
       <a href="#" data-pane="accounts"><svg class="ic"><use href="#i-users"/></svg>الحسابات</a>
+      <a href="#" data-pane="pc"><svg class="ic"><use href="#i-file"/></svg>طلبات تعديل البيانات</a>
       <a href="#" data-pane="audit"><svg class="ic"><use href="#i-shield"/></svg>سجل التدقيق</a>
       <a href="#" data-pane="settings"><svg class="ic"><use href="#i-settings"/></svg>الإعدادات</a>
     </div>
@@ -1158,6 +1159,16 @@ body[data-view="wall"] .demo{display:none}
           <thead><tr><th>المرجع</th><th>الموضوع</th><th>الموقع</th><th>الفني</th><th>إجراء</th></tr></thead>
           <tbody id="asgRows"></tbody>
         </table></div>
+      </div>
+
+      <div id="pane-pc" hidden>
+        <div class="card list-card">
+          <div class="list-head"><h3>طلبات تعديل البيانات <span class="count" id="pcCount">—</span></h3></div>
+          <div class="table-wrap"><table>
+            <thead><tr><th>الموظف</th><th>الاسم</th><th>الحقل</th><th>القيمة الحالية</th><th>القيمة المطلوبة</th><th>الحالة</th><th>التاريخ</th><th>إجراء</th></tr></thead>
+            <tbody id="pcRows"></tbody>
+          </table></div>
+        </div>
       </div>
 
       <div id="pane-team" hidden>
@@ -1676,7 +1687,7 @@ body[data-view="wall"] .demo{display:none}
 </script>
 
 <script>
-var BUILD = 'v17.01'; /* EMAK_ITD_SHELL */
+var BUILD = 'v17.04'; /* EMAK_ITD_SHELL */
 /* ===== seam: real data into his DOM. No markup changes beyond this block. ===== */
 (function(){
   var API='https://broken-snowflake-1d26.ahmedmkh.workers.dev';
@@ -2167,6 +2178,80 @@ var BUILD = 'v17.01'; /* EMAK_ITD_SHELL */
     }
   }
 
+  /* ===== v17.02 — طلبات تعديل البيانات: نفس أعمدة الشاشة القديمة وكلماتها ===== */
+  function pcStatus(st){
+    var v=String(st||'pending').toLowerCase();
+    if(v==='approved') return ['تمت الموافقة','b-approved'];
+    if(v==='rejected') return ['مرفوض','b-rejected'];
+    return ['بانتظار الاعتماد','b-pending'];
+  }
+  var PC_ALL=[];
+  function pcRender(){
+    var tb=$('#pcRows'), cnt=$('#pcCount');
+    var list=PC_ALL;
+    var pending=list.filter(function(r){ return String(r.Status||'pending').toLowerCase()==='pending'; }).length;
+    if(cnt) cnt.textContent=fa(pending)+' بانتظار الاعتماد';
+    if(tb) tb.innerHTML = list.length ? list.map(function(r){
+      var pendingRow=String(r.Status||'pending').toLowerCase()==='pending';
+      var st=pcStatus(r.Status);
+      var t=Date.parse(r.RequestedAt||'');
+      var when=t? new Date(t).toLocaleString('ar-EG',{timeZone:CAI,day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}) : '—';
+      return '<tr><td class="ltr">'+esc(r.EmployeeId||'')+'</td><td>'+esc(r.EmployeeName||'')+'</td>'
+        +'<td>'+esc(r.Field||'')+'</td><td class="ltr">'+esc(r.OldValue||'—')+'</td><td class="ltr">'+esc(r.NewValue||'')+'</td>'
+        +'<td><span class="badge '+st[1]+'">'+esc(st[0])+'</span></td><td class="muted" style="white-space:nowrap">'+esc(when)+'</td>'
+        +'<td>'+(pendingRow
+          ? '<button class="btn btn-sm btn-primary" data-pc="ok" data-id="'+esc(String(r.id||''))+'">موافقة</button> '
+            +'<button class="btn btn-sm btn-ghost" data-pc="no" data-id="'+esc(String(r.id||''))+'">رفض</button>'
+          : esc(r.ReviewedBy||''))+'</td></tr>';
+    }).join('') : '<tr><td colspan="8" class="muted" style="text-align:center;padding:26px">لا توجد طلبات.</td></tr>';
+  }
+  async function pcLoad(){
+    var tb=$('#pcRows');
+    var list=null;
+    try{ list=await data('profileChanges'); }
+    catch(e){ if(tb) tb.innerHTML='<tr><td colspan="8" class="muted" style="text-align:center;padding:26px">تعذر قراءة طلبات تعديل البيانات — القائمة غير متاحة حالياً.</td></tr>'; return; }
+    /* صفوف الاختبار لا تظهر لمن يعمل — نفس قاعدة الشاشة القديمة */
+    list=(list||[]).filter(function(r){
+      var id=String(r.EmployeeId||''), nm=String(r.EmployeeName||'');
+      return !/^\s*\[?TEST/i.test(id) && !/^\s*\[?TEST/i.test(nm) && !/اختبار|تجريب/.test(nm);
+    }).sort(function(a,b){
+      var pa=String(a.Status||'pending').toLowerCase()==='pending'?0:1, pb=String(b.Status||'pending').toLowerCase()==='pending'?0:1;
+      if(pa!==pb) return pa-pb;
+      return String(b.RequestedAt||'').localeCompare(String(a.RequestedAt||''));
+    });
+    PC_ALL=list;
+    pcRender();
+    if(tb && !tb.__w){ tb.__w=true;
+      tb.addEventListener('click', async function(e){
+        var b=e.target.closest('[data-pc]'); if(!b) return;
+        var id=b.getAttribute('data-id'), kind=b.getAttribute('data-pc');
+        var me=String((ME&&(ME.employeeId||ME.username))||'');
+        var meName=String((ME&&(ME.name||ME.nameEN))||me);
+        b.disabled=true;
+        try{
+          if(kind==='ok'){ await call('/api',{list:'profileChanges',action:'approve',id:id},true); }
+          else{ await call('/api',{list:'profileChanges',action:'update',id:id,fields:{Status:'rejected',ReviewedBy:me,ReviewedAt:new Date().toISOString()}},true); }
+          var t=document.getElementById('toast');
+          if(t){ t.textContent=(kind==='ok'?'تم اعتماد التعديل':'تم رفض الطلب'); t.classList.add('show'); setTimeout(function(){ t.classList.remove('show'); },2200); }
+          /* v17.03 — الصف يتغيّر في القائمة فور نجاح القرار، ثم تُقرأ القائمة في الخلفية */
+          PC_ALL.forEach(function(y){
+            if(String(y.id)===String(id)){ y.Status=(kind==='ok'?'approved':'rejected'); y.ReviewedBy=meName; y.ReviewedAt=new Date().toISOString(); }
+          });
+          pcRender();
+          pcLoad().catch(function(){});
+        }catch(err){
+          var code=String((err&&(err.code||err.message))||'');
+          var MSG={ alt_required:'لم يُعتمد: العنوان خارج نطاق kharafi-egypt.com والموظف لا يملك عنوانًا داخليًا معتمدًا. اطلب منه تسجيل بريد بديل داخل الشركة ثم اعتمد.',
+            alt_domain:'لم يُعتمد: البريد البديل لازم يكون على نطاق kharafi-egypt.com.',
+            not_pending:'هذا الطلب تمت مراجعته بالفعل.' };
+          var t2=document.getElementById('toast');
+          if(t2){ t2.textContent=MSG[code]||('تعذر تنفيذ الطلب: '+(code||'?')); t2.classList.add('show'); setTimeout(function(){ t2.classList.remove('show'); },3200); }
+          b.disabled=false;
+        }
+      });
+    }
+  }
+
   /* ===== v17.00 — الفريق والمهل: نفس أرقام الشاشة القديمة (هدف ٣ أيام) ===== */
   async function teamLoad(){
     var SLA_DAYS=3, DAY=864e5, now=Date.now();
@@ -2650,7 +2735,8 @@ var BUILD = 'v17.01'; /* EMAK_ITD_SHELL */
         var asg=$('#pane-assign'); if(asg) asg.hidden=(want!=='assign');
         var stg=$('#pane-settings'); if(stg) stg.hidden=(want!=='settings');
         var tmm=$('#pane-team'); if(tmm) tmm.hidden=(want!=='team');
-        var titles={home:'الرئيسية',board:'لوحة المتابعة',reports:'التقارير',approvals:'الاعتمادات',assign:'الإسناد',settings:'الإعدادات',team:'الفريق وSLA',accounts:'الحسابات',devices:'الأجهزة والعهد',audit:'سجل التدقيق',tickets:'التذاكر',printers:'طلبات الطابعات'};
+        var pcp=$('#pane-pc'); if(pcp) pcp.hidden=(want!=='pc');
+        var titles={home:'الرئيسية',board:'لوحة المتابعة',reports:'التقارير',approvals:'الاعتمادات',assign:'الإسناد',settings:'الإعدادات',team:'الفريق وSLA',pc:'طلبات تعديل البيانات',accounts:'الحسابات',devices:'الأجهزة والعهد',audit:'سجل التدقيق',tickets:'التذاكر',printers:'طلبات الطابعات'};
         var h=document.querySelector('#view-app .topbar h1'); if(h) h.textContent=titles[want]||'التذاكر';
         if(want==='accounts') accLoad();
         if(want==='devices') devLoad();
@@ -2662,6 +2748,7 @@ var BUILD = 'v17.01'; /* EMAK_ITD_SHELL */
         if(want==='assign') asgLoad();
         if(want==='settings') setLoad();
         if(want==='team') teamLoad();
+        if(want==='pc') pcLoad();
       }); });
     var sr=$('#accSearch'); if(sr && !sr.__w){ sr.__w=true; var tmr=null;
       sr.addEventListener('input',function(){ if(tmr) clearTimeout(tmr); tmr=setTimeout(function(){ ACC.q=sr.value; ACC.page=0; accRender(); },150); }); }
@@ -3370,6 +3457,7 @@ var BUILD = 'v17.01'; /* EMAK_ITD_SHELL */
       [/^التقارير$/, b.canSeeTeamDash],
       [/^شاشة الحيطة$/, b.canSeeHome],
       [/^الحسابات$/, b.canManageAccounts],
+      [/^طلبات تعديل البيانات$/, (b.roleKind==='admin' || b.isTech)],
       [/^سجل التدقيق$/, b.canUseAdmin],
       [/^الإعدادات$/, b.canUseAdmin]
     ];
