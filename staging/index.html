@@ -1050,6 +1050,30 @@ tbody tr:hover td{background:#F4F2FB}
   #view-app .topbar .search{display:none}
 }
 </style>
+<style id="v18.8-exact">
+/* v18.8 — القيم مسحوبة بكسل من صورة المرجع (panze): بنفسجي #9354F5، تدرّج البلوك
+   العلوي #E5F6FE→#F0EAFF، أخضر #1FCD5C، برتقالي #F98423. الكارت: الرقم أولاً ثم
+   العنوان ثم سطر صغير، وسهم صغير في النهاية — نفس ترتيب المرجع. */
+:root{
+  --brand:#9354F5; --brand-hover:#8447E8; --brand-tint:#F4EEFE; --brand-tint-2:#E9DDFD;
+  --st-approved:#128A43; --st-approved-bg:#DFF7E7;
+  --st-pending:#B4650A;  --st-pending-bg:#FDEFDC;
+  --st-progress:#7A3FF0; --st-progress-bg:#F1EAFE;
+}
+#pane-home .kpis{background:linear-gradient(115deg,#E5F6FE 0%,#EDF2FE 45%,#F0EAFF 100%);border-color:#E7EEFB}
+.kpi{display:flex;flex-direction:column;align-items:flex-start;position:relative;padding:16px 18px 14px}
+.kpi .value{order:1;font-size:2.1rem;font-weight:800;letter-spacing:-1px;line-height:1.05;color:#1B1B2F}
+.kpi .label{order:2;font-size:.78rem;font-weight:600;color:#6B6B80;margin-top:6px}
+.kpi .delta{order:3;font-size:.7rem;color:#9593A8;margin-top:3px}
+.kpi::after{content:"→";position:absolute;inset-inline-end:14px;bottom:12px;font-size:.8rem;color:#B9B7C9}
+.kpi.danger .value{color:#E5484D}
+.card{border-color:#F0EEF7;border-radius:18px;box-shadow:0 1px 2px rgba(27,27,47,.03),0 18px 40px -34px rgba(60,50,110,.45)}
+.btn-primary{background:#9354F5;border-color:#9354F5}
+.btn-primary:hover{background:#8447E8;border-color:#8447E8}
+.nav a.active{background:#F4EEFE;color:#7A3FF0}
+.nav a.active::before{background:#9354F5}
+.nav a .badge-nav{background:#9354F5}
+</style>
 </head>
 <body data-view="login">
 <a class="skip" href="#main">تخطَّ إلى المحتوى</a>
@@ -2028,7 +2052,7 @@ tbody tr:hover td{background:#F4F2FB}
 </script>
 
 <script>
-var BUILD = 'v18.7'; /* EMAK_ITD_SHELL */
+var BUILD = 'v18.8'; /* EMAK_ITD_SHELL */
 /* ===== seam: real data into his DOM. No markup changes beyond this block. ===== */
 (function(){
   var API='https://broken-snowflake-1d26.ahmedmkh.workers.dev';
