@@ -922,7 +922,12 @@ body[data-view="wall"] .demo{display:none}
   #view-login .brand-icons{display:none}
 }
 </style>
-
+<style id="v19-gates">
+/* v19.0 — القائمة مخفية لحد ما الدور يحدد بنودها (مافيش وميض بنود مش بتاعة الحساب)،
+   وأزرار الإدارة تختفي عن غير المسؤول. */
+#view-app .nav{visibility:hidden}
+body.role-ready #view-app .nav{visibility:visible}
+</style>
 </head>
 <body data-view="login">
 <a class="skip" href="#main">تخطَّ إلى المحتوى</a>
@@ -1150,6 +1155,23 @@ body[data-view="wall"] .demo{display:none}
           <div class="card kpi"><div class="label">قيد التنفيذ</div><div class="value">—</div><div class="delta">—</div></div>
           <div class="card kpi accent"><div class="label">بانتظار الاعتماد</div><div class="value">—</div><div class="delta">—</div></div>
           <div class="card kpi danger"><div class="label">متأخرة عن الموعد</div><div class="value">—</div><div class="delta">—</div></div>
+        </div>
+        <!-- v18.4 — بلوك «غير مسندة» بإسناد من الصف (مرجع Poppins) -->
+        <section class="card" style="margin-top:16px" id="homeUnassignedCard">
+          <div class="card-head"><h2>تذاكر غير مسندة <span class="count" id="homeUnCount">—</span></h2><span class="hint">أسند من نفس الصف</span></div>
+          <div class="table-wrap"><table>
+            <thead><tr><th>المرجع</th><th>الموضوع</th><th>الموقع</th><th>إسناد سريع</th></tr></thead>
+            <tbody id="homeUnRows"></tbody>
+          </table></div>
+        </section>
+        <div style="margin-top:16px">
+          <section class="card">
+            <div class="card-head"><h2>مهامي</h2><span class="hint" id="homeTaskCount">—</span></div>
+            <div class="table-wrap"><table>
+              <thead><tr><th>المهمة</th><th>الاستحقاق</th><th>الحالة</th></tr></thead>
+              <tbody id="homeTaskRows"></tbody>
+            </table></div>
+          </section>
         </div>
         <div class="grid-2" style="margin-top:var(--sp-4)">
           <section class="card">
@@ -1388,8 +1410,11 @@ body[data-view="wall"] .demo{display:none}
         <div class="grid-2">
           <section class="card">
             <div class="card-head"><h2>الفني الافتراضي لكل إدارة</h2></div>
-            <div style="padding:12px 0"><div class="hint">يُسنَد إليه الطلب تلقائيًا حسب إدارة مقدّمه. سطر لكل إدارة بصيغة: الإدارة = الرقم الوظيفي.</div>
-              <textarea class="input" id="setTech" rows="6" style="width:100%;margin-top:8px" placeholder="الفنية = 1038"></textarea></div>
+            <div style="padding:12px 0"><div class="hint">يُسنَد إليه الطلب تلقائيًا حسب إدارة مقدّمه — اختر الإدارة والفني من القوائم.</div>
+              <!-- v19.6 — الحقل النصي الحر بقى صفوف اختيار: إدارة + فني من قائمة -->
+              <textarea class="input" id="setTech" rows="6" style="display:none"></textarea>
+              <div id="setTechRows" style="display:flex;flex-direction:column;gap:8px;margin-top:10px"></div>
+              <button class="btn btn-secondary btn-sm" type="button" id="setTechAdd" style="margin-top:10px">＋ إضافة إدارة</button></div>
           </section>
           <section class="card">
             <div class="card-head"><h2>حدود استبدال الطابعات</h2></div>
@@ -1883,7 +1908,7 @@ body[data-view="wall"] .demo{display:none}
 </script>
 
 <script>
-var BUILD = 'v17.52'; /* EMAK_ITD_SHELL */
+var BUILD = 'v19.7'; /* EMAK_ITD_SHELL */
 /* ===== seam: real data into his DOM. No markup changes beyond this block. ===== */
 (function(){
   var API='https://broken-snowflake-1d26.ahmedmkh.workers.dev';
@@ -2346,7 +2371,7 @@ var BUILD = 'v17.52'; /* EMAK_ITD_SHELL */
     if(rows) rows.innerHTML = pend.length ? pend.map(function(x){
       return '<tr><td class="ltr">'+esc(x.ref)+'</td><td>'+esc(String(x.subj||'').slice(0,60))+'</td><td>'+esc(x.typeLabel)+'</td>'
         +'<td>'+esc(x.site)+'</td><td>'+esc(x.by||'—')+'</td>'
-        +'<td>'+(mayApprove
+        +'<td>'+((mayApprove && P.get().isAdmin)
           ? '<button class="btn btn-primary btn-sm" data-apv="ok" data-id="'+esc(x.id)+'">اعتماد</button> '
             +'<button class="btn btn-ghost btn-sm" data-apv="no" data-id="'+esc(x.id)+'">رفض</button>'
           : '<span class="hint">للعرض فقط</span>')+'</td></tr>';
@@ -2439,6 +2464,13 @@ var BUILD = 'v17.52'; /* EMAK_ITD_SHELL */
     if(!have){
       try{ var m2=await call('/me',{},true); if(m2){ ME=m2; have=String(m2.email||'').trim(); try{ P.invalidate(); }catch(e2){} } }catch(e3){}
     }
+    /* v19.5 — البريد الاحتياطي المعتمد على دومين الشركة يكفي: البوابة كانت تطلب
+       بريدًا من حساب عنده بريد احتياطي صالح، فتوقف حسابات جاهزة للعمل. */
+    try{
+      var alt=String((ME&&(ME.emailAlt||ME.EmailAlt))||'').trim().toLowerCase();
+      if(alt && (/(^|\.)kharafi-egypt\.com$/.test(alt.slice(alt.indexOf('@')+1)) || alt==='info@primeadv-eg.com')) return;
+      if(String((ME&&ME.notifyEmail)||'').toLowerCase()==='none') return;
+    }catch(eA){}
     if(have) return;
     if(document.getElementById('emailGate')) return;
     var box=document.createElement('div');
@@ -2982,6 +3014,39 @@ var BUILD = 'v17.52'; /* EMAK_ITD_SHELL */
     set('tkLate',fa(rows.filter(function(r){return r.state!=='مكتملة'&&r.due&&new Date(r.due)<t0;}).length));
     set('tkDone',fa(rows.filter(function(r){return r.state==='مكتملة';}).length));
     set('tkTotal',fa(rows.length));
+    /* v18.1 — لوحة أعمدة: مسندة / قيد التنفيذ / مكتملة، كارت لكل مهمة */
+    try{
+      var groups={n:[],w:[],d:[]};
+      rows.forEach(function(r){
+        var st=String(r.state||'');
+        if(st.indexOf('مكتمل')===0) groups.d.push(r);
+        else if(st.indexOf('قيد')===0) groups.w.push(r);
+        else groups.n.push(r);
+      });
+      function tkCard(r){
+        var code=(String(r.title||'').match(/EMAK-TSK-\d+/)||[''])[0];
+        var due=r.due?new Date(r.due).toLocaleDateString('ar-EG',{timeZone:CAI,day:'2-digit',month:'2-digit',year:'2-digit'}):'';
+        var pr=r.priority==='عاجل'?'#B42318':(r.priority==='مهم'?'#B26A00':'#137A3A');
+        var who=String(r.assignee||'').trim();
+        var ini=who?who.split(/\s+/).map(function(w){return w.charAt(0);}).slice(0,2).join(''):'—';
+        var title=String(r.title||'').replace(/^EMAK-TSK-\d+\s*[—-]?\s*/,'');
+        return '<div class="tk-card" data-tk-id="'+esc(r.id)+'"><div class="t">'+esc(title||'—')+'</div>'
+          +(code?'<div class="c ltr">'+esc(code)+'</div>':'')
+          +'<div class="m"><span class="dotp" style="background:'+pr+'"></span>'+(due?('<span>'+esc(due)+'</span>'):'<span>بلا استحقاق</span>')
+          +'<span class="av" style="margin-inline-start:auto" title="'+esc(who||'غير مسند')+'">'+esc(ini)+'</span></div></div>';
+      }
+      function tkFill(id,list){ var box=$('#'+id); if(!box) return; box.innerHTML=list.length?list.map(tkCard).join(''):'<div class="tk-empty">لا مهام في هذا العمود</div>'; }
+      tkFill('tkColNewList',groups.n); tkFill('tkColWorkList',groups.w); tkFill('tkColDoneList',groups.d);
+      var t0b=new Date(); t0b.setHours(0,0,0,0);
+      var lateN=rows.filter(function(r){ return String(r.state||'').indexOf('مكتمل')!==0 && r.due && new Date(r.due)<t0b; }).length;
+      var setK=function(id,v){ var el=$('#'+id); if(el){ el.textContent=String(v); el.classList.remove('skel'); } };
+      setK('tkOpen',rows.filter(function(r){ return String(r.state||'').indexOf('مكتمل')!==0; }).length);
+      setK('tkLate',lateN);
+      setK('tkDone',groups.d.length);
+      setK('tkTotal',rows.length);
+      var q1=$('#tkColNew'),q2=$('#tkColWork'),q3=$('#tkColDone');
+      if(q1) q1.textContent=fa(groups.n.length); if(q2) q2.textContent=fa(groups.w.length); if(q3) q3.textContent=fa(groups.d.length);
+    }catch(e9){}
     var tb=$('#tkRows');
     if(!tb) return;
     if(!TK_OK){
@@ -3729,6 +3794,7 @@ var BUILD = 'v17.52'; /* EMAK_ITD_SHELL */
         var apv=$('#pane-approvals'); if(apv) apv.hidden=(want!=='approvals');
         var asg=$('#pane-assign'); if(asg) asg.hidden=(want!=='assign');
         var stg=$('#pane-settings'); if(stg) stg.hidden=(want!=='settings');
+        if(want==='settings'){ try{ techListLoad().then(function(){ try{ setTechLoad(); }catch(e){ } }); }catch(e){ } }
         var tmm=$('#pane-team'); if(tmm) tmm.hidden=(want!=='team');
         var pcp=$('#pane-pc'); if(pcp) pcp.hidden=(want!=='pc');
         var alp=$('#pane-alerts'); if(alp) alp.hidden=(want!=='alerts');
@@ -3777,7 +3843,8 @@ var BUILD = 'v17.52'; /* EMAK_ITD_SHELL */
       var url=URL.createObjectURL(blob), link=document.createElement('a'); link.href=url; link.download='accounts.csv'; link.click();
       setTimeout(function(){ URL.revokeObjectURL(url); },1500);
     }); }
-    var add=$('#accAdd'); if(add && !add.__w){ add.__w=true; add.addEventListener('click',function(){
+    var add=$('#accAdd'); if(add){ try{ var _ab=P.get(); var _may=!!_ab.isAdmin; add.hidden=!_may; add.style.display=_may?'':'none'; }catch(e0){} }
+    if(add && !add.__w){ add.__w=true; add.addEventListener('click',function(){
       if(!accCan()) return;
       accModalOpen('حساب جديد','يُكتب على الخادم فورًا','');
       $('#accBody').innerHTML=accFormHTML(null); accBindForm(null); }); }
@@ -4013,6 +4080,11 @@ var BUILD = 'v17.52'; /* EMAK_ITD_SHELL */
         try{ P.invalidate(); }catch(e4){}
         try{ localStorage.setItem('emak_had_session','1'); }catch(e){}
         await routeByKind(j);
+        /* v19.1 — القائمة كانت تُحسب مرة واحدة عند تحميل الصفحة: تسجيل الدخول من داخل
+           الصفحة كان يترك بنود كل الأدوار ظاهرة (ومع إخفاء القائمة صارت مخفية كلها). */
+        try{ P.invalidate(); }catch(eP){}
+        try{ navGate(); }catch(eN){}
+        try{ bindUser(); }catch(eB){}
         try{ await emailGate(); }catch(e6){}
       }catch(e2){
         var code=(e2&&e2.code)||'';
@@ -4084,21 +4156,53 @@ var BUILD = 'v17.52'; /* EMAK_ITD_SHELL */
       why:String(r.RejectReason||''), impact:String(r.ImpactScope||''),
       left:left, pct:pct, created:r.Created, modified:r.Modified, done:!!DONE[st] };
   }
+  /* v18.3 — «مسند له» بقائمة إسناد من نفس الصف، و«آخر تحديث» ببادج وقت ملوّن
+     (أخضر لأقل من ساعة، برتقالي لأقل من يوم، رمادي لما يقدم) — مرجع Poppins. */
+  function timeBadge(x){
+    var iso=x.modified||x.created; var d=iso?new Date(iso):null;
+    if(!d || isNaN(d)) return '<span class="muted">—</span>';
+    var mins=Math.max(0,Math.round((Date.now()-d.getTime())/60000));
+    var tone = mins<60 ? 'b-approved' : (mins<1440 ? 'b-pending' : 'b-waiting');
+    var txt = mins<60 ? (mins+' دقيقة') : (mins<1440 ? (Math.round(mins/60)+' ساعة') : (Math.round(mins/1440)+' يوم'));
+    return '<span class="badge '+tone+'">'+esc(txt)+'</span>';
+  }
+  function techCell(x){
+    var who=String(x.tech||'').trim();
+    var mayAssign=false; try{ var b=P.get(); mayAssign=!!(b.canAssignTicket||b.isAdmin) && !x.done; }catch(e){}
+    if(mayAssign){
+      var cur=esc(who);
+      var opts=['<option value="">لم يُسند</option>'].concat(TECH_LIST.map(function(t){
+        return '<option value="'+esc(t.id)+'"'+(who&&who===t.name?' selected':'')+'>'+esc(t.name)+'</option>';
+      })).join('');
+      return '<select class="select tk-assign" data-asg-inline="'+esc(x.id)+'" style="min-width:132px;height:30px;padding:0 8px;font-size:.78rem">'+opts+'</select>';
+    }
+    return who?('<span class="type"><span class="avatar">'+esc(x.techInit)+'</span>'+esc(who)+'</span>'):'<span class="muted">لم يُسند</span>';
+  }
+  var TECH_LIST=[];
+  async function techListLoad(){
+    if(TECH_LIST.length) return;
+    try{ var accs=await data('accounts');
+      TECH_LIST=accs.filter(function(a){ var r=String(a.role||'').toLowerCase(); return (r==='technician'||r==='it'||r==='admin'||r==='manager') && a.active!==false; })
+        .map(function(a){ return {id:String(a.employeeId||a.username||''), name:String(a.name||a.employeeId||'')}; });
+      var ds={}; accs.forEach(function(a){ var d=String(a.department||'').trim(); if(d) ds[d]=1; });
+      DEPT_LIST=Object.keys(ds).sort();
+    }catch(e){}
+  }
   function rowHTML(x){
     var sla = x.done ? '<span class="muted">—</span>'
       : '<div class="sla"><small>'+(x.left<0?'متأخر ':'متبقٍ ')+'<span class="ltr">'+hm(Math.abs(x.left))+'</span></small><span class="bar"><i style="width:'+x.pct+'%"></i></span></div>';
     var sub = x.code ? '<small>كود الماكينة <span class="ltr">'+esc(x.code)+'</span></small>' : '';
     return '<tr data-st="'+esc(x.stKey)+'" data-done="'+(x.done?1:0)+'" data-late="'+(x.left<0&&!x.done?1:0)+'" data-today="'+((x.done&&dstr(x.modified||x.created)===todayCairo())?1:0)+'">'
-      +'<td><label class="checkbox"><input type="checkbox" aria-label="تحديد"><span class="sr">تحديد</span></label></td>'
-      +'<td class="c-ref"><span class="ref ltr">'+esc(x.ref)+'</span></td>'
-      +'<td class="c-subj"><span class="subj">'+esc(x.subj)+sub+'</span></td>'
-      +'<td class="c-type hide-sm"><span class="type"><svg class="ic"><use href="#'+x.typeIcon+'"/></svg>'+esc(x.typeLabel)+'</span></td>'
-      +'<td class="c-site">'+esc(x.site)+'</td>'
-      +'<td class="hide-sm"><span class="prio"><i class="dot '+x.prioDot+'"></i>'+esc(x.prioLabel)+'</span></td>'
-      +'<td class="c-status"><span class="badge '+x.stBadge+'">'+esc(x.stLabel)+'</span></td>'
-      +'<td class="hide-sm"><span class="type">'+(x.tech?'<span class="avatar">'+esc(x.techInit)+'</span>'+esc(x.tech):'<span class="muted">لم يُسند</span>')+'</span></td>'
-      +'<td class="c-sla">'+sla+'</td>'
-      +'<td class="hide-sm nowrap muted">'+esc(ago(x.modified||x.created))+'</td></tr>';
+      +'<td data-l="تحديد"><label class="checkbox"><input type="checkbox" aria-label="تحديد"><span class="sr">تحديد</span></label></td>'
+      +'<td class="c-ref" data-l="المرجع"><span class="ref ltr">'+esc(x.ref)+'</span></td>'
+      +'<td class="c-subj" data-l="الموضوع"><span class="subj">'+esc(x.subj)+sub+'</span></td>'
+      +'<td class="c-type hide-sm" data-l="النوع"><span class="type"><svg class="ic"><use href="#'+x.typeIcon+'"/></svg>'+esc(x.typeLabel)+'</span></td>'
+      +'<td class="c-site" data-l="الموقع">'+esc(x.site)+'</td>'
+      +'<td class="hide-sm" data-l="الأولوية"><span class="prio"><i class="dot '+x.prioDot+'"></i>'+esc(x.prioLabel)+'</span></td>'
+      +'<td class="c-status" data-l="الحالة"><span class="badge '+x.stBadge+'">'+esc(x.stLabel)+'</span></td>'
+      +'<td class="hide-sm" data-l="المسند له">'+techCell(x)+'</td>'
+      +'<td class="c-sla" data-l="الموعد المستهدف">'+sla+'</td>'
+      +'<td class="hide-sm nowrap" data-l="آخر تحديث">'+timeBadge(x)+'</td></tr>';
   }
   function hm(ms){ var m=Math.max(0,Math.round(ms/60000)), h=Math.floor(m/60); m=m%60; return h+':'+(m<10?'0':'')+m; }
 
@@ -4539,6 +4643,13 @@ var BUILD = 'v17.52'; /* EMAK_ITD_SHELL */
       var ok=!!b.canCreate;
       btn.hidden=!ok; btn.style.display=ok?'':'none';
     });
+    var navEl=document.querySelector('.nav'); if(navEl) navEl.style.visibility='visible';
+    try{ document.body.classList.add('role-ready'); }catch(eR){}
+    /* أزرار الإدارة لا تظهر لغير المسؤول */
+    try{
+      var adm=!!P.get().isAdmin;
+      ['#setSave'].forEach(function(sel){ var el=$(sel); if(el){ el.hidden=!adm; el.style.display=adm?'':'none'; } });
+    }catch(eA){}
     /* عنوان قسم بلا بنود ظاهرة يُخفى هو أيضًا — v17.42: العناوين هنا
        class="nav-label" لا "nav-title"، فكانت تبقى ظاهرة بقسمها الفاضي. */
     $$('.nav .nav-label, .nav .nav-title, .nav h6, .nav .section').forEach(function(h){
@@ -4592,6 +4703,92 @@ var BUILD = 'v17.52'; /* EMAK_ITD_SHELL */
     if(!r || !r.IsHidden) return true;
     try{ var b=P.get(); return !!(b.canViewAllIt||b.isTech||b.isAdmin); }catch(e){ return false; }
   }
+  /* v18.4 — بلوك «غير مسندة» على الهبوط: نفس بيانات الجدول، والإسناد من الصف. */
+  function homeUnassigned(){
+    var box=$('#homeUnRows'); if(!box) return;
+    var b={}; try{ b=P.get(); }catch(e){}
+    var may=!!(b.canAssignTicket||b.isAdmin);
+    var un=ALL.filter(function(x){ return !x.done && !String(x.tech||'').trim(); }).slice(0,6);
+    var c=$('#homeUnCount'); if(c){ c.textContent=fa(ALL.filter(function(x){ return !x.done && !String(x.tech||'').trim(); }).length); }
+    if(!un.length){ box.innerHTML='<tr><td colspan="4" class="muted" style="text-align:center;padding:22px">مفيش تذاكر غير مسندة</td></tr>'; return; }
+    box.innerHTML=un.map(function(x){
+      var opts=may?('<select class="select" data-asg-inline="'+esc(x.id)+'" style="min-width:150px;height:32px;font-size:.8rem"><option value="">اختر الفني…</option>'
+        +TECH_LIST.map(function(t){ return '<option value="'+esc(t.id)+'">'+esc(t.name)+'</option>'; }).join('')+'</select>'):'<span class="muted">للعرض فقط</span>';
+      return '<tr><td class="ltr">'+esc(x.ref)+'</td><td>'+esc(x.subj)+'</td><td>'+esc(x.site)+'</td><td>'+opts+'</td></tr>';
+    }).join('');
+  }
+  /* v18.5 — بلوك «مهامي» على الهبوط: نفس بيانات شاشة المهام */
+  function homeTasks(){
+    var box=$('#homeTaskRows'); if(!box) return;
+    var me=String((ME&&(ME.employeeId||ME.username))||'');
+    var mine=(typeof TK_ALL!=='undefined'?TK_ALL:[]).filter(function(r){
+      return !r.assignee || r.assignee===me || !me;
+    }).slice(0,5);
+    var c=$('#homeTaskCount'); if(c) c.textContent=fa((typeof TK_ALL!=='undefined'?TK_ALL:[]).length)+' مهمة';
+    if(!mine.length){ box.innerHTML='<tr><td colspan="3" class="muted" style="text-align:center;padding:20px">لا مهام مسندة إليك</td></tr>'; return; }
+    box.innerHTML=mine.map(function(r){
+      var st=String(r.state||'مفتوحة');
+      var tone=st.indexOf('مكتمل')===0?'b-approved':(st.indexOf('قيد')===0?'b-progress':'b-pending');
+      var due=r.due?new Date(r.due).toLocaleDateString('ar-EG',{timeZone:CAI,day:'2-digit',month:'2-digit'}):'—';
+      return '<tr><td>'+esc(String(r.title||'').replace(/^EMAK-TSK-\d+\s*[—-]?\s*/,'')||'—')+'</td><td class="nowrap muted">'+esc(due)+'</td>'
+        +'<td><span class="badge '+tone+'">'+esc(st)+'</span></td></tr>';
+    }).join('');
+  }
+  /* v18.9 — البار السفلي على الموبايل */
+  function mobBar(){
+    if(document.getElementById('mobBar')) return;
+    var items=[['home','الرئيسية','i-home'],['tickets','التذاكر','i-inbox'],['tasks','مهامي','i-task'],
+      ['devices','الأجهزة','i-monitor'],['__more','المزيد','i-menu']];
+    var bar=document.createElement('nav'); bar.id='mobBar'; bar.setAttribute('aria-label','التنقل السريع');
+    bar.innerHTML=items.map(function(it){
+      return '<button type="button" data-mob="'+it[0]+'"><svg class="ic"><use href="#'+it[2]+'"/></svg><span>'+it[1]+'</span></button>';
+    }).join('');
+    document.body.appendChild(bar);
+    bar.addEventListener('click',function(e){
+      var b=e.target.closest('[data-mob]'); if(!b) return;
+      var k=b.getAttribute('data-mob');
+      if(k==='__more'){ document.body.classList.add('nav-open'); return; }
+      var a=document.querySelector('.nav a[data-pane="'+k+'"]');
+      if(a){ a.click(); }
+      [].slice.call(bar.children).forEach(function(x){ x.classList.toggle('on', x===b); });
+    });
+    var first=bar.querySelector('[data-mob="tickets"]'); if(first) first.classList.add('on');
+  }
+  /* v19.6 — «الفني الافتراضي لكل إدارة»: صفوف اختيار بدل النص الحر. الحقل القديم
+     (#setTech) يبقى مخفيًا كحامل للقيمة، فالحفظ لا يتغيّر. */
+  var DEPT_LIST=[];
+  function setTechRow(dept,emp){
+    var box=$('#setTechRows'); if(!box) return;
+    var row=document.createElement('div');
+    row.style.cssText='display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:center';
+    var dsel='<select class="select set-dept" style="height:34px"><option value="">اختر الإدارة…</option>'
+      +DEPT_LIST.map(function(d){ return '<option value="'+esc(d)+'"'+(d===dept?' selected':'')+'>'+esc(d)+'</option>'; }).join('')+'</select>';
+    var tsel='<select class="select set-tech" style="height:34px"><option value="">اختر الفني…</option>'
+      +TECH_LIST.map(function(t){ return '<option value="'+esc(t.id)+'"'+(t.id===emp?' selected':'')+'>'+esc(t.name)+'</option>'; }).join('')+'</select>';
+    row.innerHTML=dsel+tsel+'<button class="btn btn-ghost btn-sm" type="button" aria-label="حذف">✕</button>';
+    row.querySelector('button').addEventListener('click',function(){ row.remove(); });
+    box.appendChild(row);
+  }
+  function setTechSync(){
+    var box=$('#setTechRows'), ta=$('#setTech'); if(!box||!ta) return;
+    var lines=[];
+    [].slice.call(box.querySelectorAll('.set-dept')).forEach(function(d,i){
+      var t=box.querySelectorAll('.set-tech')[i];
+      if(d.value && t && t.value) lines.push(d.value+' = '+t.value);
+    });
+    ta.value=lines.join('\n');
+  }
+  function setTechLoad(){
+    var ta=$('#setTech'); if(!ta) return;
+    var box=$('#setTechRows'); if(!box) return;
+    box.innerHTML='';
+    String(ta.value||'').split(/\n+/).forEach(function(line){
+      var m=line.split('=');
+      if(m.length===2 && m[0].trim()) setTechRow(m[0].trim(), m[1].trim());
+    });
+    var add=$('#setTechAdd');
+    if(add && !add.__w){ add.__w=true; add.addEventListener('click',function(){ setTechRow('',''); }); }
+  }
   function chromeRender(){
     var open=ALL.filter(function(x){return !x.done;});
     var printers=open.filter(function(x){return x.typeIcon==='i-printer';});
@@ -4606,6 +4803,9 @@ var BUILD = 'v17.52'; /* EMAK_ITD_SHELL */
     badgeFor('طلبات الطابعات', printers.length);
     var bell=document.querySelector('[aria-label="الإشعارات"]');
     if(bell){ var pip=bell.querySelector('.pip'); if(pip) pip.hidden = true; }
+    try{ homeUnassigned(); }catch(eU){}
+    try{ homeTasks(); }catch(eH){}
+    try{ mobBar(); }catch(eM){}
     var meta=document.querySelector('#view-app .topbar .sub');
     var now=new Date();
     var dstrAr=now.toLocaleDateString('ar-EG',{timeZone:CAI,weekday:'long',day:'numeric',month:'long',year:'numeric'});
@@ -4661,7 +4861,7 @@ var BUILD = 'v17.52'; /* EMAK_ITD_SHELL */
           canUseAdmin:false,canUseRegisters:false,canUseIso:false,canWorkOnTicket:false,canAssignTicket:false,
           canHideTicket:false,canDeleteTicket:false,canViewAllIt:true,canSeeAllRequests:true,
           canSeeAllLocations:true,canSeeRegisters:true,canSeeHome:true,canSeeTeamDash:true,
-          canViewApprovals:true,canUseIt:true,canComment:true,roleKind:'consult'});
+          canViewApprovals:false,canUseIt:true,canComment:true,roleKind:'consult'});
       }
       c.__who=who;
       return c;
@@ -4880,6 +5080,9 @@ var BUILD = 'v17.52'; /* EMAK_ITD_SHELL */
       var rows=(await dataCached('requests')).filter(keepRow);
       rows.sort(function(a,b){ return new Date(b.Created)-new Date(a.Created); });
       ALL=rows.map(norm); counts(); render(); wireOnce(); modalWire(); wallRender(); kpiRender();
+      /* v19.2 — قائمة الفنيين تُحمّل في الخلفية: الجدول يظهر فورًا ثم تُملأ القوائم
+         بأسماء الفنيين بدل ما ننتظر قراءة الحسابات قبل أول رسم. */
+      techListLoad().then(function(){ try{ render(); homeUnassigned(); }catch(eT2){} }).catch(function(){});
       await resolveLocation(); bindUser(); chromeRender(); locHint();
       window.__emakList={rows:ALL.length,shown:function(){return $$('#rows tr[data-st]').length}};
     }catch(e){
@@ -4889,6 +5092,23 @@ var BUILD = 'v17.52'; /* EMAK_ITD_SHELL */
   }
   var wired=false;
   function wireOnce(){ if(wired) return; wired=true; wire(); }
+  /* v18.3 — الإسناد من نفس الصف في جدول التذاكر */
+  document.addEventListener('change', async function(e){
+    var sel=e.target.closest ? e.target.closest('[data-asg-inline]') : null;
+    if(!sel) return;
+    var id=sel.getAttribute('data-asg-inline'), val=sel.value;
+    var nm=sel.options[sel.selectedIndex]?String(sel.options[sel.selectedIndex].textContent||''):'';
+    sel.disabled=true;
+    try{
+      await call('/api',{list:'requests',action:'update',id:id,fields:{AssignedTo:val,AssignedName:nm,AssignedAt:new Date().toISOString()}},true);
+      var t=document.getElementById('toast'); if(t){ t.textContent='تم الإسناد إلى '+nm; t.classList.add('show'); setTimeout(function(){ t.classList.remove('show'); },2200); }
+      ALL.forEach(function(y){ if(String(y.id)===String(id)){ y.tech=nm; y.techInit=nm.slice(0,1); } });
+      render();
+    }catch(err){
+      var M={assigner_not_allowed:'الإسناد مقصور على قائمة معتمدة من الإدارة — حسابك مش منها.',forbidden:'مالكش صلاحية الإسناد.'};
+      var t2=document.getElementById('toast'); if(t2){ t2.textContent=M[(err&&err.code)||'']||'تعذّر الإسناد'; t2.classList.add('show'); setTimeout(function(){ t2.classList.remove('show'); },3200); }
+    } finally { sel.disabled=false; }
+  });
   async function start(){
     gate(); modalWire(); wireLang(); resetWire(); wireDark(); accWire(); devWire(); prnWire(); audWire();
     try{ if(localStorage.getItem('emakDark')==='1') applyDark(true); }catch(e){}
