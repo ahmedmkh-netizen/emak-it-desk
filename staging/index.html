@@ -416,6 +416,10 @@ body.modal-open .modal{transform:none}
   .tiles{grid-template-columns:repeat(4,minmax(0,1fr))}
   .cols{grid-template-columns:repeat(3,minmax(0,1fr))}
   .col.c-wait,.col.c-done{display:none}
+  /* v16.92 — قواعد الشاشة الكبيرة كانت تُخفي أعمدة على الهاتف. لوحة المتابعة شاشة
+     عمل: تُعرض كل الأعمدة، عمودان على التابلت وعمود واحد على الهاتف. */
+  #pane-board .cols{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #pane-board .col.c-wait,#pane-board .col.c-done{display:flex}
   .login{grid-template-columns:1fr}
 }
 @media (max-width:720px){
@@ -452,6 +456,8 @@ body.modal-open .modal{transform:none}
   .tiles{grid-template-columns:repeat(3,minmax(0,1fr))}
   .cols{grid-template-columns:repeat(2,minmax(0,1fr))}
   .col.c-progress{display:none}
+  #pane-board .col.c-progress{display:flex}
+  #pane-board .cols{grid-template-columns:1fr}
 }
 @media (max-height:860px){.col-body .wcard:nth-child(4){display:none}.tile{min-height:84px}.wall{gap:10px}}
 @media (max-height:700px){.col-body .wcard:nth-child(3){display:none}.wall-clock .t{font-size:clamp(36px,3.6vw,60px)}}
@@ -1554,7 +1560,7 @@ body[data-view="wall"] .demo{display:none}
 </script>
 
 <script>
-var BUILD = 'v16.91'; /* EMAK_ITD_SHELL */
+var BUILD = 'v16.92'; /* EMAK_ITD_SHELL */
 /* ===== seam: real data into his DOM. No markup changes beyond this block. ===== */
 (function(){
   var API='https://broken-snowflake-1d26.ahmedmkh.workers.dev';
