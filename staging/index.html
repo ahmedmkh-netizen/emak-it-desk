@@ -1544,7 +1544,7 @@ body[data-view="wall"] .demo{display:none}
 </script>
 
 <script>
-var BUILD = 'v16.89'; /* EMAK_ITD_SHELL */
+var BUILD = 'v16.90'; /* EMAK_ITD_SHELL */
 /* ===== seam: real data into his DOM. No markup changes beyond this block. ===== */
 (function(){
   var API='https://broken-snowflake-1d26.ahmedmkh.workers.dev';
@@ -1899,6 +1899,9 @@ var BUILD = 'v16.89'; /* EMAK_ITD_SHELL */
     'accounts.notifyEmail':'تغيير بريد الإشعارات','LOGIN_FAILED':'دخول فاشل','profile.change.rejected':'رفض تعديل بيانات'};
   var AUD={all:[],shown:[],page:0,size:25,q:'',range:'30',kind:'work'};
   function audTime(e){ return String(e.Time||e.time||e.Created||e.created||''); }
+  /* v16.90 — وقت مقروء بدل ISO في جدول السجل وجدول الرئيسية. */
+  function audWhen(e){ var raw=audTime(e); var d=new Date(raw); if(!raw||isNaN(d)) return raw||'—';
+    try{ return d.toLocaleString('ar-EG',{timeZone:CAI,dateStyle:'short',timeStyle:'short'}); }catch(err){ return raw; } }
   function audAction(e){ return String(e.Action||e.action||''); }
   function audRef(e){ return String(e.RefId||e.refId||e.ticketId||e.requestId||''); }
   function audUser(e){ return String(e.User||e.user||''); }
@@ -1974,7 +1977,7 @@ var BUILD = 'v16.89'; /* EMAK_ITD_SHELL */
         var aud=await data('audit');
         var latest=aud.slice().sort(function(a,b){ return new Date(b.Created||b.Time||0)-new Date(a.Created||a.Time||0); }).slice(0,8);
         arows[0].innerHTML = latest.length ? latest.map(function(e){
-          return '<tr><td class="ltr">'+esc(audTime(e))+'</td><td>'+esc(audLabel(audAction(e)))+'</td>'
+          return '<tr><td class="ltr">'+esc(audWhen(e))+'</td><td>'+esc(audLabel(audAction(e)))+'</td>'
             +'<td class="ltr">'+esc(audRef(e))+'</td><td>'+esc(audUser(e))+'</td></tr>';
         }).join('') : '<tr><td colspan="4" class="muted" style="text-align:center;padding:26px">السجل فارغ.</td></tr>';
         var ac=$('#homeActCount'); if(ac) ac.textContent=fa(latest.length)+' إجراء';
