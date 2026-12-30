@@ -1654,7 +1654,7 @@ body[data-view="wall"] .demo{display:none}
 </script>
 
 <script>
-var BUILD = 'v16.97'; /* EMAK_ITD_SHELL */
+var BUILD = 'v16.98'; /* EMAK_ITD_SHELL */
 /* ===== seam: real data into his DOM. No markup changes beyond this block. ===== */
 (function(){
   var API='https://broken-snowflake-1d26.ahmedmkh.workers.dev';
@@ -2060,7 +2060,7 @@ var BUILD = 'v16.97'; /* EMAK_ITD_SHELL */
     var pend=ALL.filter(function(x){ return !x.done && (x.stKey==='pending'||x.stKey==='new'||x.stKey==='open') && x.stKey!=='approved'; });
     var rows=$('#apvRows');
     if(rows) rows.innerHTML = pend.length ? pend.map(function(x){
-      return '<tr><td class="ltr">'+esc(x.ref)+'</td><td>'+esc(x.subj.slice(0,60))+'</td><td>'+esc(x.typeLabel)+'</td>'
+      return '<tr><td class="ltr">'+esc(x.ref)+'</td><td>'+esc(String(x.subj||'').slice(0,60))+'</td><td>'+esc(x.typeLabel)+'</td>'
         +'<td>'+esc(x.site)+'</td><td>'+esc(x.by||'—')+'</td>'
         +'<td>'+(mayApprove
           ? '<button class="btn btn-primary btn-sm" data-apv="ok" data-id="'+esc(x.id)+'">اعتماد</button> '
@@ -2099,7 +2099,7 @@ var BUILD = 'v16.97'; /* EMAK_ITD_SHELL */
     var rows=$('#asgRows');
     if(rows) rows.innerHTML = open.length ? open.map(function(x){
       var opts='<option value="">اختر الفني…</option>'+techs.map(function(a){ return '<option value="'+esc(a.employeeId||a.username||'')+'">'+esc(a.name||a.employeeId||'')+'</option>'; }).join('');
-      return '<tr><td class="ltr">'+esc(x.ref)+'</td><td>'+esc(x.subj.slice(0,55))+'</td><td>'+esc(x.site)+'</td>'
+      return '<tr><td class="ltr">'+esc(x.ref)+'</td><td>'+esc(String(x.subj||'').slice(0,55))+'</td><td>'+esc(x.site)+'</td>'
         +'<td>'+(may? '<select class="select" data-asg-sel="'+esc(x.id)+'" style="min-width:160px">'+opts+'</select>' : '<span class="hint">—</span>')+'</td>'
         +'<td>'+(may? '<button class="btn btn-primary btn-sm" data-asg="'+esc(x.id)+'">إسناد</button>' : '<span class="hint">للعرض فقط</span>')+'</td></tr>';
     }).join('') : '<tr><td colspan="5" class="muted" style="text-align:center;padding:26px">لا توجد تذاكر غير مسندة.</td></tr>';
@@ -2817,6 +2817,7 @@ var BUILD = 'v16.97'; /* EMAK_ITD_SHELL */
         try{ derived=await accDerive(emp,pw); }catch(e3){}
         var j=await call('/login',{employeeId:emp,password:pw,derived:derived},false);
         setTok(j.token, !!($('#rememberMe')||{}).checked); ME=j;
+        try{ P.invalidate(); }catch(e4){}
         try{ localStorage.setItem('emak_had_session','1'); }catch(e){}
         await routeByKind(j);
       }catch(e2){
@@ -2858,7 +2859,7 @@ var BUILD = 'v16.97'; /* EMAK_ITD_SHELL */
         h.textContent='أهلًا بعودتك — سجّل الدخول للمتابعة';
         form.parentNode.insertBefore(h, form);
       } } }catch(e){}
-    document.addEventListener('click',function(e){ var b2=e.target.closest('[data-go="login"]'); if(b2){ clearTok(); ME=null; showView('login'); } });
+    document.addEventListener('click',function(e){ var b2=e.target.closest('[data-go="login"]'); if(b2){ clearTok(); ME=null; try{ P.invalidate(); }catch(e5){} showView('login'); } });
   }
   var TYPES={ toner:['حبر / تونر','i-printer'], printer:['صيانة ماكينة','i-printer'], repair:['صيانة ماكينة','i-printer'],
     laptop:['جهاز محمول','i-laptop'], desktop:['جهاز مكتبي','i-monitor'], monitor:['شاشة','i-display'],
@@ -3348,7 +3349,10 @@ var BUILD = 'v16.97'; /* EMAK_ITD_SHELL */
     function raw(){ return String((ME&&(ME.pdRole||ME.role))||'').toLowerCase(); }
     function isConsult(){ var r=raw(); return r==='consult'||r==='consultant'; }
     function build(){
-      if(c) return c;
+      /* v16.98 — الذاكرة مربوطة بصاحب الجلسة: من يسجّل الدخول بعد بناء نسخة
+         «موظف» كان يبقى بلا أزرار اعتماد حتى يُعيد تحميل الصفحة. */
+      var who=String((ME&&(ME.employeeId||ME.username))||'');
+      if(c && c.__who===who) return c;
       var u=ME||{};
       var pdRaw=String(u.pdRole||u.role||'').toLowerCase(), rRaw=String(u.role||'').toLowerCase();
       var pd=(pdRaw==='manager')?'admin':pdRaw, r=(rRaw==='manager')?'admin':rRaw;
@@ -3387,6 +3391,7 @@ var BUILD = 'v16.97'; /* EMAK_ITD_SHELL */
           canSeeAllLocations:true,canSeeRegisters:true,canSeeHome:true,canSeeTeamDash:true,
           canViewApprovals:true,canUseIt:true,canComment:true,roleKind:'consult'});
       }
+      c.__who=who;
       return c;
     }
     return { invalidate:function(){ c=null; }, get:build,
