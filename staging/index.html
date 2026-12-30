@@ -1095,7 +1095,7 @@ body[data-view="wall"] .demo{display:none}
       <a href="#"><svg class="ic"><use href="#i-users"/></svg>الفريق وSLA</a>
       <a href="#" data-pane="board"><svg class="ic"><use href="#i-board"/></svg>لوحة المتابعة</a>
       <div class="nav-label">المتابعة</div>
-      <a href="#"><svg class="ic"><use href="#i-chart"/></svg>التقارير</a>
+      <a href="#" data-pane="reports"><svg class="ic"><use href="#i-chart"/></svg>التقارير</a>
       <a href="#" data-go="wall"><svg class="ic"><use href="#i-display"/></svg>شاشة الحيطة</a>
       <div class="nav-label">الإدارة</div>
       <a href="#" data-pane="accounts"><svg class="ic"><use href="#i-users"/></svg>الحسابات</a>
@@ -1140,6 +1140,42 @@ body[data-view="wall"] .demo{display:none}
             </table></div>
           </section>
         </div>
+      </div>
+
+      <div id="pane-reports" hidden>
+        <div class="filters" role="toolbar" aria-label="نطاق التقرير">
+          <div class="seg" id="rpMode" style="width:auto">
+            <label><input type="radio" name="rpmode" value="week" checked><span>أسبوعي</span></label>
+            <label><input type="radio" name="rpmode" value="month"><span>شهري</span></label>
+          </div>
+          <button class="btn btn-ghost btn-sm" type="button" id="rpPrev">‹ السابق</button>
+          <span class="hint" id="rpLabel" style="margin:0">—</span>
+          <button class="btn btn-ghost btn-sm" type="button" id="rpNext">التالي ›</button>
+          <div style="flex:1"></div>
+          <button class="btn btn-secondary btn-sm" type="button" id="rpExport">تنزيل الجدول</button>
+        </div>
+        <div class="kpis">
+          <div class="card kpi"><div class="label">تذاكر واردة</div><div class="value">—</div><div class="delta">خلال الفترة</div></div>
+          <div class="card kpi accent"><div class="label">تذاكر مغلقة</div><div class="value">—</div><div class="delta">خلال الفترة</div></div>
+          <div class="card kpi"><div class="label">متوسط زمن الإغلاق</div><div class="value">—</div><div class="delta">ساعة</div></div>
+        </div>
+        <div class="grid-2" style="margin-top:var(--sp-4)">
+          <section class="card">
+            <div class="card-head"><h2>توزيع الأعطال</h2><span class="hint" id="rpFaultCount"></span></div>
+            <div class="table-wrap"><table>
+              <thead><tr><th>نوع العطل</th><th>عدد التذاكر</th></tr></thead>
+              <tbody id="rpFaultRows"></tbody>
+            </table></div>
+          </section>
+          <section class="card">
+            <div class="card-head"><h2>مهام الفني</h2><span class="hint" id="rpTechCount"></span></div>
+            <div class="table-wrap"><table>
+              <thead><tr><th>الفني</th><th>تذاكر</th><th>مغلقة</th><th>متوسط الإغلاق</th></tr></thead>
+              <tbody id="rpTechRows"></tbody>
+            </table></div>
+          </section>
+        </div>
+        <p class="hint" style="margin-top:10px">التذاكر الواردة تُحسب بتاريخ فتحها، والمغلقة بتاريخ إغلاقها. الأرقام من قائمة الطلبات نفسها.</p>
       </div>
 
       <div id="pane-board" hidden>
@@ -1574,7 +1610,7 @@ body[data-view="wall"] .demo{display:none}
 </script>
 
 <script>
-var BUILD = 'v16.95'; /* EMAK_ITD_SHELL */
+var BUILD = 'v16.96'; /* EMAK_ITD_SHELL */
 /* ===== seam: real data into his DOM. No markup changes beyond this block. ===== */
 (function(){
   var API='https://broken-snowflake-1d26.ahmedmkh.workers.dev';
@@ -1974,6 +2010,65 @@ var BUILD = 'v16.95'; /* EMAK_ITD_SHELL */
     if(pv) pv.disabled = AUD.page<=0;
     if(nx) nx.disabled = (start+AUD.size)>=AUD.shown.length;
   }
+  /* ================= v16.96 — التقارير =================
+     نفس أقسام الشاشة القديمة: الفترة (أسبوعي/شهري) وتنقّل، واردة/مغلقة/متوسط
+     الإغلاق، توزيع الأعطال، مهام الفني. كلها من قائمة الطلبات نفسها. */
+  var RP={mode:'week',anchor:new Date(),last:[]};
+  function rpRange(){
+    var a=new Date(RP.anchor);
+    if(RP.mode==='week'){ var end=new Date(a); end.setHours(23,59,59,999); var start=new Date(a); start.setDate(start.getDate()-6); start.setHours(0,0,0,0); return {start:start,end:end}; }
+    var st=new Date(a.getFullYear(),a.getMonth(),1,0,0,0,0), en=new Date(a.getFullYear(),a.getMonth()+1,0,23,59,59,999);
+    return {start:st,end:en};
+  }
+  function rpFmt(d){ try{ return d.toLocaleDateString('ar-EG',{timeZone:CAI,day:'2-digit',month:'2-digit',year:'numeric'}); }catch(e){ return d.toISOString().slice(0,10); } }
+  function rpHours(ms){ return ms>0 ? (Math.round(ms/36e5*10)/10) : 0; }
+  function rpLoad(){
+    var r=rpRange(), lab=$('#rpLabel');
+    if(lab) lab.textContent=(RP.mode==='week'?'الأسبوع من ':'شهر ')+rpFmt(r.start)+(RP.mode==='week'?' إلى '+rpFmt(r.end):'');
+    var inRange=ALL.filter(function(x){ var c=new Date(x.created); return c>=r.start&&c<=r.end; });
+    var closedIn=ALL.filter(function(x){ var m=new Date(x.modified||x.created); return x.done&&m>=r.start&&m<=r.end; });
+    var avg=0; if(closedIn.length){ avg=closedIn.reduce(function(n,x){ var c=new Date(x.created), m=new Date(x.modified||x.created); return n+Math.max(0,m-c); },0)/closedIn.length; }
+    var cards=$$('#pane-reports .kpi .value');
+    if(cards.length){ cards[0].textContent=String(inRange.length); cards[1].textContent=String(closedIn.length); cards[2].textContent=avg?String(rpHours(avg)):'—'; }
+
+    var byType={};
+    inRange.forEach(function(x){ var k=x.typeLabel||'أخرى'; byType[k]=(byType[k]||0)+1; });
+    var tRows=Object.keys(byType).sort(function(a,b){ return byType[b]-byType[a]; });
+    var fb=$('#rpFaultRows');
+    if(fb) fb.innerHTML=tRows.length? tRows.map(function(k){ return '<tr><td>'+esc(k)+'</td><td>'+String(byType[k])+'</td></tr>'; }).join('')
+      : '<tr><td colspan="2" class="muted" style="text-align:center;padding:24px">لا توجد تذاكر في هذه الفترة.</td></tr>';
+    var fc=$('#rpFaultCount'); if(fc) fc.textContent=String(inRange.length)+' تذكرة';
+
+    var byTech={};
+    inRange.forEach(function(x){
+      var k=String(x.tech||'').trim()||'غير مسندة';
+      byTech[k]=byTech[k]||{n:0,closed:0,ms:0};
+      byTech[k].n++;
+      if(x.done){ byTech[k].closed++; var c=new Date(x.created), m=new Date(x.modified||x.created); byTech[k].ms+=Math.max(0,m-c); }
+    });
+    var techs=Object.keys(byTech).sort(function(a,b){ return byTech[b].n-byTech[a].n; });
+    var tb=$('#rpTechRows');
+    if(tb) tb.innerHTML=techs.length? techs.map(function(k){
+      var o=byTech[k]; var a2=o.closed? rpHours(o.ms/o.closed) : 0;
+      return '<tr><td>'+esc(k)+'</td><td>'+String(o.n)+'</td><td>'+String(o.closed)+'</td><td>'+(a2?String(a2):'—')+'</td></tr>';
+    }).join('') : '<tr><td colspan="4" class="muted" style="text-align:center;padding:24px">لا توجد تذاكر في هذه الفترة.</td></tr>';
+    var tc=$('#rpTechCount'); if(tc) tc.textContent=String(techs.length)+' فني';
+
+    RP.last=tRows.map(function(k){ return [k,String(byType[k])]; });
+    var ex=$('#rpExport');
+    if(ex && !ex.__w){ ex.__w=true; ex.addEventListener('click',function(){
+      var head=['نوع العطل','عدد التذاكر'];
+      var lines=[head.join(',')].concat(RP.last.map(function(row){ return row.map(function(v){ return '"'+String(v).replace(/"/g,'""')+'"'; }).join(','); }));
+      var blob=new Blob(['\ufeff'+lines.join('\n')],{type:'text/csv;charset=utf-8'});
+      var url=URL.createObjectURL(blob), link=document.createElement('a'); link.href=url; link.download='reports.csv'; link.click();
+      setTimeout(function(){ URL.revokeObjectURL(url); },1500);
+    }); }
+    var pm=$$('#rpMode input'); pm.forEach(function(r2){ if(!r2.__w){ r2.__w=true; r2.addEventListener('change',function(){ RP.mode=r2.value; rpLoad(); }); } });
+    var pv=$('#rpPrev'), nx=$('#rpNext');
+    if(pv && !pv.__w){ pv.__w=true; pv.addEventListener('click',function(){ var d=new Date(RP.anchor); if(RP.mode==='week') d.setDate(d.getDate()-7); else d.setMonth(d.getMonth()-1); RP.anchor=d; rpLoad(); }); }
+    if(nx && !nx.__w){ nx.__w=true; nx.addEventListener('click',function(){ var d=new Date(RP.anchor); if(RP.mode==='week') d.setDate(d.getDate()+7); else d.setMonth(d.getMonth()+1); RP.anchor=d; rpLoad(); }); }
+  }
+
   /* ================= v16.91 — لوحة المتابعة =================
      نفس أعمدة الشاشة القديمة (بانتظار الاعتماد / عاجل / قيد التنفيذ / في الانتظار /
      مكتملة اليوم) ونفس كروت الشاشة (wcard) — لكن بكل التذاكر لا بعيّنة. */
@@ -2314,13 +2409,15 @@ var BUILD = 'v16.95'; /* EMAK_ITD_SHELL */
         if(au) au.hidden=(want!=='audit');
         if(hm) hm.hidden=(want!=='home');
         var bd=$('#pane-board'); if(bd) bd.hidden=(want!=='board');
-        var titles={home:'الرئيسية',board:'لوحة المتابعة',accounts:'الحسابات',devices:'الأجهزة والعهد',audit:'سجل التدقيق',tickets:'التذاكر',printers:'طلبات الطابعات'};
+        var rp=$('#pane-reports'); if(rp) rp.hidden=(want!=='reports');
+        var titles={home:'الرئيسية',board:'لوحة المتابعة',reports:'التقارير',accounts:'الحسابات',devices:'الأجهزة والعهد',audit:'سجل التدقيق',tickets:'التذاكر',printers:'طلبات الطابعات'};
         var h=document.querySelector('#view-app .topbar h1'); if(h) h.textContent=titles[want]||'التذاكر';
         if(want==='accounts') accLoad();
         if(want==='devices') devLoad();
         if(want==='audit') audLoad();
         if(want==='home') homeLoad();
         if(want==='board') boardRender();
+        if(want==='reports') rpLoad();
       }); });
     var sr=$('#accSearch'); if(sr && !sr.__w){ sr.__w=true; var tmr=null;
       sr.addEventListener('input',function(){ if(tmr) clearTimeout(tmr); tmr=setTimeout(function(){ ACC.q=sr.value; ACC.page=0; accRender(); },150); }); }
