@@ -1090,6 +1090,7 @@ body[data-view="wall"] .demo{display:none}
       <div class="nav-label">العمل</div>
       <a href="#" data-pane="home"><svg class="ic"><use href="#i-home"/></svg>الرئيسية</a>
       <a href="#" class="active" data-pane="tickets"><svg class="ic"><use href="#i-inbox"/></svg>التذاكر</a>
+      <a href="#" data-pane="tasks"><svg class="ic"><use href="#i-task"/></svg>مهامي</a>
       <a href="#" data-pane="printers"><svg class="ic"><use href="#i-printer"/></svg>طلبات الطابعات</a>
       <a href="#" data-pane="devices"><svg class="ic"><use href="#i-monitor"/></svg>الأجهزة والعهد</a>
       <a href="#" data-pane="team"><svg class="ic"><use href="#i-users"/></svg>الفريق وSLA</a>
@@ -1160,6 +1161,22 @@ body[data-view="wall"] .demo{display:none}
           <thead><tr><th>المرجع</th><th>الموضوع</th><th>الموقع</th><th>الفني</th><th>إجراء</th></tr></thead>
           <tbody id="asgRows"></tbody>
         </table></div>
+      </div>
+
+      <div id="pane-tasks" hidden>
+        <div class="kpis">
+          <div class="card kpi"><div class="label">مهام مفتوحة</div><div class="value" id="tkOpen">—</div></div>
+          <div class="card kpi danger"><div class="label">متأخرة</div><div class="value" id="tkLate">—</div></div>
+          <div class="card kpi"><div class="label">مكتمل</div><div class="value" id="tkDone">—</div></div>
+          <div class="card kpi accent"><div class="label">الإجمالي</div><div class="value" id="tkTotal">—</div></div>
+        </div>
+        <div class="filters" id="tkChips" style="margin:12px 0"></div>
+        <div class="card list-card">
+          <div class="table-wrap"><table>
+            <thead><tr><th>المهمة</th><th>المسؤول</th><th>الأولوية</th><th>الحالة</th><th>الاستحقاق</th><th>الوسوم</th></tr></thead>
+            <tbody id="tkRows"></tbody>
+          </table></div>
+        </div>
       </div>
 
       <div id="pane-alerts" hidden>
@@ -1711,7 +1728,7 @@ body[data-view="wall"] .demo{display:none}
 </script>
 
 <script>
-var BUILD = 'v17.05'; /* EMAK_ITD_SHELL */
+var BUILD = 'v17.06'; /* EMAK_ITD_SHELL */
 /* ===== seam: real data into his DOM. No markup changes beyond this block. ===== */
 (function(){
   var API='https://broken-snowflake-1d26.ahmedmkh.workers.dev';
@@ -2200,6 +2217,79 @@ var BUILD = 'v17.05'; /* EMAK_ITD_SHELL */
         }
       });
     }
+  }
+
+  /* ===== v17.06 — مهامي: نفس الأعمدة والفلاتر والكلمات القديمة ===== */
+  var TK_ALL=[], TK_FILTER='', TK_OK=true;
+  function tkFilters(){
+    var me=String((ME&&(ME.employeeId||ME.username))||'');
+    var t0=new Date(); t0.setHours(0,0,0,0);
+    var wk=new Date(t0.getTime()+7*864e5);
+    var mo=new Date(t0.getFullYear(),t0.getMonth()+1,0,23,59,59);
+    return [
+      {k:'mine', label:'مهامي', test:function(r){ return !r.assignee || r.assignee===me; }},
+      {k:'open', label:'مفتوحة', test:function(r){ return r.state!=='مكتملة'; }},
+      {k:'appr', label:'بانتظار الموافقة', test:function(r){ return String(r.state).indexOf('موافقة')>-1 || String(r.state).indexOf('اعتماد')>-1; }},
+      {k:'late', label:'متأخرة', test:function(r){ return r.state!=='مكتملة' && r.due && new Date(r.due)<t0; }},
+      {k:'done', label:'مكتمل', test:function(r){ return r.state==='مكتملة'; }},
+      {k:'week', label:'هذا الأسبوع', test:function(r){ var d=r.due?new Date(r.due):null; return !!d && d>=t0 && d<=wk; }},
+      {k:'month',label:'هذا الشهر', test:function(r){ var d=r.due?new Date(r.due):null; return !!d && d>=t0 && d<=mo; }}
+    ];
+  }
+  function tkRender(){
+    var FL=tkFilters();
+    var chips=$('#tkChips');
+    if(chips){
+      chips.innerHTML=FL.map(function(f){
+        var n=TK_ALL.filter(f.test).length;
+        return '<button type="button" class="chip'+(TK_FILTER===f.k?' active':'')+'" data-tkf="'+f.k+'">'+esc(f.label)+' <span class="count">'+fa(n)+'</span></button>';
+      }).join('');
+      if(!chips.__w){ chips.__w=true; chips.addEventListener('click',function(e){
+        var b=e.target.closest('[data-tkf]'); if(!b) return;
+        var k=b.getAttribute('data-tkf'); TK_FILTER=(TK_FILTER===k)?'':k; tkRender();
+      }); }
+    }
+    var active=FL.filter(function(f){ return f.k===TK_FILTER; })[0];
+    var rows=active?TK_ALL.filter(active.test):TK_ALL.slice();
+    var t0=new Date(); t0.setHours(0,0,0,0);
+    var set=function(id,v){ var e=$('#'+id); if(e) e.textContent=v; };
+    set('tkOpen',fa(rows.filter(function(r){return r.state!=='مكتملة';}).length));
+    set('tkLate',fa(rows.filter(function(r){return r.state!=='مكتملة'&&r.due&&new Date(r.due)<t0;}).length));
+    set('tkDone',fa(rows.filter(function(r){return r.state==='مكتملة';}).length));
+    set('tkTotal',fa(rows.length));
+    var tb=$('#tkRows');
+    if(!tb) return;
+    if(!TK_OK){
+      tb.innerHTML='<tr><td colspan="6" class="muted" style="text-align:center;padding:26px">مخزن المهام غير مفعّل بعد — الشاشة وصلاحياتها جاهزة، ويُفعّل المخزن مع تحديث قاعدة البيانات القادم.</td></tr>';
+      return;
+    }
+    tb.innerHTML = rows.length ? rows.map(function(r){
+      var d=r.due?new Date(r.due):null;
+      var when=d?new Date(d).toLocaleDateString('ar-EG',{timeZone:CAI,day:'2-digit',month:'2-digit',year:'numeric'}):'—';
+      var pr=r.priority==='عاجل'?'b-rejected':(r.priority==='مهم'?'b-confirm':'b-pending');
+      return '<tr><td>'+esc(r.title||'—')+(r.notes?'<div class="hint">'+esc(String(r.notes).slice(0,80))+'</div>':'')+'</td>'
+        +'<td>'+esc(r.assignee||'—')+'</td>'
+        +'<td><span class="badge '+pr+'">'+esc(r.priority||'عادي')+'</span></td>'
+        +'<td><span class="badge '+(r.state==='مكتملة'?'b-done':'b-progress')+'">'+esc(r.state||'مفتوحة')+'</span></td>'
+        +'<td style="white-space:nowrap">'+esc(when)+'</td><td>'+esc(r.tags||'—')+'</td></tr>';
+    }).join('') : '<tr><td colspan="6" class="muted" style="text-align:center;padding:26px">'
+      + (TK_FILTER?'لا توجد مهام مطابقة لهذا الفلتر.':'لا توجد مهام مسندة إليك بعد.')+'</td></tr>';
+  }
+  async function tkLoad(){
+    TK_OK=true;
+    var raw=null;
+    try{ raw=await data('tasks'); }
+    catch(e){ TK_OK=false; raw=[]; }
+    var me=String((ME&&(ME.employeeId||ME.username))||'');
+    var b=P.get();
+    var seeAll=!!(b.canWorkOnTicket||b.isHQ);
+    TK_ALL=(raw||[]).map(function(r){
+      return { id:String(r.id||''), title:String(r.Title||r.title||''),
+        assignee:String(r.AssignedTo||r.Assignee||''), priority:String(r.Priority||'عادي'),
+        state:String(r.Status||r.State||'مفتوحة'), due:r.DueDate||r.Due||'', tags:String(r.Tags||''), notes:String(r.Notes||'') };
+    });
+    if(!seeAll) TK_ALL=TK_ALL.filter(function(r){ return !r.assignee || r.assignee===me; });
+    tkRender();
   }
 
   /* ===== v17.05 — التنبيهات: قراءات الفترة وحدود الاستبدال، محسوبة من البيانات ===== */
@@ -2858,7 +2948,8 @@ var BUILD = 'v17.05'; /* EMAK_ITD_SHELL */
         var tmm=$('#pane-team'); if(tmm) tmm.hidden=(want!=='team');
         var pcp=$('#pane-pc'); if(pcp) pcp.hidden=(want!=='pc');
         var alp=$('#pane-alerts'); if(alp) alp.hidden=(want!=='alerts');
-        var titles={home:'الرئيسية',board:'لوحة المتابعة',reports:'التقارير',approvals:'الاعتمادات',assign:'الإسناد',settings:'الإعدادات',team:'الفريق وSLA',pc:'طلبات تعديل البيانات',alerts:'التنبيهات',accounts:'الحسابات',devices:'الأجهزة والعهد',audit:'سجل التدقيق',tickets:'التذاكر',printers:'طلبات الطابعات'};
+        var tkp=$('#pane-tasks'); if(tkp) tkp.hidden=(want!=='tasks');
+        var titles={home:'الرئيسية',board:'لوحة المتابعة',reports:'التقارير',approvals:'الاعتمادات',assign:'الإسناد',settings:'الإعدادات',team:'الفريق وSLA',pc:'طلبات تعديل البيانات',alerts:'التنبيهات',tasks:'مهامي',accounts:'الحسابات',devices:'الأجهزة والعهد',audit:'سجل التدقيق',tickets:'التذاكر',printers:'طلبات الطابعات'};
         var h=document.querySelector('#view-app .topbar h1'); if(h) h.textContent=titles[want]||'التذاكر';
         if(want==='accounts') accLoad();
         if(want==='devices') devLoad();
@@ -2872,6 +2963,7 @@ var BUILD = 'v17.05'; /* EMAK_ITD_SHELL */
         if(want==='team') teamLoad();
         if(want==='pc') pcLoad();
         if(want==='alerts') alertsLoad();
+        if(want==='tasks') tkLoad();
       }); });
     var sr=$('#accSearch'); if(sr && !sr.__w){ sr.__w=true; var tmr=null;
       sr.addEventListener('input',function(){ if(tmr) clearTimeout(tmr); tmr=setTimeout(function(){ ACC.q=sr.value; ACC.page=0; accRender(); },150); }); }
@@ -3578,6 +3670,7 @@ var BUILD = 'v17.05'; /* EMAK_ITD_SHELL */
       [/^الفريق وSLA$/, b.canSeeTeamDash],
       [/^لوحة المتابعة$/, b.canSeeHome],
       [/^التنبيهات$/, b.canWorkOnTicket || b.isHQ],
+      [/^مهامي$/, !b.isVendor],
       [/^التقارير$/, b.canSeeTeamDash],
       [/^شاشة الحيطة$/, b.canSeeHome],
       [/^الحسابات$/, b.canManageAccounts],
