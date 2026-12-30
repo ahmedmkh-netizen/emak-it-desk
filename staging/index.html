@@ -1676,7 +1676,7 @@ body[data-view="wall"] .demo{display:none}
 </script>
 
 <script>
-var BUILD = 'v17.00'; /* EMAK_ITD_SHELL */
+var BUILD = 'v17.01'; /* EMAK_ITD_SHELL */
 /* ===== seam: real data into his DOM. No markup changes beyond this block. ===== */
 (function(){
   var API='https://broken-snowflake-1d26.ahmedmkh.workers.dev';
@@ -1890,7 +1890,8 @@ var BUILD = 'v17.00'; /* EMAK_ITD_SHELL */
     if(rq && !rq.__req){ rq.__req=true; rq.addEventListener('click',function(e){
       var b=e.target.closest('[data-req]'); if(!b) return;
       var code=b.getAttribute('data-code')||'';
-      modal(true);
+      var op=document.querySelector('[data-open-modal]');
+      if(op) op.click();
       if(window.__ntPrefill) window.__ntPrefill('printer',code);
     }); }
     var q=accNorm(PRN.q);
@@ -2128,7 +2129,11 @@ var BUILD = 'v17.00'; /* EMAK_ITD_SHELL */
   }
 
   async function asgLoad(){
-    var may=!!P.get().canAssignTicket;
+    /* v17.01 — الحصر المتفق عليه: 40 و1536 و1038 وSYS-ADMIN-01 فقط.
+       الخادم يفرضه بنفسه (assigner_not_allowed) وهذه نفس القائمة في الواجهة. */
+    var me=String((ME&&(ME.employeeId||ME.username))||'').trim();
+    var ASSIGNERS=['40','1536','1038','SYS-ADMIN-01'];
+    var may=!!P.get().canAssignTicket && ASSIGNERS.indexOf(me)>=0;
     var open=ALL.filter(function(x){ return !x.__asg && !x.done && !String(x.tech||'').trim(); });
     var techs=[];
     try{ var accs=await data('accounts'); techs=accs.filter(function(a){ var r=String(a.role||'').toLowerCase(); return (r==='technician'||r==='it'||r==='admin'||r==='manager') && a.active!==false; }); }catch(e){}
