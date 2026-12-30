@@ -1101,6 +1101,8 @@ body[data-view="wall"] .demo{display:none}
       <a href="#" data-pane="projects"><svg class="ic"><use href="#i-project"/></svg>المشاريع</a>
       <a href="#" data-pane="supplies"><svg class="ic"><use href="#i-printer"/></svg>المستلزمات</a>
       <a href="#" data-pane="assetaudit"><svg class="ic"><use href="#i-audit"/></svg>حصر الأصول</a>
+      <a href="#" data-pane="stock"><svg class="ic"><use href="#i-stock"/></svg>قطع الغيار</a>
+      <a href="#" data-pane="printerlife"><svg class="ic"><use href="#i-life"/></svg>عمر الطابعات</a>
       <div class="nav-label">المتابعة</div>
       <a href="#" data-pane="approvals"><svg class="ic"><use href="#i-check"/></svg>الاعتمادات</a>
       <a href="#" data-pane="assign"><svg class="ic"><use href="#i-users"/></svg>الإسناد</a>
@@ -1236,6 +1238,35 @@ body[data-view="wall"] .demo{display:none}
           <tbody id="aaRows"></tbody></table></div>
           <div class="tfoot"><span class="hint">المراجعة تقيس اكتمال البيانات المسجّلة فقط: كود الأصل، اسم الجهاز، النوع، المشروع، السيريال. لا تُصحح ولا تُخمّن قيمة ناقصة.</span></div>
         </div>
+      </div>
+
+      <div id="pane-stock" hidden>
+        <div class="kpis">
+          <div class="card kpi"><div class="label">أصناف مسجّلة</div><div class="value" id="skItems">—</div></div>
+          <div class="card kpi danger"><div class="label">تحت الحد</div><div class="value" id="skLow">—</div></div>
+          <div class="card kpi accent"><div class="label">أصناف بلا مخزن</div><div class="value" id="skNoStore">—</div></div>
+        </div>
+        <div class="card list-card" style="margin-top:var(--sp-4)"><div class="table-wrap"><table>
+          <thead><tr><th>الصنف</th><th>الرصيد</th><th>الحد الأدنى</th><th>الموقع</th><th>الحالة</th></tr></thead>
+          <tbody id="skRows"></tbody></table></div></div>
+      </div>
+
+      <div id="pane-printerlife" hidden>
+        <div class="filters">
+          <label class="hint" for="plSel" style="margin:0">الفترة (22 → 21)</label>
+          <select class="select" id="plSel" style="max-width:240px"></select>
+          <div style="flex:1"></div>
+          <span class="hint" id="plCount"></span>
+        </div>
+        <div class="kpis">
+          <div class="card kpi"><div class="label">عدد الطابعات</div><div class="value" id="plTotal">—</div></div>
+          <div class="card kpi danger"><div class="label">مطلوب قراءة</div><div class="value" id="plMissing">—</div></div>
+          <div class="card kpi accent"><div class="label">استهلاك الفترة</div><div class="value" id="plUsage">—</div></div>
+          <div class="card kpi danger"><div class="label">تجاوز الحد</div><div class="value" id="plOver">—</div></div>
+        </div>
+        <div class="card list-card" style="margin-top:var(--sp-4)"><div class="table-wrap"><table>
+          <thead><tr><th>الماكينة</th><th>الطراز</th><th>حالة القراءة</th><th>عدد القراءات</th><th>الاستهلاك</th><th>آخر قراءة</th><th>حد الاستبدال</th><th>المتبقي</th><th>حالة الحد</th></tr></thead>
+          <tbody id="plRows"></tbody></table></div></div>
       </div>
 
       <div id="pane-display" hidden>
@@ -1822,7 +1853,7 @@ body[data-view="wall"] .demo{display:none}
 </script>
 
 <script>
-var BUILD = 'v17.14'; /* EMAK_ITD_SHELL */
+var BUILD = 'v17.20'; /* EMAK_ITD_SHELL */
 /* ===== seam: real data into his DOM. No markup changes beyond this block. ===== */
 (function(){
   var API='https://broken-snowflake-1d26.ahmedmkh.workers.dev';
@@ -2311,6 +2342,114 @@ var BUILD = 'v17.14'; /* EMAK_ITD_SHELL */
         }
       });
     }
+  }
+
+  /* ===== v17.20 — قطع الغيار وعمر الطابعات ===== */
+  async function skLoad(){
+    var rows=null;
+    try{ rows=await data('stock'); }catch(e){ rows=null; }
+    var tb=$('#skRows');
+    var set=function(id,v){ var e=$('#'+id); if(e) e.textContent=v; };
+    if(rows===null){
+      set('skItems','—'); set('skLow','—'); set('skNoStore','—');
+      if(tb) tb.innerHTML='<tr><td colspan="5" class="muted" style="text-align:center;padding:26px">مخزن قطع الغيار غير مفعّل بعد — الشاشة وصلاحياتها جاهزة، ويُفعّل المخزن مع تحديث قاعدة البيانات القادم.</td></tr>';
+      return;
+    }
+    var low=rows.filter(function(r){ return Number(r.Quantity||0)<=Number(r.Minimum||0); }).length;
+    var noStore=rows.filter(function(r){ return !String(r.Location||'').trim(); }).length;
+    set('skItems',fa(rows.length)); set('skLow',fa(low)); set('skNoStore',fa(noStore));
+    if(tb) tb.innerHTML = rows.length ? rows.slice().sort(function(a,b){ return String(a.Title||'').localeCompare(String(b.Title||''),'ar'); }).map(function(r){
+      var q=Number(r.Quantity||0), m=Number(r.Minimum||0), lw=q<=m;
+      return '<tr><td><b>'+esc(r.Title||'—')+'</b></td><td>'+esc(String(q))+'</td><td>'+esc(String(m))+'</td>'
+        +'<td>'+esc(r.Location||'—')+'</td>'
+        +'<td><span class="badge '+(lw?'b-rejected':'b-done')+'">'+(lw?'تحت الحد':'متوفر')+'</span></td></tr>';
+    }).join('') : '<tr><td colspan="5" class="muted" style="text-align:center;padding:26px">لا توجد أصناف بعد — أضف صنفًا ليظهر رصيده وحدّه الأدنى هنا.</td></tr>';
+  }
+
+  var PL_ROWS=[], PL_PERIODS=[], PL_THR={}, PL_THRDEF=0;
+  function plThrFor(model){
+    var k=String(model||'').trim();
+    var v=(PL_THR[k]!==undefined)?PL_THR[k]:PL_THR[k.toUpperCase()];
+    var n=Number(v);
+    return n>0?n:(PL_THRDEF>0?PL_THRDEF:0);
+  }
+  async function plLoad(){
+    var printers=[], reads=[], settings={};
+    try{ printers=await data('printers'); }catch(e){}
+    try{ reads=await data('meterReads'); }catch(e){}
+    try{ (await data('settings')||[]).forEach(function(r){ settings[String(r.Key||r.Title||'')]=String(r.Value||''); }); }catch(e){}
+    try{ PL_THR=JSON.parse(settings.printerThresholds||'{}')||{}; }catch(e){ PL_THR={}; }
+    PL_THRDEF=Number(settings.printerThresholdDefault||0);
+    var byPrn={};
+    (reads||[]).forEach(function(r){ if(r.SupersededBy) return; var k=String(r.PrinterId||r.PrinterCode||''); (byPrn[k]=byPrn[k]||[]).push(r); });
+    function val(r){ var v=(r.Mono!==undefined&&r.Mono!==null&&r.Mono!=='')?r.Mono:r.Value; var n=Number(v); return isFinite(n)?n:null; }
+    function at(r){ return new Date(r.ReadingDate||r.ReadAt||0); }
+    /* الفترات: من 22 إلى 21، تبدأ من الفترة الحالية وتنزل بعدد القراءات المسجّلة */
+    var cur=spPeriodStart(new Date());
+    var set={}; var list=[];
+    list.push(cur); set[cur.getTime()]=1;
+    (reads||[]).forEach(function(r){ var d=at(r); if(isNaN(d)) return; var ps=spPeriodStart(d); if(!set[ps.getTime()]){ set[ps.getTime()]=1; list.push(ps); } });
+    list.sort(function(a,b){ return b-a; });
+    PL_PERIODS=list;
+    var sel=$('#plSel');
+    if(sel){
+      sel.innerHTML=list.map(function(d){
+        return '<option value="'+d.getTime()+'">'+esc(d.getDate()+' '+AR_MONTHS[d.getMonth()]+' – '+alPeriodEnd(d).getDate()+' '+AR_MONTHS[alPeriodEnd(d).getMonth()])+'</option>';
+      }).join('');
+      if(!sel.__w){ sel.__w=true; sel.addEventListener('change',function(){ plRender(Number(sel.value)); }); }
+    }
+    var chosen=(sel&&sel.value)?Number(sel.value):cur.getTime();
+    PL_ROWS=(printers||[]).map(function(p){
+      var code=prnCode(p), model=prnModel(p), arr=byPrn[code]||[];
+      return {code:code, model:model, arr:arr};
+    });
+    plRender(chosen);
+  }
+  function plRender(periodTs){
+    var start=new Date(periodTs||Date.now());
+    var prev=new Date(start.getFullYear(),start.getMonth()-1,22);
+    function val(r){ var v=(r.Mono!==undefined&&r.Mono!==null&&r.Mono!=='')?r.Mono:r.Value; var n=Number(v); return isFinite(n)?n:null; }
+    function at(r){ return new Date(r.ReadingDate||r.ReadAt||0); }
+    var rows=PL_ROWS.map(function(r){
+      var inP=r.arr.filter(function(x){ return at(x)>=start; }).sort(function(a,b){ return at(a)-at(b); });
+      var inPrev=r.arr.filter(function(x){ var d=at(x); return d>=prev && d<start; }).sort(function(a,b){ return at(a)-at(b); });
+      var closing=inP.length?val(inP[inP.length-1]):null;
+      var prevClose=inPrev.length?val(inPrev[inPrev.length-1]):null;
+      var usage=(closing!==null&&prevClose!==null)?(closing-prevClose):null;
+      var latest=r.arr.length?r.arr.slice().sort(function(a,b){ return at(a)-at(b); }).pop():null;
+      var lv=latest?val(latest):null;
+      return {code:r.code, model:r.model, count:inP.length, usage:usage, latest:lv, threshold:plThrFor(r.model)};
+    });
+    function st(r){
+      if(r.latest===null) return ['بلا قراءة','b-pending'];
+      if(!r.threshold) return ['غير محدد','b-waiting'];
+      var m=r.threshold-r.latest;
+      if(m<0) return ['تجاوز','b-rejected'];
+      if(m<=Math.round(r.threshold*0.1)) return ['قرب الاستبدال','b-confirm'];
+      return ['طبيعي','b-done'];
+    }
+    var missing=rows.filter(function(r){ return r.count===0; }).length;
+    var total=rows.reduce(function(n,r){ return n+(r.usage===null?0:r.usage); },0);
+    var counted=rows.filter(function(r){ return r.usage!==null; }).length;
+    var over=rows.filter(function(r){ return st(r)[0]==='تجاوز'; }).length;
+    var set2=function(id,v){ var e=$('#'+id); if(e) e.textContent=v; };
+    set2('plTotal',fa(rows.length)); set2('plMissing',fa(missing));
+    set2('plUsage',counted?fa(total):'—'); set2('plOver',fa(over));
+    var c=$('#plCount'); if(c) c.textContent=fa(rows.length)+' ماكينة';
+    var tb=$('#plRows');
+    if(tb) tb.innerHTML = rows.length ? rows.map(function(r){
+      var s2=st(r);
+      var margin=(r.latest!==null&&r.threshold)?(r.threshold-r.latest):null;
+      var pl=r.count===0?'مطلوب قراءة':(r.count===1?'قراءة مفردة':'مسجّلة');
+      var plb=r.count===0?'b-pending':(r.count===1?'b-confirm':'b-done');
+      return '<tr><td class="ltr"><b>'+esc(r.code)+'</b></td><td>'+esc(r.model||'—')+'</td>'
+        +'<td><span class="badge '+plb+'">'+pl+'</span></td><td>'+fa(r.count)+'</td>'
+        +'<td>'+(r.usage===null?'—':fa(r.usage))+'</td>'
+        +'<td>'+(r.latest===null?'—':esc(String(r.latest)))+'</td>'
+        +'<td>'+(r.threshold?esc(String(r.threshold)):'<span class="hint">غير محدد</span>')+'</td>'
+        +'<td>'+(margin===null?'—':esc(String(margin)))+'</td>'
+        +'<td><span class="badge '+s2[1]+'">'+esc(s2[0])+'</span></td></tr>';
+    }).join('') : '<tr><td colspan="9" class="muted" style="text-align:center;padding:26px">لا توجد طابعات في السجل.</td></tr>';
   }
 
   /* ===== v17.10 — بياناتي، المواقع، المشاريع، المستلزمات، حصر الأصول، شاشة العرض ===== */
@@ -3098,7 +3237,7 @@ var BUILD = 'v17.14'; /* EMAK_ITD_SHELL */
   /* ================= v16.40 — شاشة الحسابات =================
      من الشاشة القديمة: نفس الأعمدة، نفس الأفعال الستة، نفس البحث والعدّ،
      ونفس بطاقة العناوين الناقصة. البيانات من EMAK_Accounts عبر الـ Worker. */
-  var ACC_ROLE={admin:'مدير النظام',manager:'مدير',it:'دعم فني',technician:'دعم فني',hq:'مستخدم الإدارة',project:'مستخدم',user:'مستخدم',vendor:'شركة الصيانة',consultant:'مستشار — قراءة وتعليق',consult:'مستشار — قراءة وتعليق',display:'شاشة العرض'};
+  var ACC_ROLE={admin:'مدير النظام',manager:'مدير',it:'دعم فني',technician:'دعم فني',hq:'مستخدم الإدارة',project:'مستخدم',user:'مستخدم',vendor:'شركة الصيانة',consultant:'مستشار — قراءة وتعليق',consult:'مستشار — قراءة وتعليق',display:'شاشة العرض',stock:'قطع الغيار',printerlife:'عمر الطابعات'};
   var ACC_SCOPE={all:'الكل',hq:'الإدارة',project:'مشروع',vendor:'شركة الصيانة'};
   var ACC_ROLES=['admin','it','project','vendor','consultant','display'];
   var ACC={all:[],shown:[],page:0,size:10,q:'',role:'',scope:'',active:'',assets:null};
@@ -3294,7 +3433,8 @@ var BUILD = 'v17.14'; /* EMAK_ITD_SHELL */
         var alp=$('#pane-alerts'); if(alp) alp.hidden=(want!=='alerts');
         var tkp=$('#pane-tasks'); if(tkp) tkp.hidden=(want!=='tasks');
         [['profile','#pane-profile'],['locations','#pane-locations'],['projects','#pane-projects'],
-         ['supplies','#pane-supplies'],['assetaudit','#pane-assetaudit'],['display','#pane-display']].forEach(function(pr){
+         ['supplies','#pane-supplies'],['assetaudit','#pane-assetaudit'],['display','#pane-display'],
+         ['stock','#pane-stock'],['printerlife','#pane-printerlife']].forEach(function(pr){
            var el=$(pr[1]); if(el) el.hidden=(want!==pr[0]);
         });
         var titles={home:'الرئيسية',board:'لوحة المتابعة',reports:'التقارير',approvals:'الاعتمادات',assign:'الإسناد',settings:'الإعدادات',team:'الفريق وSLA',pc:'طلبات تعديل البيانات',alerts:'التنبيهات',tasks:'مهامي',profile:'بياناتي',locations:'المواقع',projects:'المشاريع',supplies:'المستلزمات',assetaudit:'حصر الأصول',display:'شاشة العرض',accounts:'الحسابات',devices:'الأجهزة والعهد',audit:'سجل التدقيق',tickets:'التذاكر',printers:'طلبات الطابعات'};
@@ -3318,6 +3458,8 @@ var BUILD = 'v17.14'; /* EMAK_ITD_SHELL */
         if(want==='supplies') spLoad();
         if(want==='assetaudit') aaLd();
         if(want==='display') dpLoad();
+        if(want==='stock') skLoad();
+        if(want==='printerlife') plLoad();
       }); });
     var sr=$('#accSearch'); if(sr && !sr.__w){ sr.__w=true; var tmr=null;
       sr.addEventListener('input',function(){ if(tmr) clearTimeout(tmr); tmr=setTimeout(function(){ ACC.q=sr.value; ACC.page=0; accRender(); },150); }); }
@@ -4031,6 +4173,8 @@ var BUILD = 'v17.14'; /* EMAK_ITD_SHELL */
       [/^المستلزمات$/, b.canSeeRegisters],
       [/^حصر الأصول$/, b.canWorkOnTicket || b.isHQ],
       [/^شاشة العرض$/, b.canWorkOnTicket || b.isHQ || (String((ME&&ME.kind)||'')==='supplier')],
+      [/^قطع الغيار$/, b.canWorkOnTicket || b.isHQ],
+      [/^عمر الطابعات$/, b.canWorkOnTicket || b.isHQ],
       [/^التقارير$/, b.canSeeTeamDash],
       [/^شاشة الحيطة$/, b.canSeeHome],
       [/^الحسابات$/, b.canManageAccounts],
