@@ -1252,6 +1252,14 @@ tbody tr:hover td{background:#F4F2FB}
           <div class="card kpi accent"><div class="label">بانتظار الاعتماد</div><div class="value">—</div><div class="delta">—</div></div>
           <div class="card kpi danger"><div class="label">متأخرة عن الموعد</div><div class="value">—</div><div class="delta">—</div></div>
         </div>
+        <!-- v18.4 — بلوك «غير مسندة» بإسناد من الصف (مرجع Poppins) -->
+        <section class="card" style="margin-top:16px" id="homeUnassignedCard">
+          <div class="card-head"><h2>تذاكر غير مسندة <span class="count" id="homeUnCount">—</span></h2><span class="hint">أسند من نفس الصف</span></div>
+          <div class="table-wrap"><table>
+            <thead><tr><th>المرجع</th><th>الموضوع</th><th>الموقع</th><th>إسناد سريع</th></tr></thead>
+            <tbody id="homeUnRows"></tbody>
+          </table></div>
+        </section>
         <div class="grid-2" style="margin-top:var(--sp-4)">
           <section class="card">
             <div class="card-head"><h2>تذاكري المفتوحة</h2><span class="hint" id="homeMineCount"></span></div>
@@ -1985,7 +1993,7 @@ tbody tr:hover td{background:#F4F2FB}
 </script>
 
 <script>
-var BUILD = 'v18.3'; /* EMAK_ITD_SHELL */
+var BUILD = 'v18.4'; /* EMAK_ITD_SHELL */
 /* ===== seam: real data into his DOM. No markup changes beyond this block. ===== */
 (function(){
   var API='https://broken-snowflake-1d26.ahmedmkh.workers.dev';
@@ -4757,6 +4765,20 @@ var BUILD = 'v18.3'; /* EMAK_ITD_SHELL */
     if(!r || !r.IsHidden) return true;
     try{ var b=P.get(); return !!(b.canViewAllIt||b.isTech||b.isAdmin); }catch(e){ return false; }
   }
+  /* v18.4 — بلوك «غير مسندة» على الهبوط: نفس بيانات الجدول، والإسناد من الصف. */
+  function homeUnassigned(){
+    var box=$('#homeUnRows'); if(!box) return;
+    var b={}; try{ b=P.get(); }catch(e){}
+    var may=!!(b.canAssignTicket||b.isAdmin);
+    var un=ALL.filter(function(x){ return !x.done && !String(x.tech||'').trim(); }).slice(0,6);
+    var c=$('#homeUnCount'); if(c){ c.textContent=fa(ALL.filter(function(x){ return !x.done && !String(x.tech||'').trim(); }).length); }
+    if(!un.length){ box.innerHTML='<tr><td colspan="4" class="muted" style="text-align:center;padding:22px">مفيش تذاكر غير مسندة</td></tr>'; return; }
+    box.innerHTML=un.map(function(x){
+      var opts=may?('<select class="select" data-asg-inline="'+esc(x.id)+'" style="min-width:150px;height:32px;font-size:.8rem"><option value="">اختر الفني…</option>'
+        +TECH_LIST.map(function(t){ return '<option value="'+esc(t.id)+'">'+esc(t.name)+'</option>'; }).join('')+'</select>'):'<span class="muted">للعرض فقط</span>';
+      return '<tr><td class="ltr">'+esc(x.ref)+'</td><td>'+esc(x.subj)+'</td><td>'+esc(x.site)+'</td><td>'+opts+'</td></tr>';
+    }).join('');
+  }
   function chromeRender(){
     var open=ALL.filter(function(x){return !x.done;});
     var printers=open.filter(function(x){return x.typeIcon==='i-printer';});
@@ -4771,6 +4793,7 @@ var BUILD = 'v18.3'; /* EMAK_ITD_SHELL */
     badgeFor('طلبات الطابعات', printers.length);
     var bell=document.querySelector('[aria-label="الإشعارات"]');
     if(bell){ var pip=bell.querySelector('.pip'); if(pip) pip.hidden = true; }
+    try{ homeUnassigned(); }catch(eU){}
     var meta=document.querySelector('#view-app .topbar .sub');
     var now=new Date();
     var dstrAr=now.toLocaleDateString('ar-EG',{timeZone:CAI,weekday:'long',day:'numeric',month:'long',year:'numeric'});
