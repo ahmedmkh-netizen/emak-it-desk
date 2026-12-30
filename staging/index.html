@@ -1853,7 +1853,7 @@ body[data-view="wall"] .demo{display:none}
 </script>
 
 <script>
-var BUILD = 'v17.20'; /* EMAK_ITD_SHELL */
+var BUILD = 'v17.22'; /* EMAK_ITD_SHELL */
 /* ===== seam: real data into his DOM. No markup changes beyond this block. ===== */
 (function(){
   var API='https://broken-snowflake-1d26.ahmedmkh.workers.dev';
@@ -3237,7 +3237,7 @@ var BUILD = 'v17.20'; /* EMAK_ITD_SHELL */
   /* ================= v16.40 — شاشة الحسابات =================
      من الشاشة القديمة: نفس الأعمدة، نفس الأفعال الستة، نفس البحث والعدّ،
      ونفس بطاقة العناوين الناقصة. البيانات من EMAK_Accounts عبر الـ Worker. */
-  var ACC_ROLE={admin:'مدير النظام',manager:'مدير',it:'دعم فني',technician:'دعم فني',hq:'مستخدم الإدارة',project:'مستخدم',user:'مستخدم',vendor:'شركة الصيانة',consultant:'مستشار — قراءة وتعليق',consult:'مستشار — قراءة وتعليق',display:'شاشة العرض',stock:'قطع الغيار',printerlife:'عمر الطابعات'};
+  var ACC_ROLE={admin:'مدير النظام',manager:'مدير',it:'دعم فني',technician:'دعم فني',hq:'مستخدم الإدارة',project:'مستخدم',user:'مستخدم',vendor:'شركة الصيانة',consultant:'مستشار — قراءة وتعليق',consult:'مستشار — قراءة وتعليق',display:'شاشة العرض'};
   var ACC_SCOPE={all:'الكل',hq:'الإدارة',project:'مشروع',vendor:'شركة الصيانة'};
   var ACC_ROLES=['admin','it','project','vendor','consultant','display'];
   var ACC={all:[],shown:[],page:0,size:10,q:'',role:'',scope:'',active:'',assets:null};
@@ -3437,7 +3437,7 @@ var BUILD = 'v17.20'; /* EMAK_ITD_SHELL */
          ['stock','#pane-stock'],['printerlife','#pane-printerlife']].forEach(function(pr){
            var el=$(pr[1]); if(el) el.hidden=(want!==pr[0]);
         });
-        var titles={home:'الرئيسية',board:'لوحة المتابعة',reports:'التقارير',approvals:'الاعتمادات',assign:'الإسناد',settings:'الإعدادات',team:'الفريق وSLA',pc:'طلبات تعديل البيانات',alerts:'التنبيهات',tasks:'مهامي',profile:'بياناتي',locations:'المواقع',projects:'المشاريع',supplies:'المستلزمات',assetaudit:'حصر الأصول',display:'شاشة العرض',accounts:'الحسابات',devices:'الأجهزة والعهد',audit:'سجل التدقيق',tickets:'التذاكر',printers:'طلبات الطابعات'};
+        var titles={home:'الرئيسية',board:'لوحة المتابعة',reports:'التقارير',approvals:'الاعتمادات',assign:'الإسناد',settings:'الإعدادات',team:'الفريق وSLA',pc:'طلبات تعديل البيانات',alerts:'التنبيهات',tasks:'مهامي',profile:'بياناتي',locations:'المواقع',projects:'المشاريع',supplies:'المستلزمات',assetaudit:'حصر الأصول',display:'شاشة العرض',stock:'قطع الغيار',printerlife:'عمر الطابعات',accounts:'الحسابات',devices:'الأجهزة والعهد',audit:'سجل التدقيق',tickets:'التذاكر',printers:'طلبات الطابعات'};
         var h=document.querySelector('#view-app .topbar h1'); if(h) h.textContent=titles[want]||'التذاكر';
         if(want==='accounts') accLoad();
         if(want==='devices') devLoad();
