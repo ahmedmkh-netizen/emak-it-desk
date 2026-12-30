@@ -1100,33 +1100,33 @@ body[data-view="wall"] .demo{display:none}
     <div class="brand"><img class="brand-logo" src="img/logo-feb7bbdc.png" alt="EMAK" width="40" height="40"><div><b>EMAK IT Desk</b><span>بوابة الدعم الفني</span></div></div>
     <div class="nav">
       <div class="nav-label">العمل</div>
-      <a href="#" data-pane="home" data-need="b.canSeeHome"><svg class="ic"><use href="#i-home"/></svg>الرئيسية</a>
-      <a href="#" class="active" data-pane="tickets" data-need="b.canUseIt"><svg class="ic"><use href="#i-inbox"/></svg>التذاكر</a>
-      <a href="#" data-pane="tasks" data-need="!b.isVendor"><svg class="ic"><use href="#i-task"/></svg>مهامي</a>
-      <a href="#" data-pane="profile" data-need="!b.isVendor"><svg class="ic"><use href="#i-file"/></svg>بياناتي</a>
-      <a href="#" data-pane="printers" data-need="b.canCreate||b.canSeeAllRequests"><svg class="ic"><use href="#i-printer"/></svg>طلبات الطابعات</a>
-      <a href="#" data-pane="devices" data-need="b.canSeeRegisters"><svg class="ic"><use href="#i-monitor"/></svg>الأجهزة والعهد</a>
-      <a href="#" data-pane="team" data-need="b.canSeeTeamDash"><svg class="ic"><use href="#i-users"/></svg>الفريق وSLA</a>
-      <a href="#" data-pane="board" data-need="b.canSeeHome"><svg class="ic"><use href="#i-board"/></svg>لوحة المتابعة</a>
-      <a href="#" data-pane="alerts" data-need="b.canWorkOnTicket||b.isHQ"><svg class="ic"><use href="#i-alert"/></svg>التنبيهات</a>
-      <a href="#" data-pane="locations" data-need="b.canSeeAllLocations"><svg class="ic"><use href="#i-pin"/></svg>المواقع</a>
-      <a href="#" data-pane="projects" data-need="b.canWorkOnTicket||b.isHQ"><svg class="ic"><use href="#i-project"/></svg>المشاريع</a>
-      <a href="#" data-pane="supplies" data-need="b.canSeeRegisters"><svg class="ic"><use href="#i-printer"/></svg>المستلزمات</a>
-      <a href="#" data-pane="assetaudit" data-need="b.canWorkOnTicket||b.isHQ"><svg class="ic"><use href="#i-audit"/></svg>حصر الأصول</a>
-      <a href="#" data-pane="stock" data-need="b.canWorkOnTicket||b.isHQ"><svg class="ic"><use href="#i-stock"/></svg>قطع الغيار</a>
-      <a href="#" data-pane="iso" data-need="b.canWorkOnTicket||b.isHQ"><svg class="ic"><use href="#i-file"/></svg>نموذج ISO</a>
-      <a href="#" data-pane="printerlife" data-need="b.canWorkOnTicket||b.isHQ"><svg class="ic"><use href="#i-life"/></svg>عمر الطابعات</a>
+      <a href="#" data-pane="home" data-need="canSeeHome"><svg class="ic"><use href="#i-home"/></svg>الرئيسية</a>
+      <a href="#" class="active" data-pane="tickets" data-need="canUseIt"><svg class="ic"><use href="#i-inbox"/></svg>التذاكر</a>
+      <a href="#" data-pane="tasks" data-need="notVendor"><svg class="ic"><use href="#i-task"/></svg>مهامي</a>
+      <a href="#" data-pane="profile" data-need="notVendor"><svg class="ic"><use href="#i-file"/></svg>بياناتي</a>
+      <a href="#" data-pane="printers" data-need="canCreateOrSeeAllRequests"><svg class="ic"><use href="#i-printer"/></svg>طلبات الطابعات</a>
+      <a href="#" data-pane="devices" data-need="canSeeRegisters"><svg class="ic"><use href="#i-monitor"/></svg>الأجهزة والعهد</a>
+      <a href="#" data-pane="team" data-need="canSeeTeamDash"><svg class="ic"><use href="#i-users"/></svg>الفريق وSLA</a>
+      <a href="#" data-pane="board" data-need="canSeeHome"><svg class="ic"><use href="#i-board"/></svg>لوحة المتابعة</a>
+      <a href="#" data-pane="alerts" data-need="workOrHQ"><svg class="ic"><use href="#i-alert"/></svg>التنبيهات</a>
+      <a href="#" data-pane="locations" data-need="canSeeAllLocations"><svg class="ic"><use href="#i-pin"/></svg>المواقع</a>
+      <a href="#" data-pane="projects" data-need="workOrHQ"><svg class="ic"><use href="#i-project"/></svg>المشاريع</a>
+      <a href="#" data-pane="supplies" data-need="canSeeRegisters"><svg class="ic"><use href="#i-printer"/></svg>المستلزمات</a>
+      <a href="#" data-pane="assetaudit" data-need="workOrHQ"><svg class="ic"><use href="#i-audit"/></svg>حصر الأصول</a>
+      <a href="#" data-pane="stock" data-need="workOrHQ"><svg class="ic"><use href="#i-stock"/></svg>قطع الغيار</a>
+      <a href="#" data-pane="iso" data-need="workOrHQ"><svg class="ic"><use href="#i-file"/></svg>نموذج ISO</a>
+      <a href="#" data-pane="printerlife" data-need="workOrHQ"><svg class="ic"><use href="#i-life"/></svg>عمر الطابعات</a>
       <div class="nav-label">المتابعة</div>
-      <a href="#" data-pane="approvals" data-need="b.canViewApprovals"><svg class="ic"><use href="#i-check"/></svg>الاعتمادات</a>
-      <a href="#" data-pane="assign" data-need="b.canUseAssignment"><svg class="ic"><use href="#i-users"/></svg>الإسناد</a>
-      <a href="#" data-pane="reports" data-need="b.canSeeTeamDash"><svg class="ic"><use href="#i-chart"/></svg>التقارير</a>
-      <a href="#" data-go="wall" data-need="b.canSeeHome"><svg class="ic"><use href="#i-display"/></svg>شاشة الحيطة</a>
-      <a href="#" data-pane="display" data-need="(b.canWorkOnTicket&amp;&amp;!b.isVendor)||b.isHQ||String((ME&amp;&amp;ME.kind)||'')==='supplier'"><svg class="ic"><use href="#i-display"/></svg>شاشة العرض</a>
+      <a href="#" data-pane="approvals" data-need="canViewApprovals"><svg class="ic"><use href="#i-check"/></svg>الاعتمادات</a>
+      <a href="#" data-pane="assign" data-need="canUseAssignment"><svg class="ic"><use href="#i-users"/></svg>الإسناد</a>
+      <a href="#" data-pane="reports" data-need="canSeeTeamDash"><svg class="ic"><use href="#i-chart"/></svg>التقارير</a>
+      <a href="#" data-go="wall" data-need="canSeeHome"><svg class="ic"><use href="#i-display"/></svg>شاشة الحيطة</a>
+      <a href="#" data-pane="display" data-need="displayOk"><svg class="ic"><use href="#i-display"/></svg>شاشة العرض</a>
       <div class="nav-label">الإدارة</div>
-      <a href="#" data-pane="accounts" data-need="b.canManageAccounts"><svg class="ic"><use href="#i-users"/></svg>الحسابات</a>
-      <a href="#" data-pane="pc" data-need="b.roleKind==='admin'||b.isTech"><svg class="ic"><use href="#i-file"/></svg>طلبات تعديل البيانات</a>
-      <a href="#" data-pane="audit" data-need="b.canUseAdmin"><svg class="ic"><use href="#i-shield"/></svg>سجل التدقيق</a>
-      <a href="#" data-pane="settings" data-need="b.canUseAdmin"><svg class="ic"><use href="#i-settings"/></svg>الإعدادات</a>
+      <a href="#" data-pane="accounts" data-need="canManageAccounts"><svg class="ic"><use href="#i-users"/></svg>الحسابات</a>
+      <a href="#" data-pane="pc" data-need="adminOrTech"><svg class="ic"><use href="#i-file"/></svg>طلبات تعديل البيانات</a>
+      <a href="#" data-pane="audit" data-need="canUseAdmin"><svg class="ic"><use href="#i-shield"/></svg>سجل التدقيق</a>
+      <a href="#" data-pane="settings" data-need="canUseAdmin"><svg class="ic"><use href="#i-settings"/></svg>الإعدادات</a>
     </div>
     <div class="user"><span class="avatar skel"></span><div><b class="skel"></b><span class="skel"></span></div><button aria-label="تسجيل الخروج" data-go="login"><svg class="ic"><use href="#i-logout"/></svg></button></div>
   </nav>
@@ -1882,7 +1882,7 @@ body[data-view="wall"] .demo{display:none}
 </script>
 
 <script>
-var BUILD = 'v17.45'; /* EMAK_ITD_SHELL */
+var BUILD = 'v17.46'; /* EMAK_ITD_SHELL */
 /* ===== seam: real data into his DOM. No markup changes beyond this block. ===== */
 (function(){
   var API='https://broken-snowflake-1d26.ahmedmkh.workers.dev';
@@ -4492,11 +4492,22 @@ var BUILD = 'v17.45'; /* EMAK_ITD_SHELL */
        not been read yet. Each item now carries its own requirement in the markup
        (data-need) and the flag decides, so the sidebar follows the account and not
        a fixed list. */
+    /* v17.46 — the requirement was a JS expression evaluated with new Function,
+       which the page's CSP blocks, so every check fell through to «visible» and
+       nothing was ever hidden. A named flag and a plain lookup instead. */
+    function needOk(k){
+      if(k==='notVendor') return !b.isVendor;
+      if(k==='canCreateOrSeeAllRequests') return !!(b.canCreate||b.canSeeAllRequests);
+      if(k==='workOrHQ') return !!(b.canWorkOnTicket||b.isHQ);
+      if(k==='adminOrTech') return !!(b.roleKind==='admin'||b.isTech);
+      if(k==='displayOk') return !!((b.canWorkOnTicket&&!b.isVendor)||b.isHQ||String((ME&&ME.kind)||'')==='supplier');
+      return !!b[k];
+    }
     $$('.nav a').forEach(function(a){
-      var expr=a.getAttribute('data-need');
-      if(!expr) return;
+      var k=a.getAttribute('data-need');
+      if(!k) return;
       var ok=true;
-      try{ ok=!!(new Function('b','ME','return ('+expr+');'))(b,ME); }catch(e){ ok=true; }
+      try{ ok=needOk(k); }catch(e){ ok=false; }
       a.hidden=!ok;
       a.style.display = ok ? '' : 'none';
       a.setAttribute('aria-hidden', ok ? 'false' : 'true');
