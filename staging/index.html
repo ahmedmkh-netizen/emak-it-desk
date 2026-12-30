@@ -1577,8 +1577,11 @@ body.role-ready #view-app .nav{visibility:visible}
         <div class="grid-2">
           <section class="card">
             <div class="card-head"><h2>الفني الافتراضي لكل إدارة</h2></div>
-            <div style="padding:12px 0"><div class="hint">يُسنَد إليه الطلب تلقائيًا حسب إدارة مقدّمه. سطر لكل إدارة بصيغة: الإدارة = الرقم الوظيفي.</div>
-              <textarea class="input" id="setTech" rows="6" style="width:100%;margin-top:8px" placeholder="الفنية = 1038"></textarea></div>
+            <div style="padding:12px 0"><div class="hint">يُسنَد إليه الطلب تلقائيًا حسب إدارة مقدّمه — اختر الإدارة والفني من القوائم.</div>
+              <!-- v19.6 — الحقل النصي الحر بقى صفوف اختيار: إدارة + فني من قائمة -->
+              <textarea class="input" id="setTech" rows="6" style="display:none"></textarea>
+              <div id="setTechRows" style="display:flex;flex-direction:column;gap:8px;margin-top:10px"></div>
+              <button class="btn btn-secondary btn-sm" type="button" id="setTechAdd" style="margin-top:10px">＋ إضافة إدارة</button></div>
           </section>
           <section class="card">
             <div class="card-head"><h2>حدود استبدال الطابعات</h2></div>
@@ -2072,7 +2075,7 @@ body.role-ready #view-app .nav{visibility:visible}
 </script>
 
 <script>
-var BUILD = 'v19.5'; /* EMAK_ITD_SHELL */
+var BUILD = 'v19.6'; /* EMAK_ITD_SHELL */
 /* ===== seam: real data into his DOM. No markup changes beyond this block. ===== */
 (function(){
   var API='https://broken-snowflake-1d26.ahmedmkh.workers.dev';
@@ -3958,6 +3961,7 @@ var BUILD = 'v19.5'; /* EMAK_ITD_SHELL */
         var apv=$('#pane-approvals'); if(apv) apv.hidden=(want!=='approvals');
         var asg=$('#pane-assign'); if(asg) asg.hidden=(want!=='assign');
         var stg=$('#pane-settings'); if(stg) stg.hidden=(want!=='settings');
+        if(want==='settings'){ try{ techListLoad().then(function(){ try{ setTechLoad(); }catch(e){ } }); }catch(e){ } }
         var tmm=$('#pane-team'); if(tmm) tmm.hidden=(want!=='team');
         var pcp=$('#pane-pc'); if(pcp) pcp.hidden=(want!=='pc');
         var alp=$('#pane-alerts'); if(alp) alp.hidden=(want!=='alerts');
@@ -4347,6 +4351,8 @@ var BUILD = 'v19.5'; /* EMAK_ITD_SHELL */
     try{ var accs=await data('accounts');
       TECH_LIST=accs.filter(function(a){ var r=String(a.role||'').toLowerCase(); return (r==='technician'||r==='it'||r==='admin'||r==='manager') && a.active!==false; })
         .map(function(a){ return {id:String(a.employeeId||a.username||''), name:String(a.name||a.employeeId||'')}; });
+      var ds={}; accs.forEach(function(a){ var d=String(a.department||'').trim(); if(d) ds[d]=1; });
+      DEPT_LIST=Object.keys(ds).sort();
     }catch(e){}
   }
   function rowHTML(x){
@@ -4914,6 +4920,41 @@ var BUILD = 'v19.5'; /* EMAK_ITD_SHELL */
       [].slice.call(bar.children).forEach(function(x){ x.classList.toggle('on', x===b); });
     });
     var first=bar.querySelector('[data-mob="tickets"]'); if(first) first.classList.add('on');
+  }
+  /* v19.6 — «الفني الافتراضي لكل إدارة»: صفوف اختيار بدل النص الحر. الحقل القديم
+     (#setTech) يبقى مخفيًا كحامل للقيمة، فالحفظ لا يتغيّر. */
+  var DEPT_LIST=[];
+  function setTechRow(dept,emp){
+    var box=$('#setTechRows'); if(!box) return;
+    var row=document.createElement('div');
+    row.style.cssText='display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:center';
+    var dsel='<select class="select set-dept" style="height:34px"><option value="">اختر الإدارة…</option>'
+      +DEPT_LIST.map(function(d){ return '<option value="'+esc(d)+'"'+(d===dept?' selected':'')+'>'+esc(d)+'</option>'; }).join('')+'</select>';
+    var tsel='<select class="select set-tech" style="height:34px"><option value="">اختر الفني…</option>'
+      +TECH_LIST.map(function(t){ return '<option value="'+esc(t.id)+'"'+(t.id===emp?' selected':'')+'>'+esc(t.name)+'</option>'; }).join('')+'</select>';
+    row.innerHTML=dsel+tsel+'<button class="btn btn-ghost btn-sm" type="button" aria-label="حذف">✕</button>';
+    row.querySelector('button').addEventListener('click',function(){ row.remove(); });
+    box.appendChild(row);
+  }
+  function setTechSync(){
+    var box=$('#setTechRows'), ta=$('#setTech'); if(!box||!ta) return;
+    var lines=[];
+    [].slice.call(box.querySelectorAll('.set-dept')).forEach(function(d,i){
+      var t=box.querySelectorAll('.set-tech')[i];
+      if(d.value && t && t.value) lines.push(d.value+' = '+t.value);
+    });
+    ta.value=lines.join('\n');
+  }
+  function setTechLoad(){
+    var ta=$('#setTech'); if(!ta) return;
+    var box=$('#setTechRows'); if(!box) return;
+    box.innerHTML='';
+    String(ta.value||'').split(/\n+/).forEach(function(line){
+      var m=line.split('=');
+      if(m.length===2 && m[0].trim()) setTechRow(m[0].trim(), m[1].trim());
+    });
+    var add=$('#setTechAdd');
+    if(add && !add.__w){ add.__w=true; add.addEventListener('click',function(){ setTechRow('',''); }); }
   }
   function chromeRender(){
     var open=ALL.filter(function(x){return !x.done;});
