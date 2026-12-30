@@ -1704,10 +1704,11 @@ body[data-view="wall"] .demo{display:none}
         </div>
       </div>
       <div class="field"><span class="field-label">نوع الأصل</span>
-        <div class="seg" id="ntAssetKind" style="width:100%">
-          <label><input type="radio" name="akind" value="printer"><span>ماكينة تصوير / طباعة</span></label>
-          <label><input type="radio" name="akind" value="device" checked><span>جهاز</span></label>
-        </div></div>
+        <div class="seg" id="ntAssetKind" style="width:100%;opacity:.75;pointer-events:none" aria-readonly="true">
+          <label><input type="radio" name="akind" value="printer" tabindex="-1"><span>ماكينة تصوير / طباعة</span></label>
+          <label><input type="radio" name="akind" value="device" checked tabindex="-1"><span>جهاز</span></label>
+        </div>
+        <span class="hint">يُحدَّد تلقائيًا من نوع الطلب فوق: «ماكينة تصوير» = ماكينة، وأي نوع آخر = جهاز.</span></div>
       <div class="field"><label for="ntAssetCode">كود الأصل</label>
         <input class="input ltr" id="ntAssetCode" autocomplete="off" placeholder="اكتب أول أرقام الكود…">
         <span class="hint" id="ntAssetHint">اكتب الكود أو اختر من القائمة — القائمة تتغيّر حسب النوع والموقع.</span>
@@ -1865,7 +1866,7 @@ body[data-view="wall"] .demo{display:none}
 </script>
 
 <script>
-var BUILD = 'v17.31'; /* EMAK_ITD_SHELL */
+var BUILD = 'v17.41'; /* EMAK_ITD_SHELL */
 /* ===== seam: real data into his DOM. No markup changes beyond this block. ===== */
 (function(){
   var API='https://broken-snowflake-1d26.ahmedmkh.workers.dev';
@@ -2354,6 +2355,70 @@ var BUILD = 'v17.31'; /* EMAK_ITD_SHELL */
         }
       });
     }
+  }
+
+  /* ===== v17.40 — البريد الإلزامي عند أول فتح: لا يكمّل الموظف قبل أن يكتب بريده ===== */
+  function emailOk(v){
+    var x=String(v||'').trim().toLowerCase();
+    if(!x || x.indexOf('@')<1) return false;
+    if(/@kharafi-egypt\.com$/.test(x)) return true;
+    return x==='info@primeadv-eg.com';
+  }
+  async function emailGate(){
+    var emp=String((ME&&(ME.employeeId||ME.username))||'');
+    if(!emp) return;
+    try{ if(sessionStorage.getItem('emakEmailGate')==='1') return; }catch(e){}
+    if(String((ME&&ME.kind)||'').toLowerCase()==='supplier') return;
+    var have=String((ME&&ME.email)||'').trim();
+    if(!have){
+      try{ var m2=await call('/me',{},true); if(m2){ ME=m2; have=String(m2.email||'').trim(); try{ P.invalidate(); }catch(e2){} } }catch(e3){}
+    }
+    if(have) return;
+    if(document.getElementById('emailGate')) return;
+    var box=document.createElement('div');
+    box.id='emailGate';
+    box.setAttribute('role','dialog');
+    box.setAttribute('aria-modal','true');
+    box.style.cssText='position:fixed;inset:0;z-index:9999;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:18px';
+    box.innerHTML='<div style="background:var(--card,#fff);color:var(--fg,#0f172a);max-width:460px;width:100%;border-radius:14px;padding:20px;box-shadow:0 20px 60px rgba(0,0,0,.25)">'
+      +'<h3 style="margin:0 0 6px;font-size:1.05rem">بريدك الإلكتروني مطلوب</h3>'
+      +'<p class="hint" style="margin:0 0 12px">قبل ما تكمّل، اكتب بريدك داخل الشركة. الإشعارات وإعادة تعيين كلمة المرور بتوصل عليه، والطلب بيتحوّل للإدارة للاعتماد.</p>'
+      +'<input class="input ltr" id="egMail" inputmode="email" autocomplete="email" placeholder="name@kharafi-egypt.com" style="width:100%">'
+      +'<div class="hint" id="egErr" style="color:#b42318;margin-top:8px;min-height:18px"></div>'
+      +'<div class="hint" style="margin-top:2px">النطاق المسموح: kharafi-egypt.com — ويُقبل info@primeadv-eg.com.</div>'
+      +'<button class="btn btn-primary" type="button" id="egSave" style="margin-top:12px;width:100%">حفظ والمتابعة</button>'
+      +'</div>';
+    document.body.appendChild(box);
+    var inp=box.querySelector('#egMail'), err=box.querySelector('#egErr'), btn=box.querySelector('#egSave');
+    function blockKeys(e){ if(e.key==='Escape'){ e.preventDefault(); e.stopPropagation(); } }
+    document.addEventListener('keydown', blockKeys, true);
+    setTimeout(function(){ if(inp) inp.focus(); },120);
+    if(btn) btn.addEventListener('click', async function(){
+      var v=String((inp&&inp.value)||'').trim();
+      if(!emailOk(v)){ if(err) err.textContent='اكتب بريدًا صحيحًا على نطاق kharafi-egypt.com (أو info@primeadv-eg.com).'; return; }
+      btn.disabled=true;
+      try{
+        await call('/api',{list:'profileChanges',action:'create',fields:{
+          Title:'email-'+emp+'-'+Date.now(),
+          EmployeeId:emp,
+          EmployeeName:String((ME&&ME.name)||''),
+          Field:'Email',
+          OldValue:'',
+          NewValue:v,
+          Status:'pending',
+          RequestedAt:new Date().toISOString()
+        }},true);
+        try{ sessionStorage.setItem('emakEmailGate','1'); }catch(e4){}
+        document.removeEventListener('keydown', blockKeys, true);
+        box.remove();
+        var t=document.getElementById('toast');
+        if(t){ t.textContent='تم إرسال بريدك — بانتظار اعتماد الإدارة، وتقدر تكمّل شغلك'; t.classList.add('show'); setTimeout(function(){ t.classList.remove('show'); },3500); }
+      }catch(err2){
+        var code=String((err2&&(err2.code||err2.message))||'');
+        if(err) err.textContent=(code==='forbidden')?'تعذّر الحفظ — راجع الدعم الفني.':('تعذّر الحفظ ('+code+')');
+        btn.disabled=false;
+      }
+    });
   }
 
   /* ===== v17.30 — نموذج ISO: ورقة المساعدة كما هي في البوابة القديمة (EMAK-IT-PR01-F06) ===== */
@@ -3875,6 +3940,7 @@ var BUILD = 'v17.31'; /* EMAK_ITD_SHELL */
         try{ P.invalidate(); }catch(e4){}
         try{ localStorage.setItem('emak_had_session','1'); }catch(e){}
         await routeByKind(j);
+        try{ await emailGate(); }catch(e6){}
       }catch(e2){
         var code=(e2&&e2.code)||'';
         /* v16.30 — every refusal the Worker can answer with has its own line here,
@@ -4039,8 +4105,15 @@ var BUILD = 'v17.31'; /* EMAK_ITD_SHELL */
   function modalWire(){
     var f=$('#ntForm'); if(!f || f.__wired) return; f.__wired=true;
     var grid=$('#typeGrid');
+    /* v17.41 — نوع الأصل مصدر واحد: مربّعات نوع الطلب فوق. «ماكينة تصوير» = ماكينة،
+       وأي نوع آخر = جهاز. المفتاح تحتها صار عرضًا للقراءة فقط ومتزامنًا معها،
+       فلا يمكن أن يحمل النموذج اختيارين متعارضين. */
     if(grid) grid.addEventListener('click',function(e){ var b=e.target.closest('.type-opt'); if(!b) return;
-      $$('.type-opt',grid).forEach(function(o){o.classList.remove('active')}); b.classList.add('active'); });
+      $$('.type-opt',grid).forEach(function(o){o.classList.remove('active')}); b.classList.add('active');
+      var isPrinter=/ماكينة تصوير/.test(String(b.textContent||''));
+      var rd=document.querySelector('#ntAssetKind input[value="'+(isPrinter?'printer':'device')+'"]');
+      if(rd && !rd.checked){ rd.checked=true; rd.dispatchEvent(new Event('change',{bubbles:true})); }
+    });
     /* v16.76 — اختيار الأصل بالترتيب القديم: النوع أولًا (ماكينة/جهاز)، ثم الموقع،
        ثم الكود مع اقتراحات حيّة. وتذكرة الماكينة تطلب قراءة العدّاد في النموذج نفسه،
        وعدّاد الألوان يظهر فقط للماكينة الألوان. */
@@ -4722,6 +4795,7 @@ var BUILD = 'v17.31'; /* EMAK_ITD_SHELL */
     try{ P.invalidate(); }catch(e){}
     try{ await ntSiteFill(); }catch(e){}
     try{ navGate(); }catch(e){}
+    try{ await emailGate(); }catch(e){}
     
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',start); else start();
