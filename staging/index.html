@@ -1091,16 +1091,22 @@ body[data-view="wall"] .demo{display:none}
       <a href="#" data-pane="home"><svg class="ic"><use href="#i-home"/></svg>الرئيسية</a>
       <a href="#" class="active" data-pane="tickets"><svg class="ic"><use href="#i-inbox"/></svg>التذاكر</a>
       <a href="#" data-pane="tasks"><svg class="ic"><use href="#i-task"/></svg>مهامي</a>
+      <a href="#" data-pane="profile"><svg class="ic"><use href="#i-file"/></svg>بياناتي</a>
       <a href="#" data-pane="printers"><svg class="ic"><use href="#i-printer"/></svg>طلبات الطابعات</a>
       <a href="#" data-pane="devices"><svg class="ic"><use href="#i-monitor"/></svg>الأجهزة والعهد</a>
       <a href="#" data-pane="team"><svg class="ic"><use href="#i-users"/></svg>الفريق وSLA</a>
       <a href="#" data-pane="board"><svg class="ic"><use href="#i-board"/></svg>لوحة المتابعة</a>
       <a href="#" data-pane="alerts"><svg class="ic"><use href="#i-alert"/></svg>التنبيهات</a>
+      <a href="#" data-pane="locations"><svg class="ic"><use href="#i-pin"/></svg>المواقع</a>
+      <a href="#" data-pane="projects"><svg class="ic"><use href="#i-project"/></svg>المشاريع</a>
+      <a href="#" data-pane="supplies"><svg class="ic"><use href="#i-printer"/></svg>المستلزمات</a>
+      <a href="#" data-pane="assetaudit"><svg class="ic"><use href="#i-audit"/></svg>حصر الأصول</a>
       <div class="nav-label">المتابعة</div>
       <a href="#" data-pane="approvals"><svg class="ic"><use href="#i-check"/></svg>الاعتمادات</a>
       <a href="#" data-pane="assign"><svg class="ic"><use href="#i-users"/></svg>الإسناد</a>
       <a href="#" data-pane="reports"><svg class="ic"><use href="#i-chart"/></svg>التقارير</a>
       <a href="#" data-go="wall"><svg class="ic"><use href="#i-display"/></svg>شاشة الحيطة</a>
+      <a href="#" data-pane="display"><svg class="ic"><use href="#i-display"/></svg>شاشة العرض</a>
       <div class="nav-label">الإدارة</div>
       <a href="#" data-pane="accounts"><svg class="ic"><use href="#i-users"/></svg>الحسابات</a>
       <a href="#" data-pane="pc"><svg class="ic"><use href="#i-file"/></svg>طلبات تعديل البيانات</a>
@@ -1163,6 +1169,93 @@ body[data-view="wall"] .demo{display:none}
         </table></div>
       </div>
 
+      <div id="pane-profile" hidden>
+        <div class="grid-2">
+          <section class="card">
+            <div class="card-head"><h2>بريد الإشعارات</h2></div>
+            <div style="padding:12px 0">
+              <div class="hint" id="pfChannel">—</div>
+              <div class="hint" id="pfAltBy" style="margin-top:6px"></div>
+              <div class="field" style="margin-top:10px">
+                <label class="label">أين تصلك إشعارات البوابة؟</label>
+                <div class="seg" id="pfPref" style="width:100%">
+                  <label><input type="radio" name="pfpref" value="primary" checked><span>البريد الأساسي</span></label>
+                  <label><input type="radio" name="pfpref" value="alt"><span>البريد البديل المعتمد</span></label>
+                </div>
+              </div>
+              <div class="hint" id="pfPending" hidden style="color:#B26A00;margin-top:8px">لديك طلب تعديل بانتظار موافقة الإدارة.</div>
+              <div class="hint" id="pfErr" style="margin-top:8px"></div>
+              <button class="btn btn-primary" type="button" id="pfSave" style="margin-top:10px">إرسال طلب التعديل</button>
+            </div>
+          </section>
+          <section class="card">
+            <div class="card-head"><h2>بياناتي</h2></div>
+            <div style="padding:12px 0" id="pfInfo"><div class="hint">—</div></div>
+          </section>
+        </div>
+      </div>
+
+      <div id="pane-locations" hidden>
+        <div class="filters"><input class="input" type="search" id="locSearch" placeholder="ابحث بالاسم أو الكود" style="max-width:320px"><span class="hint" id="locCount">—</span><div style="flex:1"></div></div>
+        <div class="card list-card"><div class="table-wrap"><table>
+          <thead><tr><th>الكود</th><th>الاسم</th><th>الأجهزة</th></tr></thead>
+          <tbody id="locRows"></tbody></table></div></div>
+      </div>
+
+      <div id="pane-projects" hidden>
+        <div class="kpis">
+          <div class="card kpi"><div class="label">عدد المشاريع</div><div class="value" id="pjCount">—</div></div>
+          <div class="card kpi"><div class="label">أجهزة داخل مشاريع</div><div class="value" id="pjInside">—</div></div>
+          <div class="card kpi accent"><div class="label">مشاريع بكود</div><div class="value" id="pjCode">—</div></div>
+          <div class="card kpi danger"><div class="label">أجهزة بلا مشروع</div><div class="value" id="pjNone">—</div></div>
+        </div>
+        <div class="card list-card" style="margin-top:var(--sp-4)"><div class="table-wrap"><table>
+          <thead><tr><th>المشروع</th><th>الكود</th><th>عدد الأجهزة</th><th>بلا سيريال</th><th>أنواع الأجهزة</th></tr></thead>
+          <tbody id="pjRows"></tbody></table></div>
+          <div class="tfoot"><span class="hint">المشاريع تُقرأ من سجل الأصول كما هي: يظهر المشروع لأن أجهزته مسجّلة باسمه، والجهاز الذي لا مشروع له يُحتسب «أجهزة بلا مشروع» ولا يُوزَّع على مشروع من عندنا.</span></div>
+        </div>
+      </div>
+
+      <div id="pane-supplies" hidden>
+        <div class="filters"><span class="hint" id="spNote">سجل متابعة ماكينات التصوير — آخر قراءة واستهلاك الفترة الحالية.</span><div style="flex:1"></div>
+          <input class="input" type="search" id="spSearch" placeholder="ابحث بالكود أو الموديل أو الموقع" style="max-width:320px"></div>
+        <div class="card list-card"><div class="table-wrap"><table>
+          <thead><tr><th>الماكينة</th><th>الموديل</th><th>الموقع</th><th>آخر قراءة</th><th>استهلاك الفترة</th><th>الحالة</th></tr></thead>
+          <tbody id="spRows"></tbody></table></div></div>
+      </div>
+
+      <div id="pane-assetaudit" hidden>
+        <div class="kpis">
+          <div class="card kpi"><div class="label">إجمالي الأصول</div><div class="value" id="aaAll">—</div></div>
+          <div class="card kpi"><div class="label">مكتمل البيانات</div><div class="value" id="aaDone">—</div></div>
+          <div class="card kpi danger"><div class="label">ناقص بيانات</div><div class="value" id="aaPart">—</div></div>
+          <div class="card kpi accent"><div class="label">بلا مشروع</div><div class="value" id="aaNoPj">—</div></div>
+        </div>
+        <div class="card list-card" style="margin-top:var(--sp-4)"><div class="table-wrap"><table>
+          <thead><tr><th>كود الأصل</th><th>الجهاز</th><th>النوع</th><th>المشروع</th><th>الحائز</th><th>السيريال</th><th>الحالة</th></tr></thead>
+          <tbody id="aaRows"></tbody></table></div>
+          <div class="tfoot"><span class="hint">المراجعة تقيس اكتمال البيانات المسجّلة فقط: كود الأصل، اسم الجهاز، النوع، المشروع، السيريال. لا تُصحح ولا تُخمّن قيمة ناقصة.</span></div>
+        </div>
+      </div>
+
+      <div id="pane-display" hidden>
+        <div id="dpGate" style="max-width:340px;margin:24px auto;text-align:center" hidden>
+          <div style="font-size:34px;margin-bottom:8px">🔒</div>
+          <h3 style="margin:0 0 6px">رمز شاشة العرض</h3>
+          <p style="margin:0 0 14px;color:var(--muted);font-size:13px">أدخل الرمز لعرض اللوحة. يُطلب مرة واحدة في كل جلسة على هذا الجهاز.</p>
+          <input class="input ltr" id="dpPin" inputmode="numeric" autocomplete="off" placeholder="••••" style="text-align:center;letter-spacing:6px">
+          <div class="hint" id="dpErr" style="color:#b42318"></div>
+          <button class="btn btn-primary" id="dpGo" style="margin-top:12px;width:100%">دخول</button>
+        </div>
+        <div id="dpBody" class="card" style="max-width:520px;margin:24px auto">
+          <div class="card-head"><h2>شاشة العرض</h2></div>
+          <div style="padding:12px 0">
+            <div class="hint">اللوحة تُفتح على شاشة الحائط وتعرض حالة التذاكر الحيّة.</div>
+            <button class="btn btn-primary" type="button" id="dpOpen" style="margin-top:10px">فتح شاشة العرض</button>
+          </div>
+        </div>
+      </div>
+
       <div id="pane-tasks" hidden>
         <div class="kpis">
           <div class="card kpi"><div class="label">مهام مفتوحة</div><div class="value" id="tkOpen">—</div></div>
@@ -1171,6 +1264,7 @@ body[data-view="wall"] .demo{display:none}
           <div class="card kpi accent"><div class="label">الإجمالي</div><div class="value" id="tkTotal">—</div></div>
         </div>
         <div class="filters" id="tkChips" style="margin:12px 0"></div>
+        <div style="margin:0 0 12px"><button class="btn btn-primary btn-sm" type="button" id="tkNew">＋ مهمة جديدة</button></div>
         <div class="card list-card">
           <div class="table-wrap"><table>
             <thead><tr><th>المهمة</th><th>المسؤول</th><th>الأولوية</th><th>الحالة</th><th>الاستحقاق</th><th>الوسوم</th></tr></thead>
@@ -1728,7 +1822,7 @@ body[data-view="wall"] .demo{display:none}
 </script>
 
 <script>
-var BUILD = 'v17.07'; /* EMAK_ITD_SHELL */
+var BUILD = 'v17.11'; /* EMAK_ITD_SHELL */
 /* ===== seam: real data into his DOM. No markup changes beyond this block. ===== */
 (function(){
   var API='https://broken-snowflake-1d26.ahmedmkh.workers.dev';
@@ -2219,6 +2313,195 @@ var BUILD = 'v17.07'; /* EMAK_ITD_SHELL */
     }
   }
 
+  /* ===== v17.10 — بياناتي، المواقع، المشاريع، المستلزمات، حصر الأصول، شاشة العرض ===== */
+  var PF_ACC=null, LOC_ALL=[], PJ_ALL=[], SP_ALL=[], AA_ALL=[];
+  async function pfLoad(){
+    var me=String((ME&&(ME.employeeId||ME.username))||'');
+    var accs=[];
+    try{ accs=await data('accounts'); }catch(e){ accs=[]; }
+    var a=(accs||[]).filter(function(x){ return String(x.employeeId||x.username)===me; })[0]||null;
+    PF_ACC=a;
+    var info=$('#pfInfo');
+    if(info){
+      info.innerHTML = a ? ('<div class="hint">الاسم: <b>'+esc(a.name||'—')+'</b></div>'
+        +'<div class="hint">الرقم الوظيفي: <b class="ltr">'+esc(a.employeeId||'—')+'</b></div>'
+        +'<div class="hint">البريد: <span class="ltr">'+esc(a.email||'—')+'</span></div>'
+        +'<div class="hint">القسم: '+esc(a.department||'—')+'</div>'
+        +'<div class="hint">الموقع: '+esc(a.locationName||a.locationId||'—')+'</div>') : '<div class="hint">تعذّر قراءة بيانات حسابك.</div>';
+    }
+    var ch=$('#pfChannel'), by=$('#pfAltBy'), pend=$('#pfPending'), err=$('#pfErr');
+    if(err) err.textContent='';
+    if(!a){ if(ch) ch.textContent='تعذّر قراءة بيانات حسابك.'; return; }
+    var alt=String(a.emailAlt||'').trim(), pref=String(a.notifyEmail||'primary');
+    if(ch) ch.textContent = alt ? ('بريد الإشعارات الحالي: '+(pref==='alt'?alt+' (البديل المعتمد)':(a.email||'—'))) : ('بريد الإشعارات الحالي: '+(a.email||'لا يوجد عنوان — إشعارات داخلية فقط'));
+    if(by) by.textContent = alt ? '' : '';
+    var radios=document.querySelectorAll('#pfPref input[name=pfpref]');
+    [].forEach.call(radios,function(r){ r.checked=(r.value===pref); r.disabled=!alt && r.value==='alt'; });
+    try{
+      var reqs=await data('profileChanges');
+      var has=(reqs||[]).some(function(r){ return String(r.EmployeeId||'')===me && String(r.Status||'').toLowerCase()==='pending'; });
+      if(pend) pend.hidden=!has;
+    }catch(e){ if(pend) pend.hidden=true; }
+    var btn=$('#pfSave');
+    if(btn && !btn.__w){ btn.__w=true; btn.addEventListener('click', async function(){
+      var pick=document.querySelector('#pfPref input[name=pfpref]:checked');
+      var val=pick?pick.value:'primary';
+      var e2=$('#pfErr');
+      if(String(PF_ACC&&PF_ACC.notifyEmail||'primary')===val){ if(e2) e2.textContent='هذا هو الاختيار الحالي'; return; }
+      btn.disabled=true;
+      try{
+        await call('/api',{list:'profileChanges',action:'create',fields:{
+          Title:'notifyemail-'+me+'-'+Date.now(), EmployeeId:me, EmployeeName:String(PF_ACC&&PF_ACC.name||''),
+          Field:'NotifyEmail', OldValue:String(PF_ACC&&PF_ACC.notifyEmail||'primary'), NewValue:val,
+          Status:'pending', RequestedAt:new Date().toISOString() }},true);
+        if(e2) e2.textContent='تم إرسال طلب تعديل بريد الإشعارات — بانتظار موافقة الإدارة';
+        if(pend) pend.hidden=false;
+      }catch(err2){
+        if(e2) e2.textContent='تعذر إرسال الطلب ('+((err2&&err2.code)||'')+')';
+      }
+      btn.disabled=false;
+    }); }
+  }
+
+  async function locLoad(){
+    var printers=[], locs=[];
+    try{ printers=await data('printers'); }catch(e){}
+    try{ locs=await data('locations'); }catch(e){}
+    LOC_ALL=(locs||[]).map(function(l){
+      var code=String(l.Title||l.code||''), name=String(l.field_1||l.name||'');
+      var n=(printers||[]).filter(function(p){
+        var pl=String(p.field_4||p.location||'');
+        return pl && (pl===code || pl===name);
+      }).length;
+      return {code:code, name:name, n:n};
+    }).sort(function(a,b){ return a.code.localeCompare(b.code,'ar',{numeric:true}); });
+    locRender('');
+    var sr=$('#locSearch');
+    if(sr && !sr.__w){ sr.__w=true; sr.addEventListener('input',function(){ locRender(sr.value); }); }
+  }
+  function locRender(q){
+    var qq=accNorm(q||'');
+    var rows=LOC_ALL.filter(function(l){ return !qq || accNorm(l.code+' '+l.name).indexOf(qq)>=0; });
+    var tb=$('#locRows');
+    if(tb) tb.innerHTML = rows.length ? rows.map(function(l){
+      return '<tr><td class="ltr"><b>'+esc(l.code||'—')+'</b></td><td>'+esc(l.name||'—')+'</td><td>'+fa(l.n)+'</td></tr>';
+    }).join('') : '<tr><td colspan="3" class="muted" style="text-align:center;padding:26px">لا توجد مواقع مطابقة.</td></tr>';
+    var c=$('#locCount'); if(c) c.textContent=fa(rows.length)+' موقع';
+  }
+
+  async function pjLoad(){
+    var assets=[];
+    try{ assets=await data('assets'); }catch(e){}
+    var by={};
+    (assets||[]).forEach(function(a){
+      var nm=String(a.ProjectName||'').trim(); if(!nm) return;
+      if(!by[nm]) by[nm]={name:nm, code:String(a.ProjectCode||''), count:0, noSerial:0, types:{}};
+      var r=by[nm]; r.count++;
+      if(!String(a.SerialNumber||'').trim()) r.noSerial++;
+      var t=String(a.DeviceTypeAR||a.DeviceTypeEN||'').trim();
+      if(t) r.types[t]=(r.types[t]||0)+1;
+    });
+    PJ_ALL=Object.keys(by).map(function(k){ return by[k]; }).sort(function(a,b){ return b.count-a.count; });
+    var noPj=(assets||[]).filter(function(a){ return !String(a.ProjectName||'').trim(); }).length;
+    var set=function(id,v){ var e=$('#'+id); if(e) e.textContent=v; };
+    set('pjCount',fa(PJ_ALL.length)); set('pjInside',fa((assets||[]).length-noPj));
+    set('pjCode',fa(PJ_ALL.filter(function(r){ return !!r.code; }).length)); set('pjNone',fa(noPj));
+    var tb=$('#pjRows');
+    if(tb) tb.innerHTML = PJ_ALL.length ? PJ_ALL.map(function(r){
+      var types=Object.keys(r.types).sort(function(a,b){ return r.types[b]-r.types[a]; })
+        .map(function(k){ return esc(k)+' ('+r.types[k]+')'; }).join(' · ');
+      return '<tr><td><b>'+esc(r.name)+'</b></td><td>'+(r.code?'<span class="ltr">'+esc(r.code)+'</span>':'<span class="hint">غير محدد</span>')+'</td>'
+        +'<td>'+fa(r.count)+'</td><td>'+(r.noSerial?fa(r.noSerial):'—')+'</td><td>'+types+'</td></tr>';
+    }).join('') : '<tr><td colspan="5" class="muted" style="text-align:center;padding:26px">لا توجد مشاريع في سجل الأصول — تظهر المشاريع هنا بمجرد تسجيل أجهزتها.</td></tr>';
+  }
+
+  function spPeriodStart(d){ var y=d.getFullYear(), m=d.getMonth(); return d.getDate()>=22?new Date(y,m,22):new Date(y,m-1,22); }
+  async function spLoad(){
+    var printers=[], reads=[], settings={};
+    try{ printers=await data('printers'); }catch(e){}
+    try{ reads=await data('meterReads'); }catch(e){}
+    try{ (await data('settings')||[]).forEach(function(r){ settings[String(r.Key||r.Title||'')]=String(r.Value||''); }); }catch(e){}
+    var start=spPeriodStart(new Date());
+    var prev=new Date(start.getFullYear(),start.getMonth()-1,22);
+    var byPrn={};
+    (reads||[]).forEach(function(r){ if(r.SupersededBy) return; var k=String(r.PrinterId||r.PrinterCode||''); (byPrn[k]=byPrn[k]||[]).push(r); });
+    function val(r){ var v=(r.Mono!==undefined&&r.Mono!==null&&r.Mono!=='')?r.Mono:r.Value; var n=Number(v); return isFinite(n)?n:null; }
+    function at(r){ return new Date(r.ReadingDate||r.ReadAt||0); }
+    SP_ALL=(printers||[]).map(function(p){
+      var code=prnCode(p), arr=byPrn[code]||[];
+      var inP=arr.filter(function(r){ return at(r)>=start; }).sort(function(a,b){ return at(a)-at(b); });
+      var inPrev=arr.filter(function(r){ var d=at(r); return d>=prev && d<start; }).sort(function(a,b){ return at(a)-at(b); });
+      var closing=inP.length?val(inP[inP.length-1]):null;
+      var prevClose=inPrev.length?val(inPrev[inPrev.length-1]):null;
+      var usage=(closing!==null&&prevClose!==null)?(closing-prevClose):null;
+      var latest=arr.length?arr.slice().sort(function(a,b){ return at(a)-at(b); }).pop():null;
+      return {code:code, model:prnModel(p), loc:String(p.field_4||''), latest:latest?val(latest):null, usage:usage, hasP:inP.length>0};
+    }).sort(function(a,b){ return a.code.localeCompare(b.code,'ar',{numeric:true}); });
+    spRender('');
+    var sr=$('#spSearch');
+    if(sr && !sr.__w){ sr.__w=true; sr.addEventListener('input',function(){ spRender(sr.value); }); }
+  }
+  function spRender(q){
+    var qq=accNorm(q||'');
+    var rows=SP_ALL.filter(function(r){ return !qq || accNorm(r.code+' '+r.model+' '+r.loc).indexOf(qq)>=0; });
+    var tb=$('#spRows');
+    if(tb) tb.innerHTML = rows.length ? rows.map(function(r){
+      return '<tr><td class="ltr"><b>'+esc(r.code)+'</b></td><td>'+esc(r.model||'—')+'</td><td>'+esc(r.loc||'—')+'</td>'
+        +'<td>'+(r.latest===null?'—':esc(String(r.latest)))+'</td>'
+        +'<td>'+(r.usage===null?'—':esc(String(r.usage)))+'</td>'
+        +'<td>'+(r.hasP?'<span class="badge b-done">مسجّلة</span>':'<span class="badge b-pending">مطلوب قراءة</span>')+'</td></tr>';
+    }).join('') : '<tr><td colspan="6" class="muted" style="text-align:center;padding:26px">لا توجد ماكينات مطابقة.</td></tr>';
+    var n=$('#spNote'); if(n) n.textContent='سجل متابعة ماكينات التصوير — آخر قراءة واستهلاك الفترة الحالية ('+fa(rows.length)+' ماكينة).';
+  }
+
+  async function aaLd(){
+    var assets=[];
+    try{ assets=await data('assets'); }catch(e){}
+    AA_ALL=(assets||[]).map(function(a){
+      var miss=[];
+      if(!String(a.AssetCode||a.Title||'').trim()) miss.push('كود الأصل');
+      if(!String(a.DeviceName||'').trim()) miss.push('اسم الجهاز');
+      if(!String(a.DeviceTypeAR||a.DeviceTypeEN||'').trim()) miss.push('نوع الجهاز');
+      if(!String(a.ProjectName||'').trim()) miss.push('المشروع');
+      if(!String(a.SerialNumber||'').trim()) miss.push('السيريال');
+      return { code:String(a.AssetCode||a.Title||''), name:String(a.DeviceName||''), type:String(a.DeviceTypeAR||a.DeviceTypeEN||''),
+        project:String(a.ProjectName||''), holder:String(a.HolderName||''), serial:String(a.SerialNumber||''), miss:miss };
+    });
+    var done=AA_ALL.filter(function(r){ return !r.miss.length; }).length;
+    var set=function(id,v){ var e=$('#'+id); if(e) e.textContent=v; };
+    set('aaAll',fa(AA_ALL.length)); set('aaDone',fa(done)); set('aaPart',fa(AA_ALL.length-done));
+    set('aaNoPj',fa(AA_ALL.filter(function(r){ return !r.project; }).length));
+    var tb=$('#aaRows');
+    if(tb) tb.innerHTML = AA_ALL.length ? AA_ALL.slice(0,300).map(function(r){
+      return '<tr><td>'+(r.code?'<span class="ltr">'+esc(r.code)+'</span>':'—')+'</td><td>'+esc(r.name||'—')+'</td>'
+        +'<td>'+esc(r.type||'—')+'</td><td>'+esc(r.project||'—')+'</td><td>'+esc(r.holder||'—')+'</td>'
+        +'<td>'+(r.serial?'<span class="ltr">'+esc(r.serial)+'</span>':'—')+'</td>'
+        +'<td>'+(r.miss.length?'<span class="badge b-pending">ناقص: '+esc(r.miss.join('، '))+'</span>':'<span class="badge b-done">مكتمل</span>')+'</td></tr>';
+    }).join('') : '<tr><td colspan="7" class="muted" style="text-align:center;padding:26px">سجل الأصول فارغ.</td></tr>';
+  }
+
+  async function dpLoad(){
+    var settings={};
+    try{ (await data('settings')||[]).forEach(function(r){ settings[String(r.Key||r.Title||'')]=String(r.Value||''); }); }catch(e){}
+    var pin=String(settings.displayPin||'').trim();
+    var gate=$('#dpGate'), body2=$('#dpBody');
+    var unlocked=false;
+    try{ unlocked=sessionStorage.getItem('emakDpUnlocked')==='1'; }catch(e){}
+    if(pin && !unlocked){ if(gate) gate.hidden=false; if(body2) body2.hidden=true; }
+    else { if(gate) gate.hidden=true; if(body2) body2.hidden=false; }
+    var go=$('#dpGo');
+    if(go && !go.__w){ go.__w=true; go.addEventListener('click',function(){
+      var v=String(($('#dpPin')||{}).value||'').replace(/\s/g,'');
+      if(v!==pin){ var e=$('#dpErr'); if(e) e.textContent='الرمز غير صحيح'; return; }
+      try{ sessionStorage.setItem('emakDpUnlocked','1'); }catch(e2){}
+      dpLoad();
+    }); }
+    var op=$('#dpOpen');
+    if(op && !op.__w){ op.__w=true; op.addEventListener('click',function(){
+      var w=document.querySelector('[data-go="wall"]'); if(w) w.click();
+    }); }
+  }
+
   /* ===== v17.06 — مهامي: نفس الأعمدة والفلاتر والكلمات القديمة ===== */
   var TK_ALL=[], TK_FILTER='', TK_OK=true;
   function tkFilters(){
@@ -2249,6 +2532,8 @@ var BUILD = 'v17.07'; /* EMAK_ITD_SHELL */
         var k=b.getAttribute('data-tkf'); TK_FILTER=(TK_FILTER===k)?'':k; tkRender();
       }); }
     }
+    var nb=$('#tkNew');
+    if(nb && !nb.__w){ nb.__w=true; nb.addEventListener('click',function(){ tkFormOpen(); }); }
     var active=FL.filter(function(f){ return f.k===TK_FILTER; })[0];
     var rows=active?TK_ALL.filter(active.test):TK_ALL.slice();
     var t0=new Date(); t0.setHours(0,0,0,0);
@@ -2275,6 +2560,60 @@ var BUILD = 'v17.07'; /* EMAK_ITD_SHELL */
     }).join('') : '<tr><td colspan="6" class="muted" style="text-align:center;padding:26px">'
       + (TK_FILTER?'لا توجد مهام مطابقة لهذا الفلتر.':'لا توجد مهام مسندة إليك بعد.')+'</td></tr>';
   }
+  async function tkFormOpen(){
+    var accs=[];
+    try{ accs=await data('accounts'); }catch(e){}
+    var techs=(accs||[]).filter(function(a){ var r=String(a.role||'').toLowerCase();
+      return (r==='technician'||r==='it'||r==='admin'||r==='manager') && a.active!==false; });
+    var opts=techs.map(function(a){ return '<option value="'+esc(a.employeeId||a.username||'')+'">'+esc(a.name||a.employeeId||'')+'</option>'; }).join('');
+    var html='<form id="tkForm" novalidate style="padding:0 18px 16px">'
+      +'<div class="field"><label class="label" for="tkTitle">عنوان المهمة *</label><input class="input" id="tkTitle" autocomplete="off"></div>'
+      +'<div class="field"><label class="label" for="tkAsg">المسؤول</label><select class="select" id="tkAsg"><option value="">اختر المسؤول…</option>'+opts+'</select>'
+      +'<span class="hint">يظهر هنا موظفو نظم المعلومات فقط.</span></div>'
+      +'<div class="field"><label class="label">الأولوية</label><div class="seg" id="tkPrio" style="width:100%">'
+      +'<label><input type="radio" name="tkprio" value="عادي" checked><span>عادي</span></label>'
+      +'<label><input type="radio" name="tkprio" value="مهم"><span>مهم</span></label>'
+      +'<label><input type="radio" name="tkprio" value="عاجل"><span>عاجل</span></label></div></div>'
+      +'<div class="field"><label class="label" for="tkDue">تاريخ الاستحقاق</label><input class="input ltr" id="tkDue" type="date"></div>'
+      +'<div class="field"><label class="label" for="tkState">الحالة</label><select class="select" id="tkState">'
+      +'<option value="مفتوحة">مفتوحة</option><option value="قيد التنفيذ">قيد التنفيذ</option><option value="مكتملة">مكتملة</option></select></div>'
+      +'<div class="field"><label class="label" for="tkNotes">ملاحظات</label><textarea class="input" id="tkNotes" rows="3"></textarea></div>'
+      +'<div class="field"><label class="label" for="tkTags">الوسوم</label><input class="input" id="tkTags" placeholder="مثال: طابعات، صيانة"></div>'
+      +'<div class="hint" id="tkErr" style="color:#b42318"></div>'
+      +'<div style="display:flex;gap:10px;justify-content:flex-end;margin-top:10px">'
+      +'<button type="button" class="btn btn-secondary" id="tkCancel">إلغاء</button>'
+      +'<button type="submit" class="btn btn-primary" id="tkSave">حفظ</button></div></form>';
+    accModalOpen('مهمة جديدة','تُحفظ في مخزن المهام',html);
+    var c=$('#tkCancel'); if(c) c.addEventListener('click',accModalClose);
+    var f=$('#tkForm');
+    if(f) f.addEventListener('submit', async function(e){
+      e.preventDefault();
+      var title=String(($('#tkTitle')||{}).value||'').trim();
+      var err=$('#tkErr');
+      if(!title){ if(err) err.textContent='عنوان المهمة مطلوب.'; return; }
+      var pr=document.querySelector('#tkPrio input[name=tkprio]:checked');
+      var asg=$('#tkAsg'), due=$('#tkDue'), st=$('#tkState'), nt=$('#tkNotes'), tg=$('#tkTags');
+      var btn=$('#tkSave'); if(btn) btn.disabled=true;
+      try{
+        await call('/api',{list:'tasks',action:'create',fields:{
+          Title:title,
+          AssignedTo:String(asg&&asg.value||''),
+          Priority:String(pr?pr.value:'عادي'),
+          DueDate:String(due&&due.value||''),
+          Status:String(st&&st.value||'مفتوحة'),
+          Notes:String(nt&&nt.value||''),
+          Tags:String(tg&&tg.value||'')
+        }},true);
+        accModalClose();
+        var t=document.getElementById('toast'); if(t){ t.textContent='تم حفظ المهمة'; t.classList.add('show'); setTimeout(function(){ t.classList.remove('show'); },2000); }
+        tkLoad();
+      }catch(err2){
+        if(err) err.textContent='تعذّر الحفظ ('+((err2&&err2.code)||'')+')';
+        if(btn) btn.disabled=false;
+      }
+    });
+  }
+
   async function tkLoad(){
     TK_OK=true;
     var raw=null;
@@ -2949,7 +3288,11 @@ var BUILD = 'v17.07'; /* EMAK_ITD_SHELL */
         var pcp=$('#pane-pc'); if(pcp) pcp.hidden=(want!=='pc');
         var alp=$('#pane-alerts'); if(alp) alp.hidden=(want!=='alerts');
         var tkp=$('#pane-tasks'); if(tkp) tkp.hidden=(want!=='tasks');
-        var titles={home:'الرئيسية',board:'لوحة المتابعة',reports:'التقارير',approvals:'الاعتمادات',assign:'الإسناد',settings:'الإعدادات',team:'الفريق وSLA',pc:'طلبات تعديل البيانات',alerts:'التنبيهات',tasks:'مهامي',accounts:'الحسابات',devices:'الأجهزة والعهد',audit:'سجل التدقيق',tickets:'التذاكر',printers:'طلبات الطابعات'};
+        [['profile','#pane-profile'],['locations','#pane-locations'],['projects','#pane-projects'],
+         ['supplies','#pane-supplies'],['assetaudit','#pane-assetaudit'],['display','#pane-display']].forEach(function(pr){
+           var el=$(pr[1]); if(el) el.hidden=(want!==pr[0]);
+        });
+        var titles={home:'الرئيسية',board:'لوحة المتابعة',reports:'التقارير',approvals:'الاعتمادات',assign:'الإسناد',settings:'الإعدادات',team:'الفريق وSLA',pc:'طلبات تعديل البيانات',alerts:'التنبيهات',tasks:'مهامي',profile:'بياناتي',locations:'المواقع',projects:'المشاريع',supplies:'المستلزمات',assetaudit:'حصر الأصول',display:'شاشة العرض',accounts:'الحسابات',devices:'الأجهزة والعهد',audit:'سجل التدقيق',tickets:'التذاكر',printers:'طلبات الطابعات'};
         var h=document.querySelector('#view-app .topbar h1'); if(h) h.textContent=titles[want]||'التذاكر';
         if(want==='accounts') accLoad();
         if(want==='devices') devLoad();
@@ -2964,6 +3307,12 @@ var BUILD = 'v17.07'; /* EMAK_ITD_SHELL */
         if(want==='pc') pcLoad();
         if(want==='alerts') alertsLoad();
         if(want==='tasks') tkLoad();
+        if(want==='profile') pfLoad();
+        if(want==='locations') locLoad();
+        if(want==='projects') pjLoad();
+        if(want==='supplies') spLoad();
+        if(want==='assetaudit') aaLd();
+        if(want==='display') dpLoad();
       }); });
     var sr=$('#accSearch'); if(sr && !sr.__w){ sr.__w=true; var tmr=null;
       sr.addEventListener('input',function(){ if(tmr) clearTimeout(tmr); tmr=setTimeout(function(){ ACC.q=sr.value; ACC.page=0; accRender(); },150); }); }
@@ -3671,6 +4020,12 @@ var BUILD = 'v17.07'; /* EMAK_ITD_SHELL */
       [/^لوحة المتابعة$/, b.canSeeHome],
       [/^التنبيهات$/, b.canWorkOnTicket || b.isHQ],
       [/^مهامي$/, !b.isVendor],
+      [/^بياناتي$/, !b.isVendor],
+      [/^المواقع$/, b.canSeeAllLocations],
+      [/^المشاريع$/, b.canWorkOnTicket || b.isHQ],
+      [/^المستلزمات$/, b.canSeeRegisters],
+      [/^حصر الأصول$/, b.canWorkOnTicket || b.isHQ],
+      [/^شاشة العرض$/, b.canWorkOnTicket || b.isHQ || (String((ME&&ME.kind)||'')==='supplier')],
       [/^التقارير$/, b.canSeeTeamDash],
       [/^شاشة الحيطة$/, b.canSeeHome],
       [/^الحسابات$/, b.canManageAccounts],
