@@ -2072,7 +2072,7 @@ body.role-ready #view-app .nav{visibility:visible}
 </script>
 
 <script>
-var BUILD = 'v19.0'; /* EMAK_ITD_SHELL */
+var BUILD = 'v19.1'; /* EMAK_ITD_SHELL */
 /* ===== seam: real data into his DOM. No markup changes beyond this block. ===== */
 (function(){
   var API='https://broken-snowflake-1d26.ahmedmkh.workers.dev';
@@ -4236,6 +4236,11 @@ var BUILD = 'v19.0'; /* EMAK_ITD_SHELL */
         try{ P.invalidate(); }catch(e4){}
         try{ localStorage.setItem('emak_had_session','1'); }catch(e){}
         await routeByKind(j);
+        /* v19.1 — القائمة كانت تُحسب مرة واحدة عند تحميل الصفحة: تسجيل الدخول من داخل
+           الصفحة كان يترك بنود كل الأدوار ظاهرة (ومع إخفاء القائمة صارت مخفية كلها). */
+        try{ P.invalidate(); }catch(eP){}
+        try{ navGate(); }catch(eN){}
+        try{ bindUser(); }catch(eB){}
         try{ await emailGate(); }catch(e6){}
       }catch(e2){
         var code=(e2&&e2.code)||'';
