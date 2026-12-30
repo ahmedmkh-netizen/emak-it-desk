@@ -1,1 +1,6 @@
-{"build": "v14.60", "at": "2026-12-29T06:40:32Z"}
+{
+  "build": "v19.0",
+  "app": "EMAK IT Desk",
+  "updated": "2026-12-30",
+  "note": "root serves v17.52 functional build; staging carries the v19 design prototype"
+}
