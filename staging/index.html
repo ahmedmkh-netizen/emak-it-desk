@@ -2072,7 +2072,7 @@ body.role-ready #view-app .nav{visibility:visible}
 </script>
 
 <script>
-var BUILD = 'v19.1'; /* EMAK_ITD_SHELL */
+var BUILD = 'v19.2'; /* EMAK_ITD_SHELL */
 /* ===== seam: real data into his DOM. No markup changes beyond this block. ===== */
 (function(){
   var API='https://broken-snowflake-1d26.ahmedmkh.workers.dev';
@@ -5199,7 +5199,9 @@ var BUILD = 'v19.1'; /* EMAK_ITD_SHELL */
       var rows=(await dataCached('requests')).filter(keepRow);
       rows.sort(function(a,b){ return new Date(b.Created)-new Date(a.Created); });
       ALL=rows.map(norm); counts(); render(); wireOnce(); modalWire(); wallRender(); kpiRender();
-      try{ await techListLoad(); render(); }catch(eT){}
+      /* v19.2 — قائمة الفنيين تُحمّل في الخلفية: الجدول يظهر فورًا ثم تُملأ القوائم
+         بأسماء الفنيين بدل ما ننتظر قراءة الحسابات قبل أول رسم. */
+      techListLoad().then(function(){ try{ render(); homeUnassigned(); }catch(eT2){} }).catch(function(){});
       await resolveLocation(); bindUser(); chromeRender(); locHint();
       window.__emakList={rows:ALL.length,shown:function(){return $$('#rows tr[data-st]').length}};
     }catch(e){
