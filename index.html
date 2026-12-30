@@ -922,6 +922,7 @@ body[data-view="wall"] .demo{display:none}
   #view-login .brand-icons{display:none}
 }
 </style>
+
 </head>
 <body data-view="login">
 <a class="skip" href="#main">تخطَّ إلى المحتوى</a>
@@ -1882,7 +1883,7 @@ body[data-view="wall"] .demo{display:none}
 </script>
 
 <script>
-var BUILD = 'v17.47'; /* EMAK_ITD_SHELL */
+var BUILD = 'v17.50'; /* EMAK_ITD_SHELL */
 /* ===== seam: real data into his DOM. No markup changes beyond this block. ===== */
 (function(){
   var API='https://broken-snowflake-1d26.ahmedmkh.workers.dev';
@@ -4417,11 +4418,27 @@ var BUILD = 'v17.47'; /* EMAK_ITD_SHELL */
        الأرقام العربية-الهندية ١ و٠ تُرسم شرطة/نقطة رقيقة فتبدو مكسورة على الهاتف. */
     var set=function(i,v,d){ var c=cards[i]; if(!c) return; var vv=c.querySelector('.value'); if(vv){ vv.textContent=String(v); vv.classList.remove('skel'); }
       var dd=c.querySelector('.delta'); if(dd){ dd.innerHTML=d; dd.className='delta neutral'; } };
-    set(0, open.length, 'من إجمالي '+fa(ALL.length)+' تذكرة');
-    set(1, progress.length, fa(assigned)+' مسندة، '+fa(progress.length-assigned)+' بانتظار استلام');
-    set(2, pending.length, fa(urgentP.length)+' منها عاجلة');
-    set(3, late.length, late.length? 'أقدمها متأخر '+hm(oldest) : 'لا توجد متأخرات');
-    set(4, closed.length, 'أُغلقت اليوم');
+    /* v17.49 — the five numbers were written into the first five .kpi cards in the
+       document, and the first block belongs to the hidden home pane: the home cards
+       got the numbers and the ticket screen's own five stayed on «—». Every block is
+       filled by its own label now, so whichever pane is on screen shows real figures. */
+    var byLabel={
+      'مفتوحة':[open.length,'من إجمالي '+fa(ALL.length)+' تذكرة'],
+      'قيد التنفيذ':[progress.length,fa(assigned)+' مسندة، '+fa(progress.length-assigned)+' بانتظار استلام'],
+      'بانتظار الاعتماد':[pending.length,fa(urgentP.length)+' منها عاجلة'],
+      'متأخرة عن الموعد':[late.length,late.length? 'أقدمها متأخر '+hm(oldest) : 'لا توجد متأخرات'],
+      'متأخرة':[late.length,late.length? 'أقدمها متأخر '+hm(oldest) : 'لا توجد متأخرات'],
+      'أُغلقت اليوم':[closed.length,'أُغلقت اليوم'],
+      'مكتملة اليوم':[closed.length,'أُغلقت اليوم'],
+      'تذاكري المفتوحة':[open.length,'من إجمالي '+fa(ALL.length)+' تذكرة']
+    };
+    $$('.kpis .kpi').forEach(function(c){
+      var lab=c.querySelector('.label'); if(!lab) return;
+      var key=String(lab.textContent||'').trim();
+      var hit=byLabel[key]; if(!hit) return;
+      var vv=c.querySelector('.value'); if(vv){ vv.textContent=String(hit[0]); vv.classList.remove('skel'); }
+      var dd=c.querySelector('.delta'); if(dd){ dd.innerHTML=hit[1]; dd.className='delta neutral'; }
+    });
 
     /* v16.88 — توزيع «نطاق تأثر العمل» على التذاكر، سطر خفيف تحت البطاقات. */
     try{
