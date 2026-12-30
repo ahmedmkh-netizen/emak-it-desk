@@ -1262,6 +1262,15 @@ tbody tr:hover td{background:#F4F2FB}
         </section>
         <div class="grid-2" style="margin-top:var(--sp-4)">
           <section class="card">
+            <div class="card-head"><h2>مهامي</h2><span class="hint" id="homeTaskCount">—</span></div>
+            <div class="table-wrap"><table>
+              <thead><tr><th>المهمة</th><th>الاستحقاق</th><th>الحالة</th></tr></thead>
+              <tbody id="homeTaskRows"></tbody>
+            </table></div>
+          </section>
+        </div>
+        <div class="grid-2" style="margin-top:var(--sp-4)">
+          <section class="card">
             <div class="card-head"><h2>تذاكري المفتوحة</h2><span class="hint" id="homeMineCount"></span></div>
             <div class="table-wrap"><table>
               <thead><tr><th>المرجع</th><th>الموضوع</th><th>الحالة</th><th>الموقع</th></tr></thead>
@@ -1993,7 +2002,7 @@ tbody tr:hover td{background:#F4F2FB}
 </script>
 
 <script>
-var BUILD = 'v18.4'; /* EMAK_ITD_SHELL */
+var BUILD = 'v18.5'; /* EMAK_ITD_SHELL */
 /* ===== seam: real data into his DOM. No markup changes beyond this block. ===== */
 (function(){
   var API='https://broken-snowflake-1d26.ahmedmkh.workers.dev';
@@ -4779,6 +4788,23 @@ var BUILD = 'v18.4'; /* EMAK_ITD_SHELL */
       return '<tr><td class="ltr">'+esc(x.ref)+'</td><td>'+esc(x.subj)+'</td><td>'+esc(x.site)+'</td><td>'+opts+'</td></tr>';
     }).join('');
   }
+  /* v18.5 — بلوك «مهامي» على الهبوط: نفس بيانات شاشة المهام */
+  function homeTasks(){
+    var box=$('#homeTaskRows'); if(!box) return;
+    var me=String((ME&&(ME.employeeId||ME.username))||'');
+    var mine=(typeof TK_ALL!=='undefined'?TK_ALL:[]).filter(function(r){
+      return !r.assignee || r.assignee===me || !me;
+    }).slice(0,5);
+    var c=$('#homeTaskCount'); if(c) c.textContent=fa((typeof TK_ALL!=='undefined'?TK_ALL:[]).length)+' مهمة';
+    if(!mine.length){ box.innerHTML='<tr><td colspan="3" class="muted" style="text-align:center;padding:20px">لا مهام مسندة إليك</td></tr>'; return; }
+    box.innerHTML=mine.map(function(r){
+      var st=String(r.state||'مفتوحة');
+      var tone=st.indexOf('مكتمل')===0?'b-approved':(st.indexOf('قيد')===0?'b-progress':'b-pending');
+      var due=r.due?new Date(r.due).toLocaleDateString('ar-EG',{timeZone:CAI,day:'2-digit',month:'2-digit'}):'—';
+      return '<tr><td>'+esc(String(r.title||'').replace(/^EMAK-TSK-\d+\s*[—-]?\s*/,'')||'—')+'</td><td class="nowrap muted">'+esc(due)+'</td>'
+        +'<td><span class="badge '+tone+'">'+esc(st)+'</span></td></tr>';
+    }).join('');
+  }
   function chromeRender(){
     var open=ALL.filter(function(x){return !x.done;});
     var printers=open.filter(function(x){return x.typeIcon==='i-printer';});
@@ -4794,6 +4820,7 @@ var BUILD = 'v18.4'; /* EMAK_ITD_SHELL */
     var bell=document.querySelector('[aria-label="الإشعارات"]');
     if(bell){ var pip=bell.querySelector('.pip'); if(pip) pip.hidden = true; }
     try{ homeUnassigned(); }catch(eU){}
+    try{ homeTasks(); }catch(eH){}
     var meta=document.querySelector('#view-app .topbar .sub');
     var now=new Date();
     var dstrAr=now.toLocaleDateString('ar-EG',{timeZone:CAI,weekday:'long',day:'numeric',month:'long',year:'numeric'});
