@@ -1822,7 +1822,7 @@ body[data-view="wall"] .demo{display:none}
 </script>
 
 <script>
-var BUILD = 'v17.13'; /* EMAK_ITD_SHELL */
+var BUILD = 'v17.14'; /* EMAK_ITD_SHELL */
 /* ===== seam: real data into his DOM. No markup changes beyond this block. ===== */
 (function(){
   var API='https://broken-snowflake-1d26.ahmedmkh.workers.dev';
@@ -2582,11 +2582,15 @@ var BUILD = 'v17.13'; /* EMAK_ITD_SHELL */
       +'<div class="hint" id="tkErr" style="color:#b42318"></div>'
       +'<div style="display:flex;gap:10px;justify-content:flex-end;margin-top:10px">'
       +'<button type="button" class="btn btn-secondary" id="tkCancel">إلغاء</button>'
-      +'<button type="submit" class="btn btn-primary" id="tkSave">حفظ</button></div></form>';
+      +'<button type="button" class="btn btn-primary" id="tkSave">حفظ</button></div></form>';
     accModalOpen('مهمة جديدة','تُحفظ في مخزن المهام',html);
     var c=$('#tkCancel'); if(c) c.addEventListener('click',accModalClose);
     var f=$('#tkForm');
-    if(f) f.addEventListener('submit', async function(e){
+    /* v17.14 — الزر يعمل بالنقر لا بإرسال النموذج: صفحة التذكرة تلتقط حدث الإرسال
+       على مستوى الصفحة، فكان إرسال نموذج المهمة يذهب إليها ولا يُحفظ شيء. */
+    if(f) f.addEventListener('submit', function(e){ e.preventDefault(); e.stopPropagation(); });
+    var saveBtn=$('#tkSave');
+    if(saveBtn) saveBtn.addEventListener('click', async function(e){
       /* v17.12 — نموذج المهمة يقف عند نفسه: بدون هذا كان حدث الإرسال يصعد إلى
          نموذج التذكرة العام فيقرأ حقولًا ليست له. */
       e.preventDefault(); e.stopPropagation();
