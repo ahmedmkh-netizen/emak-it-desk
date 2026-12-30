@@ -1728,7 +1728,7 @@ body[data-view="wall"] .demo{display:none}
 </script>
 
 <script>
-var BUILD = 'v17.06'; /* EMAK_ITD_SHELL */
+var BUILD = 'v17.07'; /* EMAK_ITD_SHELL */
 /* ===== seam: real data into his DOM. No markup changes beyond this block. ===== */
 (function(){
   var API='https://broken-snowflake-1d26.ahmedmkh.workers.dev';
@@ -2242,7 +2242,7 @@ var BUILD = 'v17.06'; /* EMAK_ITD_SHELL */
     if(chips){
       chips.innerHTML=FL.map(function(f){
         var n=TK_ALL.filter(f.test).length;
-        return '<button type="button" class="chip'+(TK_FILTER===f.k?' active':'')+'" data-tkf="'+f.k+'">'+esc(f.label)+' <span class="count">'+fa(n)+'</span></button>';
+        return '<button type="button" class="chip'+(TK_FILTER===f.k?' active':'')+'" data-tkf="'+f.k+'">'+esc(f.label)+' <span class="count ltr">'+n+'</span></button>';
       }).join('');
       if(!chips.__w){ chips.__w=true; chips.addEventListener('click',function(e){
         var b=e.target.closest('[data-tkf]'); if(!b) return;
