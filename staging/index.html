@@ -1068,7 +1068,7 @@ body[data-view="wall"] .demo{display:none}
     <div class="brand"><svg class="mark" aria-hidden="true"><use href="#mark"/></svg><div><b>EMAK IT Desk</b><span>بوابة الدعم الفني</span></div></div>
     <div class="nav">
       <div class="nav-label">العمل</div>
-      <a href="#"><svg class="ic"><use href="#i-home"/></svg>الرئيسية</a>
+      <a href="#" data-pane="home"><svg class="ic"><use href="#i-home"/></svg>الرئيسية</a>
       <a href="#" class="active" data-pane="tickets"><svg class="ic"><use href="#i-inbox"/></svg>التذاكر</a>
       <a href="#" data-pane="printers"><svg class="ic"><use href="#i-printer"/></svg>طلبات الطابعات</a>
       <a href="#" data-pane="devices"><svg class="ic"><use href="#i-monitor"/></svg>الأجهزة والعهد</a>
@@ -1097,6 +1097,31 @@ body[data-view="wall"] .demo{display:none}
     </header>
 
     <main id="main" class="content" tabindex="-1">
+      <div id="pane-home" hidden>
+        <div class="kpis">
+          <div class="card kpi"><div class="label">تذاكري المفتوحة</div><div class="value">—</div><div class="delta">—</div></div>
+          <div class="card kpi"><div class="label">قيد التنفيذ</div><div class="value">—</div><div class="delta">—</div></div>
+          <div class="card kpi accent"><div class="label">بانتظار الاعتماد</div><div class="value">—</div><div class="delta">—</div></div>
+          <div class="card kpi danger"><div class="label">متأخرة عن الموعد</div><div class="value">—</div><div class="delta">—</div></div>
+        </div>
+        <div class="grid-2" style="margin-top:var(--sp-4)">
+          <section class="card">
+            <div class="card-head"><h2>تذاكري المفتوحة</h2><span class="hint" id="homeMineCount"></span></div>
+            <div class="table-wrap"><table>
+              <thead><tr><th>المرجع</th><th>الموضوع</th><th>الحالة</th><th>الموقع</th></tr></thead>
+              <tbody id="homeMineRows"></tbody>
+            </table></div>
+          </section>
+          <section class="card">
+            <div class="card-head"><h2>آخر التحديثات</h2><span class="hint" id="homeActCount"></span></div>
+            <div class="table-wrap"><table>
+              <thead><tr><th>الوقت</th><th>الإجراء</th><th>المرجع</th><th>المستخدم</th></tr></thead>
+              <tbody id="homeActRows"></tbody>
+            </table></div>
+          </section>
+        </div>
+      </div>
+
       <div id="pane-tickets">
       <div class="kpis">
         <div class="card kpi"><div class="label">مفتوحة</div><div class="value skel"></div><div class="delta skel"></div></div>
@@ -1519,7 +1544,7 @@ body[data-view="wall"] .demo{display:none}
 </script>
 
 <script>
-var BUILD = 'v16.88'; /* EMAK_ITD_SHELL */
+var BUILD = 'v16.89'; /* EMAK_ITD_SHELL */
 /* ===== seam: real data into his DOM. No markup changes beyond this block. ===== */
 (function(){
   var API='https://broken-snowflake-1d26.ahmedmkh.workers.dev';
@@ -1916,6 +1941,49 @@ var BUILD = 'v16.88'; /* EMAK_ITD_SHELL */
     if(pv) pv.disabled = AUD.page<=0;
     if(nx) nx.disabled = (start+AUD.size)>=AUD.shown.length;
   }
+  /* ================= v16.89 — شاشة الرئيسية =================
+     كل رقم وكل صف من نفس القوائم التي تقرأها بقية الشاشات: التذاكر من قائمة
+     الطلبات، وآخر التحديثات من سجل التدقيق. لا أرقام مكتوبة ولا صفوف نموذجية. */
+  async function homeLoad(){
+    var me=String((ME&&(ME.employeeId||ME.username))||'');
+    var mine=ALL.filter(function(x){ return String(x.by||'')===String((ME&&ME.name)||'') || String(x.createdBy||'')===me; });
+    if(!mine.length) mine=ALL.filter(function(x){ return String(x.by||'')===String((ME&&ME.name)||''); });
+    var open=mine.filter(function(x){ return !x.done; });
+    var work=mine.filter(function(x){ return x.stKey==='working'; });
+    var pend=mine.filter(function(x){ return x.stKey==='pending'||x.stKey==='new'||x.stKey==='open'; });
+    var late=open.filter(function(x){ return x.left<0; });
+    var cards=$$('#pane-home .kpi');
+    var vals=[open.length, work.length, pend.length, late.length];
+    cards.forEach(function(c,i){ var v=c.querySelector('.value'); if(v) v.textContent=String(vals[i]==null?0:vals[i]); });
+    var labels=['من تذاكرك المفتوحة','جارية الآن','تنتظر قرارًا','تجاوزت موعدها'];
+    cards.forEach(function(c,i){ var d=c.querySelector('.delta'); if(d) d.textContent=labels[i]||''; });
+
+    var rows=$$('#homeMineRows');
+    if(rows.length){
+      var list=open.slice().sort(function(a,b){ return a.left-b.left; }).slice(0,8);
+      rows[0].innerHTML = list.length ? list.map(function(x){
+        return '<tr><td class="ltr">'+esc(x.ref)+'</td><td>'+esc(x.subj)+'</td>'
+          +'<td><span class="badge '+esc(x.stBadge)+'">'+esc(x.stLabel)+'</span></td>'
+          +'<td>'+esc(x.site)+'</td></tr>';
+      }).join('') : '<tr><td colspan="4" class="muted" style="text-align:center;padding:26px">لا توجد تذاكر مفتوحة باسمك.</td></tr>';
+      var mc=$('#homeMineCount'); if(mc) mc.textContent=fa(open.length)+' مفتوحة';
+    }
+    var arows=$$('#homeActRows');
+    if(arows.length){
+      try{
+        var aud=await data('audit');
+        var latest=aud.slice().sort(function(a,b){ return new Date(b.Created||b.Time||0)-new Date(a.Created||a.Time||0); }).slice(0,8);
+        arows[0].innerHTML = latest.length ? latest.map(function(e){
+          return '<tr><td class="ltr">'+esc(audTime(e))+'</td><td>'+esc(audLabel(audAction(e)))+'</td>'
+            +'<td class="ltr">'+esc(audRef(e))+'</td><td>'+esc(audUser(e))+'</td></tr>';
+        }).join('') : '<tr><td colspan="4" class="muted" style="text-align:center;padding:26px">السجل فارغ.</td></tr>';
+        var ac=$('#homeActCount'); if(ac) ac.textContent=fa(latest.length)+' إجراء';
+      }catch(e){
+        arows[0].innerHTML='<tr><td colspan="4" class="muted" style="text-align:center;padding:26px">تعذّر تحميل السجل — '+esc(e.message||'')+'</td></tr>';
+      }
+    }
+  }
+
   async function audLoad(){
     try{ AUD.all=await data('audit'); }
     catch(e){ var b=$('#audRows'); if(b) b.innerHTML='<tr><td colspan="5" class="muted" style="text-align:center;padding:26px">تعذّر تحميل السجل — '+esc(e.message||'')+'</td></tr>'; return; }
@@ -2183,7 +2251,7 @@ var BUILD = 'v16.88'; /* EMAK_ITD_SHELL */
       a.addEventListener('click',function(e){ e.preventDefault();
         var want=a.dataset.pane;
         $$('.nav a').forEach(function(x){ x.classList.remove('active'); }); a.classList.add('active');
-        var t=$('#pane-tickets'), acc=$('#pane-accounts'), dv=$('#pane-devices'), au=$('#pane-audit');
+        var t=$('#pane-tickets'), acc=$('#pane-accounts'), dv=$('#pane-devices'), au=$('#pane-audit'), hm=$('#pane-home');
         var onTickets=(want==='tickets'||want==='printers');
         if(t) t.hidden=!onTickets;
         var newScope=(want==='printers')?'printers':'all';
@@ -2191,11 +2259,13 @@ var BUILD = 'v16.88'; /* EMAK_ITD_SHELL */
         if(acc) acc.hidden=(want!=='accounts');
         if(dv) dv.hidden=(want!=='devices');
         if(au) au.hidden=(want!=='audit');
-        var titles={accounts:'الحسابات',devices:'الأجهزة والعهد',audit:'سجل التدقيق',tickets:'التذاكر',printers:'طلبات الطابعات'};
+        if(hm) hm.hidden=(want!=='home');
+        var titles={home:'الرئيسية',accounts:'الحسابات',devices:'الأجهزة والعهد',audit:'سجل التدقيق',tickets:'التذاكر',printers:'طلبات الطابعات'};
         var h=document.querySelector('#view-app .topbar h1'); if(h) h.textContent=titles[want]||'التذاكر';
         if(want==='accounts') accLoad();
         if(want==='devices') devLoad();
         if(want==='audit') audLoad();
+        if(want==='home') homeLoad();
       }); });
     var sr=$('#accSearch'); if(sr && !sr.__w){ sr.__w=true; var tmr=null;
       sr.addEventListener('input',function(){ if(tmr) clearTimeout(tmr); tmr=setTimeout(function(){ ACC.q=sr.value; ACC.page=0; accRender(); },150); }); }
