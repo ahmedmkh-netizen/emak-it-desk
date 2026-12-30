@@ -1,6 +1,6 @@
 {
-  "build": "v19.0",
+  "build": "v17.52",
   "app": "EMAK IT Desk",
   "updated": "2026-12-30",
-  "note": "root serves v17.52 functional build; staging carries the v19 design prototype"
+  "note": "root build; the v19 design prototype lives on /staging/"
 }
