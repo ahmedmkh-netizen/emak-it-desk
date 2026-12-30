@@ -1024,6 +1024,14 @@ tbody tr:hover td{background:#F4F2FB}
 #pane-tasks .kpis .kpi{background:#fff}
 .kpi .value{font-variant-numeric:tabular-nums}
 </style>
+<style id="v18.6-tidy">
+#pane-home .kpis{grid-template-columns:repeat(4,minmax(0,1fr))}
+#pane-home .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+#pane-home .card-head{padding:14px 16px}
+#pane-home .table-wrap table{font-size:.84rem}
+#pane-home .table-wrap td,#pane-home .table-wrap th{padding:11px 14px}
+#homeUnRows select,#homeUnRows .select{width:100%}
+</style>
 </head>
 <body data-view="login">
 <a class="skip" href="#main">تخطَّ إلى المحتوى</a>
@@ -1260,7 +1268,7 @@ tbody tr:hover td{background:#F4F2FB}
             <tbody id="homeUnRows"></tbody>
           </table></div>
         </section>
-        <div class="grid-2" style="margin-top:var(--sp-4)">
+        <div style="margin-top:16px">
           <section class="card">
             <div class="card-head"><h2>مهامي</h2><span class="hint" id="homeTaskCount">—</span></div>
             <div class="table-wrap"><table>
@@ -2002,7 +2010,7 @@ tbody tr:hover td{background:#F4F2FB}
 </script>
 
 <script>
-var BUILD = 'v18.5'; /* EMAK_ITD_SHELL */
+var BUILD = 'v18.6'; /* EMAK_ITD_SHELL */
 /* ===== seam: real data into his DOM. No markup changes beyond this block. ===== */
 (function(){
   var API='https://broken-snowflake-1d26.ahmedmkh.workers.dev';
