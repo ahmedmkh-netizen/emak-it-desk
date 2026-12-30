@@ -1094,6 +1094,14 @@ tbody tr:hover td{background:#F4F2FB}
 #view-app .nav{visibility:hidden}
 body.role-ready #view-app .nav{visibility:visible}
 </style>
+<style id="v19.8-loading">
+/* v19.8 — أول ثانيتين: الأرقام تظهر كهيكل تحميل واضح (شرايط نابضة) بدل شرطة فاضية،
+   وأول ما البيانات توصل تُستبدل بالأرقام. */
+body:not(.data-ready) .kpi .value{color:transparent!important;background:linear-gradient(90deg,#EDEBF5 25%,#F7F6FB 37%,#EDEBF5 63%);
+  background-size:400% 100%;animation:skelPulse 1.2s ease-in-out infinite;border-radius:8px;min-width:2.4ch;max-width:4ch;min-height:1em}
+body:not(.data-ready) .kpi .delta{color:transparent!important;background:#F1EFF8;border-radius:6px;min-width:9ch;max-width:14ch}
+body:not(.data-ready) .table-wrap tbody tr td{color:transparent!important;background:#F7F6FB}
+</style>
 </head>
 <body data-view="login">
 <a class="skip" href="#main">تخطَّ إلى المحتوى</a>
@@ -2075,7 +2083,7 @@ body.role-ready #view-app .nav{visibility:visible}
 </script>
 
 <script>
-var BUILD = 'v19.6'; /* EMAK_ITD_SHELL */
+var BUILD = 'v19.8'; /* EMAK_ITD_SHELL */
 /* ===== seam: real data into his DOM. No markup changes beyond this block. ===== */
 (function(){
   var API='https://broken-snowflake-1d26.ahmedmkh.workers.dev';
@@ -5252,6 +5260,7 @@ var BUILD = 'v19.6'; /* EMAK_ITD_SHELL */
       techListLoad().then(function(){ try{ render(); homeUnassigned(); }catch(eT2){} }).catch(function(){});
       await resolveLocation(); bindUser(); chromeRender(); locHint();
       window.__emakList={rows:ALL.length,shown:function(){return $$('#rows tr[data-st]').length}};
+      try{ document.body.classList.add('data-ready'); }catch(eD){}
     }catch(e){
       if(e && (e.status===401 || e.code==='invalid_session' || e.code==='no_token')){ clearTok(); showView('login'); return; }
       $('#rows').innerHTML='<tr><td colspan="10" class="muted" style="text-align:center;padding:28px">تعذّر تحميل القائمة — '+esc(e.message||'')+'</td></tr>';
