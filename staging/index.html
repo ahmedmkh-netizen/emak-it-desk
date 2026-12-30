@@ -1687,7 +1687,7 @@ body[data-view="wall"] .demo{display:none}
 </script>
 
 <script>
-var BUILD = 'v17.03'; /* EMAK_ITD_SHELL */
+var BUILD = 'v17.04'; /* EMAK_ITD_SHELL */
 /* ===== seam: real data into his DOM. No markup changes beyond this block. ===== */
 (function(){
   var API='https://broken-snowflake-1d26.ahmedmkh.workers.dev';
@@ -2226,6 +2226,7 @@ var BUILD = 'v17.03'; /* EMAK_ITD_SHELL */
         var b=e.target.closest('[data-pc]'); if(!b) return;
         var id=b.getAttribute('data-id'), kind=b.getAttribute('data-pc');
         var me=String((ME&&(ME.employeeId||ME.username))||'');
+        var meName=String((ME&&(ME.name||ME.nameEN))||me);
         b.disabled=true;
         try{
           if(kind==='ok'){ await call('/api',{list:'profileChanges',action:'approve',id:id},true); }
@@ -2234,7 +2235,7 @@ var BUILD = 'v17.03'; /* EMAK_ITD_SHELL */
           if(t){ t.textContent=(kind==='ok'?'تم اعتماد التعديل':'تم رفض الطلب'); t.classList.add('show'); setTimeout(function(){ t.classList.remove('show'); },2200); }
           /* v17.03 — الصف يتغيّر في القائمة فور نجاح القرار، ثم تُقرأ القائمة في الخلفية */
           PC_ALL.forEach(function(y){
-            if(String(y.id)===String(id)){ y.Status=(kind==='ok'?'approved':'rejected'); y.ReviewedBy=me; y.ReviewedAt=new Date().toISOString(); }
+            if(String(y.id)===String(id)){ y.Status=(kind==='ok'?'approved':'rejected'); y.ReviewedBy=meName; y.ReviewedAt=new Date().toISOString(); }
           });
           pcRender();
           pcLoad().catch(function(){});
