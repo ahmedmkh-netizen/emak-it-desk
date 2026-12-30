@@ -1121,7 +1121,7 @@ body[data-view="wall"] .demo{display:none}
       <a href="#" data-pane="assign" data-need="b.canUseAssignment">><svg class="ic"><use href="#i-users"/></svg>الإسناد</a>
       <a href="#" data-pane="reports" data-need="b.canSeeTeamDash">><svg class="ic"><use href="#i-chart"/></svg>التقارير</a>
       <a href="#" data-go="wall" data-need="b.canSeeHome"><svg class="ic"><use href="#i-display"/></svg>شاشة الحيطة</a>
-      <a href="#" data-pane="display" data-need="b.canWorkOnTicket||b.isHQ||String((ME&&ME.kind)||'')==='supplier'">><svg class="ic"><use href="#i-display"/></svg>شاشة العرض</a>
+      <a href="#" data-pane="display" data-need="(b.canWorkOnTicket&amp;&amp;!b.isVendor)||b.isHQ||String((ME&amp;&amp;ME.kind)||'')==='supplier'">><svg class="ic"><use href="#i-display"/></svg>شاشة العرض</a>
       <div class="nav-label">الإدارة</div>
       <a href="#" data-pane="accounts" data-need="b.canManageAccounts">><svg class="ic"><use href="#i-users"/></svg>الحسابات</a>
       <a href="#" data-pane="pc" data-need="b.roleKind==='admin'||b.isTech">><svg class="ic"><use href="#i-file"/></svg>طلبات تعديل البيانات</a>
@@ -1882,7 +1882,7 @@ body[data-view="wall"] .demo{display:none}
 </script>
 
 <script>
-var BUILD = 'v17.43'; /* EMAK_ITD_SHELL */
+var BUILD = 'v17.44'; /* EMAK_ITD_SHELL */
 /* ===== seam: real data into his DOM. No markup changes beyond this block. ===== */
 (function(){
   var API='https://broken-snowflake-1d26.ahmedmkh.workers.dev';
@@ -1900,6 +1900,24 @@ var BUILD = 'v17.43'; /* EMAK_ITD_SHELL */
   var _cache={};
   function dataCached(list){ if(!_cache[list]) _cache[list]=data(list); return _cache[list]; }
   function cacheClear(){ _cache={}; }
+  /* v17.43 — switching accounts left the previous user's shell in place: his rows,
+     his badges and any modal he had open stayed on screen until a manual reload.
+     Every sign-in and every sign-out goes through here first. */
+  function sessionReset(){
+    cacheClear();
+    try{ ALL=[]; }catch(e){}
+    try{ TK_ALL=[]; }catch(e){}
+    try{ ISO_ROWS=[]; }catch(e){}
+    try{ ME=null; }catch(e){}
+    try{ P.invalidate(); }catch(e){}
+    try{ modal(false); }catch(e){}
+    try{ document.body.classList.remove('modal-open','nav-open'); }catch(e){}
+    try{ var bd=$('#ntBackdrop'); if(bd) bd.hidden=true; }catch(e){}
+    try{ var eg=document.getElementById('emailGate'); if(eg) eg.remove(); }catch(e){}
+    try{ var rs=$('#resetModal'); if(rs) rs.hidden=true; }catch(e){}
+    try{ sessionStorage.removeItem('emakEmailGate'); }catch(e){}
+    try{ ['#rows','#homeMineRows','#homeActRows','#tkRows','#apvRows','#asgRows','#pcRows','#alReadRows','#alLimitRows','#accRows','#audRows'].forEach(function(sel){ var el=$(sel); if(el) el.innerHTML=''; }); }catch(e){}
+  }
   function txt(h){ return String(h||'').replace(/<br\s*\/?>/gi,' ').replace(/<[^>]*>/g,' ').replace(/&nbsp;/g,' ').replace(/&#58;/g,':').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/\s+/g,' ').trim(); }
   function esc(t){ return String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
   var CAI='Africa/Cairo';
@@ -3988,6 +4006,7 @@ var BUILD = 'v17.43'; /* EMAK_ITD_SHELL */
         var derived='';
         try{ derived=await accDerive(emp,pw); }catch(e3){}
         var j=await call('/login',{employeeId:emp,password:pw,derived:derived},false);
+        sessionReset();
         setTok(j.token, !!($('#rememberMe')||{}).checked); ME=j;
         try{ P.invalidate(); }catch(e4){}
         try{ localStorage.setItem('emak_had_session','1'); }catch(e){}
@@ -4032,7 +4051,7 @@ var BUILD = 'v17.43'; /* EMAK_ITD_SHELL */
         h.textContent='أهلًا بعودتك — سجّل الدخول للمتابعة';
         form.parentNode.insertBefore(h, form);
       } } }catch(e){}
-    document.addEventListener('click',function(e){ var b2=e.target.closest('[data-go="login"]'); if(b2){ clearTok(); ME=null; try{ P.invalidate(); }catch(e5){} showView('login'); } });
+    document.addEventListener('click',function(e){ var b2=e.target.closest('[data-go="login"]'); if(b2){ clearTok(); sessionReset(); showView('login'); } });
   }
   var TYPES={ toner:['حبر / تونر','i-printer'], printer:['صيانة ماكينة','i-printer'], repair:['صيانة ماكينة','i-printer'],
     laptop:['جهاز محمول','i-laptop'], desktop:['جهاز مكتبي','i-monitor'], monitor:['شاشة','i-display'],
@@ -4481,6 +4500,12 @@ var BUILD = 'v17.43'; /* EMAK_ITD_SHELL */
       a.hidden=!ok;
       a.style.display = ok ? '' : 'none';
       a.setAttribute('aria-hidden', ok ? 'false' : 'true');
+    });
+    /* v17.44 — the vendor and the consultant were handed «طلب جديد» and the whole
+       employee form behind it. The button follows canCreate like the list does. */
+    $$('[data-open-modal]').forEach(function(btn){
+      var ok=!!b.canCreate;
+      btn.hidden=!ok; btn.style.display=ok?'':'none';
     });
     /* عنوان قسم بلا بنود ظاهرة يُخفى هو أيضًا — v17.42: العناوين هنا
        class="nav-label" لا "nav-title"، فكانت تبقى ظاهرة بقسمها الفاضي. */
