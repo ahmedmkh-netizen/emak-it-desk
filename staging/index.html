@@ -1822,7 +1822,7 @@ body[data-view="wall"] .demo{display:none}
 </script>
 
 <script>
-var BUILD = 'v17.11'; /* EMAK_ITD_SHELL */
+var BUILD = 'v17.12'; /* EMAK_ITD_SHELL */
 /* ===== seam: real data into his DOM. No markup changes beyond this block. ===== */
 (function(){
   var API='https://broken-snowflake-1d26.ahmedmkh.workers.dev';
@@ -2571,7 +2571,7 @@ var BUILD = 'v17.11'; /* EMAK_ITD_SHELL */
       +'<div class="field"><label class="label" for="tkAsg">المسؤول</label><select class="select" id="tkAsg"><option value="">اختر المسؤول…</option>'+opts+'</select>'
       +'<span class="hint">يظهر هنا موظفو نظم المعلومات فقط.</span></div>'
       +'<div class="field"><label class="label">الأولوية</label><div class="seg" id="tkPrio" style="width:100%">'
-      +'<label><input type="radio" name="tkprio" value="عادي" checked><span>عادي</span></label>'
+      +'<label><input type="radio" name="tkprio" value="عادية" checked><span>عادية</span></label>'
       +'<label><input type="radio" name="tkprio" value="مهم"><span>مهم</span></label>'
       +'<label><input type="radio" name="tkprio" value="عاجل"><span>عاجل</span></label></div></div>'
       +'<div class="field"><label class="label" for="tkDue">تاريخ الاستحقاق</label><input class="input ltr" id="tkDue" type="date"></div>'
@@ -2587,7 +2587,9 @@ var BUILD = 'v17.11'; /* EMAK_ITD_SHELL */
     var c=$('#tkCancel'); if(c) c.addEventListener('click',accModalClose);
     var f=$('#tkForm');
     if(f) f.addEventListener('submit', async function(e){
-      e.preventDefault();
+      /* v17.12 — نموذج المهمة يقف عند نفسه: بدون هذا كان حدث الإرسال يصعد إلى
+         نموذج التذكرة العام فيقرأ حقولًا ليست له. */
+      e.preventDefault(); e.stopPropagation();
       var title=String(($('#tkTitle')||{}).value||'').trim();
       var err=$('#tkErr');
       if(!title){ if(err) err.textContent='عنوان المهمة مطلوب.'; return; }
@@ -2598,7 +2600,7 @@ var BUILD = 'v17.11'; /* EMAK_ITD_SHELL */
         await call('/api',{list:'tasks',action:'create',fields:{
           Title:title,
           AssignedTo:String(asg&&asg.value||''),
-          Priority:String(pr?pr.value:'عادي'),
+          Priority:String(pr?pr.value:'عادية'),
           DueDate:String(due&&due.value||''),
           Status:String(st&&st.value||'مفتوحة'),
           Notes:String(nt&&nt.value||''),
