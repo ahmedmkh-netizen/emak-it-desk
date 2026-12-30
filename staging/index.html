@@ -1704,10 +1704,11 @@ body[data-view="wall"] .demo{display:none}
         </div>
       </div>
       <div class="field"><span class="field-label">نوع الأصل</span>
-        <div class="seg" id="ntAssetKind" style="width:100%">
-          <label><input type="radio" name="akind" value="printer"><span>ماكينة تصوير / طباعة</span></label>
-          <label><input type="radio" name="akind" value="device" checked><span>جهاز</span></label>
-        </div></div>
+        <div class="seg" id="ntAssetKind" style="width:100%;opacity:.75;pointer-events:none" aria-readonly="true">
+          <label><input type="radio" name="akind" value="printer" tabindex="-1"><span>ماكينة تصوير / طباعة</span></label>
+          <label><input type="radio" name="akind" value="device" checked tabindex="-1"><span>جهاز</span></label>
+        </div>
+        <span class="hint">يُحدَّد تلقائيًا من نوع الطلب فوق: «ماكينة تصوير» = ماكينة، وأي نوع آخر = جهاز.</span></div>
       <div class="field"><label for="ntAssetCode">كود الأصل</label>
         <input class="input ltr" id="ntAssetCode" autocomplete="off" placeholder="اكتب أول أرقام الكود…">
         <span class="hint" id="ntAssetHint">اكتب الكود أو اختر من القائمة — القائمة تتغيّر حسب النوع والموقع.</span>
@@ -1865,7 +1866,7 @@ body[data-view="wall"] .demo{display:none}
 </script>
 
 <script>
-var BUILD = 'v17.40'; /* EMAK_ITD_SHELL */
+var BUILD = 'v17.41'; /* EMAK_ITD_SHELL */
 /* ===== seam: real data into his DOM. No markup changes beyond this block. ===== */
 (function(){
   var API='https://broken-snowflake-1d26.ahmedmkh.workers.dev';
@@ -4104,8 +4105,15 @@ var BUILD = 'v17.40'; /* EMAK_ITD_SHELL */
   function modalWire(){
     var f=$('#ntForm'); if(!f || f.__wired) return; f.__wired=true;
     var grid=$('#typeGrid');
+    /* v17.41 — نوع الأصل مصدر واحد: مربّعات نوع الطلب فوق. «ماكينة تصوير» = ماكينة،
+       وأي نوع آخر = جهاز. المفتاح تحتها صار عرضًا للقراءة فقط ومتزامنًا معها،
+       فلا يمكن أن يحمل النموذج اختيارين متعارضين. */
     if(grid) grid.addEventListener('click',function(e){ var b=e.target.closest('.type-opt'); if(!b) return;
-      $$('.type-opt',grid).forEach(function(o){o.classList.remove('active')}); b.classList.add('active'); });
+      $$('.type-opt',grid).forEach(function(o){o.classList.remove('active')}); b.classList.add('active');
+      var isPrinter=/ماكينة تصوير/.test(String(b.textContent||''));
+      var rd=document.querySelector('#ntAssetKind input[value="'+(isPrinter?'printer':'device')+'"]');
+      if(rd && !rd.checked){ rd.checked=true; rd.dispatchEvent(new Event('change',{bubbles:true})); }
+    });
     /* v16.76 — اختيار الأصل بالترتيب القديم: النوع أولًا (ماكينة/جهاز)، ثم الموقع،
        ثم الكود مع اقتراحات حيّة. وتذكرة الماكينة تطلب قراءة العدّاد في النموذج نفسه،
        وعدّاد الألوان يظهر فقط للماكينة الألوان. */
