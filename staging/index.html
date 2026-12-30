@@ -1074,6 +1074,20 @@ tbody tr:hover td{background:#F4F2FB}
 .nav a.active::before{background:#9354F5}
 .nav a .badge-nav{background:#9354F5}
 </style>
+<style id="v18.9-bottomnav">
+/* v18.9 — بار سفلي بأيقونات على الموبايل بدل السايد بار (مرجع Poppins) */
+#mobBar{display:none}
+@media (max-width:700px){
+  #mobBar{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;inset-inline:0;bottom:0;
+    background:rgba(255,255,255,.96);backdrop-filter:blur(8px);border-top:1px solid #EFEDF6;
+    padding:8px 6px calc(8px + env(safe-area-inset-bottom));z-index:60}
+  #mobBar button{display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:0;
+    font-size:.66rem;color:#8A8A9E;font-weight:600;padding:4px 0}
+  #mobBar button.on{color:#7A3FF0}
+  #mobBar .ic{width:20px;height:20px}
+  #view-app .content{padding-bottom:96px}
+}
+</style>
 </head>
 <body data-view="login">
 <a class="skip" href="#main">تخطَّ إلى المحتوى</a>
@@ -2052,7 +2066,7 @@ tbody tr:hover td{background:#F4F2FB}
 </script>
 
 <script>
-var BUILD = 'v18.8'; /* EMAK_ITD_SHELL */
+var BUILD = 'v18.9'; /* EMAK_ITD_SHELL */
 /* ===== seam: real data into his DOM. No markup changes beyond this block. ===== */
 (function(){
   var API='https://broken-snowflake-1d26.ahmedmkh.workers.dev';
@@ -4855,6 +4869,26 @@ var BUILD = 'v18.8'; /* EMAK_ITD_SHELL */
         +'<td><span class="badge '+tone+'">'+esc(st)+'</span></td></tr>';
     }).join('');
   }
+  /* v18.9 — البار السفلي على الموبايل */
+  function mobBar(){
+    if(document.getElementById('mobBar')) return;
+    var items=[['home','الرئيسية','i-home'],['tickets','التذاكر','i-inbox'],['tasks','مهامي','i-task'],
+      ['devices','الأجهزة','i-monitor'],['__more','المزيد','i-menu']];
+    var bar=document.createElement('nav'); bar.id='mobBar'; bar.setAttribute('aria-label','التنقل السريع');
+    bar.innerHTML=items.map(function(it){
+      return '<button type="button" data-mob="'+it[0]+'"><svg class="ic"><use href="#'+it[2]+'"/></svg><span>'+it[1]+'</span></button>';
+    }).join('');
+    document.body.appendChild(bar);
+    bar.addEventListener('click',function(e){
+      var b=e.target.closest('[data-mob]'); if(!b) return;
+      var k=b.getAttribute('data-mob');
+      if(k==='__more'){ document.body.classList.add('nav-open'); return; }
+      var a=document.querySelector('.nav a[data-pane="'+k+'"]');
+      if(a){ a.click(); }
+      [].slice.call(bar.children).forEach(function(x){ x.classList.toggle('on', x===b); });
+    });
+    var first=bar.querySelector('[data-mob="tickets"]'); if(first) first.classList.add('on');
+  }
   function chromeRender(){
     var open=ALL.filter(function(x){return !x.done;});
     var printers=open.filter(function(x){return x.typeIcon==='i-printer';});
@@ -4871,6 +4905,7 @@ var BUILD = 'v18.8'; /* EMAK_ITD_SHELL */
     if(bell){ var pip=bell.querySelector('.pip'); if(pip) pip.hidden = true; }
     try{ homeUnassigned(); }catch(eU){}
     try{ homeTasks(); }catch(eH){}
+    try{ mobBar(); }catch(eM){}
     var meta=document.querySelector('#view-app .topbar .sub');
     var now=new Date();
     var dstrAr=now.toLocaleDateString('ar-EG',{timeZone:CAI,weekday:'long',day:'numeric',month:'long',year:'numeric'});
