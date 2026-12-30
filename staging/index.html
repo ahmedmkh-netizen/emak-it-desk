@@ -999,6 +999,22 @@ tbody tr:hover td{background:#F4F2FB}
 .b-waiting{background:#F3F1FA;color:#5A5A70}
 .search .input{background:#FAF9FE;border-color:#EFEDF6}
 </style>
+<style id="v18.1-kanban">
+.tk-board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start}
+.tk-col{background:#F7F5FD;border:1px solid #EFEDF6;border-radius:16px;padding:12px;min-height:160px}
+.tk-col-head{display:flex;align-items:center;justify-content:space-between;padding:2px 6px 10px;font-weight:700;font-size:.82rem;color:#3D3D52}
+.tk-col-head b{background:#fff;border:1px solid #EFEDF6;border-radius:999px;padding:1px 9px;font-size:.74rem;color:#6C5CE7}
+.tk-cards{display:flex;flex-direction:column;gap:10px}
+.tk-card{background:#fff;border:1px solid #EFEDF6;border-radius:14px;padding:12px 12px 10px;box-shadow:0 1px 2px rgba(27,27,47,.04),0 10px 22px -20px rgba(27,27,47,.4);cursor:pointer}
+.tk-card:hover{border-color:#E2DDFC}
+.tk-card .t{font-weight:700;font-size:.86rem;color:#1B1B2F;line-height:1.45}
+.tk-card .c{font-size:.72rem;color:#9593A8;margin-top:4px;letter-spacing:.02em}
+.tk-card .m{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:.72rem;color:#6B6B80}
+.tk-card .m .av{width:22px;height:22px;border-radius:999px;background:#EFEBFE;color:#4B3FD6;display:grid;place-items:center;font-size:.66rem;font-weight:700}
+.tk-card .m .dotp{width:8px;height:8px;border-radius:999px;display:inline-block}
+.tk-empty{font-size:.78rem;color:#9593A8;text-align:center;padding:18px 8px}
+@media (max-width:900px){.tk-board{grid-template-columns:1fr}}
+</style>
 </head>
 <body data-view="login">
 <a class="skip" href="#main">تخطَّ إلى المحتوى</a>
@@ -1397,12 +1413,13 @@ tbody tr:hover td{background:#F4F2FB}
         </div>
         <div class="filters" id="tkChips" style="margin:12px 0"></div>
         <div style="margin:0 0 12px"><button class="btn btn-primary btn-sm" type="button" id="tkNew">＋ مهمة جديدة</button></div>
-        <div class="card list-card">
-          <div class="table-wrap"><table>
-            <thead><tr><th>المهمة</th><th>المسؤول</th><th>الأولوية</th><th>الحالة</th><th>الاستحقاق</th><th>الوسوم</th></tr></thead>
-            <tbody id="tkRows"></tbody>
-          </table></div>
+        <!-- v18.1 — لوحة أعمدة بدل الجدول (مرجع أحمد): مسندة / قيد التنفيذ / مكتملة -->
+        <div class="tk-board" id="tkBoard">
+          <div class="tk-col"><div class="tk-col-head"><span>مسندة</span><b id="tkColNew">0</b></div><div class="tk-cards" id="tkColNewList"></div></div>
+          <div class="tk-col"><div class="tk-col-head"><span>قيد التنفيذ</span><b id="tkColWork">0</b></div><div class="tk-cards" id="tkColWorkList"></div></div>
+          <div class="tk-col"><div class="tk-col-head"><span>مكتملة</span><b id="tkColDone">0</b></div><div class="tk-cards" id="tkColDoneList"></div></div>
         </div>
+        <div id="tkRows" hidden></div>
       </div>
 
       <div id="pane-alerts" hidden>
@@ -1959,7 +1976,7 @@ tbody tr:hover td{background:#F4F2FB}
 </script>
 
 <script>
-var BUILD = 'v18.0'; /* EMAK_ITD_SHELL */
+var BUILD = 'v18.1'; /* EMAK_ITD_SHELL */
 /* ===== seam: real data into his DOM. No markup changes beyond this block. ===== */
 (function(){
   var API='https://broken-snowflake-1d26.ahmedmkh.workers.dev';
@@ -3058,6 +3075,32 @@ var BUILD = 'v18.0'; /* EMAK_ITD_SHELL */
     set('tkLate',fa(rows.filter(function(r){return r.state!=='مكتملة'&&r.due&&new Date(r.due)<t0;}).length));
     set('tkDone',fa(rows.filter(function(r){return r.state==='مكتملة';}).length));
     set('tkTotal',fa(rows.length));
+    /* v18.1 — لوحة أعمدة: مسندة / قيد التنفيذ / مكتملة، كارت لكل مهمة */
+    try{
+      var groups={n:[],w:[],d:[]};
+      rows.forEach(function(r){
+        var st=String(r.state||'');
+        if(st.indexOf('مكتمل')===0) groups.d.push(r);
+        else if(st.indexOf('قيد')===0) groups.w.push(r);
+        else groups.n.push(r);
+      });
+      function tkCard(r){
+        var code=(String(r.title||'').match(/EMAK-TSK-\d+/)||[''])[0];
+        var due=r.due?new Date(r.due).toLocaleDateString('ar-EG',{timeZone:CAI,day:'2-digit',month:'2-digit',year:'2-digit'}):'';
+        var pr=r.priority==='عاجل'?'#B42318':(r.priority==='مهم'?'#B26A00':'#137A3A');
+        var who=String(r.assignee||'').trim();
+        var ini=who?who.split(/\s+/).map(function(w){return w.charAt(0);}).slice(0,2).join(''):'—';
+        var title=String(r.title||'').replace(/^EMAK-TSK-\d+\s*[—-]?\s*/,'');
+        return '<div class="tk-card" data-tk-id="'+esc(r.id)+'"><div class="t">'+esc(title||'—')+'</div>'
+          +(code?'<div class="c ltr">'+esc(code)+'</div>':'')
+          +'<div class="m"><span class="dotp" style="background:'+pr+'"></span>'+(due?('<span>'+esc(due)+'</span>'):'<span>بلا استحقاق</span>')
+          +'<span class="av" style="margin-inline-start:auto" title="'+esc(who||'غير مسند')+'">'+esc(ini)+'</span></div></div>';
+      }
+      function tkFill(id,list){ var box=$('#'+id); if(!box) return; box.innerHTML=list.length?list.map(tkCard).join(''):'<div class="tk-empty">لا مهام في هذا العمود</div>'; }
+      tkFill('tkColNewList',groups.n); tkFill('tkColWorkList',groups.w); tkFill('tkColDoneList',groups.d);
+      var q1=$('#tkColNew'),q2=$('#tkColWork'),q3=$('#tkColDone');
+      if(q1) q1.textContent=fa(groups.n.length); if(q2) q2.textContent=fa(groups.w.length); if(q3) q3.textContent=fa(groups.d.length);
+    }catch(e9){}
     var tb=$('#tkRows');
     if(!tb) return;
     if(!TK_OK){
