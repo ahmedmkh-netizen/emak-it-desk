@@ -948,6 +948,57 @@ tbody tr:hover td{background:var(--brand-tint)}
   thead th,tbody td{padding:9px 10px;font-size:.78rem}
 }
 </style>
+<style id="v18-theme">
+/* v18.0 — نموذج الهوية الجديدة (staging فقط): حيادي فاتح + لون أساسي واحد بنفسجي،
+   سايد بار أبيض، جداول هادية بصفوف متبادلة، وحالات التذكرة بألوان وظيفية.
+   مأخوذة من مرجع Dribbble اللي أحمد بعته (Responsive Datatables Dashboard). */
+:root{
+  --brand:#6C5CE7; --brand-hover:#5B4CD6; --brand-tint:#F0EDFE; --brand-tint-2:#E2DDFC;
+  --ink:#1B1B2F; --ink-2:#5A5A70; --ink-3:#9593A8;
+  --line:#ECEBF3; --line-2:#F3F2F8;
+  --surface:#FFFFFF; --surface-2:#FAF9FE; --surface-3:#F3F1FA;
+  --navy-900:#FFFFFF; --navy-800:#FFFFFF; --navy-700:#F7F5FD;
+  --st-pending:#9A5B00;  --st-pending-bg:#FFF3D6;
+  --st-approved:#137A3A; --st-approved-bg:#E7F8EC;
+  --st-progress:#4B3FD6; --st-progress-bg:#EFEBFE;
+  --st-waiting:#5A5A70;  --st-waiting-bg:#F3F1FA;
+  --st-confirm:#0E7490;  --st-confirm-bg:#E0F2F5;
+}
+body{background:#F5F3FA}
+.sidebar{background:#FFFFFF;color:#4A4A5E;border-inline-end:1px solid #ECEBF3}
+.brand b{color:#1B1B2F}
+.brand span{color:#8A8A9E}
+.nav-label{color:#9A98AE;border-top-color:#F0EEF7}
+.nav a{color:#4A4A5E}
+.nav a:hover{background:#F4F2FB;color:#1B1B2F}
+.nav a.active{background:#EFEBFE;color:#4B3FD6;font-weight:700}
+.nav a.active::before{background:#6C5CE7}
+.nav a .badge-nav{background:#6C5CE7;color:#fff}
+.nav a .badge-nav.accent{background:#6C5CE7}
+.user{border-top-color:#F0EEF7}
+.user b{color:#1B1B2F}
+.user span{color:#8A8A9E}
+.user .avatar{background:#EFEBFE;color:#4B3FD6}
+.user button{color:#8A8A9E}
+.topbar{background:#FFFFFF;border-bottom:1px solid #EFEDF6}
+.card{border-color:#EFEDF6;border-radius:16px;box-shadow:0 1px 2px rgba(27,27,47,.04),0 12px 28px -22px rgba(27,27,47,.4)}
+thead th{background:#FAF9FE;color:#8A8A9E;font-weight:700;font-size:.72rem;letter-spacing:.02em}
+tbody tr:nth-child(even) td{background:#FCFBFE}
+tbody tr:hover td{background:#F4F2FB}
+.chip{border-color:#EAE7F4;color:#5A5A70}
+.chip.active,.chip[aria-pressed="true"]{background:#6C5CE7;border-color:#6C5CE7;color:#fff}
+.btn-primary{background:#6C5CE7;border-color:#6C5CE7}
+.btn-primary:hover{background:#5B4CD6;border-color:#5B4CD6}
+.btn-secondary,.btn-ghost{background:#fff;border-color:#E7E4F1;color:#3D3D52}
+.badge{font-weight:700}
+.b-pending{background:#FFF3D6;color:#9A5B00}
+.b-approved{background:#E7F8EC;color:#137A3A}
+.b-rejected{background:#FDE8E8;color:#B42318}
+.b-progress{background:#EFEBFE;color:#4B3FD6}
+.b-done{background:#E7F8EC;color:#137A3A}
+.b-waiting{background:#F3F1FA;color:#5A5A70}
+.search .input{background:#FAF9FE;border-color:#EFEDF6}
+</style>
 </head>
 <body data-view="login">
 <a class="skip" href="#main">تخطَّ إلى المحتوى</a>
@@ -1908,7 +1959,7 @@ tbody tr:hover td{background:var(--brand-tint)}
 </script>
 
 <script>
-var BUILD = 'v17.51'; /* EMAK_ITD_SHELL */
+var BUILD = 'v18.0'; /* EMAK_ITD_SHELL */
 /* ===== seam: real data into his DOM. No markup changes beyond this block. ===== */
 (function(){
   var API='https://broken-snowflake-1d26.ahmedmkh.workers.dev';
