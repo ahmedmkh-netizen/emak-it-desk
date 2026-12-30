@@ -466,8 +466,12 @@ body.modal-open .modal{transform:none}
   /* v16.94 — الشارة كانت تُقصّ على حافة الشاشة: الجدول يتدفق أفقيًا داخل إطاره
      بدل أن يضغط الأعمدة، والشارة لا تلتف. */
   #pane-home .table-wrap{overflow-x:auto}
-  #pane-home table{min-width:100%}
-  #pane-home .badge{white-space:nowrap}
+  /* v16.95 — بعرض 390 الجدول كان يتجاوز الشاشة فتُقصّ الشارة. أعمدة بنسب ثابتة
+     والشارة تنزل سطرين، فيدخل الجدول كله بلا تمرير أفقي. */
+  #pane-home table{table-layout:fixed;width:100%}
+  #pane-home .table-wrap th:nth-child(1),#pane-home .table-wrap td:nth-child(1){width:40%;font-size:11px}
+  #pane-home .table-wrap th:nth-child(3),#pane-home .table-wrap td:nth-child(3){width:32%}
+  #pane-home .badge{white-space:normal;font-size:10px;line-height:1.5}
 }
 @media (max-height:860px){.col-body .wcard:nth-child(4){display:none}.tile{min-height:84px}.wall{gap:10px}}
 @media (max-height:700px){.col-body .wcard:nth-child(3){display:none}.wall-clock .t{font-size:clamp(36px,3.6vw,60px)}}
@@ -1570,7 +1574,7 @@ body[data-view="wall"] .demo{display:none}
 </script>
 
 <script>
-var BUILD = 'v16.94'; /* EMAK_ITD_SHELL */
+var BUILD = 'v16.95'; /* EMAK_ITD_SHELL */
 /* ===== seam: real data into his DOM. No markup changes beyond this block. ===== */
 (function(){
   var API='https://broken-snowflake-1d26.ahmedmkh.workers.dev';
