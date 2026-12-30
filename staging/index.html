@@ -1094,6 +1094,7 @@ body[data-view="wall"] .demo{display:none}
       <a href="#" data-pane="devices"><svg class="ic"><use href="#i-monitor"/></svg>الأجهزة والعهد</a>
       <a href="#" data-pane="team"><svg class="ic"><use href="#i-users"/></svg>الفريق وSLA</a>
       <a href="#" data-pane="board"><svg class="ic"><use href="#i-board"/></svg>لوحة المتابعة</a>
+      <a href="#" data-pane="alerts"><svg class="ic"><use href="#i-alert"/></svg>التنبيهات</a>
       <div class="nav-label">المتابعة</div>
       <a href="#" data-pane="approvals"><svg class="ic"><use href="#i-check"/></svg>الاعتمادات</a>
       <a href="#" data-pane="assign"><svg class="ic"><use href="#i-users"/></svg>الإسناد</a>
@@ -1159,6 +1160,29 @@ body[data-view="wall"] .demo{display:none}
           <thead><tr><th>المرجع</th><th>الموضوع</th><th>الموقع</th><th>الفني</th><th>إجراء</th></tr></thead>
           <tbody id="asgRows"></tbody>
         </table></div>
+      </div>
+
+      <div id="pane-alerts" hidden>
+        <div id="alNote" hidden style="border:1px solid #F0C36D;background:#FFF8E6;border-radius:10px;padding:12px 14px;margin:0 0 14px;font-size:.9rem"></div>
+        <div class="kpis">
+          <div class="card kpi danger"><div class="label">مطلوب قراءة</div><div class="value" id="alNeed">—</div></div>
+          <div class="card kpi danger"><div class="label">تجاوز الحد</div><div class="value" id="alOver">—</div></div>
+          <div class="card kpi accent"><div class="label">قرب الاستبدال</div><div class="value" id="alNear">—</div></div>
+        </div>
+        <div class="card list-card" style="margin-top:var(--sp-4)">
+          <div class="list-head"><h3>قراءات مطلوبة للفترة الحالية <span class="count" id="alPeriod">—</span></h3></div>
+          <div class="table-wrap"><table>
+            <thead><tr><th>الماكينة</th><th>الطراز</th><th>آخر قراءة</th><th>الحالة</th></tr></thead>
+            <tbody id="alReadRows"></tbody>
+          </table></div>
+        </div>
+        <div class="card list-card" style="margin-top:var(--sp-4)">
+          <div class="list-head"><h3>حدود الاستبدال <span class="count" id="alLimitN">—</span></h3></div>
+          <div class="table-wrap"><table>
+            <thead><tr><th>الماكينة</th><th>الطراز</th><th>آخر قراءة</th><th>حد الاستبدال</th><th>المتبقي</th><th>الحالة</th></tr></thead>
+            <tbody id="alLimitRows"></tbody>
+          </table></div>
+        </div>
       </div>
 
       <div id="pane-pc" hidden>
@@ -1687,7 +1711,7 @@ body[data-view="wall"] .demo{display:none}
 </script>
 
 <script>
-var BUILD = 'v17.04'; /* EMAK_ITD_SHELL */
+var BUILD = 'v17.05'; /* EMAK_ITD_SHELL */
 /* ===== seam: real data into his DOM. No markup changes beyond this block. ===== */
 (function(){
   var API='https://broken-snowflake-1d26.ahmedmkh.workers.dev';
@@ -2176,6 +2200,103 @@ var BUILD = 'v17.04'; /* EMAK_ITD_SHELL */
         }
       });
     }
+  }
+
+  /* ===== v17.05 — التنبيهات: قراءات الفترة وحدود الاستبدال، محسوبة من البيانات ===== */
+  function alPeriodStart(d){
+    var y=d.getFullYear(), m=d.getMonth();
+    return d.getDate()>=22 ? new Date(y,m,22) : new Date(y,m-1,22);
+  }
+  function alPeriodEnd(st){ return new Date(st.getFullYear(), st.getMonth()+1, 21, 23, 59, 59); }
+  var AR_MONTHS=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+  function alPeriodLabel(st){
+    var en=alPeriodEnd(st);
+    return st.getDate()+' '+AR_MONTHS[st.getMonth()]+' – '+en.getDate()+' '+AR_MONTHS[en.getMonth()];
+  }
+  async function alertsLoad(){
+    var printers=[], reads=[], settings={};
+    try{ printers=await data('printers'); }catch(e){}
+    try{ reads=await data('meterReads'); }catch(e){}
+    try{
+      var rowsS=await data('settings');
+      (rowsS||[]).forEach(function(r){ settings[String(r.Key||r.Title||'')]=String(r.Value||''); });
+    }catch(e){}
+    var thrMap={};
+    try{ thrMap=JSON.parse(settings.printerThresholds||'{}')||{}; }catch(e){ thrMap={}; }
+    var thrDef=Number(settings.printerThresholdDefault||0);
+    function thresholdFor(model){
+      var k=String(model||'').trim();
+      var v=(thrMap[k]!==undefined)?thrMap[k]:thrMap[k.toUpperCase()];
+      var n=Number(v);
+      if(n>0) return n;
+      return thrDef>0?thrDef:0;
+    }
+    var start=alPeriodStart(new Date());
+    function readValue(r){
+      var v=(r.Mono!==undefined&&r.Mono!==null&&r.Mono!=='')?r.Mono:r.Value;
+      var n=Number(v); return isFinite(n)?n:null;
+    }
+    var byPrn={};
+    (reads||[]).forEach(function(r){
+      if(r.SupersededBy) return;
+      var key=String(r.PrinterId||r.PrinterCode||'');
+      (byPrn[key]=byPrn[key]||[]).push(r);
+    });
+    function latestFor(code){
+      var arr=byPrn[String(code)]||[];
+      if(!arr.length) return null;
+      var best=null, bt=0;
+      arr.forEach(function(r){ var t=new Date(r.ReadingDate||r.ReadAt||0).getTime()||0; if(t>=bt){ bt=t; best=r; } });
+      var v=readValue(best||{});
+      return v===null?null:{value:v, at:new Date(bt)};
+    }
+    function inPeriod(code){
+      var arr=byPrn[String(code)]||[];
+      return arr.some(function(r){ var d=new Date(r.ReadingDate||r.ReadAt||0); return d>=start; });
+    }
+    function stateOf(latest, threshold){
+      if(!latest) return ['بلا قراءة','b-pending','none'];
+      if(!threshold) return ['غير محدد','b-waiting','unset'];
+      var margin=threshold-latest.value;
+      if(margin<0) return ['تجاوز','b-rejected','over'];
+      if(margin<=Math.round(threshold*0.1)) return ['قرب الاستبدال','b-confirm','near'];
+      return ['طبيعي','b-done','ok'];
+    }
+    var rows=(printers||[]).map(function(p){
+      var code=prnCode(p), model=prnModel(p);
+      var latest=latestFor(code), thr=thresholdFor(model);
+      return {code:code, model:model, latest:latest, thr:thr, state:stateOf(latest,thr), hasRead:inPeriod(code)};
+    });
+    var missing=rows.filter(function(r){ return !r.hasRead; });
+    var limits=rows.filter(function(r){ return r.state[2]==='over'||r.state[2]==='near'; });
+    var over=limits.filter(function(r){ return r.state[2]==='over'; }).length;
+    var near=limits.filter(function(r){ return r.state[2]==='near'; }).length;
+    var set=function(id,v){ var e=$('#'+id); if(e) e.textContent=v; };
+    set('alNeed',fa(missing.length)); set('alOver',fa(over)); set('alNear',fa(near));
+    set('alPeriod',fa(missing.length)+' ماكينة'); set('alLimitN',fa(limits.length)+' ماكينة');
+    var note=$('#alNote');
+    if(note){
+      var day=new Date().getDate(), daysLeft=Math.ceil((alPeriodEnd(start).getTime()-Date.now())/864e5);
+      if(day>=18&&day<=21&&missing.length){
+        note.hidden=false;
+        note.textContent='⏰ باقي '+fa(Math.max(daysLeft,0))+' يوم على إغلاق الفترة ('+alPeriodLabel(start)+'). سجّل قراءات الطابعات المطلوبة قبل ٢١.';
+      } else { note.hidden=true; note.textContent=''; }
+    }
+    var tr=$('#alReadRows');
+    if(tr) tr.innerHTML = missing.length ? missing.map(function(r){
+      return '<tr><td class="ltr"><b>'+esc(r.code)+'</b></td><td>'+esc(r.model||'—')+'</td>'
+        +'<td>'+(r.latest?esc(String(r.latest.value)):'—')+'</td>'
+        +'<td><span class="badge b-pending">مطلوب قراءة</span></td></tr>';
+    }).join('') : '<tr><td colspan="4" class="muted" style="text-align:center;padding:26px">كل الطابعات لها قراءة في الفترة — لا شيء ناقص الآن.</td></tr>';
+    var tl=$('#alLimitRows');
+    if(tl) tl.innerHTML = limits.length ? limits.map(function(r){
+      var margin=r.latest?(r.thr-r.latest.value):null;
+      return '<tr><td class="ltr"><b>'+esc(r.code)+'</b></td><td>'+esc(r.model||'—')+'</td>'
+        +'<td>'+(r.latest?esc(String(r.latest.value)):'—')+'</td>'
+        +'<td>'+(r.thr?esc(String(r.thr)):'<span class="hint">غير محدد</span>')+'</td>'
+        +'<td>'+(margin===null?'—':esc(String(margin)))+'</td>'
+        +'<td><span class="badge '+r.state[1]+'">'+esc(r.state[0])+'</span></td></tr>';
+    }).join('') : '<tr><td colspan="6" class="muted" style="text-align:center;padding:26px">لا جهاز قرب حد الاستبدال أو متجاوزه.</td></tr>';
   }
 
   /* ===== v17.02 — طلبات تعديل البيانات: نفس أعمدة الشاشة القديمة وكلماتها ===== */
@@ -2736,7 +2857,8 @@ var BUILD = 'v17.04'; /* EMAK_ITD_SHELL */
         var stg=$('#pane-settings'); if(stg) stg.hidden=(want!=='settings');
         var tmm=$('#pane-team'); if(tmm) tmm.hidden=(want!=='team');
         var pcp=$('#pane-pc'); if(pcp) pcp.hidden=(want!=='pc');
-        var titles={home:'الرئيسية',board:'لوحة المتابعة',reports:'التقارير',approvals:'الاعتمادات',assign:'الإسناد',settings:'الإعدادات',team:'الفريق وSLA',pc:'طلبات تعديل البيانات',accounts:'الحسابات',devices:'الأجهزة والعهد',audit:'سجل التدقيق',tickets:'التذاكر',printers:'طلبات الطابعات'};
+        var alp=$('#pane-alerts'); if(alp) alp.hidden=(want!=='alerts');
+        var titles={home:'الرئيسية',board:'لوحة المتابعة',reports:'التقارير',approvals:'الاعتمادات',assign:'الإسناد',settings:'الإعدادات',team:'الفريق وSLA',pc:'طلبات تعديل البيانات',alerts:'التنبيهات',accounts:'الحسابات',devices:'الأجهزة والعهد',audit:'سجل التدقيق',tickets:'التذاكر',printers:'طلبات الطابعات'};
         var h=document.querySelector('#view-app .topbar h1'); if(h) h.textContent=titles[want]||'التذاكر';
         if(want==='accounts') accLoad();
         if(want==='devices') devLoad();
@@ -2749,6 +2871,7 @@ var BUILD = 'v17.04'; /* EMAK_ITD_SHELL */
         if(want==='settings') setLoad();
         if(want==='team') teamLoad();
         if(want==='pc') pcLoad();
+        if(want==='alerts') alertsLoad();
       }); });
     var sr=$('#accSearch'); if(sr && !sr.__w){ sr.__w=true; var tmr=null;
       sr.addEventListener('input',function(){ if(tmr) clearTimeout(tmr); tmr=setTimeout(function(){ ACC.q=sr.value; ACC.page=0; accRender(); },150); }); }
@@ -3454,6 +3577,7 @@ var BUILD = 'v17.04'; /* EMAK_ITD_SHELL */
       [/^الأجهزة والعهد$/, b.canSeeRegisters],
       [/^الفريق وSLA$/, b.canSeeTeamDash],
       [/^لوحة المتابعة$/, b.canSeeHome],
+      [/^التنبيهات$/, b.canWorkOnTicket || b.isHQ],
       [/^التقارير$/, b.canSeeTeamDash],
       [/^شاشة الحيطة$/, b.canSeeHome],
       [/^الحسابات$/, b.canManageAccounts],
