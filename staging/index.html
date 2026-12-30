@@ -1102,6 +1102,7 @@ body[data-view="wall"] .demo{display:none}
       <a href="#" data-pane="supplies"><svg class="ic"><use href="#i-printer"/></svg>المستلزمات</a>
       <a href="#" data-pane="assetaudit"><svg class="ic"><use href="#i-audit"/></svg>حصر الأصول</a>
       <a href="#" data-pane="stock"><svg class="ic"><use href="#i-stock"/></svg>قطع الغيار</a>
+      <a href="#" data-pane="iso"><svg class="ic"><use href="#i-file"/></svg>نموذج ISO</a>
       <a href="#" data-pane="printerlife"><svg class="ic"><use href="#i-life"/></svg>عمر الطابعات</a>
       <div class="nav-label">المتابعة</div>
       <a href="#" data-pane="approvals"><svg class="ic"><use href="#i-check"/></svg>الاعتمادات</a>
@@ -1238,6 +1239,17 @@ body[data-view="wall"] .demo{display:none}
           <tbody id="aaRows"></tbody></table></div>
           <div class="tfoot"><span class="hint">المراجعة تقيس اكتمال البيانات المسجّلة فقط: كود الأصل، اسم الجهاز، النوع، المشروع، السيريال. لا تُصحح ولا تُخمّن قيمة ناقصة.</span></div>
         </div>
+      </div>
+
+      <div id="pane-iso" hidden>
+        <div class="filters">
+          <label class="hint" for="isoSel" style="margin:0">التذكرة</label>
+          <select class="select" id="isoSel" style="max-width:420px"><option value="">— اختر التذكرة —</option></select>
+          <button class="btn btn-primary btn-sm" type="button" id="isoPrint">🖨️ طباعة</button>
+          <div style="flex:1"></div>
+          <span class="hint" id="isoNote"></span>
+        </div>
+        <div id="isoHost" style="background:#fff;padding:14px;border-radius:10px;overflow:auto"></div>
       </div>
 
       <div id="pane-stock" hidden>
@@ -1853,7 +1865,7 @@ body[data-view="wall"] .demo{display:none}
 </script>
 
 <script>
-var BUILD = 'v17.22'; /* EMAK_ITD_SHELL */
+var BUILD = 'v17.30'; /* EMAK_ITD_SHELL */
 /* ===== seam: real data into his DOM. No markup changes beyond this block. ===== */
 (function(){
   var API='https://broken-snowflake-1d26.ahmedmkh.workers.dev';
@@ -2342,6 +2354,157 @@ var BUILD = 'v17.22'; /* EMAK_ITD_SHELL */
         }
       });
     }
+  }
+
+  /* ===== v17.30 — نموذج ISO: ورقة المساعدة كما هي في البوابة القديمة (EMAK-IT-PR01-F06) ===== */
+  var ISO_CSS=''
+    +'.hd-sheet{width:190mm;margin:0 auto;font-size:8.6pt;color:#000;direction:ltr;text-align:left;font-family:Arial,Helvetica,sans-serif}'
+    +'.hd-sheet table,.hd-sheet td,.hd-sheet th,.hd-sheet div{direction:ltr}'
+    +'.hd-sheet .lbl,.hd-sheet .val,.hd-sheet .hd-fields .lbl-right{text-align:left}'
+    +'.hd-head{width:100%;border-collapse:collapse;border:1.2pt solid #000}'
+    +'.hd-head td{border:1pt solid #000;padding:4pt 6pt;vertical-align:middle}'
+    +'.hd-logo{width:33%;text-align:center}'
+    +'.hd-logo-txt{font-weight:900;font-size:13pt;line-height:1.1}'
+    +'.hd-head-title{width:37%;text-align:center;font-weight:700;font-size:12pt}'
+    +'.hd-ims{width:30%;font-size:7.6pt;line-height:1.45}'
+    +'.hd-body{border:1pt solid #000;border-top:0;padding:6pt 8pt 8pt}'
+    +'.hd-titlebar{width:100%;border-collapse:collapse;margin-bottom:2pt}'
+    +'.hd-big{font-family:"Arial Black",Arial;font-size:16pt;font-weight:900}'
+    +'.hd-no{text-align:right;white-space:nowrap;font-size:8.4pt}'
+    +'.hd-nobox{display:inline-block;border:1.2pt solid #000;padding:2pt 8pt;margin-inline-start:6pt;font-weight:700}'
+    +'.hd-sec{font-weight:700;font-size:8.8pt;margin:2pt 0 3pt}'
+    +'.hd-fields{width:100%;border-collapse:collapse;margin-bottom:5pt}'
+    +'.hd-fields td{padding:1.5pt 3pt;font-size:8.6pt}'
+    +'.hd-fields .lbl{width:1%;white-space:nowrap}'
+    +'.hd-fields .val{border-bottom:1pt solid #000;min-width:70pt}'
+    +'.hd-fields .val-short{min-width:52pt}'
+    +'.hd-fields .lbl-right{text-align:right}'
+    +'.hd-checks{width:100%;border-collapse:collapse;margin:4pt 0 6pt}'
+    +'.hd-checks td{padding:2pt 3pt;font-size:8.6pt;vertical-align:top}'
+    +'.hd-checks .c1{width:36%}.hd-checks .c2{width:32%}.hd-checks .c3{width:32%}'
+    +'.hd-ck{font-size:10pt}'
+    +'.hd-line{display:inline-block;border-bottom:1pt solid #000;height:9pt}'
+    +'.hd-box{border:1pt solid #000;padding:3pt 5pt;margin-bottom:6pt}'
+    +'.hd-details{min-height:52pt}.hd-reason{min-height:30pt}.hd-reco{min-height:34pt}'
+    +'.hd-boxttl{font-weight:700;font-size:8.4pt}'
+    +'.hd-boxtxt{white-space:pre-wrap;line-height:1.35;padding-top:2pt}'
+    +'.hd-signs{width:100%;border-collapse:collapse;margin:2pt 0 6pt}'
+    +'.hd-signs td{width:50%;text-align:center;padding-top:2pt}'
+    +'.hd-sig-lbl{font-size:8.2pt;padding-top:2pt}'
+    +'.hd-band{background:#e6e6e6;border:1pt solid #000;text-align:center;font-weight:700;padding:2pt;margin-bottom:5pt}'
+    +'.hd-ituse{width:100%;border-collapse:collapse;margin-bottom:5pt}'
+    +'.hd-ituse td{padding:1.5pt 3pt;font-size:8.4pt}'
+    +'.hd-ituse .lbl{white-space:nowrap;width:1%}'
+    +'.hd-comments{width:100%;border-collapse:collapse;margin-bottom:6pt}'
+    +'.hd-comments td{border:1pt solid #000;padding:3pt 5pt;vertical-align:top}'
+    +'.hd-comments-main{height:56pt;width:74%}'
+    +'.hd-cost{width:26%;text-align:center}'
+    +'.hd-foot{width:100%;border-collapse:collapse;margin-top:4pt}'
+    +'.hd-foot-sign{text-align:center;width:45%}'
+    +'.hd-note{font-size:7.6pt;padding-top:2pt}'
+    +'@media print{.hd-sheet{width:auto}body{-webkit-print-color-adjust:exact;print-color-adjust:exact}}';
+
+  function isoCb(label,on){
+    return '<span class="hd-ck">'+(on?'&#9746;':'&#9744;')+'</span> '+label;
+  }
+  function isoSheet(t){
+    var d=new Date(t.Created||Date.now());
+    var pad=function(n){ return String(n).length<2?'0'+n:String(n); };
+    var dated=pad(d.getDate())+'/'+pad(d.getMonth()+1)+'/'+d.getFullYear();
+    var year=d.getFullYear();
+    var type=String(t.RequestType||'').toLowerCase();
+    var isHw=/laptop|desktop|computer|hardware|monitor|ups|peripheral|accessor/.test(type);
+    var isPr=/printer|copier|plotter|printing|toner/.test(type);
+    var isSw=/software|program/.test(type);
+    var isEm=/email|mail/.test(type);
+    var isNet=/network|switch|router|access point|repeater|firewall|nas|server/.test(type);
+    var isInet=/internet/.test(type);
+    var no=t.IsoNo || (('00000'+String(t.id||'')).slice(-5)+' - '+year);
+    var dept=t.LocationName||t.Department||'';
+    var contact=t.MobilePhone||'';
+    var line=function(w){ return '<span class="hd-line" style="min-width:'+w+'"></span>'; };
+    var desc=String(t.FaultDescription||t.Title||'');
+    return '<div class="hd-sheet" dir="ltr" style="direction:ltr;text-align:left">'
+      +'<table class="hd-head"><tr>'
+      +'<td class="hd-logo"><img src="/img/logo-feb7bbdc.png" alt="EMAK" style="height:30pt"></td>'
+      +'<td class="hd-head-title">Helpdesk Form</td>'
+      +'<td class="hd-ims"><div>IMS Ref.: EMAK-IT-PR01-F06</div><div>Rev.: 00</div><div>Issue Date: 01/04/2024</div><div>Page 1 of 1</div></td>'
+      +'</tr></table>'
+      +'<div class="hd-body">'
+      +'<table class="hd-titlebar"><tr><td class="hd-big">Helpdesk Form</td>'
+      +'<td class="hd-no"><span>Helpdesk No.&nbsp;</span><span class="hd-nobox">'+esc(no)+'</span></td></tr></table>'
+      +'<div class="hd-sec">Requester Details:</div>'
+      +'<table class="hd-fields">'
+      +'<tr><td class="lbl">Emp. ID:</td><td class="val">'+esc(t.CreatedByUser||'')+'</td>'
+      +'<td class="lbl lbl-right">Dated:</td><td class="val val-short">'+esc(dated)+'</td></tr>'
+      +'<tr><td class="lbl">Name:</td><td class="val">'+esc(t.CreatedByName||'')+'</td>'
+      +'<td class="lbl">Dept./Proj.:</td><td class="val">'+esc(dept)+'</td>'
+      +'<td class="lbl">Contact No.:</td><td class="val val-short">'+esc(contact)+'</td></tr>'
+      +'</table>'
+      +'<table class="hd-checks">'
+      +'<tr><td class="c1">'+isoCb('Transfer Equip',false)+'</td><td class="c2" colspan="2">To: '+line('150pt')+'</td></tr>'
+      +'<tr><td class="c1">From: '+line('90pt')+'</td><td class="c2" colspan="2"></td></tr>'
+      +'<tr><td class="c1" colspan="3">'+isoCb('New Project Site Implementation',false)+'</td></tr>'
+      +'<tr><td class="c1">'+isoCb('Hardware',isHw)+'</td><td class="c2">'+isoCb('Printer',isPr)+'</td><td class="c3">'+isoCb('Software',isSw)+'</td></tr>'
+      +'<tr><td class="c1">'+isoCb('Email',isEm)+'</td><td class="c2">'+isoCb('Internet Connection',isInet)+'</td><td class="c3">'+isoCb('Network Connection',isNet)+'</td></tr>'
+      +'</table>'
+      +'<div class="hd-box hd-details"><div class="hd-boxttl">Details:</div><div class="hd-boxtxt">'+esc(desc)+'</div></div>'
+      +'<div class="hd-box hd-reason"><div class="hd-boxttl">Reason (if any):</div><div class="hd-boxtxt"></div></div>'
+      +'<table class="hd-signs"><tr>'
+      +'<td>'+line('200pt')+'<div class="hd-sig-lbl">Requester Signature</div></td>'
+      +'<td>'+line('200pt')+'<div class="hd-sig-lbl">Dept./Proj. Manager Signature</div></td>'
+      +'</tr></table>'
+      +'<div class="hd-band">IT Department Use Only</div>'
+      +'<table class="hd-ituse"><tr>'
+      +'<td class="lbl">Task undertaken by:</td><td class="val">'+line('120pt')+'</td>'
+      +'<td class="lbl">Assign Date</td><td class="val val-short">'+line('18pt')+' / '+line('18pt')+' / '+line('26pt')+'</td>'
+      +'</tr></table>'
+      +'<table class="hd-comments"><tr>'
+      +'<td class="hd-comments-main"><div class="hd-boxttl">Comments:</div></td>'
+      +'<td class="hd-cost"><div class="hd-boxttl">Approximate Cost:<br><small>(If any)</small></div></td>'
+      +'</tr></table>'
+      +'<div class="hd-box hd-reco"><div class="hd-boxttl">Recommendations:</div></div>'
+      +'<table class="hd-foot"><tr><td></td>'
+      +'<td class="hd-foot-sign">'+line('200pt')+'<div class="hd-sig-lbl">Requester Signature</div>'
+      +'<div class="hd-note">*All Problems have been resolved.</div></td>'
+      +'</tr></table>'
+      +'</div></div>';
+  }
+  var ISO_ROWS=[];
+  async function isoLoad(){
+    var rows=[];
+    try{ rows=await data('requests'); }catch(e){}
+    ISO_ROWS=(rows||[]).filter(function(r){ return !r.IsHidden; })
+      .sort(function(a,b){ return new Date(b.Created)-new Date(a.Created); });
+    var sel=$('#isoSel');
+    if(sel){
+      sel.innerHTML='<option value="">— اختر التذكرة —</option>'+ISO_ROWS.map(function(r){
+        return '<option value="'+esc(String(r.id||''))+'">'+esc(String(r.id||''))+' — '+esc(r.CreatedByName||'')+'</option>';
+      }).join('');
+      if(!sel.__w){ sel.__w=true; sel.addEventListener('change',function(){ isoRender(sel.value); }); }
+    }
+    var pr=$('#isoPrint');
+    if(pr && !pr.__w){ pr.__w=true; pr.addEventListener('click',function(){
+      var host=$('#isoHost');
+      if(!host || !host.innerHTML){ var n=$('#isoNote'); if(n) n.textContent='اختر تذكرة أولًا.'; return; }
+      var w=window.open('','_blank');
+      if(!w){ var n2=$('#isoNote'); if(n2) n2.textContent='المتصفح منع فتح نافذة الطباعة — افتح الصفحة في نافذة كاملة ثم اطبع.'; return; }
+      w.document.write('<!DOCTYPE html><html dir="ltr"><head><meta charset="utf-8"><title>ISO</title><style>@page{size:A4;margin:10mm}html,body{margin:0;padding:0;background:#fff;color:#000}'+ISO_CSS+'</style></head><body>'+host.innerHTML+'</body></html>');
+      w.document.close(); w.focus(); w.print();
+    }); }
+    var host=$('#isoHost');
+    if(host && !host.__css){ host.__css=true; var st=document.createElement('style'); st.textContent=ISO_CSS; host.appendChild(st); }
+    var n3=$('#isoNote'); if(n3) n3.textContent=fa(ISO_ROWS.length)+' تذكرة';
+  }
+  function isoRender(id){
+    var host=$('#isoHost');
+    if(!host) return;
+    if(!id){ host.innerHTML=''; return; }
+    var t=ISO_ROWS.filter(function(r){ return String(r.id)===String(id); })[0];
+    if(!t){ host.innerHTML=''; return; }
+    var css=host.querySelector('style');
+    host.innerHTML=isoSheet(t);
+    if(css) host.appendChild(css);
   }
 
   /* ===== v17.20 — قطع الغيار وعمر الطابعات ===== */
@@ -3434,10 +3597,10 @@ var BUILD = 'v17.22'; /* EMAK_ITD_SHELL */
         var tkp=$('#pane-tasks'); if(tkp) tkp.hidden=(want!=='tasks');
         [['profile','#pane-profile'],['locations','#pane-locations'],['projects','#pane-projects'],
          ['supplies','#pane-supplies'],['assetaudit','#pane-assetaudit'],['display','#pane-display'],
-         ['stock','#pane-stock'],['printerlife','#pane-printerlife']].forEach(function(pr){
+         ['stock','#pane-stock'],['printerlife','#pane-printerlife'],['iso','#pane-iso']].forEach(function(pr){
            var el=$(pr[1]); if(el) el.hidden=(want!==pr[0]);
         });
-        var titles={home:'الرئيسية',board:'لوحة المتابعة',reports:'التقارير',approvals:'الاعتمادات',assign:'الإسناد',settings:'الإعدادات',team:'الفريق وSLA',pc:'طلبات تعديل البيانات',alerts:'التنبيهات',tasks:'مهامي',profile:'بياناتي',locations:'المواقع',projects:'المشاريع',supplies:'المستلزمات',assetaudit:'حصر الأصول',display:'شاشة العرض',stock:'قطع الغيار',printerlife:'عمر الطابعات',accounts:'الحسابات',devices:'الأجهزة والعهد',audit:'سجل التدقيق',tickets:'التذاكر',printers:'طلبات الطابعات'};
+        var titles={home:'الرئيسية',board:'لوحة المتابعة',reports:'التقارير',approvals:'الاعتمادات',assign:'الإسناد',settings:'الإعدادات',team:'الفريق وSLA',pc:'طلبات تعديل البيانات',alerts:'التنبيهات',tasks:'مهامي',profile:'بياناتي',locations:'المواقع',projects:'المشاريع',supplies:'المستلزمات',assetaudit:'حصر الأصول',display:'شاشة العرض',stock:'قطع الغيار',printerlife:'عمر الطابعات',iso:'نموذج ISO',accounts:'الحسابات',devices:'الأجهزة والعهد',audit:'سجل التدقيق',tickets:'التذاكر',printers:'طلبات الطابعات'};
         var h=document.querySelector('#view-app .topbar h1'); if(h) h.textContent=titles[want]||'التذاكر';
         if(want==='accounts') accLoad();
         if(want==='devices') devLoad();
@@ -3460,6 +3623,7 @@ var BUILD = 'v17.22'; /* EMAK_ITD_SHELL */
         if(want==='display') dpLoad();
         if(want==='stock') skLoad();
         if(want==='printerlife') plLoad();
+        if(want==='iso') isoLoad();
       }); });
     var sr=$('#accSearch'); if(sr && !sr.__w){ sr.__w=true; var tmr=null;
       sr.addEventListener('input',function(){ if(tmr) clearTimeout(tmr); tmr=setTimeout(function(){ ACC.q=sr.value; ACC.page=0; accRender(); },150); }); }
@@ -4175,6 +4339,7 @@ var BUILD = 'v17.22'; /* EMAK_ITD_SHELL */
       [/^شاشة العرض$/, b.canWorkOnTicket || b.isHQ || (String((ME&&ME.kind)||'')==='supplier')],
       [/^قطع الغيار$/, b.canWorkOnTicket || b.isHQ],
       [/^عمر الطابعات$/, b.canWorkOnTicket || b.isHQ],
+      [/^نموذج ISO$/, b.canWorkOnTicket || b.isHQ],
       [/^التقارير$/, b.canSeeTeamDash],
       [/^شاشة الحيطة$/, b.canSeeHome],
       [/^الحسابات$/, b.canManageAccounts],
