@@ -1883,7 +1883,7 @@ body[data-view="wall"] .demo{display:none}
 </script>
 
 <script>
-var BUILD = 'v17.50'; /* EMAK_ITD_SHELL */
+var BUILD = 'v17.52'; /* EMAK_ITD_SHELL */
 /* ===== seam: real data into his DOM. No markup changes beyond this block. ===== */
 (function(){
   var API='https://broken-snowflake-1d26.ahmedmkh.workers.dev';
@@ -4586,6 +4586,12 @@ var BUILD = 'v17.50'; /* EMAK_ITD_SHELL */
   /* ---- the chrome tells the truth: badges, date, last sync, location count ---- */
   var LOC_N=0;
   function locHint(){ var h=document.getElementById('ntSiteHint') || document.querySelector('#ntForm .hint'); if(h && LOC_N){ h.textContent='لدينا '+fa(LOC_N)+' موقعًا — اكتب للبحث بالاسم أو الكود.'; } }
+  /* v17.51 — «المخفي» قاعدة موظف: التذكرة المخفية تختفي عن صاحبها، لا عن الدعم.
+     الفني والمسؤول كانا يحصلان على صفوف كلها مخفية فتظهر قائمتهما فاضية. */
+  function keepRow(r){
+    if(!r || !r.IsHidden) return true;
+    try{ var b=P.get(); return !!(b.canViewAllIt||b.isTech||b.isAdmin); }catch(e){ return false; }
+  }
   function chromeRender(){
     var open=ALL.filter(function(x){return !x.done;});
     var printers=open.filter(function(x){return x.typeIcon==='i-printer';});
@@ -4863,7 +4869,7 @@ var BUILD = 'v17.50'; /* EMAK_ITD_SHELL */
   }
   async function refreshList(){
     try{
-      var rows=(await data('requests')).filter(function(r){ return !r.IsHidden; });
+      var rows=(await data('requests')).filter(keepRow);
       rows.sort(function(a,b){ return new Date(b.Created)-new Date(a.Created); });
       ALL=rows.map(norm); counts(); render();
     }catch(e){}
@@ -4871,7 +4877,7 @@ var BUILD = 'v17.50'; /* EMAK_ITD_SHELL */
 
   async function boot(){
     try{
-      var rows=(await dataCached('requests')).filter(function(r){ return !r.IsHidden; });
+      var rows=(await dataCached('requests')).filter(keepRow);
       rows.sort(function(a,b){ return new Date(b.Created)-new Date(a.Created); });
       ALL=rows.map(norm); counts(); render(); wireOnce(); modalWire(); wallRender(); kpiRender();
       await resolveLocation(); bindUser(); chromeRender(); locHint();
