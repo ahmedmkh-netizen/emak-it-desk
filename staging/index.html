@@ -158,17 +158,29 @@ textarea.input{height:auto;min-height:120px;padding:var(--sp-3);resize:vertical;
 /* ---------- 4) Shell ---------- */
 .app{display:grid;grid-template-columns:var(--sidebar-w) 1fr;min-height:100dvh}
 .sidebar{background:linear-gradient(180deg,var(--navy-800) 0%,var(--navy-900) 100%);color:rgba(255,255,255,.74);display:flex;flex-direction:column;padding:var(--sp-4) var(--sp-3);position:sticky;top:0;height:100dvh}
-.brand{display:flex;align-items:center;gap:12px;padding:6px 10px 18px;color:#fff}
+.brand{display:flex;align-items:center;gap:11px;padding:2px 8px 14px;color:#fff}
 .brand .mark{width:36px;height:36px;flex:none}
+/* v17.42 — the real EMAK mark instead of the blue E tile. Same plate as the
+   login card's brand so the two never disagree. */
+.brand .brand-logo{width:40px;height:40px;flex:none;object-fit:contain;background:#fff;border-radius:10px;padding:4px;box-shadow:0 1px 6px rgba(0,0,0,.18)}
 .brand b{font-size:var(--fs-3);font-weight:700;display:block;line-height:1.2}
 .brand span{font-size:var(--fs-0);color:rgba(255,255,255,.55);display:block}
-.nav{display:flex;flex-direction:column;gap:2px;flex:1;overflow:auto;scrollbar-width:none}
-.nav::-webkit-scrollbar{display:none}
-.nav-label{font-size:var(--fs-0);color:rgba(255,255,255,.42);padding:var(--sp-4) 12px 6px;font-weight:600}
-.nav a{display:flex;align-items:center;gap:12px;height:40px;padding:0 12px;border-radius:10px;color:inherit;font-weight:500;position:relative}
-.nav a:hover{background:rgba(255,255,255,.06);color:#fff;text-decoration:none}
-.nav a.active{background:rgba(255,255,255,.1);color:#fff}
-.nav a.active::before{content:"";position:absolute;inset-inline-start:-12px;top:10px;bottom:10px;width:3px;border-radius:0 3px 3px 0;background:var(--brand)}
+/* v17.42 — one rhythm for the whole list: 34px rows, 18px icons, a rule over
+   each section title. The list scrolls inside a sidebar that is exactly one
+   screen tall (brand and user chip stay put), so nothing is ever cut off. */
+.nav{display:flex;flex-direction:column;gap:1px;flex:1;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.22) transparent;padding-inline-end:2px}
+.nav::-webkit-scrollbar{width:6px}
+.nav::-webkit-scrollbar-thumb{background:rgba(255,255,255,.18);border-radius:3px}
+.nav::-webkit-scrollbar-track{background:transparent}
+.nav-label{font-size:11px;letter-spacing:.05em;color:rgba(255,255,255,.5);padding:12px 12px 5px;font-weight:700;margin-top:7px;border-top:1px solid rgba(255,255,255,.09)}
+.nav-label:first-child{margin-top:0;padding-top:0;border-top:0}
+.nav a{display:flex;align-items:center;gap:10px;height:34px;padding:0 10px;border-radius:9px;color:inherit;font-weight:500;font-size:.87rem;position:relative}
+.nav a .ic{width:18px;height:18px;flex:none;opacity:.85}
+.nav a:hover{background:rgba(255,255,255,.07);color:#fff;text-decoration:none}
+.nav a:hover .ic{opacity:1}
+.nav a.active{background:rgba(255,255,255,.14);color:#fff;font-weight:600}
+.nav a.active .ic{opacity:1}
+.nav a.active::before{content:"";position:absolute;inset-inline-start:-10px;top:6px;bottom:6px;width:3px;border-radius:0 3px 3px 0;background:var(--brand)}
 .nav a .badge-nav{margin-inline-start:auto;font-size:var(--fs-0);font-weight:700;padding:1px 8px;border-radius:var(--r-pill);background:rgba(255,255,255,.12);color:#fff}
 .nav a .badge-nav.accent{background:var(--brand);color:#fff}
 .user{display:flex;align-items:center;gap:10px;padding:12px 10px 4px;border-top:1px solid rgba(255,255,255,.08);margin-top:var(--sp-3)}
@@ -1085,7 +1097,7 @@ body[data-view="wall"] .demo{display:none}
 
 <div id="view-app" class="app" hidden>
   <nav class="sidebar" aria-label="القائمة الرئيسية">
-    <div class="brand"><svg class="mark" aria-hidden="true"><use href="#mark"/></svg><div><b>EMAK IT Desk</b><span>بوابة الدعم الفني</span></div></div>
+    <div class="brand"><img class="brand-logo" src="img/logo-feb7bbdc.png" alt="EMAK" width="40" height="40"><div><b>EMAK IT Desk</b><span>بوابة الدعم الفني</span></div></div>
     <div class="nav">
       <div class="nav-label">العمل</div>
       <a href="#" data-pane="home"><svg class="ic"><use href="#i-home"/></svg>الرئيسية</a>
@@ -1691,6 +1703,7 @@ body[data-view="wall"] .demo{display:none}
   <div class="modal" role="dialog" aria-modal="true" aria-labelledby="ntTitle">
     <div class="modal-head"><div><h2 id="ntTitle">تذكرة جديدة</h2><p>سيُرسل إشعار بالإنشاء إلى فريق الدعم فور فتحها.</p></div><button class="icon-btn" data-close-modal aria-label="إغلاق"><svg class="ic"><use href="#i-x"/></svg></button></div>
     <form class="modal-body" id="ntForm">
+      <div id="ntStep1">
       <div class="field"><span class="field-label">نوع الطلب</span>
         <div class="type-grid" id="typeGrid">
           <button type="button" class="type-opt"><svg class="ic"><use href="#i-laptop"/></svg>جهاز محمول</button>
@@ -1718,6 +1731,8 @@ body[data-view="wall"] .demo{display:none}
         <div class="field" id="ntMeterColorWrap" hidden><label for="ntMeterColor">قراءة العدّاد — ألوان <span style="color:var(--danger)">*</span></label><input class="input ltr" id="ntMeterColor" inputmode="numeric" placeholder="0"></div>
         <span class="hint" id="ntMeterHint">القراءة مطلوبة لتذاكر الماكينات — والعدّاد لا يرجع للخلف.</span>
       </div>
+      </div><!-- /ntStep1 -->
+      <div id="ntStep2" hidden>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-4)">
         <div class="field"><label for="ntSite">الموقع <span style="color:var(--danger)">*</span></label><select class="select" id="ntSite"><option>اختر الموقع…</option></select><span class="hint" id="ntSiteHint">لدينا ٢٥ موقعًا — اكتب للبحث بالاسم أو الكود.</span></div>
         <div class="field"><label for="ntPrio">الأولوية</label>
@@ -1736,8 +1751,9 @@ body[data-view="wall"] .demo{display:none}
       <div class="field"><label for="ntDesc">وصف المشكلة <span style="color:var(--danger)">*</span></label><textarea class="input" id="ntDesc" placeholder="ماذا حدث؟ وما الذي جرّبته؟ (٥ أحرف على الأقل)"></textarea><span class="hint">لا تكتب كلمات مرور أو بيانات سرية في الوصف.</span></div>
       <div class="field"><span class="field-label">مرفقات</span><div class="dropzone" type="button"><svg class="ic"><use href="#i-paperclip"/></svg>صورة أو PDF يوضّح المشكلة (اختياري)</div></div>
       <label class="ack"><span class="checkbox"><input type="checkbox" id="ntAck"><span></span></span><span><b>أقرّ أنني تحقّقت من صحة البيانات</b><small>وأن هذه تذكرة عمل حقيقية وليست تجربة. علّم الإقرار لتفعيل زر الإرسال.</small></span></label>
+      </div><!-- /ntStep2 -->
     </form>
-    <div class="modal-foot"><span class="hint" id="ntHint" style="margin-inline-end:auto">علّم الإقرار أعلاه لتتمكن من الإرسال.</span><button class="btn btn-ghost" data-close-modal type="button">إلغاء</button><button class="btn btn-primary" id="ntSubmit" disabled><svg class="ic"><use href="#i-plus"/></svg>إرسال التذكرة</button></div>
+    <div class="modal-foot"><span class="hint" id="ntHint" style="margin-inline-end:auto">الخطوة <b id="ntStepNo">١</b> من ٢ — النوع والأصل، ثم التفاصيل والإرسال.</span><button class="btn btn-ghost" data-close-modal type="button">إلغاء</button><button class="btn btn-ghost" id="ntBack" type="button" hidden>رجوع</button><button class="btn btn-primary" id="ntNext" type="button">التالي<svg class="ic"><use href="#i-chev-l"/></svg></button><button class="btn btn-primary" id="ntSubmit" disabled hidden><svg class="ic"><use href="#i-plus"/></svg>إرسال التذكرة</button></div>
   </div>
 </div>
 
@@ -1866,7 +1882,7 @@ body[data-view="wall"] .demo{display:none}
 </script>
 
 <script>
-var BUILD = 'v17.41'; /* EMAK_ITD_SHELL */
+var BUILD = 'v17.42'; /* EMAK_ITD_SHELL */
 /* ===== seam: real data into his DOM. No markup changes beyond this block. ===== */
 (function(){
   var API='https://broken-snowflake-1d26.ahmedmkh.workers.dev';
@@ -1878,6 +1894,12 @@ var BUILD = 'v17.41'; /* EMAK_ITD_SHELL */
     var j=await r.json(); if(!r.ok||j.ok===false) throw new Error((j&&j.error)||('http_'+r.status));
     return j.rows||[];
   }
+  /* v17.42 — the first paint waited on four calls in a row: /me, then requests,
+     then locations twice (once for the name, once for the picker). One promise
+     per list, fired in parallel with /me, and every write clears it. */
+  var _cache={};
+  function dataCached(list){ if(!_cache[list]) _cache[list]=data(list); return _cache[list]; }
+  function cacheClear(){ _cache={}; }
   function txt(h){ return String(h||'').replace(/<br\s*\/?>/gi,' ').replace(/<[^>]*>/g,' ').replace(/&nbsp;/g,' ').replace(/&#58;/g,':').replace(/&amp;/g,'&').replace(/&lt;/g,'<').replace(/&gt;/g,'>').replace(/&quot;/g,'"').replace(/\s+/g,' ').trim(); }
   function esc(t){ return String(t==null?'':t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
   var CAI='Africa/Cairo';
@@ -1984,11 +2006,28 @@ var BUILD = 'v17.41'; /* EMAK_ITD_SHELL */
     'لوحة متابعة الدعم الفني':'IT support board','شاشة الحيطة':'Wall screen','شاشة الحائط':'Wall screen',
     'التذاكر':'Tickets','الرئيسية':'Home','طلبات الطابعات':'Printer requests','الأجهزة والعهد':'Devices & custody',
     'الفريق وSLA':'Team & SLA','لوحة المتابعة':'Dashboard','التقارير':'Reports','الحسابات':'Accounts','سجل التدقيق':'Audit log','الإعدادات':'Settings',
-    'العمل':'Work','المتابعة':'Follow-up','الإدارة':'Administration'
+    'العمل':'Work','المتابعة':'Follow-up','الإدارة':'Administration',
+    /* v17.42 — the sidebar and the chrome had only half a dictionary, so the English
+       switch left a mix (Home, Tickets … beside مهامي، المواقع). Every label the
+       shell draws now has both directions, and every key added here is added to REV
+       below so switching back restores the Arabic. */
+    'مهامي':'My tasks','بياناتي':'My details','التنبيهات':'Alerts','المواقع':'Locations',
+    'المشاريع':'Projects','المستلزمات':'Supplies','حصر الأصول':'Asset audit','قطع الغيار':'Spare parts',
+    'نموذج ISO':'ISO form','عمر الطابعات':'Printer life','الاعتمادات':'Approvals','الإسناد':'Assignment',
+    'طلبات تعديل البيانات':'Profile change requests','شاشة العرض':'Display screen',
+    'نوع الأصل':'Asset type','كود الأصل':'Asset code','نطاق تأثر العمل':'Work impact',
+    'قراءة العدّاد — أبيض وأسود':'Meter reading — mono','قراءة العدّاد — ألوان':'Meter reading — colour',
+    'اختر الموقع…':'Choose the location…','التالي':'Next','رجوع':'Back','إغلاق':'Close',
+    'حفظ والمتابعة':'Save and continue','بريدك الإلكتروني مطلوب':'Your email is required',
+    'نوع الطلب':'Request type','مرفقات':'Attachments','أقرّ أنني تحقّقت من صحة البيانات':'I confirm the details are correct',
+    'الخطوة ١ من ٢ — النوع والأصل، ثم التفاصيل والإرسال.':'Step 1 of 2 — type and asset, then the details and the send.',
+    'الخطوة ٢ من ٢ — التفاصيل والإرسال.':'Step 2 of 2 — details and send.',
+    'تم إرسال التذكرة':'Ticket sent','ابحث برقم التذكرة أو الموقع أو الفني':'Search by ticket, location or technician'
   };
   var lang = 'ar';
   var REV = {};
-  Object.keys(I18N).forEach(function(k){ REV[I18N[k]]=k; });
+  function revBuild(){ REV={}; Object.keys(I18N).forEach(function(k){ REV[I18N[k]]=k; }); }
+  revBuild();
   function t(s){ if(lang==='en'){ return I18N[s]||s; } return REV[s]||s; }
   function walk(node, fn){
     var kids=node.childNodes;
@@ -2027,7 +2066,8 @@ var BUILD = 'v17.41'; /* EMAK_ITD_SHELL */
     'الحساب مقفول مؤقتًا — راجع الدعم الفني':'Account temporarily locked — contact IT support',
     'تعذر الاتصال بخدمة الدخول — تحقق من الشبكة':'Could not reach the sign-in service — check the network'
   };
-  Object.keys(LANGFALLBACK).forEach(function(k){ I18N[k]=LANGFALLBACK[k]; REV[LANGFALLBACK[k]]=k; });
+  Object.keys(LANGFALLBACK).forEach(function(k){ I18N[k]=LANGFALLBACK[k]; });
+  revBuild();
 
 
   /* ---- password reset: a box over the login card ---- */
@@ -2358,10 +2398,16 @@ var BUILD = 'v17.41'; /* EMAK_ITD_SHELL */
   }
 
   /* ===== v17.40 — البريد الإلزامي عند أول فتح: لا يكمّل الموظف قبل أن يكتب بريده ===== */
+  /* v17.42 — v17.40 guarded the address with a bare «indexOf('@')<1», so a local
+     part carrying a dot, a dash or an underscore (test-rv-emp-01@…) was refused.
+     One shape check, then the domain check, and the two reasons are reported
+     separately so the screen never says «wrong domain» for a malformed address. */
+  var EMAIL_SHAPE=/^[a-z0-9!#$%&'*+/=?^_`{|}~-]+(\.[a-z0-9!#$%&'*+/=?^_`{|}~-]+)*@[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+$/;
+  function emailShapeOk(v){ var x=String(v||'').trim().toLowerCase(); return x.length>3 && x.length<=254 && EMAIL_SHAPE.test(x); }
   function emailOk(v){
     var x=String(v||'').trim().toLowerCase();
-    if(!x || x.indexOf('@')<1) return false;
-    if(/@kharafi-egypt\.com$/.test(x)) return true;
+    if(!emailShapeOk(x)) return false;
+    if(/(^|\.)kharafi-egypt\.com$/.test(x.slice(x.indexOf('@')+1))) return true;
     return x==='info@primeadv-eg.com';
   }
   async function emailGate(){
@@ -2395,7 +2441,8 @@ var BUILD = 'v17.41'; /* EMAK_ITD_SHELL */
     setTimeout(function(){ if(inp) inp.focus(); },120);
     if(btn) btn.addEventListener('click', async function(){
       var v=String((inp&&inp.value)||'').trim();
-      if(!emailOk(v)){ if(err) err.textContent='اكتب بريدًا صحيحًا على نطاق kharafi-egypt.com (أو info@primeadv-eg.com).'; return; }
+      if(!emailShapeOk(v)){ if(err) err.textContent='الشكل غير صحيح — اكتب بريدًا مثل name@kharafi-egypt.com.'; return; }
+      if(!emailOk(v)){ if(err) err.textContent='النطاق غير مسموح — المسموح kharafi-egypt.com، ويُقبل info@primeadv-eg.com.'; return; }
       btn.disabled=true;
       try{
         await call('/api',{list:'profileChanges',action:'create',fields:{
@@ -2901,6 +2948,11 @@ var BUILD = 'v17.41'; /* EMAK_ITD_SHELL */
       }); }
     }
     var nb=$('#tkNew');
+    /* v17.42 — «＋ مهمة جديدة» opened the administrative task form for every role,
+       so a technician saw a button on an empty screen that leads nowhere for him.
+       Task creation is the admin's; the button hides for everyone else. */
+    if(nb){ var mayTask=false; try{ var _tb=P.get(); mayTask=!!(_tb.isAdmin||_tb.canUseAdmin); }catch(e0){}
+      nb.hidden=!mayTask; nb.style.display=mayTask?'':'none'; }
     if(nb && !nb.__w){ nb.__w=true; nb.addEventListener('click',function(){ tkFormOpen(); }); }
     var active=FL.filter(function(f){ return f.k===TK_FILTER; })[0];
     var rows=active?TK_ALL.filter(active.test):TK_ALL.slice();
@@ -4105,6 +4157,24 @@ var BUILD = 'v17.41'; /* EMAK_ITD_SHELL */
   function modalWire(){
     var f=$('#ntForm'); if(!f || f.__wired) return; f.__wired=true;
     var grid=$('#typeGrid');
+    /* v17.42 — the form stood 1229px tall on a 688px screen, so the send button
+       sat below the fold. Two steps: the type and the asset first, then the
+       details and the send. Nothing removed, nothing reordered — only split. */
+    function ntStep(n){
+      var one=(n!==2);
+      var s1=$('#ntStep1'), s2=$('#ntStep2'), nx=$('#ntNext'), bk=$('#ntBack'), sb=$('#ntSubmit'), hint=$('#ntHint');
+      if(s1) s1.hidden=!one; if(s2) s2.hidden=one;
+      if(nx) nx.hidden=!one; if(bk) bk.hidden=one; if(sb) sb.hidden=one;
+      if(hint) hint.textContent = one ? 'الخطوة ١ من ٢ — النوع والأصل، ثم التفاصيل والإرسال.' : 'الخطوة ٢ من ٢ — التفاصيل والإرسال.';
+      try{ var body=f.closest('.modal-body')||f; body.scrollTop=0; }catch(e){}
+    }
+    window.__ntStep=ntStep;
+    var ntNextBtn=$('#ntNext'), ntBackBtn=$('#ntBack');
+    if(ntNextBtn && !ntNextBtn.__w){ ntNextBtn.__w=true; ntNextBtn.addEventListener('click',function(){ ntStep(2); }); }
+    if(ntBackBtn && !ntBackBtn.__w){ ntBackBtn.__w=true; ntBackBtn.addEventListener('click',function(){ ntStep(1); }); }
+    var ntOpener=document.querySelector('[data-open-modal]');
+    if(ntOpener && !ntOpener.__step){ ntOpener.__step=true; ntOpener.addEventListener('click',function(){ setTimeout(function(){ ntStep(1); },0); }); }
+    ntStep(1);
     /* v17.41 — نوع الأصل مصدر واحد: مربّعات نوع الطلب فوق. «ماكينة تصوير» = ماكينة،
        وأي نوع آخر = جهاز. المفتاح تحتها صار عرضًا للقراءة فقط ومتزامنًا معها،
        فلا يمكن أن يحمل النموذج اختيارين متعارضين. */
@@ -4250,6 +4320,8 @@ var BUILD = 'v17.41'; /* EMAK_ITD_SHELL */
           clientRequestId: (crypto.randomUUID? crypto.randomUUID(): String(Date.now())) });
         msg.style.color='#0a7d3c'; msg.textContent='تم فتح التذكرة — المرجع EMAK-ITD-'+String(j.id||'').padStart(4,'0')+'.';
         $('#ntDesc').value=''; if(ack) ack.checked=false;
+        try{ if(window.__ntStep) window.__ntStep(1); }catch(e5){}
+        cacheClear();
         await boot();
         setTimeout(function(){ var b=$('#ntBackdrop'); if(b){ document.body.classList.remove('modal-open'); } }, 1200);
       }catch(e2){
@@ -4414,6 +4486,8 @@ var BUILD = 'v17.41'; /* EMAK_ITD_SHELL */
       [/^قطع الغيار$/, b.canWorkOnTicket || b.isHQ],
       [/^عمر الطابعات$/, b.canWorkOnTicket || b.isHQ],
       [/^نموذج ISO$/, b.canWorkOnTicket || b.isHQ],
+      [/^الاعتمادات$/, b.canViewApprovals],
+      [/^الإسناد$/, b.canUseAssignment],
       [/^التقارير$/, b.canSeeTeamDash],
       [/^شاشة الحيطة$/, b.canSeeHome],
       [/^الحسابات$/, b.canManageAccounts],
@@ -4430,21 +4504,23 @@ var BUILD = 'v17.41'; /* EMAK_ITD_SHELL */
         if(hit){ a.hidden=!ok; a.style.display = ok ? '' : 'none'; break; }
       }
     });
-    /* عنوان قسم بلا بنود ظاهرة يُخفى هو أيضًا */
-    $$('.nav .nav-title, .nav h6, .nav .section').forEach(function(h){
+    /* عنوان قسم بلا بنود ظاهرة يُخفى هو أيضًا — v17.42: العناوين هنا
+       class="nav-label" لا "nav-title"، فكانت تبقى ظاهرة بقسمها الفاضي. */
+    $$('.nav .nav-label, .nav .nav-title, .nav h6, .nav .section').forEach(function(h){
       var n=h.nextElementSibling, any=false;
-      while(n && !(n.classList && (n.classList.contains('nav-title')||n.tagName==='H6'))){
+      while(n && !(n.classList && (n.classList.contains('nav-label')||n.classList.contains('nav-title')||n.tagName==='H6'))){
         if(n.matches && n.matches('a') && !n.hidden){ any=true; break; }
         n=n.nextElementSibling;
       }
-      if(!any) h.hidden=true;
+      h.hidden=!any;
+      h.style.display = any ? '' : 'none';
     });
   }
 
   async function ntSiteFill(){
     var sel=$('#ntSite'); if(!sel) return;
     try{
-      var rows=await data('locations'); if(!rows || !rows.length) return;
+      var rows=await dataCached('locations'); if(!rows || !rows.length) return;
       var b=P.get(), mine=String((ME&&ME.locationId)||'');
       var vis=rows.filter(function(r){
         if(b.canSeeAllLocations || b.isVendor) return true;
@@ -4465,7 +4541,7 @@ var BUILD = 'v17.41'; /* EMAK_ITD_SHELL */
 
   async function resolveLocation(){
     if(!ME || !ME.locationId || ME.locationName) return;
-    try{ var rows=await data('locations'); var hit=rows.filter(function(r){ return String(r.id||r.ID||'')===String(ME.locationId) || String(r.LocationId||'')===String(ME.locationId); })[0];
+    try{ var rows=await dataCached('locations'); var hit=rows.filter(function(r){ return String(r.id||r.ID||'')===String(ME.locationId) || String(r.LocationId||'')===String(ME.locationId); })[0];
       if(hit) ME.locationName = hit.Title || hit.Name || hit.LocationName || '';
       LOC_N = rows.length;
     }catch(e){}
@@ -4760,7 +4836,7 @@ var BUILD = 'v17.41'; /* EMAK_ITD_SHELL */
 
   async function boot(){
     try{
-      var rows=(await data('requests')).filter(function(r){ return !r.IsHidden; });
+      var rows=(await dataCached('requests')).filter(function(r){ return !r.IsHidden; });
       rows.sort(function(a,b){ return new Date(b.Created)-new Date(a.Created); });
       ALL=rows.map(norm); counts(); render(); wireOnce(); modalWire(); wallRender(); kpiRender();
       await resolveLocation(); bindUser(); chromeRender(); locHint();
@@ -4777,6 +4853,9 @@ var BUILD = 'v17.41'; /* EMAK_ITD_SHELL */
     try{ if(localStorage.getItem('emakDark')==='1') applyDark(true); }catch(e){}
     try{ var sl=localStorage.getItem('emakLang'); if(sl==='en') applyLang('en'); }catch(e){}
     if(!tok()){ showView('login');  return; }
+    /* v17.42 — the two lists the first screen needs start here, alongside /me,
+       instead of one after another behind it. */
+    try{ dataCached('requests'); dataCached('locations'); }catch(e0){}
     /* v16.30 — a reloaded page asks the server who it is, so the supplier lands on
        his own screen and the chrome never shows a name from the markup. */
     /* v16.39 — a single refused /me must not throw the session away: one retry,
