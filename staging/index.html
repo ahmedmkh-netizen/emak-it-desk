@@ -1015,6 +1015,15 @@ tbody tr:hover td{background:#F4F2FB}
 .tk-empty{font-size:.78rem;color:#9593A8;text-align:center;padding:18px 8px}
 @media (max-width:900px){.tk-board{grid-template-columns:1fr}}
 </style>
+<style id="v18.2-hero">
+/* v18.2 — بلوك علوي بتدرّج ناعم يحمل أهم الأرقام (مرجع panze): الشاشة تبقى فيها حياة */
+#pane-home .kpis{background:linear-gradient(120deg,#F4F0FF 0%,#EEF7FF 48%,#F7F2FF 100%);
+  border:1px solid #EDE9FA;border-radius:20px;padding:16px;gap:14px}
+#pane-home .kpis .kpi{background:rgba(255,255,255,.72);border-color:rgba(255,255,255,.9);
+  box-shadow:0 1px 2px rgba(27,27,47,.04),0 14px 30px -26px rgba(76,58,160,.55);backdrop-filter:blur(2px)}
+#pane-tasks .kpis .kpi{background:#fff}
+.kpi .value{font-variant-numeric:tabular-nums}
+</style>
 </head>
 <body data-view="login">
 <a class="skip" href="#main">تخطَّ إلى المحتوى</a>
@@ -1976,7 +1985,7 @@ tbody tr:hover td{background:#F4F2FB}
 </script>
 
 <script>
-var BUILD = 'v18.1'; /* EMAK_ITD_SHELL */
+var BUILD = 'v18.2'; /* EMAK_ITD_SHELL */
 /* ===== seam: real data into his DOM. No markup changes beyond this block. ===== */
 (function(){
   var API='https://broken-snowflake-1d26.ahmedmkh.workers.dev';
