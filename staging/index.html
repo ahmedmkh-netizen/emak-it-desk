@@ -1654,7 +1654,7 @@ body[data-view="wall"] .demo{display:none}
 </script>
 
 <script>
-var BUILD = 'v16.98'; /* EMAK_ITD_SHELL */
+var BUILD = 'v16.99'; /* EMAK_ITD_SHELL */
 /* ===== seam: real data into his DOM. No markup changes beyond this block. ===== */
 (function(){
   var API='https://broken-snowflake-1d26.ahmedmkh.workers.dev';
@@ -2057,7 +2057,7 @@ var BUILD = 'v16.98'; /* EMAK_ITD_SHELL */
   /* ================= v16.97 — الاعتمادات والإسناد والإعدادات ================= */
   function apvLoad(){
     var b=P.get(), mayApprove=!!b.canApprove;
-    var pend=ALL.filter(function(x){ return !x.done && (x.stKey==='pending'||x.stKey==='new'||x.stKey==='open') && x.stKey!=='approved'; });
+    var pend=ALL.filter(function(x){ return !x.__apv && !x.done && (x.stKey==='pending'||x.stKey==='new'||x.stKey==='open'); });
     var rows=$('#apvRows');
     if(rows) rows.innerHTML = pend.length ? pend.map(function(x){
       return '<tr><td class="ltr">'+esc(x.ref)+'</td><td>'+esc(String(x.subj||'').slice(0,60))+'</td><td>'+esc(x.typeLabel)+'</td>'
@@ -2080,7 +2080,11 @@ var BUILD = 'v16.98'; /* EMAK_ITD_SHELL */
             await call('/api',{list:'requests',action:'update',id:id,fields:{RequestStatus:'rejected',RejectReason:why.trim()}},true);
           }
           var t=document.getElementById('toast'); if(t){ t.textContent='تم الحفظ'; t.classList.add('show'); setTimeout(function(){ t.classList.remove('show'); },2000); }
-          await refreshList(); apvLoad();
+          /* v16.99 — الصف يخرج من القائمة فور نجاح الحفظ، ثم تُقرأ القائمة في الخلفية:
+             قراءة فورية بعد الكتابة قد تتأخر أو تفشل، فلا يبقى الصف معروضًا كأن شيئًا لم يحدث. */
+          ALL.forEach(function(y){ if(String(y.id)===String(id)) y.__apv=1; });
+          apvLoad();
+          refreshList().then(function(){ apvLoad(); }).catch(function(){});
         }catch(err){
           var t2=document.getElementById('toast'); if(t2){ t2.textContent='تعذّر الحفظ ('+((err&&err.code)||'')+')'; t2.classList.add('show'); setTimeout(function(){ t2.classList.remove('show'); },2600); }
           btn.disabled=false;
@@ -2090,10 +2094,8 @@ var BUILD = 'v16.98'; /* EMAK_ITD_SHELL */
   }
 
   async function asgLoad(){
-    var me=String((ME&&(ME.employeeId||ME.username))||'').trim();
-    var ASSIGNERS=['40','1536','1038','SYS-ADMIN-01'];
-    var may=ASSIGNERS.indexOf(me)>=0 && P.get().canAssignTicket;
-    var open=ALL.filter(function(x){ return !x.done && !String(x.tech||'').trim(); });
+    var may=!!P.get().canAssignTicket;
+    var open=ALL.filter(function(x){ return !x.__asg && !x.done && !String(x.tech||'').trim(); });
     var techs=[];
     try{ var accs=await data('accounts'); techs=accs.filter(function(a){ var r=String(a.role||'').toLowerCase(); return (r==='technician'||r==='it'||r==='admin'||r==='manager') && a.active!==false; }); }catch(e){}
     var rows=$('#asgRows');
@@ -2115,7 +2117,9 @@ var BUILD = 'v16.98'; /* EMAK_ITD_SHELL */
         try{
           await call('/api',{list:'requests',action:'update',id:id,fields:{AssignedTo:val,AssignedName:op?op.textContent:'',AssignedAt:new Date().toISOString()}},true);
           var t=document.getElementById('toast'); if(t){ t.textContent='تم الإسناد'; t.classList.add('show'); setTimeout(function(){ t.classList.remove('show'); },2000); }
-          await refreshList(); asgLoad();
+          ALL.forEach(function(y){ if(String(y.id)===String(id)){ y.__asg=1; y.tech=val; } });
+          asgLoad();
+          refreshList().then(function(){ asgLoad(); }).catch(function(){});
         }catch(err){
           var t2=document.getElementById('toast'); if(t2){ t2.textContent='تعذّر الإسناد ('+((err&&err.code)||'')+')'; t2.classList.add('show'); setTimeout(function(){ t2.classList.remove('show'); },2600); }
           btn.disabled=false;
