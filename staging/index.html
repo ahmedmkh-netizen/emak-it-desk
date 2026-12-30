@@ -1687,7 +1687,7 @@ body[data-view="wall"] .demo{display:none}
 </script>
 
 <script>
-var BUILD = 'v17.02'; /* EMAK_ITD_SHELL */
+var BUILD = 'v17.03'; /* EMAK_ITD_SHELL */
 /* ===== seam: real data into his DOM. No markup changes beyond this block. ===== */
 (function(){
   var API='https://broken-snowflake-1d26.ahmedmkh.workers.dev';
@@ -2185,20 +2185,10 @@ var BUILD = 'v17.02'; /* EMAK_ITD_SHELL */
     if(v==='rejected') return ['مرفوض','b-rejected'];
     return ['بانتظار الاعتماد','b-pending'];
   }
-  async function pcLoad(){
+  var PC_ALL=[];
+  function pcRender(){
     var tb=$('#pcRows'), cnt=$('#pcCount');
-    var list=null;
-    try{ list=await data('profileChanges'); }
-    catch(e){ if(tb) tb.innerHTML='<tr><td colspan="8" class="muted" style="text-align:center;padding:26px">تعذر قراءة طلبات تعديل البيانات — القائمة غير متاحة حالياً.</td></tr>'; return; }
-    /* صفوف الاختبار لا تظهر لمن يعمل — نفس قاعدة الشاشة القديمة */
-    list=(list||[]).filter(function(r){
-      var id=String(r.EmployeeId||''), nm=String(r.EmployeeName||'');
-      return !/^\s*\[?TEST/i.test(id) && !/^\s*\[?TEST/i.test(nm) && !/اختبار|تجريب/.test(nm);
-    }).sort(function(a,b){
-      var pa=String(a.Status||'pending').toLowerCase()==='pending'?0:1, pb=String(b.Status||'pending').toLowerCase()==='pending'?0:1;
-      if(pa!==pb) return pa-pb;
-      return String(b.RequestedAt||'').localeCompare(String(a.RequestedAt||''));
-    });
+    var list=PC_ALL;
     var pending=list.filter(function(r){ return String(r.Status||'pending').toLowerCase()==='pending'; }).length;
     if(cnt) cnt.textContent=fa(pending)+' بانتظار الاعتماد';
     if(tb) tb.innerHTML = list.length ? list.map(function(r){
@@ -2214,6 +2204,23 @@ var BUILD = 'v17.02'; /* EMAK_ITD_SHELL */
             +'<button class="btn btn-sm btn-ghost" data-pc="no" data-id="'+esc(String(r.id||''))+'">رفض</button>'
           : esc(r.ReviewedBy||''))+'</td></tr>';
     }).join('') : '<tr><td colspan="8" class="muted" style="text-align:center;padding:26px">لا توجد طلبات.</td></tr>';
+  }
+  async function pcLoad(){
+    var tb=$('#pcRows');
+    var list=null;
+    try{ list=await data('profileChanges'); }
+    catch(e){ if(tb) tb.innerHTML='<tr><td colspan="8" class="muted" style="text-align:center;padding:26px">تعذر قراءة طلبات تعديل البيانات — القائمة غير متاحة حالياً.</td></tr>'; return; }
+    /* صفوف الاختبار لا تظهر لمن يعمل — نفس قاعدة الشاشة القديمة */
+    list=(list||[]).filter(function(r){
+      var id=String(r.EmployeeId||''), nm=String(r.EmployeeName||'');
+      return !/^\s*\[?TEST/i.test(id) && !/^\s*\[?TEST/i.test(nm) && !/اختبار|تجريب/.test(nm);
+    }).sort(function(a,b){
+      var pa=String(a.Status||'pending').toLowerCase()==='pending'?0:1, pb=String(b.Status||'pending').toLowerCase()==='pending'?0:1;
+      if(pa!==pb) return pa-pb;
+      return String(b.RequestedAt||'').localeCompare(String(a.RequestedAt||''));
+    });
+    PC_ALL=list;
+    pcRender();
     if(tb && !tb.__w){ tb.__w=true;
       tb.addEventListener('click', async function(e){
         var b=e.target.closest('[data-pc]'); if(!b) return;
@@ -2225,7 +2232,12 @@ var BUILD = 'v17.02'; /* EMAK_ITD_SHELL */
           else{ await call('/api',{list:'profileChanges',action:'update',id:id,fields:{Status:'rejected',ReviewedBy:me,ReviewedAt:new Date().toISOString()}},true); }
           var t=document.getElementById('toast');
           if(t){ t.textContent=(kind==='ok'?'تم اعتماد التعديل':'تم رفض الطلب'); t.classList.add('show'); setTimeout(function(){ t.classList.remove('show'); },2200); }
-          pcLoad();
+          /* v17.03 — الصف يتغيّر في القائمة فور نجاح القرار، ثم تُقرأ القائمة في الخلفية */
+          PC_ALL.forEach(function(y){
+            if(String(y.id)===String(id)){ y.Status=(kind==='ok'?'approved':'rejected'); y.ReviewedBy=me; y.ReviewedAt=new Date().toISOString(); }
+          });
+          pcRender();
+          pcLoad().catch(function(){});
         }catch(err){
           var code=String((err&&(err.code||err.message))||'');
           var MSG={ alt_required:'لم يُعتمد: العنوان خارج نطاق kharafi-egypt.com والموظف لا يملك عنوانًا داخليًا معتمدًا. اطلب منه تسجيل بريد بديل داخل الشركة ثم اعتمد.',
