@@ -1,7 +1,7 @@
 {
- "build": "v22.9",
+ "build": "v23.0",
  "app": "EMAK IT Desk",
  "updated": "2027-01-01",
  "worker": "see /health",
- "note": "v22.9: single-send ticket submit with confirmation, vendor menu, version.json from BUILD"
+ "note": "v23.0: confirmation alert after the screen refresh"
 }
