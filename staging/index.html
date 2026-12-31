@@ -2136,7 +2136,7 @@ body:not(.data-ready) .table-wrap tbody tr td{color:transparent!important;backgr
 </script>
 
 <script>
-var BUILD = 'v20.4'; /* EMAK_ITD_SHELL */
+var BUILD = 'v20.5'; /* EMAK_ITD_SHELL */
 /* ===== seam: real data into his DOM. No markup changes beyond this block. ===== */
 (function(){
   var API='https://broken-snowflake-1d26.ahmedmkh.workers.dev';
@@ -5119,9 +5119,9 @@ var BUILD = 'v20.4'; /* EMAK_ITD_SHELL */
     if(dl){
       var left = x.done ? '—' : (x.left<0 ? ('متأخر '+hm(Math.abs(x.left))) : ('متبقٍ '+hm(x.left)));
       dl.innerHTML =
-        '<div><dt>الموقع</dt><dd>'+esc(x.site)+'</dd></div>'
-        +'<div><dt>الماكينة</dt><dd><span class="ltr">'+esc(x.code||'—')+'</span>'+(x.model?(' · '+esc(x.model)):'')+'</dd></div>'
-        +'<div><dt>مقدم التذكرة</dt><dd>'+esc(x.by||'—')+'</dd></div>'
+        '<div><dt>الموقع</dt><dd>'+esc(x.site||'غير محدد')+'</dd></div>'
+        +'<div><dt>الماكينة</dt><dd>'+(x.code||x.model?('<span class="ltr">'+esc(x.code||'')+'</span>'+(x.model?(' · '+esc(x.model)):'')):'غير محدد')+'</dd></div>'
+        +'<div><dt>مقدم التذكرة</dt><dd>'+esc(x.by||'غير محدد')+'</dd></div>'
         +'<div><dt>الفني المسؤول</dt><dd>'+(x.tech?('<span class="type"><span class="avatar">'+esc(x.techInit)+'</span>'+esc(x.tech)+'</span>'):'<span class="muted">لم يُسند</span>')+'</dd></div>'
         +'<div><dt>تاريخ الفتح</dt><dd>'+esc(ago(x.created))+'</dd></div>'
         +'<div><dt>الموعد المستهدف</dt><dd>'+esc(left)+'</dd></div>'
