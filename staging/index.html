@@ -2769,7 +2769,11 @@ var BUILD = 'v21.11'; /* EMAK_ITD_SHELL */
     if(String((ME&&ME.kind)||'').toLowerCase()==='supplier') return;
     var have=String((ME&&ME.email)||'').trim();
     if(!have){
-      try{ var m2=await call('/me',{},true); if(m2){ ME=m2; have=String(m2.email||'').trim(); try{ P.invalidate(); }catch(e2){} } }catch(e3){}
+      try{ var m2=await call('/me',{},true); if(m2){ ME=m2; have=String(m2.email||'').trim(); try{ P.invalidate(); }catch(e2){} } }
+      /* v21.11 — لو /me فشل ما نعرضش المودال: مش معروف إن البريد ناقص، وغالبًا
+         الجلسة انتهت (وساعتها sessionDead بيرجّع لتسجيل الدخول). المودال كان
+         بيظهر لحساب عنده بريد مسجّل لمجرد إن قراءة /me فشلت. */
+      catch(e3){ return; }
     }
     /* v19.5 — البريد الاحتياطي المعتمد على دومين الشركة يكفي: البوابة كانت تطلب
        بريدًا من حساب عنده بريد احتياطي صالح، فتوقف حسابات جاهزة للعمل. */
