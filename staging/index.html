@@ -4725,13 +4725,13 @@ var BUILD = 'v21.9'; /* EMAK_ITD_SHELL */
         if(ASSET_CACHE){ drawAssetList(); return; }
         loadAssets().then(function(){ _aTries=0; drawAssetList(); }).catch(function(){
           var h=$('#ntAssetHint');
-          if(_aTries<3){ _aTries++; if(h) h.textContent='جارٍ تحميل قائمة الأصول…'; setTimeout(ensureAssets,1500); }
+          if(_aTries<6){ _aTries++; if(h) h.textContent='جارٍ تحميل قائمة الأصول…'; setTimeout(ensureAssets,2000); }
           else if(h) h.textContent='تعذّر تحميل قائمة الأصول — اكتب الكود يدويًا.';
         });
       }
       ensureAssets();
       var _aOpener=document.querySelector('[data-open-modal]');
-      if(_aOpener && !_aOpener.__assets){ _aOpener.__assets=true; _aOpener.addEventListener('click',function(){ setTimeout(ensureAssets,0); }); }
+      if(_aOpener && !_aOpener.__assets){ _aOpener.__assets=true; _aOpener.addEventListener('click',function(){ _aTries=0; setTimeout(ensureAssets,0); }); }
     })();
     /* v16.78 — الموظف لا يختار الأولوية: الحقل يُخفى كله لمن ليس مديرًا/أدمن،
        والقيمة لا تُرسل. الخادم يرفضها أصلًا، وهذا يمنع السؤال من أصله. */
