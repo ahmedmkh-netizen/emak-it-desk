@@ -1114,7 +1114,7 @@
 
   <script>
     /* بصمة البناء — تُقرأ في شارة النسخة */
-    var BUILD = 'v23.1';
+    var BUILD = 'v23.2';
     const API_BASE = "https://broken-snowflake-1d26.ahmedmkh.workers.dev";
     const APP_VERSION = "22.1";
 
@@ -1762,7 +1762,10 @@
     /* v22.7 — جرس الإشعارات يعدّ غير المقروء الخاص بصاحب الحساب، لا صفر دائم */
     async function refreshNotifCount() {
       try {
-        const rows = await loadList("notifications", true);   /* v22.8 — الجرس يقرأ الطازج مش الكاش */
+        /* v23.2 — الجرس يقرأ من السيرفر مباشرة ولا يلمس كاش الشاشة، لأن القراءة
+           الطازجة كانت بتمسح تعليم «مقروء» اللي اتعمل على الشاشة قبل ما الكتابة تخلص. */
+        const res = await apiPost("/data", { list: "notifications", includeHidden: false });
+        const rows = res.ok ? (res.rows || []) : [];
         const mine = String((state.user && (state.user.code || state.user.employeeId)) || "").toLowerCase();
         const isStaff = ["admin", "it"].includes(String((state.user && state.user.role) || "").toLowerCase());
         const unread = (rows || []).filter((r) => {
