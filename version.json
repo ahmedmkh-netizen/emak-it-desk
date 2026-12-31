@@ -1,6 +1,6 @@
 {
-  "build": "v22.0",
+  "build": "v22.0-fix4",
   "app": "EMAK IT Desk",
   "updated": "2026-12-31",
-  "note": "root build; /staging/ carries the next design pass"
+  "note": "root build: v22.0 (owner rewrite) + server-contract fixes for login, list fields, ticket create and comments"
 }
