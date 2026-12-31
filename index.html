@@ -1114,7 +1114,7 @@
 
   <script>
     /* بصمة البناء — تُقرأ في شارة النسخة */
-    var BUILD = 'v23.8';
+    var BUILD = 'v23.9';
     const API_BASE = "https://broken-snowflake-1d26.ahmedmkh.workers.dev";
     const APP_VERSION = "22.1";
 
@@ -1699,7 +1699,9 @@
         const tds = cols.map((c) => {
           const v = cellValue(r, c, ar);
           const wide = c.long ? ' style="max-width:26rem;white-space:normal;overflow-wrap:anywhere;"' : "";
-          return `<td dir="auto"${wide}>${escapeHtml(v)}</td>`;
+          /* v23.9 — bdi داخل الخلية: النص الإنجليزي والأرقام وسط صفحة عربية
+             ما يقلبوش علامات الترقيم */
+          return `<td dir="auto"${wide}><bdi dir="auto">${escapeHtml(v)}</bdi></td>`;
         }).join("");
         if (listName !== "notifications") return `<tr>${tds}</tr>`;
         const id = String(r.__id || r.id || "");
@@ -1918,9 +1920,9 @@
       openModal(`${t("ticketDetails")} #${ticketId}`, `
         <div style="display:grid;gap:0.65rem;">
           <div><strong>${state.lang === "ar" ? "النوع:" : "Type:"}</strong> ${escapeHtml(row.type || "—")}</div>
-          <div><strong>${state.lang === "ar" ? "الموقع:" : "Location:"}</strong> ${escapeHtml(row.location || "—")}</div>
+          <div><strong>${state.lang === "ar" ? "الموقع:" : "Location:"}</strong> <bdi dir="auto">${escapeHtml(row.location || "—")}</bdi></div>
           <div><strong>${state.lang === "ar" ? "الحالة:" : "Status:"}</strong> ${renderStatusBadge(row.status)}</div>
-          <div><strong>${state.lang === "ar" ? "الوصف:" : "Description:"}</strong> ${escapeHtml(row.description || "—")}</div>
+          <div><strong>${state.lang === "ar" ? "الوصف:" : "Description:"}</strong> <bdi dir="auto">${escapeHtml(row.description || "—")}</bdi></div>
           <div id="ticketActions" style="display:flex;gap:0.45rem;flex-wrap:wrap;"></div>
           <div class="divider"></div>
           <h4>${t("comments")}</h4>
