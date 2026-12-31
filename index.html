@@ -1114,7 +1114,7 @@
 
   <script>
     /* بصمة البناء — تُقرأ في شارة النسخة */
-    var BUILD = 'v23.2';
+    var BUILD = 'v23.3';
     const API_BASE = "https://broken-snowflake-1d26.ahmedmkh.workers.dev";
     const APP_VERSION = "22.1";
 
@@ -1708,6 +1708,17 @@
 
     /* v23.1 — الصف يتعلّم مقروء على الشاشة فورًا والكتابة تمشي في الخلف،
        ولو فشلت الكتابة يرجع الصف زي ما كان ويظهر الخطأ. */
+    /* v23.3 — الجرس يتحدّث من الحالة المحلية لحظة الضغط، مش من قراءة سيرفر لسه
+       ما شافتش الكتابة */
+    function bellFromCache() {
+      const rows = state.cache.notifications || [];
+      const mine = String((state.user && (state.user.code || state.user.employeeId)) || "").toLowerCase();
+      const isStaff = ["admin", "it"].includes(String((state.user && state.user.role) || "").toLowerCase());
+      const unread = rows.filter((r) => !r.Read && (!isStaff || String(r.EmployeeId || "").toLowerCase() === mine)).length;
+      const el = document.getElementById("notifCount");
+      if (el) el.textContent = String(unread);
+    }
+
     window.markNotificationRead = async function (id) {
       const rows = state.cache.notifications || [];
       const row = rows.find((r) => String(r.__id || r.id) === String(id));
@@ -1716,12 +1727,12 @@
       if (btn) { btn.disabled = true; btn.textContent = state.lang === "ar" ? "جارٍ..." : "..."; }
       row.Read = true;
       renderList("notifications", false);
-      refreshNotifCount();
+      bellFromCache();
       const res = await apiPost("/api", { list: "notifications", action: "update", id: String(id), fields: { Read: true } });
       if (!res.ok) {
         row.Read = false;
         renderList("notifications", false);
-        refreshNotifCount();
+        bellFromCache();
         showAlert("appAlert", errMessage(res.error));
       }
     };
@@ -1786,13 +1797,13 @@
       const targets = rows.filter((r) => !isStaff || String(r.EmployeeId || "").toLowerCase() === mine);
       targets.forEach((r) => { r.Read = true; });
       await renderList("notifications", false);
-      await refreshNotifCount();
+      bellFromCache();
       for (const r of targets) {
         const res = await apiPost("/api", { list: "notifications", action: "update", id: String(r.__id || r.id), fields: { Read: true } });
         if (!res.ok) { r.Read = false; }
       }
       await renderList("notifications", false);
-      await refreshNotifCount();
+      bellFromCache();
       showAlert("appAlert", ar ? "تم تعليم كل الإشعارات كمقروءة" : "All notifications marked as read", "ok");
     };
 
