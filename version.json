@@ -1,7 +1,7 @@
 {
- "build": "v23.1",
+ "build": "v23.2",
  "app": "EMAK IT Desk",
  "updated": "2027-01-01",
  "worker": "see /health",
- "note": "v23.1: notifications own-by-default with admin oversight, optimistic read, notification delete, styled file picker"
+ "note": "v23.2: bell no longer clobbers optimistic read"
 }
