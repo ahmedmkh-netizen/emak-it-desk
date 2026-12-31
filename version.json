@@ -1,7 +1,7 @@
 {
- "build": "v23.5",
+ "build": "v23.6",
  "app": "EMAK IT Desk",
  "updated": "2027-01-01",
  "worker": "see /health",
- "note": "v23.5: rule messages, consultant menu, reopen to approved, internal note hidden"
+ "note": "v23.6: list_not_found message, clearer not-assigned message"
 }
