@@ -1163,6 +1163,15 @@ svg.chart{max-height:196px;height:auto}
   .drawer .actions .btn{flex:1 1 calc(50% - 8px)}
 }
 </style>
+<style id="v21.8-printers-scope">
+/* v21.8 — على «طلبات الطابعات» نخفي بلوكات لوحة التذاكر ونسيب الجدول لوحده. */
+body.scope-printers #pane-tickets .kpis,
+body.scope-printers #pane-tickets .grid-2,
+body.scope-printers #pane-tickets .filters,
+body.scope-printers #pane-tickets .list-head .btn,
+body.scope-printers #pane-tickets .list-head .chip{display:none!important}
+body.scope-printers #pane-tickets .card+.card{margin-top:0}
+</style>
 <style id="v21.0-rhythm">
 /* v21.0 — ضبط نهائي للإيقاع: مسافات موحّدة 16px، أحجام خط ثابتة، وحواف الأزرار والحقول
    على نفس نصف القطر. مفيش تغيير في أي نص أو ترتيب — مسافات وخطوط فقط. */
@@ -1366,10 +1375,7 @@ svg.chart{max-height:196px;height:auto}
     <form id="vForm" novalidate>
       <div class="field"><label class="label" for="vType">نوع الطلب</label><select class="input" id="vType"></select></div>
       <div class="field"><label class="label" for="vItem">الصنف / الموديل</label><input class="input" id="vItem" placeholder="مثال: HP LaserJet M404dn"></div>
-      <div class="field" style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
-        <div><label class="label" for="vQty">الكمية</label><input class="input" id="vQty" type="number" min="1" step="1" value="1" dir="ltr"></div>
-        <div><label class="label" for="vPrice">السعر / العرض</label><input class="input" id="vPrice" placeholder="مثال: 12,500 ج.م"></div>
-      </div>
+      <div class="field"><label class="label" for="vQty">الكمية</label><input class="input" id="vQty" type="number" min="1" step="1" value="1" dir="ltr"></div>
       <div class="field"><label class="label" for="vOffer">رابط عرض السعر أو الفاتورة</label><input class="input" id="vOffer" type="url" placeholder="https://…" dir="ltr"></div>
       <div class="field"><label class="label" for="vDesc">ملاحظات</label><textarea class="input" id="vDesc" rows="3" placeholder="أي تفاصيل إضافية عن التوريد"></textarea></div>
       <div class="hint" id="vErr"></div>
@@ -2190,7 +2196,7 @@ svg.chart{max-height:196px;height:auto}
 </script>
 
 <script>
-var BUILD = 'v21.7'; /* EMAK_ITD_SHELL */
+var BUILD = 'v21.8'; /* EMAK_ITD_SHELL */
 /* ===== seam: real data into his DOM. No markup changes beyond this block. ===== */
 (function(){
   var API='https://broken-snowflake-1d26.ahmedmkh.workers.dev';
@@ -3067,9 +3073,15 @@ var BUILD = 'v21.7'; /* EMAK_ITD_SHELL */
   var PF_ACC=null, LOC_ALL=[], PJ_ALL=[], SP_ALL=[], AA_ALL=[];
   async function pfLoad(){
     var me=String((ME&&(ME.employeeId||ME.username))||'');
-    var accs=[];
-    try{ accs=await data('accounts'); }catch(e){ accs=[]; }
-    var a=(accs||[]).filter(function(x){ return String(x.employeeId||x.username)===me; })[0]||null;
+    /* v21.8 — «بياناتي» كان بيقرأ قائمة الحسابات، والموظف مالوش حق يقراها فالكارت
+       كان بيقول «تعذّر قراءة بيانات حسابك». بنقرأ جلسته هو من /me. */
+    var a=null;
+    try{ var mm=await call('/me',{},true); if(mm && mm.ok!==false) a=mm; }catch(e){ a=null; }
+    if(!a){
+      var accs=[];
+      try{ accs=await data('accounts'); }catch(e){ accs=[]; }
+      a=(accs||[]).filter(function(x){ return String(x.employeeId||x.username)===me; })[0]||null;
+    }
     PF_ACC=a;
     var info=$('#pfInfo');
     if(info){
@@ -4066,6 +4078,9 @@ var BUILD = 'v21.7'; /* EMAK_ITD_SHELL */
         var t=$('#pane-tickets'), acc=$('#pane-accounts'), dv=$('#pane-devices'), au=$('#pane-audit'), hm=$('#pane-home');
         var onTickets=(want==='tickets'||want==='printers');
         if(t) t.hidden=!onTickets;
+        /* v21.8 — «طلبات الطابعات» للموظف: قائمة طلباته بس، من غير بطاقات المؤشرات
+           والرسم اللي بتاعة لوحة التذاكر. */
+        try{ document.body.classList.toggle('scope-printers', want==='printers'); }catch(eSP){}
         var newScope=(want==='printers')?'printers':'all';
         if(newScope!==TICKET_SCOPE){ TICKET_SCOPE=newScope; state.chip='all'; state.q=''; render(); }
         if(acc) acc.hidden=(want!=='accounts');
@@ -4269,8 +4284,9 @@ var BUILD = 'v21.7'; /* EMAK_ITD_SHELL */
      والنوع الحقيقي والحقول تُكتب في وصف المشكلة بصيغة ثابتة — من غير أي قيمة جديدة في RequestType. */
   var VTYPES={ printer:'صيانة ماكينة', toner:'حبر / تونر',
     supply_printer:'توريد طابعة', supply_item:'مستلزم', supply_part:'قطعة غيار', quote:'عرض سعر', service:'صيانة' };
-  var VKEYS=['supply_printer','supply_item','supply_part','quote','service'];
-  var VMAP={ supply_printer:'printer', supply_item:'toner', supply_part:'printer', quote:'printer', service:'printer' };
+  /* v21.8 — عقد المورد شامل توريد وصيانة، فالفورم نوعين بس. */
+  var VKEYS=['supply_printer','service'];
+  var VMAP={ supply_printer:'printer', service:'printer' };
   var VROWS=[];
   async function vendorBoot(){
     var sub=$('#vSub');
@@ -4310,7 +4326,6 @@ var BUILD = 'v21.7'; /* EMAK_ITD_SHELL */
       var key=($('#vType')||{}).value||'supply_printer', er=$('#vErr'), b=$('#vSend');
       var item=(($('#vItem')||{}).value||'').trim();
       var qty=String((($('#vQty')||{}).value||'')+'').trim();
-      var price=(($('#vPrice')||{}).value||'').trim();
       var offer=(($('#vOffer')||{}).value||'').trim();
       var notes=(($('#vDesc')||{}).value||'').trim();
       if(item.length<2){ if(er){ er.style.color='#b42318'; er.textContent='اكتب اسم الصنف أو الموديل.'; } return; }
@@ -4318,7 +4333,7 @@ var BUILD = 'v21.7'; /* EMAK_ITD_SHELL */
       var block='النوع: '+(VTYPES[key]||key)+'\n'
         +'الصنف/الموديل: '+item+'\n'
         +(qty?'الكمية: '+qty+'\n':'')
-        +(price?'السعر/العرض: '+price+'\n':'')
+
         +(offer?'رابط العرض: '+offer+'\n':'')
         +(notes?'ملاحظات: '+notes:'');
       if(er){ er.style.color=''; er.textContent='جارٍ الإرسال…'; }
