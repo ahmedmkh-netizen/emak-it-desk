@@ -1,7 +1,7 @@
 {
- "build": "v23.4",
+ "build": "v23.5",
  "app": "EMAK IT Desk",
  "updated": "2027-01-01",
  "worker": "see /health",
- "note": "v23.4: ticket lifecycle buttons (approve/assign/reject/start/close/reopen)"
+ "note": "v23.5: rule messages, consultant menu, reopen to approved, internal note hidden"
 }
