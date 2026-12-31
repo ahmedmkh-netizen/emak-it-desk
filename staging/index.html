@@ -1101,6 +1101,24 @@ body:not(.data-ready) .kpi .value{color:transparent!important;background:linear-
   background-size:400% 100%;animation:skelPulse 1.2s ease-in-out infinite;border-radius:8px;min-width:2.4ch;max-width:4ch;min-height:1em}
 body:not(.data-ready) .kpi .delta{color:transparent!important;background:#F1EFF8;border-radius:6px;min-width:9ch;max-width:14ch}
 body:not(.data-ready) .table-wrap tbody tr td{color:transparent!important;background:#F7F6FB}
+.hbar>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+</style>
+<style id="v19.9-summary">
+/* v19.9 — شريط ملخص التذاكر: نفس الشرائح الخمس اللي كانت أزرار فلترة، لكن كشريط أرقام
+   واضح فوق القائمة: الرقم كبير فوق والاسم تحته، والفعّال بلون الأكسنت الفاتح. */
+#view-app .filters{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:4px 0 12px}
+#view-app .filters .chip{flex-direction:column-reverse;gap:2px;height:auto;min-width:112px;padding:10px 14px;
+  border-radius:14px;background:#fff;border:1px solid #EEEBF6;box-shadow:0 1px 2px rgba(24,20,45,.04);align-items:center;justify-content:center}
+#view-app .filters .chip .count{background:none;padding:0;font-size:20px;line-height:1.1;font-weight:700;color:#1B1B23;letter-spacing:0}
+#view-app .filters .chip.active{background:#F4EFFE;border-color:#D9C9FB;color:#5B3FB0;box-shadow:none}
+#view-app .filters .chip.active .count{color:#5B3FB0;background:none}
+#view-app .filters .chip.chip-danger .count{color:#E5484D}
+#view-app .filters .chip.chip-danger.active{background:#FDECEC;border-color:#F7C9CB;color:#C22B31}
+@media (max-width:560px){
+  #view-app .filters .chip{min-width:0;flex:1 1 calc(50% - 10px);padding:9px 10px}
+  #view-app .filters .chip .count{font-size:17px}
+  #view-app .filters input[type=search],#view-app .filters select{flex:1 1 100%}
+}
 </style>
 </head>
 <body data-view="login">
@@ -2083,7 +2101,7 @@ body:not(.data-ready) .table-wrap tbody tr td{color:transparent!important;backgr
 </script>
 
 <script>
-var BUILD = 'v19.8'; /* EMAK_ITD_SHELL */
+var BUILD = 'v19.9'; /* EMAK_ITD_SHELL */
 /* ===== seam: real data into his DOM. No markup changes beyond this block. ===== */
 (function(){
   var API='https://broken-snowflake-1d26.ahmedmkh.workers.dev';
@@ -4757,7 +4775,7 @@ var BUILD = 'v19.8'; /* EMAK_ITD_SHELL */
     }
 
     /* location bars: open tickets per location, top five */
-    var byLoc={}; open.forEach(function(x){ var k=x.site||'—'; byLoc[k]=(byLoc[k]||0)+1; });
+    var byLoc={}; open.forEach(function(x){ var k=x.site||'غير محدد'; byLoc[k]=(byLoc[k]||0)+1; });
     var arr=Object.keys(byLoc).map(function(k){return [k,byLoc[k]];}).sort(function(a,b){return b[1]-a[1];}).slice(0,5);
     var box=document.querySelector('.hbar'); if(box){ var host=box.parentNode;
       var mx=arr.length?arr[0][1]:1;
