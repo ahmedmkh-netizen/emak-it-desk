@@ -1163,6 +1163,15 @@ svg.chart{max-height:196px;height:auto}
   .drawer .actions .btn{flex:1 1 calc(50% - 8px)}
 }
 </style>
+<style id="v21.8-printers-scope">
+/* v21.8 — على «طلبات الطابعات» نخفي بلوكات لوحة التذاكر ونسيب الجدول لوحده. */
+body.scope-printers #pane-tickets .kpis,
+body.scope-printers #pane-tickets .grid-2,
+body.scope-printers #pane-tickets .filters,
+body.scope-printers #pane-tickets .list-head .btn,
+body.scope-printers #pane-tickets .list-head .chip{display:none!important}
+body.scope-printers #pane-tickets .card+.card{margin-top:0}
+</style>
 <style id="v21.0-rhythm">
 /* v21.0 — ضبط نهائي للإيقاع: مسافات موحّدة 16px، أحجام خط ثابتة، وحواف الأزرار والحقول
    على نفس نصف القطر. مفيش تغيير في أي نص أو ترتيب — مسافات وخطوط فقط. */
@@ -1365,7 +1374,10 @@ svg.chart{max-height:196px;height:auto}
     <div class="modal-head"><div><h2 id="vTitle">طلب جديد</h2><p>يذهب إلى فريق الدعم الفني مباشرة</p></div><button class="icon-btn" id="vClose" aria-label="إغلاق">✕</button></div>
     <form id="vForm" novalidate>
       <div class="field"><label class="label" for="vType">نوع الطلب</label><select class="input" id="vType"></select></div>
-      <div class="field"><label class="label" for="vDesc">الوصف</label><textarea class="input" id="vDesc" rows="4" placeholder="اكتب العطل أو الطلب"></textarea></div>
+      <div class="field"><label class="label" for="vItem">الصنف / الموديل</label><input class="input" id="vItem" placeholder="مثال: HP LaserJet M404dn"></div>
+      <div class="field"><label class="label" for="vQty">الكمية</label><input class="input" id="vQty" type="number" min="1" step="1" value="1" dir="ltr"></div>
+      <div class="field"><label class="label" for="vOffer">رابط عرض السعر أو الفاتورة</label><input class="input" id="vOffer" type="url" placeholder="https://…" dir="ltr"></div>
+      <div class="field"><label class="label" for="vDesc">ملاحظات</label><textarea class="input" id="vDesc" rows="3" placeholder="أي تفاصيل إضافية عن التوريد"></textarea></div>
       <div class="hint" id="vErr"></div>
       <div style="display:flex;gap:10px;justify-content:flex-end;margin-top:8px">
         <button type="button" class="btn btn-secondary" id="vCancel">إلغاء</button>
@@ -2184,7 +2196,7 @@ svg.chart{max-height:196px;height:auto}
 </script>
 
 <script>
-var BUILD = 'v21.6'; /* EMAK_ITD_SHELL */
+var BUILD = 'v21.8'; /* EMAK_ITD_SHELL */
 /* ===== seam: real data into his DOM. No markup changes beyond this block. ===== */
 (function(){
   var API='https://broken-snowflake-1d26.ahmedmkh.workers.dev';
@@ -3061,9 +3073,15 @@ var BUILD = 'v21.6'; /* EMAK_ITD_SHELL */
   var PF_ACC=null, LOC_ALL=[], PJ_ALL=[], SP_ALL=[], AA_ALL=[];
   async function pfLoad(){
     var me=String((ME&&(ME.employeeId||ME.username))||'');
-    var accs=[];
-    try{ accs=await data('accounts'); }catch(e){ accs=[]; }
-    var a=(accs||[]).filter(function(x){ return String(x.employeeId||x.username)===me; })[0]||null;
+    /* v21.8 — «بياناتي» كان بيقرأ قائمة الحسابات، والموظف مالوش حق يقراها فالكارت
+       كان بيقول «تعذّر قراءة بيانات حسابك». بنقرأ جلسته هو من /me. */
+    var a=null;
+    try{ var mm=await call('/me',{},true); if(mm && mm.ok!==false) a=mm; }catch(e){ a=null; }
+    if(!a){
+      var accs=[];
+      try{ accs=await data('accounts'); }catch(e){ accs=[]; }
+      a=(accs||[]).filter(function(x){ return String(x.employeeId||x.username)===me; })[0]||null;
+    }
     PF_ACC=a;
     var info=$('#pfInfo');
     if(info){
@@ -4060,6 +4078,11 @@ var BUILD = 'v21.6'; /* EMAK_ITD_SHELL */
         var t=$('#pane-tickets'), acc=$('#pane-accounts'), dv=$('#pane-devices'), au=$('#pane-audit'), hm=$('#pane-home');
         var onTickets=(want==='tickets'||want==='printers');
         if(t) t.hidden=!onTickets;
+        /* v21.8 — «طلبات الطابعات» للموظف: قائمة طلباته بس، من غير بطاقات المؤشرات
+           والرسم اللي بتاعة لوحة التذاكر. */
+        try{ document.body.classList.toggle('scope-printers', want==='printers'); }catch(eSP){}
+        try{ var lh=t?t.querySelector('.list-head h3'):null;
+          if(lh && lh.firstChild && lh.firstChild.nodeType===3){ lh.firstChild.nodeValue = (want==='printers') ? 'طلباتي ' : 'قائمة التذاكر '; } }catch(eLH){}
         var newScope=(want==='printers')?'printers':'all';
         if(newScope!==TICKET_SCOPE){ TICKET_SCOPE=newScope; state.chip='all'; state.q=''; render(); }
         if(acc) acc.hidden=(want!=='accounts');
@@ -4259,7 +4282,13 @@ var BUILD = 'v21.6'; /* EMAK_ITD_SHELL */
     if(kind==='supplier'){ showView('vendor'); await vendorBoot(); return; }
     showView('app'); await boot(); bindUser();
   }
-  var VTYPES={ printer:'صيانة ماكينة', toner:'حبر / تونر' };
+  /* v21.7 — مسار توريد للمورد. الأنواع الخمسة تُرسل للسيرفر بقيمة مسموحة (printer/toner)
+     والنوع الحقيقي والحقول تُكتب في وصف المشكلة بصيغة ثابتة — من غير أي قيمة جديدة في RequestType. */
+  var VTYPES={ printer:'صيانة ماكينة', toner:'حبر / تونر',
+    supply_printer:'توريد طابعة', supply_item:'مستلزم', supply_part:'قطعة غيار', quote:'عرض سعر', service:'صيانة' };
+  /* v21.8 — عقد المورد شامل توريد وصيانة، فالفورم نوعين بس. */
+  var VKEYS=['supply_printer','service'];
+  var VMAP={ supply_printer:'printer', service:'printer' };
   var VROWS=[];
   async function vendorBoot(){
     var sub=$('#vSub');
@@ -4268,8 +4297,7 @@ var BUILD = 'v21.6'; /* EMAK_ITD_SHELL */
       sub.textContent=bits.join(' · '); }
     var sel=$('#vType');
     if(sel && !sel.__w){ sel.__w=true;
-      var ty=(ME&&ME.allowedTypes&&ME.allowedTypes.length)?ME.allowedTypes:['printer','toner'];
-      sel.innerHTML=ty.map(function(k){ return '<option value="'+esc(k)+'">'+esc(VTYPES[k]||k)+'</option>'; }).join(''); }
+      sel.innerHTML=VKEYS.map(function(k){ return '<option value="'+esc(k)+'">'+esc(VTYPES[k]||k)+'</option>'; }).join(''); }
     var rows=[];
     try{ rows=(await data('requests')).filter(function(r){ return !r.IsHidden; }); }
     catch(e){
@@ -4283,7 +4311,7 @@ var BUILD = 'v21.6'; /* EMAK_ITD_SHELL */
     var tb2=$('#vRows');
     if(tb2) tb2.innerHTML = VROWS.length ? VROWS.map(function(x){
       return '<tr><td><b class="ltr">'+esc(x.ref)+'</b></td><td>'+esc(x.subj)+'</td><td>'+esc(x.typeLabel)+'</td>'
-        +'<td class="ltr">'+esc(x.code||'—')+'</td><td><span class="badge '+esc(x.stBadge)+'">'+esc(x.stLabel)+'</span></td>'
+        +'<td class="ltr">'+esc(x.code||x.item||'—')+'</td><td><span class="badge '+esc(x.stBadge)+'">'+esc(x.stLabel)+'</span></td>'
         +'<td class="muted">'+esc(ago(x.modified||x.created))+'</td></tr>';
     }).join('') : '<tr><td colspan="6" class="muted" style="text-align:center;padding:24px">لا توجد طلبات بعد — «طلب جديد» يفتح أول طلب.</td></tr>';
     vendorWire();
@@ -4297,11 +4325,22 @@ var BUILD = 'v21.6'; /* EMAK_ITD_SHELL */
     if(m && !m.__w){ m.__w=true; m.addEventListener('click', function(e2){ if(e2.target===m) show(false); }); }
     if(!f || f.__w) return; f.__w=true;
     f.addEventListener('submit', async function(e2){ e2.preventDefault();
-      var ty=($('#vType')||{}).value||'printer', d=(($('#vDesc')||{}).value||'').trim(), er=$('#vErr'), b=$('#vSend');
-      if(d.length<5){ if(er){ er.style.color='#b42318'; er.textContent='اكتب وصفًا للعطل — خمسة أحرف على الأقل.'; } return; }
+      var key=($('#vType')||{}).value||'supply_printer', er=$('#vErr'), b=$('#vSend');
+      var item=(($('#vItem')||{}).value||'').trim();
+      var qty=String((($('#vQty')||{}).value||'')+'').trim();
+      var offer=(($('#vOffer')||{}).value||'').trim();
+      var notes=(($('#vDesc')||{}).value||'').trim();
+      if(item.length<2){ if(er){ er.style.color='#b42318'; er.textContent='اكتب اسم الصنف أو الموديل.'; } return; }
+      if(offer && !/^https?:\/\//i.test(offer)){ if(er){ er.style.color='#b42318'; er.textContent='رابط العرض لازم يبدأ بـ http أو https.'; } return; }
+      var block='النوع: '+(VTYPES[key]||key)+'\n'
+        +'الصنف/الموديل: '+item+'\n'
+        +(qty?'الكمية: '+qty+'\n':'')
+
+        +(offer?'رابط العرض: '+offer+'\n':'')
+        +(notes?'ملاحظات: '+notes:'');
       if(er){ er.style.color=''; er.textContent='جارٍ الإرسال…'; }
       if(b) b.disabled=true;
-      try{ await call('/request',{type:ty,description:d,clientRequestId:'v-'+Date.now()},true);
+      try{ await call('/request',{type:(VMAP[key]||'printer'),description:block,clientRequestId:'v-'+Date.now()},true);
         if(er){ er.style.color='#0a7d3c'; er.textContent='تم إرسال الطلب — سيظهر في القائمة.'; }
         await vendorBoot();
         setTimeout(function(){ show(false); if(er) er.textContent=''; }, 1200);
@@ -4415,6 +4454,17 @@ var BUILD = 'v21.6'; /* EMAK_ITD_SHELL */
   var SLA={ toner:24, printer:8, repair:8, laptop:8, desktop:8, monitor:8, network:4, phone:8, software:8, custody:24, other:24 };
   var DONE={done:1,closed:1,rejected:1};
 
+  /* v21.7 — طلب مورد بصيغة ثابتة: نقرأ السطور لعرضها كجدول صغير بدل نص خام. */
+  function vparse(t){
+    var s=String(t||''), m={}, hit=false;
+    var keys=['النوع','الصنف/الموديل','الكمية','السعر/العرض','رابط العرض','ملاحظات'];
+    for(var i=0;i<keys.length;i++){
+      var k=keys[i], re=new RegExp('(?:^|\\n)'+k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\s*:\\s*([^\\n]*)');
+      var mm=s.match(re);
+      if(mm){ m[k]=String(mm[1]||'').trim(); if(m[k]) hit=true; }
+    }
+    return hit?m:null;
+  }
   var ALL=[];
   function norm(r){
     var ty=String(r.RequestType||'').toLowerCase(), st=String(r.RequestStatus||'').toLowerCase();
@@ -4425,8 +4475,11 @@ var BUILD = 'v21.6'; /* EMAK_ITD_SHELL */
        التذكرة: صف بلا أولوية يظهر «—». */
     var storedPrio = String(r.Priority||'').trim();
     var prio=[storedPrio||'—', storedPrio==='عاجل'?'dot-urgent':(storedPrio==='مهم'?'dot-high':'dot-normal')];
-    var subj=txt(r.FaultDescription)||txt(r.Title)||'—';
-    return { id:r.id, ref:ref(r.Created,r.id), subj:subj, typeLabel:t[0], typeIcon:t[1],
+    var vb=vparse(r.FaultDescription);
+    var subj= vb ? ((vb['النوع']||'طلب')+(vb['الصنف/الموديل']?(' — '+vb['الصنف/الموديل']):'')) : (txt(r.FaultDescription)||txt(r.Title)||'—');
+    return { id:r.id, ref:ref(r.Created,r.id), subj:subj, vblock:vb,
+      item:(vb&&vb['الصنف/الموديل'])||'', vtype:(vb&&vb['النوع'])||'',
+      typeLabel:(vb&&vb['النوع'])||t[0], typeIcon:t[1],
       site:r.LocationName||'—', prioLabel:prio[0], prioDot:prio[1], stLabel:s2[0], stBadge:s2[1], stKey:st,
       tech:r.AssignedName||'', techId:String(r.AssignedTo||''), techInit:initials(r.AssignedName), code:r.PrinterCode||'',
       model:r.PrinterModel||'', by:r.CreatedByName||'', created:r.Created, modified:r.Modified,
@@ -5177,7 +5230,17 @@ var BUILD = 'v21.6'; /* EMAK_ITD_SHELL */
         +'<div><dt>الموعد المستهدف</dt><dd>'+esc(left)+'</dd></div>'
         +'<div><dt>آخر تحديث</dt><dd>'+esc(ago(x.modified||x.created))+'</dd></div>';
     }
-    var desc=d.querySelector('#p1 .desc'); if(desc) desc.textContent=x.subj;
+    var desc=d.querySelector('#p1 .desc');
+    if(desc){
+      if(x.vblock){
+        var vk=['النوع','الصنف/الموديل','الكمية','السعر/العرض','رابط العرض','ملاحظات'];
+        desc.innerHTML='<dl class="meta" style="margin:0">'+vk.filter(function(k){return x.vblock[k];}).map(function(k){
+          var v=x.vblock[k];
+          var cell = (k==='رابط العرض') ? ('<a class="ltr" href="'+esc(v)+'" target="_blank" rel="noopener">'+esc(v)+'</a>') : esc(v);
+          return '<div><dt>'+esc(k)+'</dt><dd>'+cell+'</dd></div>';
+        }).join('')+'</dl>';
+      } else desc.textContent=x.subj;
+    }
     // tabs we have no data for are not shown
     $$('.drawer-body .tabs [data-tab]').forEach(function(t){ var k=t.dataset.tab; t.hidden = (k!=='p1'); });
     $$('.drawer-body .tabpane').forEach(function(p){ p.hidden = (p.id!=='p1'); });
