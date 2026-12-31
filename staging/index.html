@@ -2085,13 +2085,16 @@ body:not(.data-ready) .table-wrap tbody tr td{color:transparent!important;backgr
   }
   $$('.chip').forEach(function(c){ c.addEventListener('click',function(){ c.parentElement.querySelectorAll('.chip').forEach(function(x){x.classList.remove('active')}); c.classList.add('active'); }); });
   /* v19.9 — شرائح الملخص الخمسة تبقى في سطرها فوق أدوات البحث والتصفية */
-  (function(){ var f=null;
-    [].slice.call(document.querySelectorAll('#view-app .filters')).forEach(function(el){
-      if(!f && el.querySelectorAll('.chip').length===5) f=el; });
-    if(!f) return;
-    var cs=[].slice.call(f.querySelectorAll('.chip')).slice(0,5);
-    var d=document.createElement('div'); d.className='tk-strip'; f.insertBefore(d,f.firstChild);
-    cs.forEach(function(c){ d.appendChild(c); });
+  (function(){ var tries=0;
+    var t=setInterval(function(){ tries++;
+      var f=null;
+      [].slice.call(document.querySelectorAll('#view-app .filters')).forEach(function(el){
+        if(!f && el.querySelectorAll('.chip').length===5 && !el.querySelector('.tk-strip')) f=el; });
+      if(f){ var cs=[].slice.call(f.querySelectorAll('.chip')).slice(0,5);
+        var d=document.createElement('div'); d.className='tk-strip'; f.insertBefore(d,f.firstChild);
+        cs.forEach(function(c){ d.appendChild(c); }); clearInterval(t); }
+      else if(tries>40){ clearInterval(t); }
+    },250);
   })();
   $$('#typeGrid .type-opt').forEach(function(b){ b.addEventListener('click',function(){ $$('#typeGrid .type-opt').forEach(function(x){x.classList.remove('active')}); b.classList.add('active'); }); });
   var ack=$('#ntAck'), submit=$('#ntSubmit'), hint=$('#ntHint');
@@ -2111,7 +2114,7 @@ body:not(.data-ready) .table-wrap tbody tr td{color:transparent!important;backgr
 </script>
 
 <script>
-var BUILD = 'v20.1'; /* EMAK_ITD_SHELL */
+var BUILD = 'v20.2'; /* EMAK_ITD_SHELL */
 /* ===== seam: real data into his DOM. No markup changes beyond this block. ===== */
 (function(){
   var API='https://broken-snowflake-1d26.ahmedmkh.workers.dev';
