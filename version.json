@@ -1,7 +1,7 @@
 {
- "build": "v23.3",
+ "build": "v23.4",
  "app": "EMAK IT Desk",
  "updated": "2027-01-01",
  "worker": "see /health",
- "note": "v23.3: bell updates locally on mark-read"
+ "note": "v23.4: ticket lifecycle buttons (approve/assign/reject/start/close/reopen)"
 }
