@@ -1,7 +1,7 @@
 {
- "build": "v23.9",
+ "build": "v24.0",
  "app": "EMAK IT Desk",
  "updated": "2027-01-01",
  "worker": "see /health",
- "note": "v23.9: bdi wrapping for mixed-direction text"
+ "note": "v24.0: assignment list from the server"
 }
