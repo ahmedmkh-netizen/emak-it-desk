@@ -1114,7 +1114,7 @@
 
   <script>
     /* بصمة البناء — تُقرأ في شارة النسخة */
-    var BUILD = 'v23.0';
+    var BUILD = 'v23.1';
     const API_BASE = "https://broken-snowflake-1d26.ahmedmkh.workers.dev";
     const APP_VERSION = "22.1";
 
@@ -1665,13 +1665,27 @@
         return;
       }
       const shown = filtered.slice(0, 150);
-      const canMark = listName === "notifications" && ["admin", "it"].includes(String((state.user && state.user.role) || "").toLowerCase());
+      const role = String((state.user && state.user.role) || "").toLowerCase();
+      const canMark = listName === "notifications" && ["admin", "it"].includes(role);
+      const isAdminNotif = listName === "notifications" && role === "admin";
+      /* v23.1 — الإشعارات تبدأ بإشعارات صاحب الحساب؛ «كل الإشعارات» فلتر للمسؤول وحده */
+      const mineId = String((state.user && (state.user.code || state.user.employeeId)) || "").toLowerCase();
+      const rowsMine = listName === "notifications" && !state.notifAll
+        ? shown.filter((r) => String(r.EmployeeId || "").toLowerCase() === mineId)
+        : shown;
+      const notifBar = listName === "notifications"
+        ? `<div style="padding:0.4rem 0.15rem;display:flex;gap:0.5rem;flex-wrap:wrap;align-items:center;">
+             ${canMark && rowsMine.some((r) => !r.Read) ? `<button class="btn btn-outline btn-sm" onclick="markAllRead()">${ar ? "تعليم الكل كمقروء" : "Mark all read"}</button>` : ""}
+             ${isAdminNotif ? `<button class="btn btn-outline btn-sm" onclick="toggleNotifScope()">${state.notifAll ? (ar ? "إشعاراتي فقط" : "Only mine") : (ar ? "عرض إشعارات كل الموظفين" : "Show everyone's")}</button>` : ""}
+             ${isAdminNotif && state.notifAll ? `<span style="font-size:0.8rem;color:var(--muted);">${ar ? "عرض إشرافي لكل الموظفين" : "Admin view — every employee"}</span>` : ""}
+           </div>`
+        : "";
       const note = filtered.length > shown.length
         ? `<div style="padding:0.55rem 0.15rem;color:var(--muted);font-size:0.8rem;">${ar ? ("عرض " + shown.length + " من " + filtered.length) : ("Showing " + shown.length + " of " + filtered.length)}</div>`
         : "";
       const head = cols.map((c) => `<th>${escapeHtml(ar ? c.ar : c.en)}</th>`).join("")
         + (listName === "notifications" ? `<th>${ar ? "الحالة" : "Status"}</th>` : "");
-      const body = shown.map((r) => {
+      const body = rowsMine.map((r) => {
         const tds = cols.map((c) => {
           const v = cellValue(r, c, ar);
           const wide = c.long ? ' style="max-width:26rem;white-space:normal;overflow-wrap:anywhere;"' : "";
@@ -1682,22 +1696,67 @@
         const cell = r.Read
           ? `<span class="badge badge-ok">${ar ? "مقروء" : "Read"}</span>`
           : (canMark
-            ? `<button class="btn btn-outline btn-sm" onclick="markNotificationRead('${escapeHtml(id)}')">${ar ? "علّم كمقروء" : "Mark read"}</button>`
+            ? `<button class="btn btn-outline btn-sm" id="mr-${escapeHtml(id)}" onclick="markNotificationRead('${escapeHtml(id)}')">${ar ? "علّم كمقروء" : "Mark read"}</button>`
             : `<span class="badge badge-warn">${ar ? "جديد" : "Unread"}</span>`);
-        return `<tr>${tds}<td>${cell}</td></tr>`;
+        const del = isAdminNotif
+          ? `<button class="btn btn-outline btn-sm" style="margin-inline-start:0.35rem;color:var(--danger);" onclick="deleteNotification('${escapeHtml(id)}')">${ar ? "حذف" : "Delete"}</button>`
+          : "";
+        return `<tr>${tds}<td style="white-space:nowrap;">${cell}${del}</td></tr>`;
       }).join("");
-      const markAll = (listName === "notifications" && canMark && filtered.some((r) => !r.Read))
-        ? `<div style="padding:0.4rem 0.15rem;"><button class="btn btn-outline btn-sm" onclick="markAllRead()">${ar ? "تعليم الكل كمقروء" : "Mark all read"}</button></div>`
-        : "";
-      main.innerHTML = markAll + note + `<div class="table-wrap"><table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
+      main.innerHTML = notifBar + note + `<div class="table-wrap"><table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
     }
 
+    /* v23.1 — الصف يتعلّم مقروء على الشاشة فورًا والكتابة تمشي في الخلف،
+       ولو فشلت الكتابة يرجع الصف زي ما كان ويظهر الخطأ. */
     window.markNotificationRead = async function (id) {
+      const rows = state.cache.notifications || [];
+      const row = rows.find((r) => String(r.__id || r.id) === String(id));
+      if (!row || row.Read) return;
+      const btn = document.getElementById("mr-" + id);
+      if (btn) { btn.disabled = true; btn.textContent = state.lang === "ar" ? "جارٍ..." : "..."; }
+      row.Read = true;
+      renderList("notifications", false);
+      refreshNotifCount();
       const res = await apiPost("/api", { list: "notifications", action: "update", id: String(id), fields: { Read: true } });
-      if (!res.ok) { showAlert("appAlert", errMessage(res.error)); return; }
-      state.cache.notifications = null;
-      await renderList("notifications", true);
-      await refreshNotifCount();
+      if (!res.ok) {
+        row.Read = false;
+        renderList("notifications", false);
+        refreshNotifCount();
+        showAlert("appAlert", errMessage(res.error));
+      }
+    };
+
+    window.toggleNotifScope = async function () {
+      state.notifAll = !state.notifAll;
+      await renderList("notifications", false);
+    };
+
+    window.deleteNotification = async function (id) {
+      const ar = state.lang === "ar";
+      const rows = state.cache.notifications || [];
+      const row = rows.find((r) => String(r.__id || r.id) === String(id)) || {};
+      openModal(ar ? "حذف إشعار" : "Delete notification", `
+        <div style="display:grid;gap:0.7rem;">
+          <div><strong>${ar ? "العنوان:" : "Title:"}</strong> <span dir="auto">${escapeHtml(String(row.Title || "—"))}</span></div>
+          <div><strong>${ar ? "لصاحب الحساب:" : "For account:"}</strong> ${escapeHtml(String(row.EmployeeId || "—"))}</div>
+          <p style="margin:0;color:var(--danger);font-size:0.86rem;">${ar ? "الحذف نهائي ولا يمكن الرجوع فيه." : "Deleting is permanent and cannot be undone."}</p>
+          <div style="display:flex;gap:0.5rem;">
+            <button class="btn btn-primary btn-sm" id="confirmDelNotif" style="background:var(--danger);border-color:var(--danger);">${ar ? "تأكيد الحذف" : "Delete"}</button>
+            <button class="btn btn-outline btn-sm" id="cancelDelNotif">${ar ? "إلغاء" : "Cancel"}</button>
+          </div>
+        </div>
+      `);
+      document.getElementById("cancelDelNotif").onclick = () => closeModal();
+      document.getElementById("confirmDelNotif").onclick = async () => {
+        const btn = document.getElementById("confirmDelNotif");
+        btn.disabled = true;
+        const res = await apiPost("/api", { list: "notifications", action: "delete", id: String(id) });
+        if (!res.ok) { closeModal(); showAlert("appAlert", errMessage(res.error)); return; }
+        state.cache.notifications = (state.cache.notifications || []).filter((r) => String(r.__id || r.id) !== String(id));
+        closeModal();
+        await renderList("notifications", false);
+        await refreshNotifCount();
+      };
     };
 
     /* v22.7 — جرس الإشعارات يعدّ غير المقروء الخاص بصاحب الحساب، لا صفر دائم */
@@ -1722,11 +1781,14 @@
       const mine = String((state.user && (state.user.code || state.user.employeeId)) || "").toLowerCase();
       const isStaff = ["admin", "it"].includes(String((state.user && state.user.role) || "").toLowerCase());
       const targets = rows.filter((r) => !isStaff || String(r.EmployeeId || "").toLowerCase() === mine);
+      targets.forEach((r) => { r.Read = true; });
+      await renderList("notifications", false);
+      await refreshNotifCount();
       for (const r of targets) {
-        await apiPost("/api", { list: "notifications", action: "update", id: String(r.__id || r.id), fields: { Read: true } });
+        const res = await apiPost("/api", { list: "notifications", action: "update", id: String(r.__id || r.id), fields: { Read: true } });
+        if (!res.ok) { r.Read = false; }
       }
-      state.cache.notifications = null;
-      await renderList("notifications", true);
+      await renderList("notifications", false);
       await refreshNotifCount();
       showAlert("appAlert", ar ? "تم تعليم كل الإشعارات كمقروءة" : "All notifications marked as read", "ok");
     };
@@ -1797,7 +1859,9 @@
           <button class="btn btn-primary btn-sm" id="sendCommentBtn">${t("submit")}</button>
           <div class="divider"></div>
           <h4>${t("attachments")}</h4>
-          <input type="file" id="attachFileInput" class="input" />
+          <input type="file" id="attachFileInput" class="input" style="display:none;" />
+          <label for="attachFileInput" class="btn btn-outline btn-sm" style="cursor:pointer;">${state.lang === "ar" ? "اختيار ملف" : "Choose file"}</label>
+          <span id="attachName" style="font-size:0.82rem;color:var(--muted);margin-inline-start:0.5rem;">${state.lang === "ar" ? "لم يتم اختيار ملف" : "No file chosen"}</span>
           <div id="attachStatus" style="font-size:0.82rem;color:var(--muted);"></div>
         </div>
       `);
@@ -1813,6 +1877,8 @@
 
       document.getElementById("attachFileInput").onchange = async (e) => {
         const file = e.target.files?.[0];
+        const nameEl = document.getElementById("attachName");
+        if (nameEl) nameEl.textContent = file ? file.name : (state.lang === "ar" ? "لم يتم اختيار ملف" : "No file chosen");
         if (!file) return;
         const statusEl = document.getElementById("attachStatus");
         statusEl.textContent = t("loading");
