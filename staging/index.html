@@ -650,7 +650,7 @@
 
   <script>
     /* v22.0-fix — بصمة البناء (تُقرأ من غلاف النشر) */
-    var BUILD = 'v22.0-fix2';
+    var BUILD = 'v22.0-fix3';
 
     /* ==================== CONFIG ==================== */
     const API_BASE = "https://broken-snowflake-1d26.ahmedmkh.workers.dev";
@@ -915,6 +915,17 @@
     /* v22.0-fix - قيم القوائم في الشاشة تُترجم إلى مفردات الخادم قبل الإرسال */
     const TYPE_TO_WORKER = { it: "other", network: "network", printer: "printer", toner: "toner" };
     const PRIO_TO_WORKER = { normal: "عادية", high: "مهم", critical: "عاجل" };
+    /* v22.0-fix - رد /login ورد /me الاتنين بيرجّعوا الحقول مسطّحة */
+    function userFrom (res) {
+      if (!res) return { role: "", name: "", nameAr: "", nameEn: "", code: "", department: "", location: "" };
+      if (res.user || res.account) return res.user || res.account;
+      return {
+        role: res.role || res.legacyRole || "",
+        name: res.name, nameAr: res.name, nameEn: res.nameEN || res.name,
+        code: res.employeeId, department: res.department,
+        location: res.location || res.locationId || ""
+      };
+    }
     const TICKET_TYPES = { printer: "ماكينة تصوير", toner: "حبر / تونر", computer: "حاسب مكتبي", laptop: "حاسب محمول",
       network: "شبكة", software: "برمجيات", other: "أخرى", phone: "هاتف", monitor: "شاشة", accessories: "ملحقات",
       parts: "قطع غيار", maintenance: "صيانة", email: "بريد إلكتروني" };
@@ -1170,13 +1181,7 @@
         }
         state.token = res.token;
         sessionStorage.setItem("emakToken", res.token);
-        /* v22.0-fix — رد /login بيرجّع الحقول مسطّحة (مش user/account) */
-        state.user = res.user || res.account || {
-          role: res.role || res.legacyRole || "",
-          name: res.name, nameAr: res.name, nameEn: res.nameEN || res.name,
-          code: res.employeeId, department: res.department,
-          location: res.location || res.locationId || ""
-        };
+        state.user = userFrom(res);
         await renderApp(true);
       } catch {
         showAlert("loginAlert", t("errNetwork"));
@@ -1296,7 +1301,7 @@
         let me = await apiPost("/me", {}, { noLogout: true });
         if (!me.ok) me = await apiPost("/me", {}, { noLogout: true });
         if (me.ok) {
-          state.user = me.user || me.account;
+          state.user = userFrom(me);
           await renderApp(true);
           return;
         }
