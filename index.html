@@ -1114,7 +1114,7 @@
 
   <script>
     /* بصمة البناء — تُقرأ في شارة النسخة */
-    var BUILD = 'v23.3';
+    var BUILD = 'v23.4';
     const API_BASE = "https://broken-snowflake-1d26.ahmedmkh.workers.dev";
     const APP_VERSION = "22.1";
 
@@ -1826,6 +1826,53 @@
       await refreshNotifCount();
     }
 
+    /* v23.4 — تنفيذ إجراء على التذكرة: الشاشة تنادي الـWorker، والصلاحية تُفحص هناك */
+    window.ticketAction = async function (ticketId, op, assignee) {
+      const ar = state.lang === "ar";
+      const res = await apiPost("/api", { list: "requests", action: "ticketAction", id: String(ticketId), op: op, assignee: assignee || "" });
+      if (!res.ok) { showAlert("appAlert", errMessage(res.error)); return; }
+      closeModal();
+      const OK = { approve: ["تم اعتماد التذكرة", "Ticket approved"], reject: ["تم رفض التذكرة", "Ticket rejected"],
+        assign: ["تم إسناد التذكرة لفني", "Ticket assigned"], start: ["التذكرة قيد التنفيذ", "Ticket in progress"],
+        close: ["تم إغلاق التذكرة", "Ticket closed"], reopen: ["تم إعادة فتح التذكرة", "Ticket reopened"] };
+      const msg = OK[op] || ["تم التحديث", "Updated"];
+      state.cache.requests = null;
+      await renderApp(true);
+      showAlert("appAlert", ar ? msg[0] : msg[1], "ok");
+    };
+
+    window.openAssignModal = async function (ticketId) {
+      const ar = state.lang === "ar";
+      const role = String((state.user && state.user.role) || "").toLowerCase();
+      let options = "";
+      if (role === "admin") {
+        const accs = await loadList("accounts");
+        const techs = (accs || []).filter((a) => {
+          const r = String(a.role || "").toLowerCase();
+          return a.active !== false && (r === "it" || r === "technician" || r === "tech");
+        });
+        options = techs.map((a) => `<option value="${escapeHtml(String(a.employeeId))}">${escapeHtml(String(a.name || a.employeeId))} — ${escapeHtml(String(a.employeeId))}</option>`).join("");
+      }
+      openModal(ar ? "إسناد التذكرة لفني" : "Assign the ticket", `
+        <div style="display:grid;gap:0.7rem;">
+          <div><strong>${ar ? "رقم التذكرة:" : "Ticket:"}</strong> ${escapeHtml(String(ticketId))}</div>
+          ${options
+            ? `<label style="font-size:0.86rem;">${ar ? "الفني" : "Technician"}</label><select id="assignSelect" class="input">${options}</select>`
+            : `<label style="font-size:0.86rem;">${ar ? "الرقم الوظيفي للفني" : "Technician employee ID"}</label><input id="assignSelect" class="input" type="text" />`}
+          <div style="display:flex;gap:0.5rem;">
+            <button class="btn btn-primary btn-sm" id="confirmAssign">${ar ? "إسناد" : "Assign"}</button>
+            <button class="btn btn-outline btn-sm" id="cancelAssign">${ar ? "إلغاء" : "Cancel"}</button>
+          </div>
+        </div>
+      `);
+      document.getElementById("cancelAssign").onclick = () => closeModal();
+      document.getElementById("confirmAssign").onclick = () => {
+        const v = document.getElementById("assignSelect").value;
+        if (!v) return;
+        ticketAction(ticketId, "assign", v);
+      };
+    };
+
     window.deleteTicket = async function (ticketId) {
       const ar = state.lang === "ar";
       const rows = state.cache.requests || [];
@@ -1864,6 +1911,7 @@
           <div><strong>${state.lang === "ar" ? "الموقع:" : "Location:"}</strong> ${escapeHtml(row.location || "—")}</div>
           <div><strong>${state.lang === "ar" ? "الحالة:" : "Status:"}</strong> ${renderStatusBadge(row.status)}</div>
           <div><strong>${state.lang === "ar" ? "الوصف:" : "Description:"}</strong> ${escapeHtml(row.description || "—")}</div>
+          <div id="ticketActions" style="display:flex;gap:0.45rem;flex-wrap:wrap;"></div>
           <div class="divider"></div>
           <h4>${t("comments")}</h4>
           <textarea id="commentInput" class="textarea" rows="2" dir="auto" placeholder="..."></textarea>
@@ -1879,6 +1927,27 @@
           <div id="attachStatus" style="font-size:0.82rem;color:var(--muted);"></div>
         </div>
       `);
+
+      /* v23.4 — أزرار دورة حياة التذكرة، بنفس شكل المودال القائم */
+      const bar = document.getElementById("ticketActions");
+      if (bar) {
+        const role = String((state.user && state.user.role) || "").toLowerCase();
+        const isAdmin = role === "admin" || role === "manager";
+        const isTech = role === "it" || role === "technician" || role === "tech";
+        const st = String(row.status || "");
+        const openish = !["completed", "closed", "rejected"].includes(st);
+        const btn = (op, arLabel, enLabel, style) => `<button class="btn btn-outline btn-sm"${style || ""} onclick="ticketAction('${escapeHtml(String(ticketId))}','${op}')">${state.lang === "ar" ? arLabel : enLabel}</button>`;
+        let html = "";
+        if (isAdmin && st === "pending_approval") html += btn("approve", "اعتماد", "Approve");
+        if (isAdmin && openish) html += btn("assign", "إسناد لفني", "Assign", ' data-assign="1"');
+        if (isAdmin && openish) html += btn("reject", "رفض", "Reject", ' style="color:var(--danger);"');
+        if (isTech && st === "approved") html += btn("start", "بدء التنفيذ", "Start");
+        if ((isTech || isAdmin) && st === "in_progress") html += btn("close", "إغلاق", "Close");
+        if (isAdmin && !openish) html += btn("reopen", "إعادة فتح", "Reopen");
+        bar.innerHTML = html;
+        const assignBtn = bar.querySelector('[data-assign="1"]');
+        if (assignBtn) assignBtn.onclick = () => openAssignModal(String(ticketId));
+      }
 
       document.getElementById("sendCommentBtn").onclick = async () => {
         const text = document.getElementById("commentInput").value.trim();
