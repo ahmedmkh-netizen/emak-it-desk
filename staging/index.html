@@ -1108,16 +1108,16 @@ body:not(.data-ready) .table-wrap tbody tr td{color:transparent!important;backgr
    واضح فوق القائمة: الرقم كبير فوق والاسم تحته، والفعّال بلون الأكسنت الفاتح. */
 #view-app .filters{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:4px 0 12px}
 #view-app .tk-strip{display:flex;flex-wrap:wrap;gap:10px;flex:1 1 100%;order:-1;margin-bottom:2px}
-#view-app .filters .chip{flex-direction:column-reverse;gap:2px;height:auto;min-width:112px;padding:10px 14px;
+#view-app .tk-strip .chip{flex-direction:column-reverse;gap:2px;height:auto;min-width:112px;padding:10px 14px;
   border-radius:14px;background:#fff;border:1px solid #EEEBF6;box-shadow:0 1px 2px rgba(24,20,45,.04);align-items:center;justify-content:center}
-#view-app .filters .chip .count{background:none;padding:0;font-size:20px;line-height:1.1;font-weight:700;color:#1B1B23;letter-spacing:0}
-#view-app .filters .chip.active{background:#F4EFFE;border-color:#D9C9FB;color:#5B3FB0;box-shadow:none}
-#view-app .filters .chip.active .count{color:#5B3FB0;background:none}
-#view-app .filters .chip.chip-danger .count{color:#E5484D}
-#view-app .filters .chip.chip-danger.active{background:#FDECEC;border-color:#F7C9CB;color:#C22B31}
+#view-app .tk-strip .chip .count{background:none;padding:0;font-size:20px;line-height:1.1;font-weight:700;color:#1B1B23;letter-spacing:0}
+#view-app .tk-strip .chip.active{background:#F4EFFE;border-color:#D9C9FB;color:#5B3FB0;box-shadow:none}
+#view-app .tk-strip .chip.active .count{color:#5B3FB0;background:none}
+#view-app .tk-strip .chip.chip-danger .count{color:#E5484D}
+#view-app .tk-strip .chip.chip-danger.active{background:#FDECEC;border-color:#F7C9CB;color:#C22B31}
 @media (max-width:560px){
-  #view-app .filters .chip{min-width:0;flex:1 1 calc(50% - 10px);padding:9px 10px}
-  #view-app .filters .chip .count{font-size:17px}
+  #view-app .tk-strip .chip{min-width:0;flex:1 1 calc(50% - 10px);padding:9px 10px}
+  #view-app .tk-strip .chip .count{font-size:17px}
   #view-app .filters input[type=search],#view-app .filters select{flex:1 1 100%}
 }
 </style>
@@ -1134,6 +1134,7 @@ body:not(.data-ready) .table-wrap tbody tr td{color:transparent!important;backgr
 .drawer .tabs{background:#fff;border-bottom:1px solid #EEEBF6;padding:0 16px;gap:4px;position:sticky;top:0;z-index:2}
 .drawer .tabs button{border:0;background:none;padding:12px 10px;font-size:13px;font-weight:600;color:#7A7A90;border-radius:0}
 .drawer .tabs button[aria-selected="true"]{color:#6C5CE7;box-shadow:inset 0 -2px 0 #6C5CE7}
+.drawer .tabs .n.skel{display:none}
 .drawer .tabpane{padding:14px 16px 4px}
 .drawer .meta{background:#fff;border:1px solid #EEEBF6;border-radius:16px;padding:4px 16px;margin:0 0 14px;box-shadow:0 1px 2px rgba(24,20,45,.04)}
 .drawer .meta>div{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:11px 0;border-bottom:1px solid #F4F2FA}
@@ -2173,7 +2174,7 @@ body:not(.data-ready) .table-wrap tbody tr td{color:transparent!important;backgr
 </script>
 
 <script>
-var BUILD = 'v21.0'; /* EMAK_ITD_SHELL */
+var BUILD = 'v21.1'; /* EMAK_ITD_SHELL */
 /* ===== seam: real data into his DOM. No markup changes beyond this block. ===== */
 (function(){
   var API='https://broken-snowflake-1d26.ahmedmkh.workers.dev';
