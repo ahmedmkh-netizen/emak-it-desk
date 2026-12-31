@@ -1,6 +1,6 @@
 {
-  "build": "v22.1-fix1",
+  "build": "v22.2-circ",
   "app": "EMAK IT Desk",
   "updated": "2026-12-31",
-  "note": "root build: his v22.1 + the post-login load fix (session shape, list fields, Worker payload names, Arabic role/empty/PIN wording, version pill from BUILD)"
+  "note": "root build: v22.1 + the v21.12 login screen restored (machine photo, circular gear badge), blank-shell fix, Arabic wording"
 }
