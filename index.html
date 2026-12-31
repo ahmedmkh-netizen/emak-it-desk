@@ -1114,7 +1114,7 @@
 
   <script>
     /* بصمة البناء — تُقرأ في شارة النسخة */
-    var BUILD = 'v22.8';
+    var BUILD = 'v22.9';
     const API_BASE = "https://broken-snowflake-1d26.ahmedmkh.workers.dev";
     const APP_VERSION = "22.1";
 
@@ -1421,9 +1421,10 @@
     function getNavItems() {
       const role = (state.user?.role || "").toLowerCase();
       if (role === "display") return [{ id: "dashboard", label: t("navDashboard") }];
+      /* v22.9 — المورد ما يفتحش شاشة الطابعات قبل ما partner_scope يحدّد ماكيناته،
+         لأن فتحها دلوقتي بيرجّع «ليس لديك صلاحية». */
       if (role === "vendor" || role === "partner") return [
-        { id: "requests", label: t("navRequests") },
-        { id: "printers", label: t("navPrinters") }
+        { id: "requests", label: t("navRequests") }
       ];
       const items = [
         { id: "dashboard", label: t("navDashboard") },
@@ -1979,16 +1980,36 @@
 
       document.getElementById("newTicketForm").onsubmit = async (e) => {
         e.preventDefault();
-        const res = await apiPost("/request", {
-          clientRequestId: crypto.randomUUID(),
-          type: TYPE_TO_WORKER[document.getElementById("ntType").value] || document.getElementById("ntType").value,
-          priority: PRIO_TO_WORKER[document.getElementById("ntPriority").value] || "",
-          locationName: document.getElementById("ntLocation").value.trim(),
-          assetCode: document.getElementById("ntDevice").value.trim(),
-          description: document.getElementById("ntDesc").value.trim()
-        });
-        if (res.ok) { closeModal(); renderApp(true); }
-        else showAlert("appAlert", errMessage(res.error));
+        /* v22.9 — ضغطة واحدة = تذكرة واحدة: الزر يتقفل أثناء الإرسال، والطلب
+           التاني لا يخرج أصلًا، وبعد النجاح المودال يتقفل وتظهر رسالة تأكيد. */
+        if (state.sendingTicket) return;
+        const form = document.getElementById("newTicketForm");
+        const btn = form.querySelector('button[type="submit"]') || form.querySelector("button");
+        const ar = state.lang === "ar";
+        state.sendingTicket = true;
+        if (btn) { btn.disabled = true; btn.dataset.label = btn.textContent; btn.textContent = ar ? "جارٍ الإرسال..." : "Sending..."; }
+        try {
+          const res = await apiPost("/request", {
+            clientRequestId: crypto.randomUUID(),
+            type: TYPE_TO_WORKER[document.getElementById("ntType").value] || document.getElementById("ntType").value,
+            priority: PRIO_TO_WORKER[document.getElementById("ntPriority").value] || "",
+            locationName: document.getElementById("ntLocation").value.trim(),
+            assetCode: document.getElementById("ntDevice").value.trim(),
+            description: document.getElementById("ntDesc").value.trim()
+          });
+          if (res.ok) {
+            closeModal();
+            showAlert("appAlert", (ar ? "تم إرسال التذكرة رقم " : "Ticket submitted: #") + (res.id || ""), "ok");
+            await renderApp(true);
+          } else {
+            showAlert("appAlert", errMessage(res.error));
+          }
+        } catch (err) {
+          showAlert("appAlert", t("errNetwork"));
+        } finally {
+          state.sendingTicket = false;
+          if (btn) { btn.disabled = false; if (btn.dataset.label) btn.textContent = btn.dataset.label; }
+        }
       };
     };
 
