@@ -1,7 +1,7 @@
 {
- "build": "v23.2",
+ "build": "v23.3",
  "app": "EMAK IT Desk",
  "updated": "2027-01-01",
  "worker": "see /health",
- "note": "v23.2: bell no longer clobbers optimistic read"
+ "note": "v23.3: bell updates locally on mark-read"
 }
