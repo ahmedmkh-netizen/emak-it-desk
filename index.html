@@ -1114,7 +1114,7 @@
 
   <script>
     /* بصمة البناء — تُقرأ في شارة النسخة */
-    var BUILD = 'v23.6';
+    var BUILD = 'v23.7';
     const API_BASE = "https://broken-snowflake-1d26.ahmedmkh.workers.dev";
     const APP_VERSION = "22.1";
 
@@ -1924,6 +1924,7 @@
           <div id="ticketActions" style="display:flex;gap:0.45rem;flex-wrap:wrap;"></div>
           <div class="divider"></div>
           <h4>${t("comments")}</h4>
+          <div id="ticketComments" style="display:grid;gap:0.5rem;margin-bottom:0.4rem;"></div>
           <textarea id="commentInput" class="textarea" rows="2" dir="auto" placeholder="..."></textarea>
           ${["admin", "manager", "it", "technician", "tech"].includes(String((state.user && state.user.role) || "").toLowerCase())
             ? `<label style="display:flex;align-items:center;gap:0.4rem;font-size:0.84rem;">
@@ -1961,13 +1962,62 @@
         if (assignBtn) assignBtn.onclick = () => openAssignModal(String(ticketId));
       }
 
+      /* v23.7 — قائمة الملاحظات في المودال: الأحدث أولًا، بالمؤلف والوقت،
+         والداخلية بشارة واضحة. الـWorker هو اللي يخفي الداخلية عن غير الفريق. */
+      const commentsBox = document.getElementById("ticketComments");
+      let commentsShown = 4;
+      async function loadComments() {
+        if (!commentsBox) return;
+        const ar = state.lang === "ar";
+        commentsBox.innerHTML = `<div style="color:var(--muted);font-size:0.84rem;">${t("loading")}</div>`;
+        const all = await loadList("comments", true);
+        const mine = (all || []).filter((c) => String(c.TicketId || c.ticketId || "") === String(ticketId));
+        mine.sort((a, b) => Date.parse(String(b.CreatedAt || b.Created || "")) - Date.parse(String(a.CreatedAt || a.Created || "")));
+        if (!mine.length) {
+          commentsBox.innerHTML = `<div style="color:var(--muted);font-size:0.84rem;">${ar ? "مفيش ملاحظات على التذكرة" : "No notes on this ticket"}</div>`;
+          return;
+        }
+        const rowsHtml = mine.slice(0, commentsShown).map((c) => {
+          const internal = c.IsInternal === true;
+          const who = String(c.AuthorName || c.AuthorEmployeeId || "—");
+          const when = c.CreatedAt || c.Created ? fmtWhen(c.CreatedAt || c.Created) : "";
+          return `<div style="border:1px solid var(--border);border-radius:10px;padding:0.5rem 0.65rem;${internal ? "background:var(--warn-bg);" : ""}">
+            <div style="display:flex;gap:0.5rem;align-items:center;flex-wrap:wrap;font-size:0.8rem;color:var(--muted);">
+              <strong style="color:var(--text);">${escapeHtml(who)}</strong>
+              <span>${escapeHtml(when)}</span>
+              ${internal ? `<span class="badge badge-warn">${ar ? "ملاحظة داخلية" : "Internal note"}</span>` : ""}
+            </div>
+            <div dir="auto" style="font-size:0.88rem;margin-top:0.25rem;white-space:pre-wrap;">${escapeHtml(String(c.Body || c.Text || ""))}</div>
+          </div>`;
+        }).join("");
+        const more = mine.length > commentsShown
+          ? `<button class="btn btn-outline btn-sm" id="moreComments">${ar ? ("عرض المزيد (" + (mine.length - commentsShown) + ")") : ("Show more (" + (mine.length - commentsShown) + ")")}</button>`
+          : "";
+        commentsBox.innerHTML = rowsHtml + more;
+        const moreBtn = document.getElementById("moreComments");
+        if (moreBtn) moreBtn.onclick = () => { commentsShown += 10; loadComments(); };
+      }
+      loadComments();
+
       document.getElementById("sendCommentBtn").onclick = async () => {
         const text = document.getElementById("commentInput").value.trim();
         if (!text) return;
-        const internal = document.getElementById("internalCommentChk").checked;
+        const chk = document.getElementById("internalCommentChk");
+        const internal = !!(chk && chk.checked && !chk.classList.contains("hidden"));
+        const btn = document.getElementById("sendCommentBtn");
+        const ar = state.lang === "ar";
+        if (btn) btn.disabled = true;
         const res = await apiPost("/comment", { ticketId, body: text, internal });
-        if (res.ok) { closeModal(); renderApp(true); }
-        else showAlert("appAlert", errMessage(res.error));
+        if (btn) btn.disabled = false;
+        if (res.ok) {
+          document.getElementById("commentInput").value = "";
+          if (chk) chk.checked = false;
+          commentsShown = 4;
+          await loadComments();
+          showAlert("appAlert", ar ? "تمت إضافة الملاحظة" : "Note added", "ok");
+        } else {
+          showAlert("appAlert", errMessage(res.error));
+        }
       };
 
       document.getElementById("attachFileInput").onchange = async (e) => {
