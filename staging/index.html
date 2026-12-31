@@ -390,7 +390,10 @@
       border-radius: var(--radius);
       padding: 1.15rem;
     }
-    .table-wrap { overflow-x: auto; }
+    .table-wrap { overflow-x: auto; scrollbar-width: thin; }
+    .table-wrap::-webkit-scrollbar { height: 10px; }
+    .table-wrap::-webkit-scrollbar-thumb { background: var(--border); border-radius: 6px; }
+    .table-wrap::-webkit-scrollbar-track { background: transparent; }
     table { width: 100%; border-collapse: collapse; min-width: 720px; }
     th, td {
       padding: 0.72rem 0.8rem;
@@ -1111,7 +1114,7 @@
 
   <script>
     /* بصمة البناء — تُقرأ في شارة النسخة */
-    var BUILD = 'v22.6';
+    var BUILD = 'v22.7';
     const API_BASE = "https://broken-snowflake-1d26.ahmedmkh.workers.dev";
     const APP_VERSION = "22.1";
 
@@ -1257,7 +1260,7 @@
         location: res.location || res.locationId || ""
       };
     }
-    const TYPE_TO_WORKER = { it: "other", network: "network", printer: "printer", toner: "toner" };
+    const TYPE_TO_WORKER = { it: "it", network: "network", printer: "printer", toner: "toner" };
     const PRIO_TO_WORKER = { normal: "عادية", high: "مهم", critical: "عاجل" };
     const TICKET_TYPES = { printer: "ماكينة تصوير", toner: "حبر / تونر", computer: "حاسب مكتبي", laptop: "حاسب محمول",
       network: "شبكة", software: "برمجيات", other: "أخرى", phone: "هاتف", monitor: "شاشة", accessories: "ملحقات",
@@ -1682,14 +1685,49 @@
             : `<span class="badge badge-warn">${ar ? "جديد" : "Unread"}</span>`);
         return `<tr>${tds}<td>${cell}</td></tr>`;
       }).join("");
-      main.innerHTML = note + `<div class="table-wrap"><table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
+      const markAll = (listName === "notifications" && canMark && filtered.some((r) => !r.Read))
+        ? `<div style="padding:0.4rem 0.15rem;"><button class="btn btn-outline btn-sm" onclick="markAllRead()">${ar ? "تعليم الكل كمقروء" : "Mark all read"}</button></div>`
+        : "";
+      main.innerHTML = markAll + note + `<div class="table-wrap"><table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
     }
 
     window.markNotificationRead = async function (id) {
       const res = await apiPost("/api", { list: "notifications", action: "update", id: String(id), fields: { Read: true } });
       if (!res.ok) { showAlert("appAlert", errMessage(res.error)); return; }
       state.cache.notifications = null;
-      renderList("notifications", true);
+      await renderList("notifications", true);
+      await refreshNotifCount();
+    };
+
+    /* v22.7 — جرس الإشعارات يعدّ غير المقروء الخاص بصاحب الحساب، لا صفر دائم */
+    async function refreshNotifCount() {
+      try {
+        const rows = await loadList("notifications");
+        const mine = String((state.user && (state.user.code || state.user.employeeId)) || "").toLowerCase();
+        const isStaff = ["admin", "it"].includes(String((state.user && state.user.role) || "").toLowerCase());
+        const unread = (rows || []).filter((r) => {
+          if (r.Read) return false;
+          if (!isStaff) return true;
+          return String(r.EmployeeId || "").toLowerCase() === mine;
+        }).length;
+        const el = document.getElementById("notifCount");
+        if (el) el.textContent = String(unread);
+      } catch (e) { /* the counter is not worth a broken screen */ }
+    }
+
+    window.markAllRead = async function () {
+      const ar = state.lang === "ar";
+      const rows = (state.cache.notifications || []).filter((r) => !r.Read);
+      const mine = String((state.user && (state.user.code || state.user.employeeId)) || "").toLowerCase();
+      const isStaff = ["admin", "it"].includes(String((state.user && state.user.role) || "").toLowerCase());
+      const targets = rows.filter((r) => !isStaff || String(r.EmployeeId || "").toLowerCase() === mine);
+      for (const r of targets) {
+        await apiPost("/api", { list: "notifications", action: "update", id: String(r.__id || r.id), fields: { Read: true } });
+      }
+      state.cache.notifications = null;
+      await renderList("notifications", true);
+      await refreshNotifCount();
+      showAlert("appAlert", ar ? "تم تعليم كل الإشعارات كمقروءة" : "All notifications marked as read", "ok");
     };
 
     async function renderApp(force = false) {
@@ -1708,6 +1746,7 @@
       } else {
         await renderList(state.activePage, force);
       }
+      await refreshNotifCount();
     }
 
     window.deleteTicket = async function (ticketId) {
@@ -1750,7 +1789,7 @@
           <div><strong>${state.lang === "ar" ? "الوصف:" : "Description:"}</strong> ${escapeHtml(row.description || "—")}</div>
           <div class="divider"></div>
           <h4>${t("comments")}</h4>
-          <textarea id="commentInput" class="textarea" rows="2" placeholder="..."></textarea>
+          <textarea id="commentInput" class="textarea" rows="2" dir="auto" placeholder="..."></textarea>
           <label style="display:flex;align-items:center;gap:0.4rem;font-size:0.84rem;">
             <input type="checkbox" id="internalCommentChk" /> ${t("internalNote")}
           </label>
@@ -1917,7 +1956,7 @@
           </div>
           <div class="field">
             <label>${state.lang === "ar" ? "الوصف" : "Description"}</label>
-            <textarea id="ntDesc" class="textarea" rows="3" required></textarea>
+            <textarea id="ntDesc" class="textarea" rows="3" dir="auto" required></textarea>
           </div>
           <button type="submit" class="btn btn-primary" style="width:100%;">${t("submit")}</button>
         </form>
