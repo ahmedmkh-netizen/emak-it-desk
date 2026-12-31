@@ -1111,7 +1111,7 @@
 
   <script>
     /* بصمة البناء — تُقرأ في شارة النسخة */
-    var BUILD = 'v22.2-circ';
+    var BUILD = 'v22.3';
     const API_BASE = "https://broken-snowflake-1d26.ahmedmkh.workers.dev";
     const APP_VERSION = "22.1";
 
@@ -1345,6 +1345,35 @@
       return data;
     }
 
+    /* أكواد أخطاء الخادم تُترجم لجُمل عربية بدل ما تطلع خام في الشريط الأحمر */
+    const ERROR_TEXT = {
+      bad_credentials: { ar: "الرقم الوظيفي أو كلمة المرور غير صحيحة", en: "Wrong employee ID or password" },
+      invalid_credentials: { ar: "الرقم الوظيفي أو كلمة المرور غير صحيحة", en: "Wrong employee ID or password" },
+      no_token: { ar: "انتهت الجلسة — سجّل الدخول من جديد", en: "Session ended — sign in again" },
+      invalid_session: { ar: "انتهت الجلسة — سجّل الدخول من جديد", en: "Session ended — sign in again" },
+      forbidden: { ar: "ليس لديك صلاحية لهذا الإجراء", en: "You do not have permission for this action" },
+      not_allowed: { ar: "ليس لديك صلاحية لهذا الإجراء", en: "You do not have permission for this action" },
+      account_locked: { ar: "الحساب موقوف — راجع إدارة نظم المعلومات", en: "Account is suspended — contact IT" },
+      locked: { ar: "الحساب موقوف — راجع إدارة نظم المعلومات", en: "Account is suspended — contact IT" },
+      rate_limited: { ar: "محاولات كثيرة — استنى شوية وجرّب تاني", en: "Too many attempts — wait a moment and retry" },
+      too_many_attempts: { ar: "محاولات كثيرة — استنى شوية وجرّب تاني", en: "Too many attempts — wait a moment and retry" },
+      bad_request: { ar: "البيانات ناقصة أو غير صحيحة", en: "Missing or invalid data" },
+      bad_json: { ar: "البيانات ناقصة أو غير صحيحة", en: "Missing or invalid data" },
+      invalid_type: { ar: "نوع التذكرة غير مقبول", en: "That ticket type is not accepted" },
+      bad_priority: { ar: "الأولوية غير مقبولة", en: "That priority is not accepted" },
+      description_required: { ar: "الوصف مطلوب (٥ حروف على الأقل)", en: "A description is required (at least 5 characters)" },
+      ticket_not_found: { ar: "التذكرة غير موجودة", en: "Ticket not found" },
+      network: { ar: "تعذّر الاتصال بالسيرفر — جرّب تاني", en: "Could not reach the server — try again" }
+    };
+    function errMessage (code) {
+      const key = String(code || "").toLowerCase().trim();
+      const e = ERROR_TEXT[key];
+      const ar = state.lang === "ar";
+      if (e) return ar ? e.ar : e.en;
+      if (!key) return ar ? "حدث خطأ غير متوقع — جرّب تاني" : "Something went wrong — try again";
+      return ar ? "حدث خطأ غير متوقع — جرّب تاني" : "Something went wrong — try again";
+    }
+
     function showAlert(id, msg, type = "error") {
       const el = document.getElementById(id);
       if (!msg) { el.classList.add("hidden"); return; }
@@ -1419,8 +1448,7 @@
       if (!force && state.cache[listName]) return state.cache[listName];
       const res = await apiPost("/data", { list: listName, includeHidden: false });
       if (!res.ok) {
-        if (res.error === "forbidden") showAlert("appAlert", t("errForbidden"));
-        else showAlert("appAlert", res.error || t("errNetwork"));
+        showAlert("appAlert", errMessage(res.error));
         return [];
       }
       state.cache[listName] = listName === "requests" ? (res.rows || []).map(mapRequest) : (res.rows || []);
@@ -1581,7 +1609,7 @@
         const internal = document.getElementById("internalCommentChk").checked;
         const res = await apiPost("/comment", { ticketId, body: text, internal });
         if (res.ok) { closeModal(); renderApp(true); }
-        else showAlert("appAlert", res.error || t("errNetwork"));
+        else showAlert("appAlert", errMessage(res.error));
       };
 
       document.getElementById("attachFileInput").onchange = async (e) => {
@@ -1634,7 +1662,7 @@
       try {
         const res = await apiPost("/login", { employeeId: empId, password: pw }, { noLogout: true });
         if (!res.ok) {
-          showAlert("loginAlert", res.error || t("errInvalidSession"));
+          showAlert("loginAlert", errMessage(res.error));
           return;
         }
         if (document.getElementById("rememberEmpChk").checked) {
@@ -1762,7 +1790,7 @@
           description: document.getElementById("ntDesc").value.trim()
         });
         if (res.ok) { closeModal(); renderApp(true); }
-        else showAlert("appAlert", res.error || t("errNetwork"));
+        else showAlert("appAlert", errMessage(res.error));
       };
     };
 
