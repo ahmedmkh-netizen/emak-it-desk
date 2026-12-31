@@ -1111,7 +1111,7 @@
 
   <script>
     /* بصمة البناء — تُقرأ في شارة النسخة */
-    var BUILD = 'v22.3';
+    var BUILD = 'v22.4';
     const API_BASE = "https://broken-snowflake-1d26.ahmedmkh.workers.dev";
     const APP_VERSION = "22.1";
 
@@ -1163,6 +1163,9 @@
         internalNote: "ملاحظة داخلية للفنيين فقط",
         displayPinTitle: "دخول شاشة العرض",
         displayPinWrong: "الرمز غير صحيح — راجع رمز شاشة العرض",
+        uploaded: "تم رفع الملف",
+        uploadFailed: "تعذّر رفع الملف",
+        submitted: "تم إرسال الطلب",
         displayPinLabel: "رمز شاشة العرض (PIN)",
         resetTitle: "طلب إعادة تعيين كلمة المرور",
         resetNote: "سيتم إرسال طلب مراجعة إلى مدير النظام لإصدار كلمة مرور مؤقتة.",
@@ -1216,6 +1219,9 @@
         internalNote: "Internal note for technicians only",
         displayPinTitle: "Display Screen Login",
         displayPinWrong: "Wrong PIN — check the display code",
+        uploaded: "File uploaded",
+        uploadFailed: "Could not upload the file",
+        submitted: "Request sent",
         displayPinLabel: "Display Screen PIN",
         resetTitle: "Request Password Reset",
         resetNote: "A review request will be created for the system administrator.",
@@ -1626,7 +1632,7 @@
           mimeType: file.type || "application/octet-stream",
           contentBase64: base64
         });
-        statusEl.textContent = res.ok ? "✓ Uploaded" : ("✕ " + (res.error || "failed"));
+        statusEl.textContent = res.ok ? ("✓ " + t("uploaded")) : ("✕ " + (res.error ? errMessage(res.error) : t("uploadFailed")));
       };
     };
 
@@ -1723,7 +1729,7 @@
         const emp = document.getElementById("resetEmpInput").value.trim();
         const res = await apiPost("/reset-request", { employeeId: emp }, { noLogout: true });
         closeModal();
-        showAlert("loginAlert", res.ok ? "✓ Submitted" : (res.error || t("errNetwork")), res.ok ? "ok" : "error");
+        showAlert("loginAlert", res.ok ? ("✓ " + t("submitted")) : errMessage(res.error), res.ok ? "ok" : "error");
       };
     };
 
