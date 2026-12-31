@@ -4081,6 +4081,8 @@ var BUILD = 'v21.8'; /* EMAK_ITD_SHELL */
         /* v21.8 — «طلبات الطابعات» للموظف: قائمة طلباته بس، من غير بطاقات المؤشرات
            والرسم اللي بتاعة لوحة التذاكر. */
         try{ document.body.classList.toggle('scope-printers', want==='printers'); }catch(eSP){}
+        try{ var lh=t?t.querySelector('.list-head h3'):null;
+          if(lh && lh.firstChild && lh.firstChild.nodeType===3){ lh.firstChild.nodeValue = (want==='printers') ? 'طلباتي ' : 'قائمة التذاكر '; } }catch(eLH){}
         var newScope=(want==='printers')?'printers':'all';
         if(newScope!==TICKET_SCOPE){ TICKET_SCOPE=newScope; state.chip='all'; state.q=''; render(); }
         if(acc) acc.hidden=(want!=='accounts');
