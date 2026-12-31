@@ -1,6 +1,6 @@
 {
-  "build": "v22.0-fix5",
+  "build": "v22.1-fix1",
   "app": "EMAK IT Desk",
   "updated": "2026-12-31",
-  "note": "root build: v22.0 (owner rewrite) + server-contract fixes + Arabic role/empty/PIN wording"
+  "note": "root build: his v22.1 + the post-login load fix (session shape, list fields, Worker payload names, Arabic role/empty/PIN wording, version pill from BUILD)"
 }
