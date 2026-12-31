@@ -1114,7 +1114,7 @@
 
   <script>
     /* بصمة البناء — تُقرأ في شارة النسخة */
-    var BUILD = 'v22.7';
+    var BUILD = 'v22.8';
     const API_BASE = "https://broken-snowflake-1d26.ahmedmkh.workers.dev";
     const APP_VERSION = "22.1";
 
@@ -1702,7 +1702,7 @@
     /* v22.7 — جرس الإشعارات يعدّ غير المقروء الخاص بصاحب الحساب، لا صفر دائم */
     async function refreshNotifCount() {
       try {
-        const rows = await loadList("notifications");
+        const rows = await loadList("notifications", true);   /* v22.8 — الجرس يقرأ الطازج مش الكاش */
         const mine = String((state.user && (state.user.code || state.user.employeeId)) || "").toLowerCase();
         const isStaff = ["admin", "it"].includes(String((state.user && state.user.role) || "").toLowerCase());
         const unread = (rows || []).filter((r) => {
