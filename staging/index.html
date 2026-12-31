@@ -1111,7 +1111,7 @@
 
   <script>
     /* بصمة البناء — تُقرأ في شارة النسخة */
-    var BUILD = 'v22.4';
+    var BUILD = 'v22.5';
     const API_BASE = "https://broken-snowflake-1d26.ahmedmkh.workers.dev";
     const APP_VERSION = "22.1";
 
@@ -1442,7 +1442,13 @@
           { id: "settings", label: t("navSettings") }
         );
       }
-      return items;
+      /* v22.5 — القائمة تطابق ما يفتحه الدور فعلًا: لا بند يفتح على «ليس لديك صلاحية» */
+      const r = String((state.user && state.user.role) || "").toLowerCase();
+      return items.filter((n) => {
+        if (["accounts", "audit", "settings"].indexOf(n.id) >= 0) return r === "admin";
+        if ((r === "consult" || r === "consultant") && ["assets", "locations"].indexOf(n.id) >= 0) return false;
+        return true;
+      });
     }
 
     function canCreateTicket() {
@@ -1543,29 +1549,143 @@
       `;
     }
 
-    async function renderGenericTable(listName, force = false) {
+    /* ===== v22.5 — كل شاشة بأعمدتها المفهومة، مش أعمدة SharePoint الخام ===== */
+    const ROLE_LABEL = {
+      admin: ["مسؤول النظام", "System admin"], it: ["دعم فني", "IT"], tech: ["فني دعم", "Technician"],
+      technician: ["فني دعم", "Technician"], hq: ["إدارة", "Management"], consult: ["استشاري", "Consultant"],
+      consultant: ["استشاري", "Consultant"], vendor: ["مورد", "Vendor"], partner: ["شريك", "Partner"],
+      display: ["شاشة عرض", "Display"], employee: ["موظف", "Employee"]
+    };
+    const LOC_TYPE = { project: ["مشروع", "Project"], department: ["إدارة", "Department"], admin: ["إدارة", "Department"], site: ["موقع", "Site"], branch: ["فرع", "Branch"] };
+    const COLOUR_MODE = { mono: ["أبيض وأسود", "Mono"], color: ["ألوان", "Colour"], colour: ["ألوان", "Colour"] };
+    const LIST_COLS = {
+      printers: [
+        { k: "Title", ar: "كود الماكينة", en: "Machine code" },
+        { k: "field_2", ar: "الموديل", en: "Model" },
+        { k: "field_4", ar: "المشروع", en: "Project" },
+        { k: "field_5", ar: "العهدة", en: "Holder" },
+        { k: "ColorMode", ar: "الطباعة", en: "Print", map: COLOUR_MODE }
+      ],
+      assets: [
+        { k: "AssetCode", ar: "كود الأصل", en: "Asset code" },
+        { k: "DeviceName", ar: "اسم الجهاز", en: "Device name" },
+        { pick: ["DeviceTypeAR", "DeviceTypeEN"], ar: "النوع", en: "Type" },
+        { k: "ProjectName", ar: "المشروع", en: "Project" },
+        { k: "SerialNumber", ar: "السيريال", en: "Serial" },
+        { k: "HolderType", ar: "العهدة", en: "Holder" }
+      ],
+      locations: [
+        { k: "Title", ar: "الكود", en: "Code" },
+        { k: "field_1", ar: "الموقع", en: "Location" },
+        { k: "field_2", ar: "النوع", en: "Type", map: LOC_TYPE }
+      ],
+      accounts: [
+        { k: "employeeId", ar: "الرقم الوظيفي", en: "Employee ID" },
+        { pick: ["name", "nameEN"], ar: "الاسم", en: "Name" },
+        { pick: ["jobAR", "jobEN"], ar: "الوظيفة", en: "Job" },
+        { k: "role", ar: "الصلاحية", en: "Role", map: ROLE_LABEL },
+        { k: "department", ar: "الإدارة", en: "Department" },
+        { k: "section", ar: "القسم", en: "Section" },
+        { k: "email", ar: "البريد", en: "E-mail" },
+        { k: "mobile", ar: "الموبايل", en: "Mobile" },
+        { k: "active", ar: "الحالة", en: "Status", flag: ["نشط", "Active", "موقوف", "Suspended"] }
+      ],
+      audit: [
+        { k: "Time", ar: "الوقت", en: "Time", when: true },
+        { k: "User", ar: "المستخدم", en: "User" },
+        { k: "Action", ar: "الإجراء", en: "Action" },
+        { k: "RefId", ar: "المرجع", en: "Ref" },
+        { k: "Details", ar: "التفاصيل", en: "Details", long: true }
+      ],
+      settings: [
+        { k: "Title", ar: "المفتاح", en: "Key" },
+        { k: "Value", ar: "القيمة", en: "Value", long: true }
+      ],
+      notifications: [
+        { k: "Title", ar: "العنوان", en: "Title" },
+        { k: "Message", ar: "النص", en: "Message", long: true },
+        { k: "CreatedAt", ar: "التاريخ", en: "Date", when: true }
+      ],
+      stock: [
+        { k: "Title", ar: "الصنف", en: "Item" },
+        { k: "Quantity", ar: "الكمية", en: "Quantity" }
+      ]
+    };
+
+    /* نص الخلية: أي HTML جاي من SharePoint يتفكّ ليه نص، مافيش <div class=...> على الشاشة */
+    function stripHtml(v) {
+      if (v === null || v === undefined) return "";
+      let s = String(v);
+      if (s.indexOf("<") >= 0 || s.indexOf("&") >= 0) {
+        const d = document.createElement("div");
+        d.innerHTML = s;
+        s = d.textContent || "";
+      }
+      return s.replace(/\s+/g, " ").trim();
+    }
+    function fmtWhen(v) {
+      const s = stripHtml(v);
+      if (!s) return "—";
+      const d = new Date(s);
+      if (isNaN(d.getTime())) return s;
+      const p = (n) => String(n).padStart(2, "0");
+      return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()) + " " + p(d.getHours()) + ":" + p(d.getMinutes());
+    }
+    function cellValue(row, col, ar) {
+      const v = col.pick ? (ar ? row[col.pick[0]] : (row[col.pick[1]] || row[col.pick[0]])) : row[col.k];
+      if (col.flag) return v ? col.flag[ar ? 0 : 1] : col.flag[ar ? 2 : 3];
+      if (col.map) { const hit = col.map[String(v || "").toLowerCase()]; if (hit) return hit[ar ? 0 : 1]; }
+      if (col.when) return fmtWhen(v);
+      const txt = stripHtml(v);
+      if (!txt) return "—";
+      if (col.long && txt.length > 120) return txt.slice(0, 120) + "…";
+      return txt;
+    }
+
+    async function renderList(listName, force = false) {
       const main = document.getElementById("mainContent");
       document.getElementById("kpiContainer").innerHTML = "";
       main.innerHTML = `<div style="padding:1rem;color:var(--muted);">${t("loading")}</div>`;
       const rows = await loadList(listName, force);
+      const ar = state.lang === "ar";
+      const cols = LIST_COLS[listName] || [];
       const q = state.search.trim().toLowerCase();
-      const filtered = rows.filter((r) => !q || JSON.stringify(r).toLowerCase().includes(q)).slice(0, 150);
+      const filtered = rows.filter((r) => !q || JSON.stringify(r).toLowerCase().includes(q));
       if (!filtered.length) {
-        main.innerHTML = `<div style="padding:1.5rem;text-align:center;color:var(--muted);">No data</div>`;
+        main.innerHTML = `<div style="padding:1.5rem;text-align:center;color:var(--muted);">${ar ? "مفيش بيانات" : "No data"}</div>`;
         return;
       }
-      const cols = Object.keys(filtered[0]).slice(0, 7);
-      main.innerHTML = `
-        <div class="table-wrap">
-          <table>
-            <thead><tr>${cols.map((c) => `<th>${escapeHtml(c)}</th>`).join("")}</tr></thead>
-            <tbody>
-              ${filtered.map((r) => `<tr>${cols.map((c) => `<td>${escapeHtml(r[c])}</td>`).join("")}</tr>`).join("")}
-            </tbody>
-          </table>
-        </div>
-      `;
+      const shown = filtered.slice(0, 150);
+      const canMark = listName === "notifications" && ["admin", "it"].includes(String((state.user && state.user.role) || "").toLowerCase());
+      const note = filtered.length > shown.length
+        ? `<div style="padding:0.55rem 0.15rem;color:var(--muted);font-size:0.8rem;">${ar ? ("عرض " + shown.length + " من " + filtered.length) : ("Showing " + shown.length + " of " + filtered.length)}</div>`
+        : "";
+      const head = cols.map((c) => `<th>${escapeHtml(ar ? c.ar : c.en)}</th>`).join("")
+        + (listName === "notifications" ? `<th>${ar ? "الحالة" : "Status"}</th>` : "");
+      const body = shown.map((r) => {
+        const tds = cols.map((c) => {
+          const v = cellValue(r, c, ar);
+          const wide = c.long ? ' style="max-width:26rem;white-space:normal;overflow-wrap:anywhere;"' : "";
+          return `<td dir="auto"${wide}>${escapeHtml(v)}</td>`;
+        }).join("");
+        if (listName !== "notifications") return `<tr>${tds}</tr>`;
+        const id = String(r.__id || r.id || "");
+        const cell = r.Read
+          ? `<span class="badge badge-ok">${ar ? "مقروء" : "Read"}</span>`
+          : (canMark
+            ? `<button class="btn btn-outline btn-sm" onclick="markNotificationRead('${escapeHtml(id)}')">${ar ? "علّم كمقروء" : "Mark read"}</button>`
+            : `<span class="badge badge-warn">${ar ? "جديد" : "Unread"}</span>`);
+        return `<tr>${tds}<td>${cell}</td></tr>`;
+      }).join("");
+      main.innerHTML = note + `<div class="table-wrap"><table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
     }
+
+    window.markNotificationRead = async function (id) {
+      const res = await apiPost("/api", { list: "notifications", action: "update", id: String(id), fields: { Read: true } });
+      if (!res.ok) { showAlert("appAlert", errMessage(res.error)); return; }
+      state.cache.notifications = null;
+      renderList("notifications", true);
+    };
 
     async function renderApp(force = false) {
       showAlert("appAlert", "");
@@ -1581,7 +1701,7 @@
       if (state.activePage === "dashboard" || state.activePage === "requests") {
         await renderRequestsPage(force);
       } else {
-        await renderGenericTable(state.activePage, force);
+        await renderList(state.activePage, force);
       }
     }
 
