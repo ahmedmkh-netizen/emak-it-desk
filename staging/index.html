@@ -1135,6 +1135,12 @@ body:not(.data-ready) .table-wrap tbody tr td{color:transparent!important;backgr
 .drawer .tabs button{border:0;background:none;padding:12px 10px;font-size:13px;font-weight:600;color:#7A7A90;border-radius:0}
 .drawer .tabs button[aria-selected="true"]{color:#6C5CE7;box-shadow:inset 0 -2px 0 #6C5CE7}
 .drawer .tabs .n.skel{display:none}
+/* v21.2 — على شاشة التذاكر: تقصير بلوكي الرسم شوية عشان أول صف في القائمة يبان
+   على شاشة 1366×768 من غير ما تنزل بالتمرير. */
+svg.chart{max-height:196px;height:auto}
+#pane-tickets .kpis .kpi{padding:14px 16px}
+#pane-tickets .kpis .kpi .value{font-size:1.9rem}
+
 .drawer .tabpane{padding:14px 16px 4px}
 .drawer .meta{background:#fff;border:1px solid #EEEBF6;border-radius:16px;padding:4px 16px;margin:0 0 14px;box-shadow:0 1px 2px rgba(24,20,45,.04)}
 .drawer .meta>div{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:11px 0;border-bottom:1px solid #F4F2FA}
@@ -2174,7 +2180,7 @@ body:not(.data-ready) .table-wrap tbody tr td{color:transparent!important;backgr
 </script>
 
 <script>
-var BUILD = 'v21.1'; /* EMAK_ITD_SHELL */
+var BUILD = 'v21.2'; /* EMAK_ITD_SHELL */
 /* ===== seam: real data into his DOM. No markup changes beyond this block. ===== */
 (function(){
   var API='https://broken-snowflake-1d26.ahmedmkh.workers.dev';
