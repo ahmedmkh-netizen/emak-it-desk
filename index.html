@@ -1374,6 +1374,7 @@ body.scope-printers #pane-tickets .card+.card{margin-top:0}
     <div class="modal-head"><div><h2 id="vTitle">طلب جديد</h2><p>يذهب إلى فريق الدعم الفني مباشرة</p></div><button class="icon-btn" id="vClose" aria-label="إغلاق">✕</button></div>
     <form id="vForm" novalidate>
       <div class="field"><label class="label" for="vType">نوع الطلب</label><select class="input" id="vType"></select></div>
+      <div class="field"><label class="label" for="vLoc">الموقع / المشروع</label><input class="input" id="vLoc" placeholder="اكتب اسم الموقع أو المشروع"><span class="hint">نص حر — قائمة المواقع لا تُقرأ من حساب المورد.</span></div>
       <div class="field"><label class="label" for="vItem">الصنف / الموديل</label><input class="input" id="vItem" placeholder="مثال: HP LaserJet M404dn"></div>
       <div class="field"><label class="label" for="vQty">الكمية</label><input class="input" id="vQty" type="number" min="1" step="1" value="1" dir="ltr"></div>
       <div class="field"><label class="label" for="vOffer">رابط عرض السعر أو الفاتورة</label><input class="input" id="vOffer" type="url" placeholder="https://…" dir="ltr"></div>
@@ -2196,7 +2197,7 @@ body.scope-printers #pane-tickets .card+.card{margin-top:0}
 </script>
 
 <script>
-var BUILD = 'v21.9'; /* EMAK_ITD_SHELL */
+var BUILD = 'v21.10'; /* EMAK_ITD_SHELL */
 /* ===== seam: real data into his DOM. No markup changes beyond this block. ===== */
 (function(){
   var API='https://broken-snowflake-1d26.ahmedmkh.workers.dev';
@@ -4330,9 +4331,11 @@ var BUILD = 'v21.9'; /* EMAK_ITD_SHELL */
       var qty=String((($('#vQty')||{}).value||'')+'').trim();
       var offer=(($('#vOffer')||{}).value||'').trim();
       var notes=(($('#vDesc')||{}).value||'').trim();
+      var loc=((($('#vLoc')||{}).value)||'').trim();
       if(item.length<2){ if(er){ er.style.color='#b42318'; er.textContent='اكتب اسم الصنف أو الموديل.'; } return; }
       if(offer && !/^https?:\/\//i.test(offer)){ if(er){ er.style.color='#b42318'; er.textContent='رابط العرض لازم يبدأ بـ http أو https.'; } return; }
       var block='النوع: '+(VTYPES[key]||key)+'\n'
+        +(loc?'الموقع: '+loc+'\n':'')
         +'الصنف/الموديل: '+item+'\n'
         +(qty?'الكمية: '+qty+'\n':'')
 
@@ -4340,9 +4343,11 @@ var BUILD = 'v21.9'; /* EMAK_ITD_SHELL */
         +(notes?'ملاحظات: '+notes:'');
       if(er){ er.style.color=''; er.textContent='جارٍ الإرسال…'; }
       if(b) b.disabled=true;
-      try{ await call('/request',{type:(VMAP[key]||'printer'),description:block,clientRequestId:'v-'+Date.now()},true);
+      try{ await call('/request',{type:(VMAP[key]||'printer'),description:block,locationName:loc,clientRequestId:'v-'+Date.now()},true);
         if(er){ er.style.color='#0a7d3c'; er.textContent='تم إرسال الطلب — سيظهر في القائمة.'; }
         await vendorBoot();
+        /* v21.10 — نفس تأخير القائمة: قراءة تانية بعد ٢٫٥ ثانية للمورد كذلك. */
+        setTimeout(function(){ try{ vendorBoot(); }catch(e11){} }, 2500);
         setTimeout(function(){ show(false); if(er) er.textContent=''; }, 1200);
       }catch(err){ if(er){ er.style.color='#b42318'; er.textContent='تعذّر إرسال الطلب — أعد المحاولة.'; } }
       finally{ if(b) b.disabled=false; }
@@ -4795,6 +4800,9 @@ var BUILD = 'v21.9'; /* EMAK_ITD_SHELL */
         cacheClear();
         await boot();
         try{ kpiRender(); counts(); refreshList(); }catch(e9){}
+        /* v21.10 — الصف الجديد ممكن يتأخر ثانيتين في قائمة الخدمة، فالقائمة كانت
+           تفضل فاضية بعد الإرسال. قراءة تانية بعد ٢٫٥ ثانية تحسمها. */
+        setTimeout(function(){ try{ cacheClear(); refreshList(); kpiRender(); counts(); }catch(e10){} }, 2500);
         setTimeout(function(){ var b=$('#ntBackdrop'); if(b){ document.body.classList.remove('modal-open'); } }, 1200);
       }catch(e2){
         var m={invalid_type:'نوع الطلب غير مقبول.',description_required:'الوصف قصير جدًا.',forbidden:'حسابك لا يفتح هذا النوع من التذاكر.',network:'تعذّر الوصول إلى السيرفر — تحقق من الشبكة.'};
