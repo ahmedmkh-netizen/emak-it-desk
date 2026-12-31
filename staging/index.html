@@ -4346,6 +4346,8 @@ var BUILD = 'v21.10'; /* EMAK_ITD_SHELL */
       try{ await call('/request',{type:(VMAP[key]||'printer'),description:block,locationName:loc,clientRequestId:'v-'+Date.now()},true);
         if(er){ er.style.color='#0a7d3c'; er.textContent='تم إرسال الطلب — سيظهر في القائمة.'; }
         await vendorBoot();
+        /* v21.10 — نفس تأخير القائمة: قراءة تانية بعد ٢٫٥ ثانية للمورد كذلك. */
+        setTimeout(function(){ try{ vendorBoot(); }catch(e11){} }, 2500);
         setTimeout(function(){ show(false); if(er) er.textContent=''; }, 1200);
       }catch(err){ if(er){ er.style.color='#b42318'; er.textContent='تعذّر إرسال الطلب — أعد المحاولة.'; } }
       finally{ if(b) b.disabled=false; }
