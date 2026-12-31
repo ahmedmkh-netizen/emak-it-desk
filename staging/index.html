@@ -650,7 +650,7 @@
 
   <script>
     /* v22.0-fix — بصمة البناء (تُقرأ من غلاف النشر) */
-    var BUILD = 'v22.0-fix3';
+    var BUILD = 'v22.0-fix4';
 
     /* ==================== CONFIG ==================== */
     const API_BASE = "https://broken-snowflake-1d26.ahmedmkh.workers.dev";
@@ -1212,7 +1212,8 @@
           closeModal();
           return;
         }
-        state.user = me.user || { code: "DISPLAY", role: "display" };
+        /* v22.0-fix - /me بيرجّع الحقول مسطّحة، ولو مفيش هوية فهو حساب شاشة العرض */
+        state.user = (me.employeeId || me.user || me.account) ? userFrom(me) : { code: "DISPLAY", role: "display" };
         closeModal();
         renderApp(true);
       };
