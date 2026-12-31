@@ -1,7 +1,7 @@
 {
- "build": "v23.8",
+ "build": "v23.9",
  "app": "EMAK IT Desk",
  "updated": "2027-01-01",
  "worker": "see /health",
- "note": "v23.8: consultant read-only on tickets"
+ "note": "v23.9: bdi wrapping for mixed-direction text"
 }
