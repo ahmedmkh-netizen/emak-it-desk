@@ -337,7 +337,7 @@ body.modal-open .modal{transform:none}
 .ack .checkbox{align-items:flex-start}
 .ack .checkbox input{margin-top:2px}
 .ack small{display:block;color:var(--ink-2);font-size:var(--fs-0);margin-top:2px}
-.toast{position:fixed;bottom:24px;inset-inline-start:50%;transform:translate(50%,20px);background:var(--navy-800);color:#fff;padding:12px 18px;border-radius:12px;display:flex;align-items:center;gap:10px;box-shadow:var(--sh-2);opacity:0;transition:all .25s var(--ease);z-index:var(--z-toast);pointer-events:none}
+.toast{position:fixed;bottom:24px;inset-inline-start:50%;transform:translate(50%,20px);/* v21.6 — الثيم بقى --navy-800 أبيض، فالتوست كان أبيض على أبيض (رسالة مش باينة). خلفية حبر محايدة. */background:#221F2E;color:#fff;padding:12px 18px;border-radius:12px;display:flex;align-items:center;gap:10px;box-shadow:var(--sh-2);opacity:0;transition:all .25s var(--ease);z-index:var(--z-toast);pointer-events:none}
 [dir="ltr"] .toast{transform:translate(-50%,20px)}
 .toast.show{opacity:1;transform:translate(50%,0)} [dir="ltr"] .toast.show{transform:translate(-50%,0)}
 .toast .ic{color:#58D6A8}
@@ -2184,7 +2184,7 @@ svg.chart{max-height:196px;height:auto}
 </script>
 
 <script>
-var BUILD = 'v21.5'; /* EMAK_ITD_SHELL */
+var BUILD = 'v21.6'; /* EMAK_ITD_SHELL */
 /* ===== seam: real data into his DOM. No markup changes beyond this block. ===== */
 (function(){
   var API='https://broken-snowflake-1d26.ahmedmkh.workers.dev';
