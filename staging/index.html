@@ -1192,6 +1192,8 @@ svg.chart{max-height:196px;height:auto}
 .imp-pill b{color:#1B1B2F;font-weight:700;margin-inline-start:4px}
 #pane-home .table-wrap td,#pane-home .table-wrap th{padding:11px 14px}
 @media (max-width:560px){
+  #pane-home .kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  #pane-home .kpis .kpi .label{font-size:.78rem;line-height:1.4}
   .card-head,.card-body,.list-head{padding:13px 14px}
   .kpi{padding:14px 14px 12px}
   .kpi .value{font-size:1.85rem}
@@ -2180,7 +2182,7 @@ svg.chart{max-height:196px;height:auto}
 </script>
 
 <script>
-var BUILD = 'v21.2'; /* EMAK_ITD_SHELL */
+var BUILD = 'v21.3'; /* EMAK_ITD_SHELL */
 /* ===== seam: real data into his DOM. No markup changes beyond this block. ===== */
 (function(){
   var API='https://broken-snowflake-1d26.ahmedmkh.workers.dev';
@@ -2369,6 +2371,7 @@ var BUILD = 'v21.2'; /* EMAK_ITD_SHELL */
     // re-render the data-driven parts in the chosen language
     try{ if(typeof render==='function'){ render(); } }catch(e){}
     try{ if(typeof kpiRender==='function'){ kpiRender(); } }catch(e){}
+    try{ if(typeof tkRender==='function'){ tkRender(); } }catch(e){}
     try{ if(typeof wallRender==='function'){ wallRender(); } }catch(e){}
   }
   function wireLang(){
@@ -4809,6 +4812,7 @@ var BUILD = 'v21.2'; /* EMAK_ITD_SHELL */
       'تذاكري المفتوحة':[open.length,'من إجمالي '+fa(ALL.length)+' تذكرة']
     };
     $$('.kpis .kpi').forEach(function(c){
+      if(c.closest && c.closest('#pane-tasks')) return; /* v21.3 — أرقام «مهامي» تُحسب من المهام، مش من التذاكر */
       var lab=c.querySelector('.label'); if(!lab) return;
       var key=String(lab.textContent||'').trim();
       var hit=byLabel[key]; if(!hit) return;
