@@ -1114,7 +1114,7 @@
 
   <script>
     /* بصمة البناء — تُقرأ في شارة النسخة */
-    var BUILD = 'v23.9';
+    var BUILD = 'v24.0';
     const API_BASE = "https://broken-snowflake-1d26.ahmedmkh.workers.dev";
     const APP_VERSION = "22.1";
 
@@ -1856,14 +1856,12 @@
     window.openAssignModal = async function (ticketId) {
       const ar = state.lang === "ar";
       const role = String((state.user && state.user.role) || "").toLowerCase();
+      /* v24.0 — قائمة الإسناد مصدرها السيرفر وحده، لا فلترة على الشاشة */
       let options = "";
-      if (role === "admin") {
-        const accs = await loadList("accounts");
-        const techs = (accs || []).filter((a) => {
-          const r = String(a.role || "").toLowerCase();
-          return a.active !== false && (r === "it" || r === "technician" || r === "tech");
-        });
-        options = techs.map((a) => `<option value="${escapeHtml(String(a.employeeId))}">${escapeHtml(String(a.name || a.employeeId))} — ${escapeHtml(String(a.employeeId))}</option>`).join("");
+      const al = await apiPost("/assignees", {});
+      if (al && al.ok && Array.isArray(al.rows)) {
+        options = al.rows.filter((a) => a.active !== false && !a.missing)
+          .map((a) => `<option value="${escapeHtml(String(a.code))}">${escapeHtml(String(a.name || a.code))} — ${escapeHtml(String(a.code))}</option>`).join("");
       }
       openModal(ar ? "إسناد التذكرة لفني" : "Assign the ticket", `
         <div style="display:grid;gap:0.7rem;">
