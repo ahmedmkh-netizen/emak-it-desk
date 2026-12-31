@@ -922,6 +922,174 @@ body[data-view="wall"] .demo{display:none}
   #view-login .brand-icons{display:none}
 }
 </style>
+<style id="v17.48-polish">
+/* v17.48 — جولة تحسين بصري على الصفحات: نفس الهوية ونفس المنطق، شكل أنضف فقط.
+   الرقم في الكارت هو البطل والعنوان صغير؛ الجدول أهدى مع تمييز أوضح للحالة. */
+.kpi{padding:15px 16px 13px;gap:3px;border-radius:16px}
+.kpi .label{font-size:.75rem;font-weight:600;color:var(--ink-3);letter-spacing:.01em}
+.kpi .value{font-size:2rem;font-weight:800;letter-spacing:-.9px;margin-top:2px}
+.kpi .delta{font-size:.7rem;opacity:.9}
+.kpi.accent{box-shadow:inset 0 0 0 1px var(--brand-tint-2)}
+.card{border-radius:16px;box-shadow:0 1px 2px rgba(16,24,40,.04),0 10px 26px -18px rgba(16,24,40,.28)}
+.card-head{padding:14px 16px}
+.card-head h2{font-size:.98rem;font-weight:700}
+thead th{font-size:.71rem;letter-spacing:.02em;color:var(--ink-3);font-weight:700;padding:10px 14px;background:var(--surface-2)}
+tbody td{padding:11px 14px;font-size:.85rem}
+tbody tr:hover td{background:var(--brand-tint)}
+.badge{height:24px;font-size:.71rem;padding:0 10px;font-weight:700}
+.chip{height:32px;font-weight:600}
+.filters{padding:0 16px 12px}
+.list-head{padding:14px 16px}
+.modal{border-radius:18px}
+.modal-foot{padding:12px 18px}
+.field .label,.field-label{font-size:.79rem;font-weight:600}
+@media (max-width:480px){
+  .kpi .value{font-size:1.6rem}
+  thead th,tbody td{padding:9px 10px;font-size:.78rem}
+}
+</style>
+<style id="v18-theme">
+/* v18.0 — نموذج الهوية الجديدة (staging فقط): حيادي فاتح + لون أساسي واحد بنفسجي،
+   سايد بار أبيض، جداول هادية بصفوف متبادلة، وحالات التذكرة بألوان وظيفية.
+   مأخوذة من مرجع Dribbble اللي أحمد بعته (Responsive Datatables Dashboard). */
+:root{
+  --brand:#6C5CE7; --brand-hover:#5B4CD6; --brand-tint:#F0EDFE; --brand-tint-2:#E2DDFC;
+  --ink:#1B1B2F; --ink-2:#5A5A70; --ink-3:#9593A8;
+  --line:#ECEBF3; --line-2:#F3F2F8;
+  --surface:#FFFFFF; --surface-2:#FAF9FE; --surface-3:#F3F1FA;
+  --navy-900:#FFFFFF; --navy-800:#FFFFFF; --navy-700:#F7F5FD;
+  --st-pending:#9A5B00;  --st-pending-bg:#FFF3D6;
+  --st-approved:#137A3A; --st-approved-bg:#E7F8EC;
+  --st-progress:#4B3FD6; --st-progress-bg:#EFEBFE;
+  --st-waiting:#5A5A70;  --st-waiting-bg:#F3F1FA;
+  --st-confirm:#0E7490;  --st-confirm-bg:#E0F2F5;
+}
+body{background:#F5F3FA}
+.sidebar{background:#FFFFFF;color:#4A4A5E;border-inline-end:1px solid #ECEBF3}
+.brand b{color:#1B1B2F}
+.brand span{color:#8A8A9E}
+.nav-label{color:#9A98AE;border-top-color:#F0EEF7}
+.nav a{color:#4A4A5E}
+.nav a:hover{background:#F4F2FB;color:#1B1B2F}
+.nav a.active{background:#EFEBFE;color:#4B3FD6;font-weight:700}
+.nav a.active::before{background:#6C5CE7}
+.nav a .badge-nav{background:#6C5CE7;color:#fff}
+.nav a .badge-nav.accent{background:#6C5CE7}
+.user{border-top-color:#F0EEF7}
+.user b{color:#1B1B2F}
+.user span{color:#8A8A9E}
+.user .avatar{background:#EFEBFE;color:#4B3FD6}
+.user button{color:#8A8A9E}
+.topbar{background:#FFFFFF;border-bottom:1px solid #EFEDF6}
+.card{border-color:#EFEDF6;border-radius:16px;box-shadow:0 1px 2px rgba(27,27,47,.04),0 12px 28px -22px rgba(27,27,47,.4)}
+thead th{background:#FAF9FE;color:#8A8A9E;font-weight:700;font-size:.72rem;letter-spacing:.02em}
+tbody tr:nth-child(even) td{background:#FCFBFE}
+tbody tr:hover td{background:#F4F2FB}
+.chip{border-color:#EAE7F4;color:#5A5A70}
+.chip.active,.chip[aria-pressed="true"]{background:#6C5CE7;border-color:#6C5CE7;color:#fff}
+.btn-primary{background:#6C5CE7;border-color:#6C5CE7}
+.btn-primary:hover{background:#5B4CD6;border-color:#5B4CD6}
+.btn-secondary,.btn-ghost{background:#fff;border-color:#E7E4F1;color:#3D3D52}
+.badge{font-weight:700}
+.b-pending{background:#FFF3D6;color:#9A5B00}
+.b-approved{background:#E7F8EC;color:#137A3A}
+.b-rejected{background:#FDE8E8;color:#B42318}
+.b-progress{background:#EFEBFE;color:#4B3FD6}
+.b-done{background:#E7F8EC;color:#137A3A}
+.b-waiting{background:#F3F1FA;color:#5A5A70}
+.search .input{background:#FAF9FE;border-color:#EFEDF6}
+</style>
+<style id="v18.1-kanban">
+.tk-board{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:start}
+.tk-col{background:#F7F5FD;border:1px solid #EFEDF6;border-radius:16px;padding:12px;min-height:160px}
+.tk-col-head{display:flex;align-items:center;justify-content:space-between;padding:2px 6px 10px;font-weight:700;font-size:.82rem;color:#3D3D52}
+.tk-col-head b{background:#fff;border:1px solid #EFEDF6;border-radius:999px;padding:1px 9px;font-size:.74rem;color:#6C5CE7}
+.tk-cards{display:flex;flex-direction:column;gap:10px}
+.tk-card{background:#fff;border:1px solid #EFEDF6;border-radius:14px;padding:12px 12px 10px;box-shadow:0 1px 2px rgba(27,27,47,.04),0 10px 22px -20px rgba(27,27,47,.4);cursor:pointer}
+.tk-card:hover{border-color:#E2DDFC}
+.tk-card .t{font-weight:700;font-size:.86rem;color:#1B1B2F;line-height:1.45}
+.tk-card .c{font-size:.72rem;color:#9593A8;margin-top:4px;letter-spacing:.02em}
+.tk-card .m{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:.72rem;color:#6B6B80}
+.tk-card .m .av{width:22px;height:22px;border-radius:999px;background:#EFEBFE;color:#4B3FD6;display:grid;place-items:center;font-size:.66rem;font-weight:700}
+.tk-card .m .dotp{width:8px;height:8px;border-radius:999px;display:inline-block}
+.tk-empty{font-size:.78rem;color:#9593A8;text-align:center;padding:18px 8px}
+@media (max-width:900px){.tk-board{grid-template-columns:1fr}}
+</style>
+<style id="v18.2-hero">
+/* v18.2 — بلوك علوي بتدرّج ناعم يحمل أهم الأرقام (مرجع panze): الشاشة تبقى فيها حياة */
+#pane-home .kpis{background:linear-gradient(120deg,#F4F0FF 0%,#EEF7FF 48%,#F7F2FF 100%);
+  border:1px solid #EDE9FA;border-radius:20px;padding:16px;gap:14px}
+#pane-home .kpis .kpi{background:rgba(255,255,255,.72);border-color:rgba(255,255,255,.9);
+  box-shadow:0 1px 2px rgba(27,27,47,.04),0 14px 30px -26px rgba(76,58,160,.55);backdrop-filter:blur(2px)}
+#pane-tasks .kpis .kpi{background:#fff}
+.kpi .value{font-variant-numeric:tabular-nums}
+</style>
+<style id="v18.6-tidy">
+#pane-home .kpis{grid-template-columns:repeat(4,minmax(0,1fr))}
+#pane-home .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+#pane-home .card-head{padding:14px 16px}
+#pane-home .table-wrap table{font-size:.84rem}
+#pane-home .table-wrap td,#pane-home .table-wrap th{padding:11px 14px}
+#homeUnRows select,#homeUnRows .select{width:100%}
+</style>
+<style id="v18.7-mobile">
+/* v18.7 — على الموبايل الجدول بيتحول كروت، والتنقل بيبقى بار سفلي بأيقونات */
+@media (max-width:700px){
+  #view-app .table-wrap thead{display:none}
+  #view-app .table-wrap table,#view-app .table-wrap tbody{display:block}
+  #view-app .table-wrap tr{display:block;background:#fff;border:1px solid #EFEDF6;border-radius:14px;
+    margin:0 0 10px;padding:10px 12px;box-shadow:0 1px 2px rgba(27,27,47,.04)}
+  #view-app .table-wrap td{display:flex;align-items:center;justify-content:space-between;gap:12px;
+    padding:5px 0;border:0;text-align:start}
+  #view-app .table-wrap td::before{content:attr(data-l);color:#9593A8;font-size:.72rem;font-weight:600}
+  #view-app .table-wrap td[data-l="الموضوع"]{display:block;font-weight:700}
+  #view-app .table-wrap td[data-l="الموضوع"]::before{display:none}
+  #view-app .table-wrap td[data-l="تحديد"]{display:none}
+  #view-app .table-wrap td.hide-sm{display:flex!important}
+  #view-app .sidebar{position:fixed}
+  #view-app .topbar .search{display:none}
+}
+</style>
+<style id="v18.8-exact">
+/* v18.8 — القيم مسحوبة بكسل من صورة المرجع (panze): بنفسجي #9354F5، أخضر #1FCD5C،
+   برتقالي #F98423. تدرّج البلوك العلوي كان #E5F6FE→#F0EAFF زي المرجع، واتشال منه السماوي
+   في v21.4 بقرار أحمد («بلاش الكجلي والأزرق») — بقى محايد/لافندر بنفس النهاية والزاوية. الكارت: الرقم أولاً ثم
+   العنوان ثم سطر صغير، وسهم صغير في النهاية — نفس ترتيب المرجع. */
+:root{
+  --brand:#9354F5; --brand-hover:#8447E8; --brand-tint:#F4EEFE; --brand-tint-2:#E9DDFD;
+  --st-approved:#128A43; --st-approved-bg:#DFF7E7;
+  --st-pending:#B4650A;  --st-pending-bg:#FDEFDC;
+  --st-progress:#7A3FF0; --st-progress-bg:#F1EAFE;
+}
+/* v21.4 — بلوك الأرقام: نفس الزاوية والنهاية، بس من غير سماوي. */
+#pane-home .kpis{background:linear-gradient(115deg,#F7F4FC 0%,#F3F0FB 45%,#EFE9FC 100%);border-color:#EDE9F7}
+.kpi{display:flex;flex-direction:column;align-items:flex-start;position:relative;padding:16px 18px 14px}
+.kpi .value{order:1;font-size:2.1rem;font-weight:800;letter-spacing:-1px;line-height:1.05;color:#1B1B2F}
+.kpi .label{order:2;font-size:.78rem;font-weight:600;color:#6B6B80;margin-top:6px}
+.kpi .delta{order:3;font-size:.7rem;color:#9593A8;margin-top:3px}
+.kpi::after{content:"→";position:absolute;inset-inline-end:14px;bottom:12px;font-size:.8rem;color:#B9B7C9}
+.kpi.danger .value{color:#E5484D}
+.card{border-color:#F0EEF7;border-radius:18px;box-shadow:0 1px 2px rgba(27,27,47,.03),0 18px 40px -34px rgba(60,50,110,.45)}
+.btn-primary{background:#9354F5;border-color:#9354F5}
+.btn-primary:hover{background:#8447E8;border-color:#8447E8}
+.nav a.active{background:#F4EEFE;color:#7A3FF0}
+.nav a.active::before{background:#9354F5}
+.nav a .badge-nav{background:#9354F5}
+</style>
+<style id="v18.9-bottomnav">
+/* v18.9 — بار سفلي بأيقونات على الموبايل بدل السايد بار (مرجع Poppins) */
+#mobBar{display:none}
+@media (max-width:700px){
+  #mobBar{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;inset-inline:0;bottom:0;
+    background:rgba(255,255,255,.96);backdrop-filter:blur(8px);border-top:1px solid #EFEDF6;
+    padding:8px 6px calc(8px + env(safe-area-inset-bottom));z-index:60}
+  #mobBar button{display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:0;
+    font-size:.66rem;color:#8A8A9E;font-weight:600;padding:4px 0}
+  #mobBar button.on{color:#7A3FF0}
+  #mobBar .ic{width:20px;height:20px}
+  #view-app .content{padding-bottom:96px}
+}
+</style>
 <style id="v19-gates">
 /* v19.0 — القائمة مخفية لحد ما الدور يحدد بنودها (مافيش وميض بنود مش بتاعة الحساب)،
    وأزرار الإدارة تختفي عن غير المسؤول. */
@@ -935,6 +1103,104 @@ body:not(.data-ready) .kpi .value{color:transparent!important;background:linear-
   background-size:400% 100%;animation:skelPulse 1.2s ease-in-out infinite;border-radius:8px;min-width:2.4ch;max-width:4ch;min-height:1em}
 body:not(.data-ready) .kpi .delta{color:transparent!important;background:#F1EFF8;border-radius:6px;min-width:9ch;max-width:14ch}
 body:not(.data-ready) .table-wrap tbody tr td{color:transparent!important;background:#F7F6FB}
+.hbar>span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+</style>
+<style id="v19.9-summary">
+/* v19.9 — شريط ملخص التذاكر: نفس الشرائح الخمس اللي كانت أزرار فلترة، لكن كشريط أرقام
+   واضح فوق القائمة: الرقم كبير فوق والاسم تحته، والفعّال بلون الأكسنت الفاتح. */
+#view-app .filters{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:4px 0 12px}
+#view-app .tk-strip{display:flex;flex-wrap:wrap;gap:10px;flex:1 1 100%;order:-1;margin-bottom:2px}
+#view-app .tk-strip .chip{flex-direction:column-reverse;gap:2px;height:auto;min-width:112px;padding:10px 14px;
+  border-radius:14px;background:#fff;border:1px solid #EEEBF6;box-shadow:0 1px 2px rgba(24,20,45,.04);align-items:center;justify-content:center}
+#view-app .tk-strip .chip .count{background:none;padding:0;font-size:20px;line-height:1.1;font-weight:700;color:#1B1B23;letter-spacing:0}
+#view-app .tk-strip .chip.active{background:#F4EFFE;border-color:#D9C9FB;color:#5B3FB0;box-shadow:none}
+#view-app .tk-strip .chip.active .count{color:#5B3FB0;background:none}
+#view-app .tk-strip .chip.chip-danger .count{color:#E5484D}
+#view-app .tk-strip .chip.chip-danger.active{background:#FDECEC;border-color:#F7C9CB;color:#C22B31}
+@media (max-width:560px){
+  #view-app .tk-strip .chip{min-width:0;flex:1 1 calc(50% - 10px);padding:9px 10px}
+  #view-app .tk-strip .chip .count{font-size:17px}
+  #view-app .filters input[type=search],#view-app .filters select{flex:1 1 100%}
+}
+</style>
+<style id="v20.4-drawer">
+/* v20.4 — شاشة تفاصيل التذكرة (الدرج): نفس لغة الشكل الجديد — أسطح بيضاء، فواصل هادية،
+   أكسنت واحد، وحواف ناعمة. مفيش أي تغيير في النصوص أو الترتيب أو الوظائف. */
+.drawer{background:#FBFAFE;box-shadow:-24px 0 60px rgba(24,20,45,.14)}
+.drawer-head{background:#fff;border-bottom:1px solid #EEEBF6;padding:18px 20px;align-items:flex-start}
+.drawer-head .ref{font-size:12px;font-weight:600;color:#6C5CE7;letter-spacing:.02em}
+.drawer-head h2{font-size:19px;line-height:1.55;font-weight:700;color:#1B1B23;margin:4px 0 8px}
+.drawer-head .badges{gap:6px}
+.drawer-head .badge{border-radius:999px;padding:4px 10px;font-size:12px;font-weight:600;border:0}
+.drawer-body{padding:0 0 8px}
+.drawer .tabs{background:#fff;border-bottom:1px solid #EEEBF6;padding:0 16px;gap:4px;position:sticky;top:0;z-index:2}
+.drawer .tabs button{border:0;background:none;padding:12px 10px;font-size:13px;font-weight:600;color:#7A7A90;border-radius:0}
+.drawer .tabs button[aria-selected="true"]{color:#6C5CE7;box-shadow:inset 0 -2px 0 #6C5CE7}
+.drawer .tabs .n.skel{display:none}
+/* v21.2 — على شاشة التذاكر: تقصير بلوكي الرسم شوية عشان أول صف في القائمة يبان
+   على شاشة 1366×768 من غير ما تنزل بالتمرير. */
+svg.chart{max-height:196px;height:auto}
+#pane-tickets .kpis .kpi{padding:14px 16px}
+#pane-tickets .kpis .kpi .value{font-size:1.9rem}
+
+.drawer .tabpane{padding:14px 16px 4px}
+.drawer .meta{background:#fff;border:1px solid #EEEBF6;border-radius:16px;padding:4px 16px;margin:0 0 14px;box-shadow:0 1px 2px rgba(24,20,45,.04)}
+.drawer .meta>div{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:11px 0;border-bottom:1px solid #F4F2FA}
+.drawer .meta>div:last-child{border-bottom:0}
+.drawer .meta dt{color:#7A7A90;font-size:12.5px;font-weight:600;margin:0}
+.drawer .meta dd{color:#1B1B23;font-size:13.5px;font-weight:600;margin:0;text-align:left}
+.drawer .section-title{font-size:13px;font-weight:700;color:#1B1B23;margin:6px 0 8px}
+.drawer .desc{background:#fff;border:1px solid #EEEBF6;border-radius:16px;padding:14px 16px;line-height:1.95;color:#3B3B4F;font-size:13.5px}
+.drawer .timeline{padding:0 4px}
+.drawer .actions{background:#fff;border-top:1px solid #EEEBF6;padding:12px 16px;gap:8px;flex-wrap:wrap}
+.drawer .actions .btn{border-radius:12px;font-weight:600}
+@media (max-width:560px){
+  .drawer{width:100%;border-radius:18px 18px 0 0}
+  .drawer-head h2{font-size:17px}
+  .drawer .meta>div{flex-direction:column;align-items:flex-start;gap:3px}
+  .drawer .meta dd{text-align:right}
+  .drawer .actions{position:sticky;bottom:0;z-index:3}
+  .drawer .actions .btn{flex:1 1 calc(50% - 8px)}
+}
+</style>
+<style id="v21.0-rhythm">
+/* v21.0 — ضبط نهائي للإيقاع: مسافات موحّدة 16px، أحجام خط ثابتة، وحواف الأزرار والحقول
+   على نفس نصف القطر. مفيش تغيير في أي نص أو ترتيب — مسافات وخطوط فقط. */
+:root{--gap:16px;--r-card:18px;--r-ctl:12px}
+.card{border-radius:var(--r-card)}
+.card+.card,.grid-2+.card,.card+.grid-2{margin-top:var(--gap)}
+.grid-2{gap:var(--gap)!important}
+.card-head{padding:15px 18px}
+.card-head h3,.card-head h2{font-size:.95rem;font-weight:700;letter-spacing:0}
+.card-head p{font-size:.76rem;color:#8B8AA0;margin-top:3px}
+.card-body{padding:16px 18px}
+.list-head{padding:15px 18px}
+.table-wrap th{font-size:.74rem;font-weight:700;color:#7C7B92;letter-spacing:.02em;padding:10px 14px;background:#FBFAFE}
+.table-wrap td{padding:12px 14px;font-size:.84rem;border-top:1px solid #F4F2FA}
+.table-wrap tbody tr:hover{background:#FCFBFF}
+.btn{height:38px;border-radius:var(--r-ctl);font-size:.83rem;font-weight:600;padding:0 14px}
+.btn-sm{height:32px;padding:0 11px;font-size:.78rem}
+.input,.select{height:40px;border-radius:var(--r-ctl);font-size:.85rem}
+.input:focus,.select:focus{border-color:#C9B6F8;box-shadow:0 0 0 3px #F1EAFF}
+.sidebar .nav a{height:38px;border-radius:10px;font-size:.85rem}
+.nav-label{font-size:.68rem;letter-spacing:.08em;color:#9A98AE}
+.kpi{padding:17px 18px 15px}
+.kpi .value{font-size:2.05rem}
+.kpi .label{font-size:.8rem;margin-top:7px}
+.kpi .delta{font-size:.72rem}
+.topbar{height:64px}
+.page-title,.topbar h1{font-size:1.15rem;font-weight:700;letter-spacing:0}
+.imp-pill{background:#fff;border:1px solid #EFEDF6;border-radius:999px;padding:3px 10px;font-size:.76rem;color:#6B6B80}
+.imp-pill b{color:#1B1B2F;font-weight:700;margin-inline-start:4px}
+#pane-home .table-wrap td,#pane-home .table-wrap th{padding:11px 14px}
+@media (max-width:560px){
+  #pane-home .kpis{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+  #pane-home .kpis .kpi .label{font-size:.78rem;line-height:1.4}
+  .card-head,.card-body,.list-head{padding:13px 14px}
+  .kpi{padding:14px 14px 12px}
+  .kpi .value{font-size:1.85rem}
+  .grid-2{gap:12px!important}
+}
 </style>
 </head>
 <body data-view="login">
@@ -1351,12 +1617,13 @@ body:not(.data-ready) .table-wrap tbody tr td{color:transparent!important;backgr
         </div>
         <div class="filters" id="tkChips" style="margin:12px 0"></div>
         <div style="margin:0 0 12px"><button class="btn btn-primary btn-sm" type="button" id="tkNew">＋ مهمة جديدة</button></div>
-        <div class="card list-card">
-          <div class="table-wrap"><table>
-            <thead><tr><th>المهمة</th><th>المسؤول</th><th>الأولوية</th><th>الحالة</th><th>الاستحقاق</th><th>الوسوم</th></tr></thead>
-            <tbody id="tkRows"></tbody>
-          </table></div>
+        <!-- v18.1 — لوحة أعمدة بدل الجدول (مرجع أحمد): مسندة / قيد التنفيذ / مكتملة -->
+        <div class="tk-board" id="tkBoard">
+          <div class="tk-col"><div class="tk-col-head"><span>مسندة</span><b id="tkColNew">0</b></div><div class="tk-cards" id="tkColNewList"></div></div>
+          <div class="tk-col"><div class="tk-col-head"><span>قيد التنفيذ</span><b id="tkColWork">0</b></div><div class="tk-cards" id="tkColWorkList"></div></div>
+          <div class="tk-col"><div class="tk-col-head"><span>مكتملة</span><b id="tkColDone">0</b></div><div class="tk-cards" id="tkColDoneList"></div></div>
         </div>
+        <div id="tkRows" hidden></div>
       </div>
 
       <div id="pane-alerts" hidden>
@@ -1898,6 +2165,7 @@ body:not(.data-ready) .table-wrap tbody tr td{color:transparent!important;backgr
     });
   }
   $$('.chip').forEach(function(c){ c.addEventListener('click',function(){ c.parentElement.querySelectorAll('.chip').forEach(function(x){x.classList.remove('active')}); c.classList.add('active'); }); });
+
   $$('#typeGrid .type-opt').forEach(function(b){ b.addEventListener('click',function(){ $$('#typeGrid .type-opt').forEach(function(x){x.classList.remove('active')}); b.classList.add('active'); }); });
   var ack=$('#ntAck'), submit=$('#ntSubmit'), hint=$('#ntHint');
   function sync(){ submit.disabled=!ack.checked; hint.textContent=ack.checked?'جاهز للإرسال.':'علّم الإقرار أعلاه لتتمكن من الإرسال.'; hint.style.color=ack.checked?'var(--ok)':'var(--ink-3)'; }
@@ -1916,7 +2184,7 @@ body:not(.data-ready) .table-wrap tbody tr td{color:transparent!important;backgr
 </script>
 
 <script>
-var BUILD = 'v19.8'; /* EMAK_ITD_SHELL */
+var BUILD = 'v21.4'; /* EMAK_ITD_SHELL */
 /* ===== seam: real data into his DOM. No markup changes beyond this block. ===== */
 (function(){
   var API='https://broken-snowflake-1d26.ahmedmkh.workers.dev';
@@ -2105,6 +2373,7 @@ var BUILD = 'v19.8'; /* EMAK_ITD_SHELL */
     // re-render the data-driven parts in the chosen language
     try{ if(typeof render==='function'){ render(); } }catch(e){}
     try{ if(typeof kpiRender==='function'){ kpiRender(); } }catch(e){}
+    try{ if(typeof tkRender==='function'){ tkRender(); } }catch(e){}
     try{ if(typeof wallRender==='function'){ wallRender(); } }catch(e){}
   }
   function wireLang(){
@@ -4545,6 +4814,7 @@ var BUILD = 'v19.8'; /* EMAK_ITD_SHELL */
       'تذاكري المفتوحة':[open.length,'من إجمالي '+fa(ALL.length)+' تذكرة']
     };
     $$('.kpis .kpi').forEach(function(c){
+      if(c.closest && c.closest('#pane-tasks')) return; /* v21.3 — أرقام «مهامي» تُحسب من المهام، مش من التذاكر */
       var lab=c.querySelector('.label'); if(!lab) return;
       var key=String(lab.textContent||'').trim();
       var hit=byLabel[key]; if(!hit) return;
@@ -4564,7 +4834,7 @@ var BUILD = 'v19.8'; /* EMAK_ITD_SHELL */
           strip.style.cssText='display:flex;flex-wrap:wrap;gap:12px;margin:-4px 2px 14px';
           kpBox.parentNode.insertBefore(strip, kpBox.nextSibling); }
         strip.innerHTML='<span style="font-weight:600">نطاق تأثر العمل:</span>'
-          + scopes.map(function(sc){ return '<span>'+esc(sc)+': '+fa(cntScope[sc])+'</span>'; }).join('');
+          + scopes.map(function(sc){ return '<span class="imp-pill">'+esc(sc)+' <b>'+String(cntScope[sc])+'</b></span>'; }).join('');
       }
     }catch(e){}
 
@@ -4590,7 +4860,7 @@ var BUILD = 'v19.8'; /* EMAK_ITD_SHELL */
     }
 
     /* location bars: open tickets per location, top five */
-    var byLoc={}; open.forEach(function(x){ var k=x.site||'—'; byLoc[k]=(byLoc[k]||0)+1; });
+    var byLoc={}; open.forEach(function(x){ var k=(x.site&&String(x.site).trim()&&x.site!=='—'&&x.site!=='-')?x.site:'غير محدد'; byLoc[k]=(byLoc[k]||0)+1; });
     var arr=Object.keys(byLoc).map(function(k){return [k,byLoc[k]];}).sort(function(a,b){return b[1]-a[1];}).slice(0,5);
     var box=document.querySelector('.hbar'); if(box){ var host=box.parentNode;
       var mx=arr.length?arr[0][1]:1;
@@ -4899,9 +5169,9 @@ var BUILD = 'v19.8'; /* EMAK_ITD_SHELL */
     if(dl){
       var left = x.done ? '—' : (x.left<0 ? ('متأخر '+hm(Math.abs(x.left))) : ('متبقٍ '+hm(x.left)));
       dl.innerHTML =
-        '<div><dt>الموقع</dt><dd>'+esc(x.site)+'</dd></div>'
-        +'<div><dt>الماكينة</dt><dd><span class="ltr">'+esc(x.code||'—')+'</span>'+(x.model?(' · '+esc(x.model)):'')+'</dd></div>'
-        +'<div><dt>مقدم التذكرة</dt><dd>'+esc(x.by||'—')+'</dd></div>'
+        '<div><dt>الموقع</dt><dd>'+esc(x.site||'غير محدد')+'</dd></div>'
+        +'<div><dt>الماكينة</dt><dd>'+(x.code||x.model?('<span class="ltr">'+esc(x.code||'')+'</span>'+(x.model?(' · '+esc(x.model)):'')):'غير محدد')+'</dd></div>'
+        +'<div><dt>مقدم التذكرة</dt><dd>'+esc(x.by||'غير محدد')+'</dd></div>'
         +'<div><dt>الفني المسؤول</dt><dd>'+(x.tech?('<span class="type"><span class="avatar">'+esc(x.techInit)+'</span>'+esc(x.tech)+'</span>'):'<span class="muted">لم يُسند</span>')+'</dd></div>'
         +'<div><dt>تاريخ الفتح</dt><dd>'+esc(ago(x.created))+'</dd></div>'
         +'<div><dt>الموعد المستهدف</dt><dd>'+esc(left)+'</dd></div>'
@@ -5148,6 +5418,21 @@ var BUILD = 'v19.8'; /* EMAK_ITD_SHELL */
     
   }
   if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',start); else start();
+})();
+</script>
+<script id="v20.3-strip">
+/* v20.3 — شرائح الملخص الخمسة في سطرها فوق أدوات البحث والتصفية.
+   سكربت مستقل عشان أي خطأ في سكربت الصفحة ما يمنعوش. */
+(function(){ var tries=0;
+  var t=setInterval(function(){ tries++;
+    var f=null;
+    [].slice.call(document.querySelectorAll('#view-app .filters')).forEach(function(el){
+      if(!f && el.querySelectorAll('.chip').length===5 && !el.querySelector('.tk-strip')) f=el; });
+    if(f){ var cs=[].slice.call(f.querySelectorAll('.chip')).slice(0,5);
+      var d=document.createElement('div'); d.className='tk-strip'; f.insertBefore(d,f.firstChild);
+      cs.forEach(function(c){ d.appendChild(c); }); clearInterval(t); }
+    else if(tries>60){ clearInterval(t); }
+  },250);
 })();
 </script>
 </body>
