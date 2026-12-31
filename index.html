@@ -2141,7 +2141,7 @@ body.scope-printers #pane-tickets .card+.card{margin-top:0}
     $('#main') && v==='app' && $('#main').focus({preventScroll:true});
   }
   function drawer(open){ body.classList.toggle('drawer-open',open); $('#drawer').setAttribute('aria-hidden',String(!open)); }
-  function modal(open){ body.classList.toggle('modal-open',open); if(open){$('#ntBackdrop').addEventListener('click',back); } else {$('#ntBackdrop').removeEventListener('click',back);} }
+  function modal(open){ body.classList.toggle('modal-open',open); /* v21.9 — sessionReset يضع hidden على نافذة التذكرة عند الخروج ولا أحد يزيله: زر «تذكرة جديدة» لا يفتح شيئًا بعد خروج ودخول في نفس التبويب. */ var _nb=$('#ntBackdrop'); if(_nb){ _nb.hidden=!open; } if(open){$('#ntBackdrop').addEventListener('click',back); } else {$('#ntBackdrop').removeEventListener('click',back);} }
   function back(e){ if(e.target===this) modal(false); }
   function go(target){
     if(target==='login'||target==='app'||target==='wall'){ drawer(false); modal(false); show(target); return; }
@@ -2196,7 +2196,7 @@ body.scope-printers #pane-tickets .card+.card{margin-top:0}
 </script>
 
 <script>
-var BUILD = 'v21.8'; /* EMAK_ITD_SHELL */
+var BUILD = 'v21.9'; /* EMAK_ITD_SHELL */
 /* ===== seam: real data into his DOM. No markup changes beyond this block. ===== */
 (function(){
   var API='https://broken-snowflake-1d26.ahmedmkh.workers.dev';
@@ -4568,7 +4568,7 @@ var BUILD = 'v21.8'; /* EMAK_ITD_SHELL */
     var order=[cAll,cPending,cProg,cLate,cDone];
     $$('.filters .chip').forEach(function(c,i){ var b=c.querySelector('.count');
       if(b && order[i]!==undefined){ b.textContent=fa(order[i]); b.classList.remove('skel'); } });
-    var tf=$('#tfCount'); if(tf){ tf.textContent='عرض '+fa(rows.length)+' من '+fa(cAll)+' تذكرة'; tf.classList.remove('skel'); }
+    var tf=$('#tfCount'); if(tf){ /* v21.9 — المقام كان كل التذاكر والبسط داخل نطاق «طلبات الطابعات»: «مفيش تذاكر» فوق «عرض ١ من ١». */ var scopeAll=(TICKET_SCOPE==='printers')?ALL.filter(function(x){return x.typeIcon==='i-printer';}).length:cAll; tf.textContent='عرض '+fa(rows.length)+' من '+fa(scopeAll)+' تذكرة'; tf.classList.remove('skel'); }
   }
   function counts(){
     var chips=$$('.filters .chip');
@@ -4717,7 +4717,21 @@ var BUILD = 'v21.8'; /* EMAK_ITD_SHELL */
       if(kind && !kind.__w){ kind.__w=true; kind.addEventListener('change',function(){ chosenAsset=null; $('#ntMeterBox').hidden=(assetKind()!=='printer'); drawAssetList(); }); }
       if(codeEl && !codeEl.__w){ codeEl.__w=true; var t2=null; codeEl.addEventListener('input',function(){ if(t2) clearTimeout(t2); t2=setTimeout(drawAssetList,150); }); }
       if(sel && !sel.__w2){ sel.__w2=true; sel.addEventListener('change',drawAssetList); }
-      loadAssets().then(function(){ drawAssetList(); }).catch(function(){ var h=$('#ntAssetHint'); if(h) h.textContent='تعذّر تحميل قائمة الأصول.'; });
+      /* v21.9 — القراءة الوحيدة كانت في اللحظة التي تلي الدخول مباشرة، ولو فشلت
+         تبقى «تعذّر تحميل» للجلسة كلها ولا تُعاد. الآن تُعاد عند فتح النموذج وبعد
+         ثانية ونصف، بحد أقصى ثلاث محاولات. */
+      var _aTries=0;
+      function ensureAssets(){
+        if(ASSET_CACHE){ drawAssetList(); return; }
+        loadAssets().then(function(){ _aTries=0; drawAssetList(); }).catch(function(){
+          var h=$('#ntAssetHint');
+          if(_aTries<6){ _aTries++; if(h) h.textContent='جارٍ تحميل قائمة الأصول…'; setTimeout(ensureAssets,2000); }
+          else if(h) h.textContent='تعذّر تحميل قائمة الأصول — اكتب الكود يدويًا.';
+        });
+      }
+      ensureAssets();
+      var _aOpener=document.querySelector('[data-open-modal]');
+      if(_aOpener && !_aOpener.__assets){ _aOpener.__assets=true; _aOpener.addEventListener('click',function(){ _aTries=0; setTimeout(ensureAssets,0); }); }
     })();
     /* v16.78 — الموظف لا يختار الأولوية: الحقل يُخفى كله لمن ليس مديرًا/أدمن،
        والقيمة لا تُرسل. الخادم يرفضها أصلًا، وهذا يمنع السؤال من أصله. */
@@ -4773,9 +4787,9 @@ var BUILD = 'v21.8'; /* EMAK_ITD_SHELL */
           MeterDate: (isPrn && mBox && !mBox.hidden) ? new Date().toISOString().slice(0,10) : undefined,
           locationName: site && site.selectedIndex>0 ? site.value : '',
           clientRequestId: (crypto.randomUUID? crypto.randomUUID(): String(Date.now())) });
-        var newRef='EMAK-ITD-'+String(j.id||'').padStart(4,'0');
-        msg.style.color='#0a7d3c'; msg.textContent='تم فتح التذكرة — المرجع '+newRef+'.';
-        try{ var tw=$('#toast'), twx=$('#toastText'); if(tw){ if(twx) twx.textContent='تم فتح التذكرة — '+newRef; tw.classList.add('show'); setTimeout(function(){ tw.classList.remove('show'); },4200); } }catch(e7){}
+        var newRef=ref(new Date().toISOString(), j.id);
+        msg.style.color='#0a7d3c'; msg.textContent='تم إرسال التذكرة — المرجع '+newRef+'.';
+        try{ var tw=$('#toast'), twx=$('#toastText'); if(tw){ if(twx) twx.textContent='تم إرسال التذكرة — '+newRef; tw.classList.add('show'); setTimeout(function(){ tw.classList.remove('show'); },4200); } }catch(e7){}
         $('#ntDesc').value=''; if(ack) ack.checked=false;
         try{ if(window.__ntStep) window.__ntStep(1); }catch(e5){}
         cacheClear();
