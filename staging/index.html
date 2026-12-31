@@ -875,6 +875,28 @@
 #view-login .brand-side{min-height:150px}
 #view-login .brand-icons{display:none}
 }
+
+    /* --- final: v21.12 look, white card with dark text in both themes --- */
+    #view-login { color: var(--pd-text); }
+    #view-login .login-card .form-side { background: var(--pd-card); color: var(--pd-text); }
+    #view-login .login-card .login-logo,
+    #view-login .login-card .login-title,
+    #view-login .login-card .login-subtitle { display: block !important; }
+    #view-login .login-card .login-logo { display: flex !important; justify-content: flex-end; align-items: center; gap: 10px; margin-bottom: 18px; }
+    #view-login .login-logo-text { color: var(--pd-text) !important; font-weight: 800; font-size: 1.05rem; }
+    #view-login .login-title { color: var(--pd-text) !important; }
+    #view-login .login-subtitle { color: #64748b !important; font-size: .86rem; margin: 0 0 14px; }
+    #view-login .login-greeting {
+      background: var(--pd-tint); color: var(--pd-text); border-radius: 10px;
+      padding: 10px 12px; font-size: .85rem; text-align: center; margin: 0 0 18px;
+    }
+    #view-login .form-group label { color: var(--pd-text) !important; }
+    #view-login .form-control { background: var(--it-field) !important; color: var(--it-text) !important; border-color: var(--it-line) !important; }
+    #view-login .form-control::placeholder { color: #94a3b8 !important; }
+    #view-login .auto-role-note, #view-login .remember span { color: #64748b !important; }
+    #view-login .forgot-link { background: none !important; border: 0 !important; padding: 0 !important; cursor: pointer; }
+    #view-login .login-footer { color: #64748b !important; }
+    #view-login .login-divider { border-top: 1px solid var(--pd-border); margin: 18px 0; }
 </style>
 </head>
 <body>
@@ -893,10 +915,12 @@
 
           <div class="login-logo">
             <img src="emak-logo.png" alt="EMAK Contracting Co." />
+            <div class="login-logo-text">EMAK IT Desk</div>
           </div>
 
-          <h2 class="login-title">تسجيل الدخول</h2>
-          <p class="login-subtitle">بوابة الدعم الفني الموحدة</p>
+          <h2 class="login-title">الدعم الفني — إيماك</h2>
+          <p class="login-subtitle">إدارة نظم المعلومات — EMAK CONTRACTING Co. S.A.E</p>
+          <div class="login-greeting">أهلاً بعودتك — سجّل الدخول للمتابعة</div>
 
           <div id="loginAlert" class="alert alert-error hidden"></div>
 
@@ -1013,7 +1037,7 @@
 
   <script>
     /* بصمة البناء — تُقرأ في شارة النسخة */
-    var BUILD = 'v22.2-preview2';
+    var BUILD = 'v22.2-preview3';
     const API_BASE = "https://broken-snowflake-1d26.ahmedmkh.workers.dev";
     const APP_VERSION = "22.1";
 
