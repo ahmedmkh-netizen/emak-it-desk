@@ -1114,7 +1114,7 @@
 
   <script>
     /* بصمة البناء — تُقرأ في شارة النسخة */
-    var BUILD = 'v22.9';
+    var BUILD = 'v23.0';
     const API_BASE = "https://broken-snowflake-1d26.ahmedmkh.workers.dev";
     const APP_VERSION = "22.1";
 
@@ -1999,8 +1999,10 @@
           });
           if (res.ok) {
             closeModal();
-            showAlert("appAlert", (ar ? "تم إرسال التذكرة رقم " : "Ticket submitted: #") + (res.id || ""), "ok");
+            /* v23.0 — رسالة التأكيد بعد تحديث الشاشة، لأن renderApp بيمسح الشريط
+               في أولها، فكانت الرسالة تُكتب وتُخفي في نفس اللحظة. */
             await renderApp(true);
+            showAlert("appAlert", (ar ? "تم إرسال التذكرة رقم " : "Ticket submitted: #") + (res.id || ""), "ok");
           } else {
             showAlert("appAlert", errMessage(res.error));
           }
