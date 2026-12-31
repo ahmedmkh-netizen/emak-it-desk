@@ -1,7 +1,7 @@
 {
- "build": "v23.6",
+ "build": "v23.7",
  "app": "EMAK IT Desk",
  "updated": "2027-01-01",
  "worker": "see /health",
- "note": "v23.6: list_not_found message, clearer not-assigned message"
+ "note": "v23.7: ticket modal shows the comments list, with internal badge and note confirmation"
 }
