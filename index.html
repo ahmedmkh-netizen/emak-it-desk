@@ -650,7 +650,7 @@
 
   <script>
     /* v22.0-fix — بصمة البناء (تُقرأ من غلاف النشر) */
-    var BUILD = 'v22.0-fix4';
+    var BUILD = 'v22.0-fix5';
 
     /* ==================== CONFIG ==================== */
     const API_BASE = "https://broken-snowflake-1d26.ahmedmkh.workers.dev";
@@ -706,6 +706,7 @@
         internalNote: "ملاحظة داخلية للفنيين فقط",
         uploadFile: "رفع مرفق",
         displayPinTitle: "دخول شاشة العرض",
+        displayPinWrong: "الرمز غير صحيح — راجع رمز شاشة العرض",
         displayPinLabel: "رمز شاشة العرض (PIN)",
         resetTitle: "طلب إعادة تعيين كلمة المرور",
         resetNote: "سيتم إرسال طلب مراجعة إلى مدير النظام لإصدار كلمة مرور مؤقتة.",
@@ -760,6 +761,7 @@
         internalNote: "Internal note for technicians only",
         uploadFile: "Upload Attachment",
         displayPinTitle: "Display Screen Login",
+        displayPinWrong: "Wrong PIN — check the display code",
         displayPinLabel: "Display Screen PIN",
         resetTitle: "Request Password Reset",
         resetNote: "A review request will be created for the system administrator.",
@@ -767,6 +769,23 @@
       }
     };
 
+    /* v22.0-fix - أسماء الأدوار بالعربي بدل مفتاح الدور الخام */
+    const ROLE_LABELS = {
+      admin: { ar: "مسؤول النظام", en: "System Admin" },
+      employee: { ar: "موظف", en: "Employee" },
+      project: { ar: "موظف", en: "Employee" },
+      it: { ar: "دعم فني", en: "IT" },
+      technician: { ar: "فني", en: "Technician" },
+      vendor: { ar: "مورد", en: "Vendor" },
+      consultant: { ar: "مستشار", en: "Consultant" },
+      consult: { ar: "مستشار", en: "Consultant" },
+      hq: { ar: "الإدارة", en: "Management" },
+      display: { ar: "شاشة عرض", en: "Display" }
+    };
+    function roleLabel (role) {
+      const r = ROLE_LABELS[String(role || "").toLowerCase()];
+      return r ? (state.lang === "ar" ? r.ar : r.en) : (role || "—");
+    }
     const STATUS_MAP = {
       pending_approval: { ar: "بانتظار الاعتماد", en: "Pending Approval", cls: "badge-warn" },
       approved: { ar: "معتمدة", en: "Approved", cls: "badge-info" },
@@ -969,7 +988,7 @@
     function renderSidebar() {
       document.getElementById("sidebarUserName").textContent =
         state.lang === "ar" ? (state.user.nameAr || state.user.name || state.user.code) : (state.user.nameEn || state.user.name || state.user.code);
-      document.getElementById("sidebarUserRole").textContent = state.user.role || "—";
+      document.getElementById("sidebarUserRole").textContent = roleLabel(state.user.role);
       document.getElementById("sidebarUserMeta").textContent =
         [state.user.code, state.user.department, state.user.location].filter(Boolean).join(" • ");
 
@@ -1039,7 +1058,7 @@
                   <td>${renderStatusBadge(r.status)}</td>
                   <td><button class="btn btn-outline btn-sm" onclick="openTicketModal('${escapeHtml(r.id || r.ticketId)}')">${state.lang === "ar" ? "فتح" : "Open"}</button></td>
                 </tr>
-              `).join("") || `<tr><td colspan="6" style="text-align:center;color:var(--muted);">—</td></tr>`}
+              `).join("") || `<tr><td colspan="6" style="text-align:center;color:var(--muted);">${state.lang === "ar" ? "مفيش تذاكر" : "No tickets"}</td></tr>`}
             </tbody>
           </table>
         </div>
@@ -1208,7 +1227,7 @@
         if (!me.ok) {
           state.displayKey = "";
           sessionStorage.removeItem("emakDisplayKey");
-          showAlert("loginAlert", me.error || t("errForbidden"));
+          showAlert("loginAlert", t("displayPinWrong"));
           closeModal();
           return;
         }
@@ -1293,6 +1312,16 @@
     /* ==================== BOOTSTRAP ==================== */
     (async function init() {
       applyPrefs();
+      /* v22.0-fix - شارة النسخة بتتقرأ من بصمة البناء، ومعه نسخة الـWorker من /version */
+      const hv = document.getElementById("heroVersion");
+      if (hv) {
+        hv.textContent = BUILD;
+        try {
+          const vr = await fetch(API_BASE + "/version", { cache: "no-store" });
+          const vj = await vr.json();
+          if (vj && vj.build) hv.textContent = BUILD + " • Worker " + vj.build;
+        } catch (e) { /* الشارة تفضل على بصمة الصفحة */ }
+      }
       const savedEmp = localStorage.getItem("emakLastEmp");
       if (savedEmp) {
         document.getElementById("empIdInput").value = savedEmp;
