@@ -2184,7 +2184,7 @@ svg.chart{max-height:196px;height:auto}
 </script>
 
 <script>
-var BUILD = 'v21.4'; /* EMAK_ITD_SHELL */
+var BUILD = 'v21.5'; /* EMAK_ITD_SHELL */
 /* ===== seam: real data into his DOM. No markup changes beyond this block. ===== */
 (function(){
   var API='https://broken-snowflake-1d26.ahmedmkh.workers.dev';
@@ -2665,7 +2665,7 @@ var BUILD = 'v21.4'; /* EMAK_ITD_SHELL */
             var why=prompt('سبب الرفض (مطلوب)'); if(!why||!why.trim()){ btn.disabled=false; return; }
             await call('/api',{list:'requests',action:'update',id:id,fields:{RequestStatus:'rejected',RejectReason:why.trim()}},true);
           }
-          var t=document.getElementById('toast'); if(t){ t.textContent='تم الحفظ'; t.classList.add('show'); setTimeout(function(){ t.classList.remove('show'); },2000); }
+          var t=document.getElementById('toast'); if(t){ t.textContent=(kind==='ok'?'تم اعتماد الطلب':'تم رفض الطلب'); t.classList.add('show'); setTimeout(function(){ t.classList.remove('show'); },2000); }
           /* v16.99 — الصف يخرج من القائمة فور نجاح الحفظ، ثم تُقرأ القائمة في الخلفية:
              قراءة فورية بعد الكتابة قد تتأخر أو تفشل، فلا يبقى الصف معروضًا كأن شيئًا لم يحدث. */
           ALL.forEach(function(y){ if(String(y.id)===String(id)) y.__apv=1; });
@@ -5306,6 +5306,12 @@ var BUILD = 'v21.4'; /* EMAK_ITD_SHELL */
       btn.addEventListener('click',async function(){
         var kind=btn.dataset.tt;
         btn.disabled=true;
+        /* v21.5 — تذكرة لسه «بانتظار الاعتماد» مينفعش تتستلم: رسالة واضحة بدل ما الزرار يبان كأنه مش شغال. */
+        if(kind==='claim' && String(x.stKey||'').toLowerCase()==='pending'){
+          var tp=document.getElementById('toast');
+          if(tp){ tp.textContent='التذكرة لازم تتعتمد الأول قبل الاستلام'; tp.classList.add('show'); setTimeout(function(){ tp.classList.remove('show'); },3200); }
+          btn.disabled=false; return;
+        }
         try{
           var fields={};
           if(kind==='claim'){ fields={AssignedTo:String(ME.username||ME.employeeId||''),AssignedName:String(ME.name||'')}; }
@@ -5334,8 +5340,9 @@ var BUILD = 'v21.4'; /* EMAK_ITD_SHELL */
           }
           if(!Object.keys(fields).length){ btn.disabled=false; return; }
           await call('/api',{list:'requests',action:'update',id:x.id,fields:fields},true);
+          var okText=(kind==='approve')?'تم اعتماد الطلب':((kind==='reject')?'تم رفض الطلب':'تم الحفظ');
           var t=document.getElementById('toast');
-          if(t){ t.textContent='تم الحفظ'; t.classList.add('show'); setTimeout(function(){ t.classList.remove('show'); },2200); }
+          if(t){ t.textContent=okText; t.classList.add('show'); setTimeout(function(){ t.classList.remove('show'); },2200); }
           await refreshList(); try{ kpiRender(); counts(); }catch(e8){}
           document.body.classList.remove('drawer-open'); d.setAttribute('aria-hidden','true');
         }catch(err){
