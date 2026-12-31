@@ -1111,7 +1111,7 @@
 
   <script>
     /* بصمة البناء — تُقرأ في شارة النسخة */
-    var BUILD = 'v22.5';
+    var BUILD = 'v22.6';
     const API_BASE = "https://broken-snowflake-1d26.ahmedmkh.workers.dev";
     const APP_VERSION = "22.1";
 
@@ -1518,6 +1518,8 @@
 
       const q = state.search.trim().toLowerCase();
       const filtered = rows.filter((r) => !q || JSON.stringify(r).toLowerCase().includes(q));
+      /* v22.6 — حذف التذكرة لمسؤول النظام وحده، وبعد تأكيد يوضّح التذكرة نفسها */
+      const isAdmin = String((state.user && state.user.role) || "").toLowerCase() === "admin";
 
       main.innerHTML = `
         <div class="table-wrap">
@@ -1540,7 +1542,10 @@
                   <td>${escapeHtml(r.description || "—")}</td>
                   <td>${escapeHtml(r.location || "—")}</td>
                   <td>${renderStatusBadge(r.status)}</td>
-                  <td><button class="btn btn-outline btn-sm" onclick="openTicketModal('${escapeHtml(r.id || r.ticketId)}')">${state.lang === "ar" ? "فتح" : "Open"}</button></td>
+                  <td style="white-space:nowrap;">
+                    <button class="btn btn-outline btn-sm" onclick="openTicketModal('${escapeHtml(r.id || r.ticketId)}')">${state.lang === "ar" ? "فتح" : "Open"}</button>
+                    ${isAdmin ? `<button class="btn btn-outline btn-sm" style="margin-inline-start:0.35rem;color:var(--danger);" onclick="deleteTicket('${escapeHtml(r.id || r.ticketId)}')">${state.lang === "ar" ? "حذف" : "Delete"}</button>` : ""}
+                  </td>
                 </tr>
               `).join("") || `<tr><td colspan="6" style="text-align:center;color:var(--muted);">${state.lang === "ar" ? "مفيش تذاكر" : "No tickets"}</td></tr>`}
             </tbody>
@@ -1704,6 +1709,34 @@
         await renderList(state.activePage, force);
       }
     }
+
+    window.deleteTicket = async function (ticketId) {
+      const ar = state.lang === "ar";
+      const rows = state.cache.requests || [];
+      const row = rows.find((r) => String(r.id || r.ticketId) === String(ticketId)) || {};
+      const desc = String(row.description || "—").slice(0, 200);
+      openModal(ar ? "حذف تذكرة" : "Delete ticket", `
+        <div style="display:grid;gap:0.7rem;">
+          <div><strong>${ar ? "رقم التذكرة:" : "Ticket:"}</strong> ${escapeHtml(String(ticketId))}</div>
+          <div><strong>${ar ? "الوصف:" : "Description:"}</strong> <span dir="auto">${escapeHtml(desc)}</span></div>
+          <p style="margin:0;color:var(--danger);font-size:0.86rem;">${ar ? "الحذف نهائي ولا يمكن الرجوع فيه." : "Deleting is permanent and cannot be undone."}</p>
+          <div style="display:flex;gap:0.5rem;">
+            <button class="btn btn-primary btn-sm" id="confirmDeleteBtn" style="background:var(--danger);border-color:var(--danger);">${ar ? "تأكيد الحذف" : "Delete"}</button>
+            <button class="btn btn-outline btn-sm" id="cancelDeleteBtn">${ar ? "إلغاء" : "Cancel"}</button>
+          </div>
+        </div>
+      `);
+      document.getElementById("cancelDeleteBtn").onclick = () => closeModal();
+      document.getElementById("confirmDeleteBtn").onclick = async () => {
+        const btn = document.getElementById("confirmDeleteBtn");
+        btn.disabled = true;
+        const res = await apiPost("/api", { list: "requests", action: "delete", id: String(row.__id || row.id || ticketId) });
+        if (!res.ok) { closeModal(); showAlert("appAlert", errMessage(res.error)); return; }
+        closeModal();
+        state.cache.requests = null;
+        await renderApp(true);
+      };
+    };
 
     window.openTicketModal = async function (ticketId) {
       const rows = state.cache.requests || [];
