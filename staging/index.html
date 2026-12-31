@@ -944,6 +944,33 @@
     @media (max-width: 960px) {
       #view-login .brand-logo { max-width: 168px; max-height: 58px; padding: 8px 11px !important; margin-bottom: 10px !important; }
     }
+
+    /* --- circular gear emblem treatment --- */
+    #view-login .brand-logo.brand-logo-round {
+      width: 132px !important;
+      height: 132px !important;
+      max-width: none !important;
+      max-height: none !important;
+      padding: 12px !important;
+      background: #fff !important;
+      border-radius: 50% !important;
+      box-shadow: 0 12px 34px rgba(2, 8, 20, .5), 0 0 0 1px rgba(255, 255, 255, .22) !important;
+      margin: 0 auto 18px !important;
+      object-fit: contain !important;
+    }
+    #view-login .login-logo img.logo-round-sm {
+      width: 40px !important;
+      height: 40px !important;
+      max-width: none !important;
+      padding: 3px !important;
+      background: #fff !important;
+      border-radius: 50% !important;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, .18);
+      object-fit: contain !important;
+    }
+    @media (max-width: 960px) {
+      #view-login .brand-logo.brand-logo-round { width: 96px !important; height: 96px !important; padding: 9px !important; margin-bottom: 10px !important; }
+    }
 </style>
 </head>
 <body>
@@ -961,7 +988,7 @@
           </div>
 
           <div class="login-logo">
-            <img src="emak-logo.png" alt="EMAK Contracting Co." />
+            <img class="logo-round-sm" src="/img/logo-feb7bbdc.png" alt="EMAK" width="44" height="44" />
             <div class="login-logo-text">EMAK IT Desk</div>
           </div>
 
@@ -1004,7 +1031,7 @@
           <div class="brand-tint" aria-hidden="true"></div>
           <div class="brand-overlay"></div>
           <div class="brand-content brand-head">
-            <img class="brand-logo" src="emak-logo.png" alt="EMAK">
+            <img class="brand-logo brand-logo-round" src="/img/logo-feb7bbdc.png" alt="EMAK" width="128" height="128">
             <h3>الدعم الفني — إيماك</h3>
             <p>إدارة نظم المعلومات — EMAK CONTRACTING Co. S.A.E</p>
           </div>
@@ -1084,7 +1111,7 @@
 
   <script>
     /* بصمة البناء — تُقرأ في شارة النسخة */
-    var BUILD = 'v22.2';
+    var BUILD = 'v22.2-circ';
     const API_BASE = "https://broken-snowflake-1d26.ahmedmkh.workers.dev";
     const APP_VERSION = "22.1";
 
