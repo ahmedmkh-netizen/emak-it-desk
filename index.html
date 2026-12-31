@@ -1114,7 +1114,7 @@
 
   <script>
     /* بصمة البناء — تُقرأ في شارة النسخة */
-    var BUILD = 'v23.4';
+    var BUILD = 'v23.5';
     const API_BASE = "https://broken-snowflake-1d26.ahmedmkh.workers.dev";
     const APP_VERSION = "22.1";
 
@@ -1367,6 +1367,15 @@
       rate_limited: { ar: "محاولات كثيرة — استنى شوية وجرّب تاني", en: "Too many attempts — wait a moment and retry" },
       too_many_attempts: { ar: "محاولات كثيرة — استنى شوية وجرّب تاني", en: "Too many attempts — wait a moment and retry" },
       bad_request: { ar: "البيانات ناقصة أو غير صحيحة", en: "Missing or invalid data" },
+      bad_assignee: { ar: "الموظف المختار ليس فنيًا", en: "The selected employee is not a technician" },
+      not_found: { ar: "السجل غير موجود — حدّث الصفحة وجرّب تاني", en: "Record not found — refresh and try again" },
+      status_not_assigned: { ar: "التذكرة مش مسندة لك — ما ينفعش تغيّر حالتها", en: "This ticket is not assigned to you — you cannot change its status" },
+      update_failed: { ar: "تعذّر حفظ التغيير — جرّب تاني", en: "Could not save the change — try again" },
+      create_failed: { ar: "تعذّر حفظ التذكرة — جرّب تاني", en: "Could not save the ticket — try again" },
+      delete_failed: { ar: "تعذّر الحذف — جرّب تاني", en: "Could not delete — try again" },
+      bad_action: { ar: "الإجراء غير معروف", en: "Unknown action" },
+      unknown_list: { ar: "الشاشة غير معروفة", en: "Unknown screen" },
+      bad_role: { ar: "الصلاحية المختارة غير مقبولة", en: "That role is not accepted" },
       bad_json: { ar: "البيانات ناقصة أو غير صحيحة", en: "Missing or invalid data" },
       invalid_type: { ar: "نوع التذكرة غير مقبول", en: "That ticket type is not accepted" },
       bad_priority: { ar: "الأولوية غير مقبولة", en: "That priority is not accepted" },
@@ -1450,7 +1459,7 @@
       const r = String((state.user && state.user.role) || "").toLowerCase();
       return items.filter((n) => {
         if (["accounts", "audit", "settings"].indexOf(n.id) >= 0) return r === "admin";
-        if ((r === "consult" || r === "consultant") && ["assets", "locations"].indexOf(n.id) >= 0) return false;
+        if ((r === "consult" || r === "consultant") && ["assets", "locations", "printers", "stock"].indexOf(n.id) >= 0) return false;
         return true;
       });
     }
@@ -1915,9 +1924,11 @@
           <div class="divider"></div>
           <h4>${t("comments")}</h4>
           <textarea id="commentInput" class="textarea" rows="2" dir="auto" placeholder="..."></textarea>
-          <label style="display:flex;align-items:center;gap:0.4rem;font-size:0.84rem;">
-            <input type="checkbox" id="internalCommentChk" /> ${t("internalNote")}
-          </label>
+          ${["admin", "manager", "it", "technician", "tech"].includes(String((state.user && state.user.role) || "").toLowerCase())
+            ? `<label style="display:flex;align-items:center;gap:0.4rem;font-size:0.84rem;">
+                 <input type="checkbox" id="internalCommentChk" /> ${t("internalNote")}
+               </label>`
+            : `<input type="checkbox" id="internalCommentChk" class="hidden" />`}
           <button class="btn btn-primary btn-sm" id="sendCommentBtn">${t("submit")}</button>
           <div class="divider"></div>
           <h4>${t("attachments")}</h4>
