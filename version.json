@@ -1,5 +1,5 @@
 {
-  "build": "v21.10",
+  "build": "v21.12",
   "app": "EMAK IT Desk",
   "updated": "2026-12-31",
   "note": "root build; /staging/ carries the next design pass"
