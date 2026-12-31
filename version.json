@@ -1,6 +1,6 @@
 {
-  "build": "v22.0-fix4",
+  "build": "v22.0-fix5",
   "app": "EMAK IT Desk",
   "updated": "2026-12-31",
-  "note": "root build: v22.0 (owner rewrite) + server-contract fixes for login, list fields, ticket create and comments"
+  "note": "root build: v22.0 (owner rewrite) + server-contract fixes + Arabic role/empty/PIN wording"
 }
