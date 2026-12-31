@@ -1114,7 +1114,7 @@
 
   <script>
     /* بصمة البناء — تُقرأ في شارة النسخة */
-    var BUILD = 'v23.7';
+    var BUILD = 'v23.8';
     const API_BASE = "https://broken-snowflake-1d26.ahmedmkh.workers.dev";
     const APP_VERSION = "22.1";
 
@@ -1925,13 +1925,17 @@
           <div class="divider"></div>
           <h4>${t("comments")}</h4>
           <div id="ticketComments" style="display:grid;gap:0.5rem;margin-bottom:0.4rem;"></div>
-          <textarea id="commentInput" class="textarea" rows="2" dir="auto" placeholder="..."></textarea>
+          ${["consult", "consultant"].includes(String((state.user && state.user.role) || "").toLowerCase())
+            ? ""
+            : `<textarea id="commentInput" class="textarea" rows="2" dir="auto" placeholder="..."></textarea>`}
           ${["admin", "manager", "it", "technician", "tech"].includes(String((state.user && state.user.role) || "").toLowerCase())
             ? `<label style="display:flex;align-items:center;gap:0.4rem;font-size:0.84rem;">
                  <input type="checkbox" id="internalCommentChk" /> ${t("internalNote")}
                </label>`
             : `<input type="checkbox" id="internalCommentChk" class="hidden" />`}
-          <button class="btn btn-primary btn-sm" id="sendCommentBtn">${t("submit")}</button>
+          ${["consult", "consultant"].includes(String((state.user && state.user.role) || "").toLowerCase())
+            ? ""
+            : `<button class="btn btn-primary btn-sm" id="sendCommentBtn">${t("submit")}</button>`}
           <div class="divider"></div>
           <h4>${t("attachments")}</h4>
           <input type="file" id="attachFileInput" class="input" style="display:none;" />
@@ -1999,7 +2003,8 @@
       }
       loadComments();
 
-      document.getElementById("sendCommentBtn").onclick = async () => {
+      const sendBtn = document.getElementById("sendCommentBtn");
+      if (sendBtn) sendBtn.onclick = async () => {
         const text = document.getElementById("commentInput").value.trim();
         if (!text) return;
         const chk = document.getElementById("internalCommentChk");
