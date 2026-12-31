@@ -650,7 +650,7 @@
 
   <script>
     /* v22.0-fix — بصمة البناء (تُقرأ من غلاف النشر) */
-    var BUILD = 'v22.0-fix1';
+    var BUILD = 'v22.0-fix2';
 
     /* ==================== CONFIG ==================== */
     const API_BASE = "https://broken-snowflake-1d26.ahmedmkh.workers.dev";
@@ -912,6 +912,9 @@
       return !["vendor", "partner", "consultant", "display"].includes(role);
     }
 
+    /* v22.0-fix - قيم القوائم في الشاشة تُترجم إلى مفردات الخادم قبل الإرسال */
+    const TYPE_TO_WORKER = { it: "other", network: "network", printer: "printer", toner: "toner" };
+    const PRIO_TO_WORKER = { normal: "عادية", high: "مهم", critical: "عاجل" };
     const TICKET_TYPES = { printer: "ماكينة تصوير", toner: "حبر / تونر", computer: "حاسب مكتبي", laptop: "حاسب محمول",
       network: "شبكة", software: "برمجيات", other: "أخرى", phone: "هاتف", monitor: "شاشة", accessories: "ملحقات",
       parts: "قطع غيار", maintenance: "صيانة", email: "بريد إلكتروني" };
@@ -1103,7 +1106,8 @@
         const text = document.getElementById("commentInput").value.trim();
         if (!text) return;
         const internal = document.getElementById("internalCommentChk").checked;
-        const res = await apiPost("/comment", { ticketId, text, internal });
+        /* v22.0-fix - الخادم يقرأ نص التعليق من الحقل body */
+        const res = await apiPost("/comment", { ticketId, body: text, internal });
         if (res.ok) { closeModal(); renderApp(true); }
         else showAlert("appAlert", res.error || t("errNetwork"));
       };
@@ -1268,8 +1272,8 @@
         e.preventDefault();
         const res = await apiPost("/request", {
           clientRequestId: crypto.randomUUID(),
-          type: document.getElementById("ntType").value,
-          priority: document.getElementById("ntPriority").value,
+          type: TYPE_TO_WORKER[document.getElementById("ntType").value] || document.getElementById("ntType").value,
+          priority: PRIO_TO_WORKER[document.getElementById("ntPriority").value] || "",
           /* v22.0-fix — أسماء الحقول التي يقرأها الـWorker فعلًا */
           locationName: document.getElementById("ntLocation").value.trim(),
           assetCode: document.getElementById("ntDevice").value.trim(),
