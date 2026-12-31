@@ -475,7 +475,7 @@
         <span class="hero-pill" data-i18n="pillPrint">طابعات وشريك الصيانة</span>
       </div>
       <div class="panel-meta">
-        <span><bdi class="ltr">v22.1 • Worker v15.12</bdi></span>
+        <span><bdi class="ltr" id="versionPill">v22.1</bdi></span>
         <span>|</span>
         <span><bdi class="ltr">itdesk.kharafi-egypt.com</bdi></span>
       </div>
@@ -597,6 +597,8 @@
   </div>
 
   <script>
+    /* بصمة البناء — تُقرأ في شارة النسخة */
+    var BUILD = 'v22.1-fix1';
     const API_BASE = "https://broken-snowflake-1d26.ahmedmkh.workers.dev";
     const APP_VERSION = "22.1";
 
@@ -647,6 +649,7 @@
         attachments: "المرفقات",
         internalNote: "ملاحظة داخلية للفنيين فقط",
         displayPinTitle: "دخول شاشة العرض",
+        displayPinWrong: "الرمز غير صحيح — راجع رمز شاشة العرض",
         displayPinLabel: "رمز شاشة العرض (PIN)",
         resetTitle: "طلب إعادة تعيين كلمة المرور",
         resetNote: "سيتم إرسال طلب مراجعة إلى مدير النظام لإصدار كلمة مرور مؤقتة.",
@@ -699,6 +702,7 @@
         attachments: "Attachments",
         internalNote: "Internal note for technicians only",
         displayPinTitle: "Display Screen Login",
+        displayPinWrong: "Wrong PIN — check the display code",
         displayPinLabel: "Display Screen PIN",
         resetTitle: "Request Password Reset",
         resetNote: "A review request will be created for the system administrator.",
@@ -707,6 +711,61 @@
       }
     };
 
+    const ROLE_LABELS = {
+      admin: { ar: "مسؤول النظام", en: "System Admin" },
+      employee: { ar: "موظف", en: "Employee" },
+      project: { ar: "موظف", en: "Employee" },
+      it: { ar: "دعم فني", en: "IT" },
+      technician: { ar: "فني", en: "Technician" },
+      vendor: { ar: "مورد", en: "Vendor" },
+      consultant: { ar: "مستشار", en: "Consultant" },
+      consult: { ar: "مستشار", en: "Consultant" },
+      hq: { ar: "الإدارة", en: "Management" },
+      display: { ar: "شاشة عرض", en: "Display" }
+    };
+    function roleLabel (role) {
+      const r = ROLE_LABELS[String(role || "").toLowerCase()];
+      return r ? (state.lang === "ar" ? r.ar : r.en) : (role || "—");
+    }
+    /* /login و/me بيرجّعوا الحقول مسطّحة، مش user/account */
+    function userFrom (res) {
+      if (!res) return { role: "", name: "", nameAr: "", nameEn: "", code: "", department: "", location: "" };
+      if (res.user || res.account) return res.user || res.account;
+      return {
+        role: res.role || res.legacyRole || "",
+        name: res.name, nameAr: res.name, nameEn: res.nameEN || res.name,
+        code: res.employeeId, department: res.department,
+        location: res.location || res.locationId || ""
+      };
+    }
+    const TYPE_TO_WORKER = { it: "other", network: "network", printer: "printer", toner: "toner" };
+    const PRIO_TO_WORKER = { normal: "عادية", high: "مهم", critical: "عاجل" };
+    const TICKET_TYPES = { printer: "ماكينة تصوير", toner: "حبر / تونر", computer: "حاسب مكتبي", laptop: "حاسب محمول",
+      network: "شبكة", software: "برمجيات", other: "أخرى", phone: "هاتف", monitor: "شاشة", accessories: "ملحقات",
+      parts: "قطع غيار", maintenance: "صيانة", email: "بريد إلكتروني" };
+    const TICKET_STATUS = { pending: "pending_approval", new: "pending_approval", open: "pending_approval",
+      approved: "approved", working: "in_progress", in_progress: "in_progress", progress: "in_progress",
+      waiting_emp: "waiting_user", waiting_part: "waiting_user", awaiting_confirm: "waiting_user",
+      done: "completed", completed: "completed", closed: "closed", rejected: "rejected" };
+    function stripHtml (v) {
+      return String(v == null ? "" : v).replace(/<br\s*\/?>/gi, " ").replace(/<[^>]*>/g, " ")
+        .replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">")
+        .replace(/&#(\d+);/g, function (m, d) { return String.fromCharCode(Number(d)); })
+        .replace(/\s+/g, " ").trim();
+    }
+    function mapRequest (r) {
+      const t = String(r.RequestType || "").toLowerCase();
+      const st = String(r.RequestStatus || "").toLowerCase();
+      return Object.assign({}, r, {
+        id: r.id,
+        type: TICKET_TYPES[t] || String(r.RequestType || "—"),
+        description: stripHtml(r.FaultDescription || r.Resolution || ""),
+        location: String(r.LocationName || "—"),
+        status: TICKET_STATUS[st] || st || "pending_approval",
+        priority: String(r.Priority || ""),
+        created: r.Created || r.CreatedAt || ""
+      });
+    }
     const STATUS_MAP = {
       pending_approval: { ar: "بانتظار الاعتماد", en: "Pending Approval", cls: "badge-warn" },
       approved: { ar: "معتمدة", en: "Approved", cls: "badge-info" },
@@ -851,7 +910,7 @@
         else showAlert("appAlert", res.error || t("errNetwork"));
         return [];
       }
-      state.cache[listName] = res.rows || [];
+      state.cache[listName] = listName === "requests" ? (res.rows || []).map(mapRequest) : (res.rows || []);
       return state.cache[listName];
     }
 
@@ -860,7 +919,7 @@
         state.lang === "ar"
           ? (state.user.nameAr || state.user.name || state.user.code || state.user.employeeId)
           : (state.user.nameEn || state.user.name || state.user.code || state.user.employeeId);
-      document.getElementById("sidebarUserRole").textContent = state.user.role || "—";
+      document.getElementById("sidebarUserRole").textContent = roleLabel(state.user.role);
       document.getElementById("sidebarUserMeta").textContent =
         [state.user.code || state.user.employeeId, state.user.department, state.user.location].filter(Boolean).join(" • ");
 
@@ -930,7 +989,7 @@
                   <td>${renderStatusBadge(r.status)}</td>
                   <td><button class="btn btn-outline btn-sm" onclick="openTicketModal('${escapeHtml(r.id || r.ticketId)}')">${state.lang === "ar" ? "فتح" : "Open"}</button></td>
                 </tr>
-              `).join("") || `<tr><td colspan="6" style="text-align:center;color:var(--muted);">—</td></tr>`}
+              `).join("") || `<tr><td colspan="6" style="text-align:center;color:var(--muted);">${state.lang === "ar" ? "مفيش تذاكر" : "No tickets"}</td></tr>`}
             </tbody>
           </table>
         </div>
@@ -1007,7 +1066,7 @@
         const text = document.getElementById("commentInput").value.trim();
         if (!text) return;
         const internal = document.getElementById("internalCommentChk").checked;
-        const res = await apiPost("/comment", { ticketId, text, internal });
+        const res = await apiPost("/comment", { ticketId, body: text, internal });
         if (res.ok) { closeModal(); renderApp(true); }
         else showAlert("appAlert", res.error || t("errNetwork"));
       };
@@ -1070,7 +1129,7 @@
         }
         state.token = res.token;
         sessionStorage.setItem("emakToken", res.token);
-        state.user = res.user || res.account;
+        state.user = userFrom(res);
         await renderApp(true);
       } catch {
         showAlert("loginAlert", t("errNetwork"));
@@ -1097,11 +1156,11 @@
         if (!me.ok) {
           state.displayKey = "";
           sessionStorage.removeItem("emakDisplayKey");
-          showAlert("loginAlert", me.error || t("errForbidden"));
+          showAlert("loginAlert", t("displayPinWrong"));
           closeModal();
           return;
         }
-        state.user = me.user || { code: "DISPLAY", role: "display" };
+        state.user = (me.employeeId || me.user || me.account) ? userFrom(me) : { code: "DISPLAY", role: "display" };
         closeModal();
         renderApp(true);
       };
@@ -1183,10 +1242,10 @@
         e.preventDefault();
         const res = await apiPost("/request", {
           clientRequestId: crypto.randomUUID(),
-          type: document.getElementById("ntType").value,
-          priority: document.getElementById("ntPriority").value,
-          location: document.getElementById("ntLocation").value.trim(),
-          deviceId: document.getElementById("ntDevice").value.trim(),
+          type: TYPE_TO_WORKER[document.getElementById("ntType").value] || document.getElementById("ntType").value,
+          priority: PRIO_TO_WORKER[document.getElementById("ntPriority").value] || "",
+          locationName: document.getElementById("ntLocation").value.trim(),
+          assetCode: document.getElementById("ntDevice").value.trim(),
           description: document.getElementById("ntDesc").value.trim()
         });
         if (res.ok) { closeModal(); renderApp(true); }
@@ -1196,6 +1255,15 @@
 
     (async function init() {
       applyPrefs();
+      const vp = document.getElementById("versionPill");
+      if (vp) {
+        vp.textContent = BUILD;
+        try {
+          const vr = await fetch(API_BASE + "/version", { cache: "no-store" });
+          const vj = await vr.json();
+          if (vj && vj.build) vp.textContent = BUILD + " • Worker " + vj.build;
+        } catch (e) { /* تفضل بصمة الصفحة */ }
+      }
       const savedEmp = localStorage.getItem("emakLastEmp");
       if (savedEmp) {
         document.getElementById("empIdInput").value = savedEmp;
@@ -1205,7 +1273,7 @@
         let me = await apiPost("/me", {}, { noLogout: true });
         if (!me.ok) me = await apiPost("/me", {}, { noLogout: true });
         if (me.ok) {
-          state.user = me.user || me.account;
+          state.user = userFrom(me);
           await renderApp(true);
           return;
         }
