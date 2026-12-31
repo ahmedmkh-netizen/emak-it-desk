@@ -2197,7 +2197,7 @@ body.scope-printers #pane-tickets .card+.card{margin-top:0}
 </script>
 
 <script>
-var BUILD = 'v21.10'; /* EMAK_ITD_SHELL */
+var BUILD = 'v21.11'; /* EMAK_ITD_SHELL */
 /* ===== seam: real data into his DOM. No markup changes beyond this block. ===== */
 (function(){
   var API='https://broken-snowflake-1d26.ahmedmkh.workers.dev';
@@ -2206,7 +2206,7 @@ var BUILD = 'v21.10'; /* EMAK_ITD_SHELL */
   function tok(){ try{ return localStorage.getItem('emakToken')||sessionStorage.getItem('emakToken')||''; }catch(e){ return ''; } }
   async function data(list){
     var r=await fetch(API+'/data',{method:'POST',cache:'no-store',headers:{'content-type':'application/json','authorization':'Bearer '+tok()},body:JSON.stringify({list:list,includeHidden:true})});
-    var j=await r.json(); if(!r.ok||j.ok===false) throw new Error((j&&j.error)||('http_'+r.status));
+    var j=await r.json(); if(!r.ok||j.ok===false){ var eD=new Error((j&&j.error)||('http_'+r.status)); eD.code=(j&&j.error)||''; eD.status=r.status; if(isDeadSession(eD.code,r.status)) sessionDead(); throw eD; }
     return j.rows||[];
   }
   /* v17.42 — the first paint waited on four calls in a row: /me, then requests,
@@ -2258,10 +2258,27 @@ var BUILD = 'v21.10'; /* EMAK_ITD_SHELL */
     var h={'content-type':'application/json'}; if(withAuth!==false) h.authorization='Bearer '+tok();
     var r=await fetch(API+path,{method:'POST',cache:'no-store',headers:h,body:JSON.stringify(body||{})});
     var j=null; try{ j=await r.json(); }catch(e){}
-    if(!r.ok||(j&&j.ok===false)){ var er=new Error((j&&j.error)||('http_'+r.status)); er.code=(j&&j.error)||''; er.status=r.status; throw er; }
+    if(!r.ok||(j&&j.ok===false)){ var er=new Error((j&&j.error)||('http_'+r.status)); er.code=(j&&j.error)||''; er.status=r.status;
+      if(withAuth!==false && isDeadSession(er.code,r.status)) sessionDead();
+      throw er; }
     return j||{};
   }
   var ME=null;
+  /* v21.11 — الجلسة بتخلص بعد ٨ ساعات والتوكن بيفضل في المتصفح، فكل كتابة كانت
+     ترجع invalid_session وتفضل الشاشة على حالها (ومودال البريد يحبس المستخدم).
+     دلوقتي أي رد بجلسة ميتة يرجّعه لتسجيل الدخول برسالة واضحة. */
+  var _sessDead=false;
+  function sessionDead(msg){
+    if(_sessDead) return; _sessDead=true;
+    try{ clearTok(); }catch(e){}
+    try{ var g=document.getElementById('emailGate'); if(g) g.remove(); }catch(e){}
+    try{ ME=null; }catch(e){}
+    try{ document.body.classList.remove('modal-open'); }catch(e){}
+    try{ showView('login'); }catch(e){}
+    try{ var t=document.getElementById('toast'); if(t){ t.textContent=msg||'انتهت جلستك — سجّل الدخول من جديد'; t.classList.add('show'); setTimeout(function(){ t.classList.remove('show'); },6000); } }catch(e){}
+    setTimeout(function(){ _sessDead=false; },5000);
+  }
+  function isDeadSession(code,status){ return code==='invalid_session'||code==='no_token'||status===401; }
   try{ var bs=document.getElementById('buildStamp'); if(bs) bs.textContent=BUILD; }catch(e){}
   /* v16.83 — الشريط الجانبي على الهاتف: طبقة حقيقية تغلق عند اللمس خارجها،
      وزر القائمة نفسه، وEscape على سطح المكتب. */
@@ -2775,11 +2792,16 @@ var BUILD = 'v21.10'; /* EMAK_ITD_SHELL */
       +'<div class="hint" id="egErr" style="color:#b42318;margin-top:8px;min-height:18px"></div>'
       +'<div class="hint" style="margin-top:2px">النطاق المسموح: kharafi-egypt.com — ويُقبل info@primeadv-eg.com.</div>'
       +'<button class="btn btn-primary" type="button" id="egSave" style="margin-top:12px;width:100%">حفظ والمتابعة</button>'
+      +'<button class="btn btn-secondary" type="button" id="egLater" style="margin-top:8px;width:100%">لاحقًا</button>'
       +'</div>';
     document.body.appendChild(box);
     var inp=box.querySelector('#egMail'), err=box.querySelector('#egErr'), btn=box.querySelector('#egSave');
-    function blockKeys(e){ if(e.key==='Escape'){ e.preventDefault(); e.stopPropagation(); } }
+    /* v21.11 — كان المودال بيحبس الشاشة: مفيش خروج ولا Escape، وأي فشل حفظ يسيب
+       المستخدم واقف. دلوقتي «لاحقًا» بيقفله، وEscape كذلك. */
+    function blockKeys(e){ if(e.key==='Escape'){ closeGate(); } }
+    function closeGate(){ try{ sessionStorage.setItem('emakEmailGate','1'); }catch(e){} try{ document.removeEventListener('keydown', blockKeys, true); }catch(e){} try{ box.remove(); }catch(e){} }
     document.addEventListener('keydown', blockKeys, true);
+    var later=box.querySelector('#egLater'); if(later) later.addEventListener('click', closeGate);
     setTimeout(function(){ if(inp) inp.focus(); },120);
     if(btn) btn.addEventListener('click', async function(){
       var v=String((inp&&inp.value)||'').trim();
@@ -2804,6 +2826,7 @@ var BUILD = 'v21.10'; /* EMAK_ITD_SHELL */
         if(t){ t.textContent='تم إرسال بريدك — بانتظار اعتماد الإدارة، وتقدر تكمّل شغلك'; t.classList.add('show'); setTimeout(function(){ t.classList.remove('show'); },3500); }
       }catch(err2){
         var code=String((err2&&(err2.code||err2.message))||'');
+        if(isDeadSession(code,(err2&&err2.status)||0)){ closeGate(); sessionDead('انتهت جلستك قبل الحفظ — سجّل الدخول من جديد ويتم الحفظ.'); return; }
         if(err) err.textContent=(code==='forbidden')?'تعذّر الحفظ — راجع الدعم الفني.':('تعذّر الحفظ ('+code+')');
         btn.disabled=false;
       }
