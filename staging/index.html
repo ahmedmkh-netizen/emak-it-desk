@@ -897,6 +897,23 @@
     #view-login .forgot-link { background: none !important; border: 0 !important; padding: 0 !important; cursor: pointer; }
     #view-login .login-footer { color: #64748b !important; }
     #view-login .login-divider { border-top: 1px solid var(--pd-border); margin: 18px 0; }
+
+    /* --- mobile: one column, the photo becomes a strip above the form (v21.12 behaviour) --- */
+    @media (max-width: 960px) {
+      #view-login .login-card { grid-template-columns: 1fr !important; max-width: 100% !important; }
+      #view-login .brand-side { order: -1; min-height: 0 !important; display: block !important; padding: 0; }
+      #view-login .brand-photo-wrap { padding: 0 !important; display: block !important; }
+      #view-login .brand-photo { position: relative !important; inset: auto !important; width: 100% !important; height: auto !important; max-height: 190px; object-fit: cover; object-position: center; display: block; }
+      #view-login .brand-content.brand-head { padding: 16px 14px 8px; }
+      #view-login .brand-logo { width: 54px; height: 54px; margin-bottom: 8px; }
+      #view-login .brand-content h3 { font-size: 1.05rem; }
+      #view-login .brand-content p { font-size: .74rem; }
+      #view-login .brand-icons { display: none; }
+      #view-login .login-card .form-side { padding: 22px 18px; }
+    }
+    @media (max-width: 560px) {
+      #view-login .brand-side { display: none !important; }
+    }
 </style>
 </head>
 <body>
@@ -1037,7 +1054,7 @@
 
   <script>
     /* بصمة البناء — تُقرأ في شارة النسخة */
-    var BUILD = 'v22.2-preview3';
+    var BUILD = 'v22.2-preview4';
     const API_BASE = "https://broken-snowflake-1d26.ahmedmkh.workers.dev";
     const APP_VERSION = "22.1";
 
