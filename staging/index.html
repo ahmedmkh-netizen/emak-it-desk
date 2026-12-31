@@ -2197,7 +2197,7 @@ body.scope-printers #pane-tickets .card+.card{margin-top:0}
 </script>
 
 <script>
-var BUILD = 'v21.11'; /* EMAK_ITD_SHELL */
+var BUILD = 'v21.12'; /* EMAK_ITD_SHELL */
 /* ===== seam: real data into his DOM. No markup changes beyond this block. ===== */
 (function(){
   var API='https://broken-snowflake-1d26.ahmedmkh.workers.dev';
@@ -2206,7 +2206,9 @@ var BUILD = 'v21.11'; /* EMAK_ITD_SHELL */
   function tok(){ try{ return localStorage.getItem('emakToken')||sessionStorage.getItem('emakToken')||''; }catch(e){ return ''; } }
   async function data(list){
     var r=await fetch(API+'/data',{method:'POST',cache:'no-store',headers:{'content-type':'application/json','authorization':'Bearer '+tok()},body:JSON.stringify({list:list,includeHidden:true})});
-    var j=await r.json(); if(!r.ok||j.ok===false){ var eD=new Error((j&&j.error)||('http_'+r.status)); eD.code=(j&&j.error)||''; eD.status=r.status; if(isDeadSession(eD.code,r.status)) sessionDead(); throw eD; }
+    var j=await r.json(); if(!r.ok||j.ok===false){ var eD=new Error((j&&j.error)||('http_'+r.status)); eD.code=(j&&j.error)||''; eD.status=r.status;
+      if(isDeadSession(eD.code,r.status) && !inGrace()){ sessionDead(); }
+      throw eD; }
     return j.rows||[];
   }
   /* v17.42 — the first paint waited on four calls in a row: /me, then requests,
@@ -2259,7 +2261,15 @@ var BUILD = 'v21.11'; /* EMAK_ITD_SHELL */
     var r=await fetch(API+path,{method:'POST',cache:'no-store',headers:h,body:JSON.stringify(body||{})});
     var j=null; try{ j=await r.json(); }catch(e){}
     if(!r.ok||(j&&j.ok===false)){ var er=new Error((j&&j.error)||('http_'+r.status)); er.code=(j&&j.error)||''; er.status=r.status;
-      if(withAuth!==false && isDeadSession(er.code,r.status)) sessionDead();
+      if(withAuth!==false && isDeadSession(er.code,r.status)){
+        if(inGrace()){ throw er; }
+        try{
+          var r2=await fetch(API+path,{method:'POST',cache:'no-store',headers:h,body:JSON.stringify(body||{})});
+          var j2=null; try{ j2=await r2.json(); }catch(e){}
+          if(r2.ok && j2 && j2.ok!==false) return j2||{};
+        }catch(eR){}
+        sessionDead();
+      }
       throw er; }
     return j||{};
   }
@@ -2268,6 +2278,11 @@ var BUILD = 'v21.11'; /* EMAK_ITD_SHELL */
      ترجع invalid_session وتفضل الشاشة على حالها (ومودال البريد يحبس المستخدم).
      دلوقتي أي رد بجلسة ميتة يرجّعه لتسجيل الدخول برسالة واضحة. */
   var _sessDead=false;
+  var _loginAt=0;
+  /* v21.12 — أول قراءة بعد الدخول قد تسبق وصول صف الجلسة (كتابة SharePoint ثم قراءة)،
+     فترجع invalid_session مرة واحدة. مهلة سماح قصيرة بعد الدخول + محاولة ثانية
+     قبل إعلان الجلسة ميتة. */
+  function inGrace(){ return _loginAt && (Date.now()-_loginAt) < 20000; }
   function sessionDead(msg){
     if(_sessDead) return; _sessDead=true;
     try{ clearTok(); }catch(e){}
@@ -4424,7 +4439,7 @@ var BUILD = 'v21.11'; /* EMAK_ITD_SHELL */
         try{ derived=await accDerive(emp,pw); }catch(e3){}
         var j=await call('/login',{employeeId:emp,password:pw,derived:derived},false);
         sessionReset();
-        setTok(j.token, !!($('#rememberMe')||{}).checked); ME=j;
+        setTok(j.token, !!($('#rememberMe')||{}).checked); ME=j; _loginAt=Date.now();
         try{ P.invalidate(); }catch(e4){}
         try{ localStorage.setItem('emak_had_session','1'); }catch(e){}
         await routeByKind(j);
