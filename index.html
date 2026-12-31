@@ -649,6 +649,9 @@
   </div>
 
   <script>
+    /* v22.0-fix — بصمة البناء (تُقرأ من غلاف النشر) */
+    var BUILD = 'v22.0-fix4';
+
     /* ==================== CONFIG ==================== */
     const API_BASE = "https://broken-snowflake-1d26.ahmedmkh.workers.dev";
     const APP_VERSION = "22.0";
@@ -819,31 +822,6 @@
       applyPrefs();
     }
 
-    /* ==================== CRYPTO (PBKDF2 120k) ==================== */
-    async function derivePassword(empId, password) {
-      const enc = new TextEncoder();
-      const keyMaterial = await crypto.subtle.importKey(
-        "raw",
-        enc.encode(password),
-        "PBKDF2",
-        false,
-        ["deriveBits"]
-      );
-      const bits = await crypto.subtle.deriveBits(
-        {
-          name: "PBKDF2",
-          salt: enc.encode("EMAK-ITDESK-" + String(empId).trim()),
-          iterations: 120000,
-          hash: "SHA-256"
-        },
-        keyMaterial,
-        256
-      );
-      return Array.from(new Uint8Array(bits))
-        .map((b) => b.toString(16).padStart(2, "0"))
-        .join("");
-    }
-
     /* ==================== API CLIENT ==================== */
     async function apiPost(path, body = {}, opts = {}) {
       const headers = { "Content-Type": "application/json" };
@@ -934,6 +912,46 @@
       return !["vendor", "partner", "consultant", "display"].includes(role);
     }
 
+    /* v22.0-fix - قيم القوائم في الشاشة تُترجم إلى مفردات الخادم قبل الإرسال */
+    const TYPE_TO_WORKER = { it: "other", network: "network", printer: "printer", toner: "toner" };
+    const PRIO_TO_WORKER = { normal: "عادية", high: "مهم", critical: "عاجل" };
+    /* v22.0-fix - رد /login ورد /me الاتنين بيرجّعوا الحقول مسطّحة */
+    function userFrom (res) {
+      if (!res) return { role: "", name: "", nameAr: "", nameEn: "", code: "", department: "", location: "" };
+      if (res.user || res.account) return res.user || res.account;
+      return {
+        role: res.role || res.legacyRole || "",
+        name: res.name, nameAr: res.name, nameEn: res.nameEN || res.name,
+        code: res.employeeId, department: res.department,
+        location: res.location || res.locationId || ""
+      };
+    }
+    const TICKET_TYPES = { printer: "ماكينة تصوير", toner: "حبر / تونر", computer: "حاسب مكتبي", laptop: "حاسب محمول",
+      network: "شبكة", software: "برمجيات", other: "أخرى", phone: "هاتف", monitor: "شاشة", accessories: "ملحقات",
+      parts: "قطع غيار", maintenance: "صيانة", email: "بريد إلكتروني" };
+    const TICKET_STATUS = { pending: "pending_approval", new: "pending_approval", open: "pending_approval",
+      approved: "approved", working: "in_progress", in_progress: "in_progress", progress: "in_progress",
+      waiting_emp: "waiting_user", waiting_part: "waiting_user", awaiting_confirm: "waiting_user",
+      done: "completed", completed: "completed", closed: "closed", rejected: "rejected" };
+    function stripHtml (v) {
+      return String(v == null ? "" : v).replace(/<br\s*\/?>/gi, " ").replace(/<[^>]*>/g, " ")
+        .replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&lt;/g, "<").replace(/&gt;/g, ">")
+        .replace(/&#(\d+);/g, function (m, d) { return String.fromCharCode(Number(d)); })
+        .replace(/\s+/g, " ").trim();
+    }
+    function mapRequest (r) {
+      const t = String(r.RequestType || "").toLowerCase();
+      const st = String(r.RequestStatus || "").toLowerCase();
+      return Object.assign({}, r, {
+        id: r.id,
+        type: TICKET_TYPES[t] || String(r.RequestType || "—"),
+        description: stripHtml(r.FaultDescription || r.Resolution || ""),
+        location: String(r.LocationName || "—"),
+        status: TICKET_STATUS[st] || st || "pending_approval",
+        priority: String(r.Priority || ""),
+        created: r.Created || r.CreatedAt || ""
+      });
+    }
     async function loadList(listName, force = false) {
       if (!force && state.cache[listName]) return state.cache[listName];
       const res = await apiPost("/data", { list: listName, includeHidden: false });
@@ -942,7 +960,8 @@
         else showAlert("appAlert", res.error || t("errNetwork"));
         return [];
       }
-      state.cache[listName] = res.rows || [];
+      /* v22.0-fix — الـWorker يرجّع صفوف SharePoint الخام؛ الشاشة تتوقّع تسميات موحّدة */
+      state.cache[listName] = listName === "requests" ? (res.rows || []).map(mapRequest) : (res.rows || []);
       return state.cache[listName];
     }
 
@@ -1098,7 +1117,8 @@
         const text = document.getElementById("commentInput").value.trim();
         if (!text) return;
         const internal = document.getElementById("internalCommentChk").checked;
-        const res = await apiPost("/comment", { ticketId, text, internal });
+        /* v22.0-fix - الخادم يقرأ نص التعليق من الحقل body */
+        const res = await apiPost("/comment", { ticketId, body: text, internal });
         if (res.ok) { closeModal(); renderApp(true); }
         else showAlert("appAlert", res.error || t("errNetwork"));
       };
@@ -1150,8 +1170,8 @@
       const btn = document.getElementById("loginSubmitBtn");
       btn.disabled = true;
       try {
-        const hash = await derivePassword(empId, pw);
-        const res = await apiPost("/login", { employeeId: empId, passwordHash: hash }, { noLogout: true });
+        /* v22.0-fix — التحقق على السيرفر: تُرسل كلمة المرور نفسها، لا hash محسوب على العميل */
+        const res = await apiPost("/login", { employeeId: empId, password: pw }, { noLogout: true });
         if (!res.ok) {
           showAlert("loginAlert", res.error || t("errInvalidSession"));
           return;
@@ -1161,7 +1181,7 @@
         }
         state.token = res.token;
         sessionStorage.setItem("emakToken", res.token);
-        state.user = res.user || res.account;
+        state.user = userFrom(res);
         await renderApp(true);
       } catch {
         showAlert("loginAlert", t("errNetwork"));
@@ -1192,7 +1212,8 @@
           closeModal();
           return;
         }
-        state.user = me.user || { code: "DISPLAY", role: "display" };
+        /* v22.0-fix - /me بيرجّع الحقول مسطّحة، ولو مفيش هوية فهو حساب شاشة العرض */
+        state.user = (me.employeeId || me.user || me.account) ? userFrom(me) : { code: "DISPLAY", role: "display" };
         closeModal();
         renderApp(true);
       };
@@ -1257,10 +1278,11 @@
         e.preventDefault();
         const res = await apiPost("/request", {
           clientRequestId: crypto.randomUUID(),
-          type: document.getElementById("ntType").value,
-          priority: document.getElementById("ntPriority").value,
-          location: document.getElementById("ntLocation").value.trim(),
-          deviceId: document.getElementById("ntDevice").value.trim(),
+          type: TYPE_TO_WORKER[document.getElementById("ntType").value] || document.getElementById("ntType").value,
+          priority: PRIO_TO_WORKER[document.getElementById("ntPriority").value] || "",
+          /* v22.0-fix — أسماء الحقول التي يقرأها الـWorker فعلًا */
+          locationName: document.getElementById("ntLocation").value.trim(),
+          assetCode: document.getElementById("ntDevice").value.trim(),
           description: document.getElementById("ntDesc").value.trim()
         });
         if (res.ok) { closeModal(); renderApp(true); }
@@ -1280,7 +1302,7 @@
         let me = await apiPost("/me", {}, { noLogout: true });
         if (!me.ok) me = await apiPost("/me", {}, { noLogout: true });
         if (me.ok) {
-          state.user = me.user || me.account;
+          state.user = userFrom(me);
           await renderApp(true);
           return;
         }
