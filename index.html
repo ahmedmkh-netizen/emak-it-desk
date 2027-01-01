@@ -1930,7 +1930,21 @@
       if (state.token) headers["Authorization"] = "Bearer " + state.token;
       const run = async () => {
         const res = await fetch(API_BASE + path, { method: "POST", headers, body: JSON.stringify(body) });
-        const data = await res.json().catch(() => ({ ok: false, error: "bad_json" }));
+        /* Read the body as text first: if the connection drops after the server
+           already did the work, res.json() would throw and the retry loop would
+           re-send a create. A lost response must surface, not repeat. */
+        let text;
+        try {
+          text = await res.text();
+        } catch (_) {
+          return { ok: false, error: "response_lost", http: res.status };
+        }
+        let data;
+        try {
+          data = JSON.parse(text);
+        } catch (_) {
+          data = { ok: false, error: "bad_json", http: res.status };
+        }
         if (!data.ok && data.error === "invalid_session" && !opts.noLogout) {
           clearSession(t("sessionEnded"));
         }
@@ -1942,9 +1956,11 @@
         return { ok: false, error: "offline", queued: true };
       }
       let lastErr;
-      for (let i = 0; i < RETRY_MAX; i++) {
+      /* A create is not safe to repeat blind: opts.noRetry makes it a single attempt. */
+      const tries = opts.noRetry ? 1 : RETRY_MAX;
+      for (let i = 0; i < tries; i++) {
         try { return await run(); }
-        catch (e) { lastErr = e; if (i < RETRY_MAX - 1) await sleep(2 ** i * 1000); }
+        catch (e) { lastErr = e; if (i < tries - 1) await sleep(2 ** i * 1000); }
       }
       return { ok: false, error: "network", detail: lastErr?.message };
     }
@@ -4740,7 +4756,7 @@
             meterMono,
             meterColor,
             tonerColors
-          });
+          }, { noRetry: true });
           if (res.ok && !(res.id || res.ticketId)) {
             toast("لم يتم إنشاء التذكرة — حاول مرة أخرى.", "error", 7000);
             return;
@@ -4790,7 +4806,9 @@
               bad_counter: "القراءة يجب أن تكون رقمًا.",
               printers_unavailable: "تعذّر تحميل قائمة الطابعات الآن. حاول بعد قليل.",
               invalid_type: "نوع الطلب غير صحيح.",
-              description_required: "الوصف مطلوب."
+              description_required: "الوصف مطلوب.",
+              response_lost: "تم إرسال الطلب لكن الرد لم يصل. راجع قائمة التذاكر قبل أن تعيد الإرسال.",
+              bad_json: "رد غير مفهوم من السيرفر — راجع قائمة التذاكر قبل أن تعيد الإرسال."
             };
             toast(REQ_ERR[res.error] || res.message || errMessage(res.error), "error", 7000);
           }
