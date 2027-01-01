@@ -1291,7 +1291,7 @@
   </script>
   <script type="module">
     /* ==================== CONFIG ==================== */
-    const BUILD = "v27.15";
+    const BUILD = "v27.16";
     const API_BASE = "https://broken-snowflake-1d26.ahmedmkh.workers.dev";
     const LOW_STOCK_THRESHOLD = 3;
     const DRAFT_KEY = "emakNewTicketDraft";
@@ -2606,7 +2606,9 @@
         const host = document.getElementById("kpiContainer");
         if (host) {
           const mttr = (k.mttr === null || k.mttr === undefined || k.mttr === "") ? "—" : String(k.mttr);
-          const comp = (k.compliance === null || k.compliance === undefined) ? "—" : (String(k.compliance) + "%");
+          const perf = (ov && (ov.data || ov).performance) || [];
+          const compRow = Array.isArray(perf) ? perf.find((x) => /compliance/i.test(String(x.metric || ""))) : null;
+          const comp = compRow && compRow.value !== undefined ? String(compRow.value) : "—";
           host.insertAdjacentHTML("beforeend",
             `<div class="kpi-card kpi-info"><div class="kpi-head"><div class="kpi-label">${state.lang === "ar" ? "متوسط زمن الحل" : "Mean time to resolve"}</div><div class="kpi-icon">${ICONS.requests}</div></div><div class="kpi-val">${mttr}</div></div>` +
             `<div class="kpi-card kpi-ok"><div class="kpi-head"><div class="kpi-label">${state.lang === "ar" ? "نسبة الالتزام بـ SLA" : "SLA compliance"}</div><div class="kpi-icon">${ICONS.dashboard}</div></div><div class="kpi-val">${comp}</div></div>`);
