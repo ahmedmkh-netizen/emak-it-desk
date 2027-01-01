@@ -1291,7 +1291,7 @@
   </script>
   <script type="module">
     /* ==================== CONFIG ==================== */
-    const BUILD = "v27.20";
+    const BUILD = "v27.21";
     const API_BASE = "https://broken-snowflake-1d26.ahmedmkh.workers.dev";
     const LOW_STOCK_THRESHOLD = 3;
     const DRAFT_KEY = "emakNewTicketDraft";
@@ -2628,13 +2628,14 @@
             `<div class="kpi-card kpi-ok"><div class="kpi-head"><div class="kpi-label">${state.lang === "ar" ? "نسبة الالتزام بـ SLA" : "SLA compliance"}</div><div class="kpi-icon">${ICONS.dashboard}</div></div><div class="kpi-val">${comp}</div></div>`);
         }
       } catch (e) { /* الشاشة تعمل كما هي لو تعذّر هذا الطلب */ }
-      /* v27.19 — لوحة الموظف تبقى تذاكرَه هو: بلا مؤشرات إدارية وبلا رسوم لا تعنيه. */
-      if (!_mgmtView) {
-        const cr = document.getElementById("chartsRow");
-        if (cr) cr.classList.add("hidden");
-      }
       renderExecSummary(rows);
       drawCharts(rows);
+      /* v27.21 — الإخفاء يجب أن يأتي بعد الرسم: drawCharts هي التي تُظهر صف الرسوم،
+         فإخفاؤه قبلها كان يُلغى في اللحظة نفسها. */
+      if (!_mgmtView) {
+        const cr = document.getElementById("chartsRow");
+        if (cr) { cr.classList.add("hidden"); cr.style.display = "none"; }
+      }
 
       const recent = [...rows]
         .sort((a, b) => (Date.parse(String(b.created || "")) || 0) - (Date.parse(String(a.created || "")) || 0))
