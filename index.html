@@ -1291,7 +1291,7 @@
   </script>
   <script type="module">
     /* ==================== CONFIG ==================== */
-    const BUILD = "v27.9";
+    const BUILD = "v27.10";
     const API_BASE = "https://broken-snowflake-1d26.ahmedmkh.workers.dev";
     const LOW_STOCK_THRESHOLD = 3;
     const DRAFT_KEY = "emakNewTicketDraft";
@@ -2541,6 +2541,21 @@
         </div>`;
       const rows = await loadList("requests", force);
       renderKPIs(rows);
+      /* v27.10 — الرقمان الوحيدان اللذان كانا في تبويب «نظرة عامة» داخل منصة Enterprise
+         انتقلا إلى هنا: متوسط زمن الحل ونسبة الالتزام. لا يُحسبان في المتصفح، بل من
+         نفس المسار الذي كان يغذّي التبويب، فالقاعدة واحدة. */
+      try {
+        const ov = await apiPost("/enterprise/overview", {}, { noLogout: true });
+        const k = (ov && (ov.data || ov).kpis) || {};
+        const host = document.getElementById("kpiContainer");
+        if (host) {
+          const mttr = (k.mttr === null || k.mttr === undefined || k.mttr === "") ? "—" : String(k.mttr);
+          const comp = (k.compliance === null || k.compliance === undefined) ? "—" : (String(k.compliance) + "%");
+          host.insertAdjacentHTML("beforeend",
+            `<div class="kpi-card kpi-info"><div class="kpi-head"><div class="kpi-label">${state.lang === "ar" ? "متوسط زمن الحل" : "Mean time to resolve"}</div><div class="kpi-icon">${ICONS.requests}</div></div><div class="kpi-val">${mttr}</div></div>` +
+            `<div class="kpi-card kpi-ok"><div class="kpi-head"><div class="kpi-label">${state.lang === "ar" ? "نسبة الالتزام بـ SLA" : "SLA compliance"}</div><div class="kpi-icon">${ICONS.dashboard}</div></div><div class="kpi-val">${comp}</div></div>`);
+        }
+      } catch (e) { /* الشاشة تعمل كما هي لو تعذّر هذا الطلب */ }
       renderExecSummary(rows);
       drawCharts(rows);
 
@@ -5063,10 +5078,10 @@ body.ent-open #kpiContainer,body.ent-open #execSummary,body.ent-open #chartsRow,
  const ar=()=>lang().toLowerCase().startsWith('ar');
  const tr=(a,e)=>ar()?a:e;
  const token=()=>sessionStorage.getItem('emakToken')||'';
- const state={tab:'overview',data:{},loading:false,requestNo:0,filter:'',lastUpdated:null};
+ const state={tab:'kanban',data:{},loading:false,requestNo:0,filter:'',lastUpdated:null};
  const endpoint={overview:'/enterprise/overview',kanban:'/enterprise/kanban',sla:'/enterprise/sla',knowledge:'/enterprise/knowledge',assets:'/enterprise/assets',assetLifecycle:'/enterprise/assets/lifecycle',licenses:'/enterprise/licenses',timeline:'/enterprise/tickets/timeline',analytics:'/enterprise/analytics',printers:'/enterprise/printers',stock:'/enterprise/stock',audit:'/enterprise/audit',notifications:'/enterprise/notifications',ai:'/enterprise/ai/assist'};
  const tabs=[
-  ['overview','▦',()=>tr('نظرة عامة','Overview')],['kanban','▤',()=>tr('لوحة التذاكر','Ticket board')],['sla','◷',()=>tr('مراقبة SLA','SLA monitor')],
+  ['kanban','▤',()=>tr('لوحة التذاكر','Ticket board')],['sla','◷',()=>tr('مراقبة SLA','SLA monitor')],
   ['knowledge','▧',()=>tr('قاعدة المعرفة','Knowledge base')],['assets','▣',()=>tr('الأصول','Assets')],['analytics','▥',()=>tr('التحليلات','Analytics')],
   ['licenses','▣',()=>tr('التراخيص والبرامج','Software & licenses')],['ai','✦',()=>tr('مساعد EMAK AI','EMAK AI assistant')]
  ];
