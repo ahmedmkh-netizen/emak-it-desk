@@ -1291,7 +1291,7 @@
   </script>
   <script type="module">
     /* ==================== CONFIG ==================== */
-    const BUILD = "v27.10";
+    const BUILD = "v27.11";
     const API_BASE = "https://broken-snowflake-1d26.ahmedmkh.workers.dev";
     const LOW_STOCK_THRESHOLD = 3;
     const DRAFT_KEY = "emakNewTicketDraft";
@@ -3345,6 +3345,17 @@
       }).join("");
 
       box.innerHTML = barHtml + `<div class="table-wrap"><table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
+      /* v27.11 — زرا دورة حياة الأصل انتقلا من تبويب «الأصول» في Enterprise إلى شاشة
+         الأصول نفسها. يستدعيان نفس دالتي المنصة، فلا قاعدة بيانات ولا صلاحية جديدة. */
+      if (listName === "assets") {
+        box.insertAdjacentHTML("afterbegin",
+          `<div class="toolbar" style="margin-bottom:0.6rem;">
+             <button type="button" class="btn btn-outline btn-sm" id="assetLifecycleBtn">${state.lang === "ar" ? "تسجيل حدث دورة حياة" : "Record lifecycle event"}</button>
+             <button type="button" class="btn btn-outline btn-sm" id="assetHistoryBtn">${state.lang === "ar" ? "عرض سجل الأحداث" : "View event history"}</button>
+           </div><div id="entAssetResult"></div>`);
+        document.getElementById("assetLifecycleBtn").onclick = () => window.__emakEntHooks && window.__emakEntHooks.recordAssetEvent();
+        document.getElementById("assetHistoryBtn").onclick = () => window.__emakEntHooks && window.__emakEntHooks.showAssetHistory();
+      }
 
       document.getElementById("toggleNoEmailBtn")?.addEventListener("click", () => { state.noEmailOnly = !state.noEmailOnly; renderList("accounts", false); });
       document.getElementById("markAllReadBtn")?.addEventListener("click", markAllRead);
@@ -5082,7 +5093,7 @@ body.ent-open #kpiContainer,body.ent-open #execSummary,body.ent-open #chartsRow,
  const endpoint={overview:'/enterprise/overview',kanban:'/enterprise/kanban',sla:'/enterprise/sla',knowledge:'/enterprise/knowledge',assets:'/enterprise/assets',assetLifecycle:'/enterprise/assets/lifecycle',licenses:'/enterprise/licenses',timeline:'/enterprise/tickets/timeline',analytics:'/enterprise/analytics',printers:'/enterprise/printers',stock:'/enterprise/stock',audit:'/enterprise/audit',notifications:'/enterprise/notifications',ai:'/enterprise/ai/assist'};
  const tabs=[
   ['kanban','▤',()=>tr('لوحة التذاكر','Ticket board')],['sla','◷',()=>tr('مراقبة SLA','SLA monitor')],
-  ['knowledge','▧',()=>tr('قاعدة المعرفة','Knowledge base')],['assets','▣',()=>tr('الأصول','Assets')],['analytics','▥',()=>tr('التحليلات','Analytics')],
+  ['knowledge','▧',()=>tr('قاعدة المعرفة','Knowledge base')],['analytics','▥',()=>tr('التحليلات','Analytics')],
   ['licenses','▣',()=>tr('التراخيص والبرامج','Software & licenses')],['ai','✦',()=>tr('مساعد EMAK AI','EMAK AI assistant')]
  ];
  /* v27.9 — أُزيلت أربعة تبويبات مكررة بعد نقل ما تحتاجه:
@@ -5120,6 +5131,7 @@ body.ent-open #kpiContainer,body.ent-open #execSummary,body.ent-open #chartsRow,
  function kpi(label,value,hint=''){return `<div class="ent-kpi"><small>${esc(label)}</small><strong>${esc(value??'—')}</strong><em>${esc(hint)}</em></div>`}
  function card(title,body){return `<section class="ent-card"><h3>${esc(title)}</h3>${body}</section>`}
  function status(v){const s=String(v||'').toLowerCase(),cl=['breached','overdue','critical','failed','expired'].includes(s)?'bad':['at_risk','warning','pending','expiring'].includes(s)?'warn':'good';return `<span class="ent-pill ${cl}">${esc(v||'—')}</span>`}
+ window.__emakEntHooks={recordAssetEvent:recordAssetEvent,showAssetHistory:showAssetHistory,newArticle:newArticle,newLicense:newLicense};
  function render(){const x=shell();if(!x)return;if(x.classList.contains('ent-hidden'))return;state.filter='';x.innerHTML=`<div class="ent-toolbar"><div><strong>${tr('مركز العمليات','Operations center')}</strong><div class="ent-meta" id="entMeta">${tr('بيانات حسب صلاحيات حسابك','Data available to your account')}</div></div><div class="ent-actions"><button type="button" class="ent-btn secondary" id="entRefresh">${tr('تحديث','Refresh')}</button><button type="button" class="ent-btn secondary" id="entExport">${tr('تصدير CSV','Export CSV')}</button><button type="button" class="ent-btn secondary" id="entPrint">${tr('طباعة','Print')}</button></div></div><nav class="ent-tabs" aria-label="${tr('أقسام المنصة','Platform sections')}">${tabs.map(([id,ic,label])=>`<button type="button" class="ent-tab ${state.tab===id?'active':''}" data-tab="${id}" aria-current="${state.tab===id?'page':'false'}">${ic} ${label()}</button>`).join('')}</nav><div class="ent-toolbar ent-filterbar"><input class="ent-search" id="entGlobalSearch" type="search" placeholder="${tr('تصفية الجدول الحالي...','Filter current table...')}" aria-label="${tr('تصفية النتائج','Filter results')}"><span class="ent-meta" id="entResultCount"></span></div><div id="entContent"><div class="ent-loading">${tr('جارٍ تحميل البيانات...','Loading data...')}</div></div>`;
   x.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{state.tab=b.dataset.tab;render()}));$('#entRefresh').onclick=()=>load(true);$('#entExport').onclick=exportCurrent;$('#entPrint').onclick=()=>window.print();$('#entGlobalSearch').addEventListener('input',filterTable);load();}
  async function load(force=false){const box=$('#entContent');if(!box)return;
