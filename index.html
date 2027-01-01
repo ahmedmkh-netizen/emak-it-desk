@@ -1255,21 +1255,19 @@
 
   <script>
   /* =========================================================================
-     EMAK IT Desk — v27.1 Pro Edition
-     v27.1 changes:
-     - «المحذوفة» screen (admin) with restore + honest hide wording on delete
-     - Vendor can open printer/toner tickets only
-     - Assign = admin/manager only; Close = only the assigned technician
-     - New ticket: location + custody-device dropdowns from worker lists
-     - Standalone dashboard renderer (KPIs & charts render with zeros)
-     - New ticket appears immediately (local insert if server cache lags)
-     - Bulk delete uses the same softDelete path as single delete
-     - Results counter no longer overlaps the filters row at 390px
+     EMAK IT Desk — v27.2 Pro Edition
      v27.2 changes:
-     - New ticket: problem type as 4 icon cards (most-used first) instead of a dropdown
-     - New ticket: quick problem tags that write the description for you
-     - New ticket: device picker with «أجهزتي / كل الأجهزة» tabs + search, single device auto-selected
-     - Deep link /?ticket=<id> opens the ticket after sign-in
+     - New ticket: machine list by type — printer/toner/parts pull machines from
+       POST /printers (code — model — project); other types keep custody devices
+     - Meter readings: required mono/colour counters + last-reading line,
+       colour locked to 0 on mono machines, validated >= last reading
+     - CMYK toner colours for colour machines (toner type only); auto K on mono
+     - Priority hidden for employee/vendor (sent as عادية)
+     - Printers screen: meter columns, stale-reading warning, reading history
+       via POST /printer-readings
+     v27.1: deleted screen + restore, vendor restriction, assign/close rules,
+       pickers, standalone dashboard, immediate ticket insert, bulk delete fix,
+       390px counter fix, deep link (?ticket=)
      ========================================================================= */
   </script>
   <script type="module">
@@ -1355,6 +1353,20 @@
         chooseLocation: "اختر الموقع",
         vendorTypeNote: "المورد يفتح تذاكر الطابعات أو الحبر/التونر فقط.",
         recentDeviceTickets: "آخر تذاكر هذا الجهاز",
+        typeSupport: "دعم عام", typeComputer: "حاسب مكتبي", typeLaptop: "حاسب محمول", typeParts: "قطع غيار",
+        machineLabel: "الماكينة", chooseMachine: "اختر الماكينة", chooseMachineFirst: "اختر الماكينة لعرض آخر قراءة",
+        meterMonoLabel: "عداد أبيض وأسود", meterColorLabel: "عداد الألوان",
+        lastMeterInfo: "آخر قراءة مسجلة", lastMeterBW: "أبيض وأسود", lastMeterColor: "ألوان",
+        lastMeterDate: "بتاريخ {d}", noLastMeter: "لا توجد قراءات سابقة لهذه الماكينة",
+        meterBelowLast: "القراءة الجديدة يجب أن تكون مساوية أو أكبر من آخر قراءة مسجلة",
+        meterRequired: "أدخل قراءة عداد صحيحة (رقم)",
+        tonerColorsLabel: "ألوان الحبر المطلوبة — اختر واحداً على الأقل",
+        tonerColorRequired: "اختر لون حبر واحد على الأقل",
+        monoAutoKNote: "ماكينة أبيض وأسود — سيُطلب لون الأسود (K) تلقائياً",
+        readingsTitle: "سجل قراءات الماكينة", noReadings: "لا توجد قراءات",
+        meterColBW: "عداد أبيض وأسود", meterColColor: "عداد الألوان", lastReadingCol: "آخر قراءة",
+        meterStale: "لم تُقرأ هذا الشهر", meterCurrent: "محدثة",
+        details: "تفاصيل", dateCol: "التاريخ",
         resetTitle: "طلب إعادة تعيين كلمة المرور",
         resetNote: "سيتم إرسال طلب مراجعة إلى مدير النظام لإصدار كلمة مرور مؤقتة.",
         dupWarn: "تنبيه: توجد تذكرة مفتوحة بالفعل لنفس الجهاز أو الموقع.",
@@ -1509,6 +1521,20 @@
         chooseLocation: "Choose location",
         vendorTypeNote: "Vendors can only open printer or toner/ink tickets.",
         recentDeviceTickets: "Recent tickets for this device",
+        typeSupport: "General Support", typeComputer: "Desktop", typeLaptop: "Laptop", typeParts: "Spare Parts",
+        machineLabel: "Machine", chooseMachine: "Choose machine", chooseMachineFirst: "Choose a machine to see its last reading",
+        meterMonoLabel: "Mono counter", meterColorLabel: "Colour counter",
+        lastMeterInfo: "Last recorded reading", lastMeterBW: "mono", lastMeterColor: "colour",
+        lastMeterDate: "on {d}", noLastMeter: "No previous readings for this machine",
+        meterBelowLast: "The new reading must be equal to or greater than the last recorded reading",
+        meterRequired: "Enter a valid counter reading (number)",
+        tonerColorsLabel: "Required toner colours — pick at least one",
+        tonerColorRequired: "Pick at least one toner colour",
+        monoAutoKNote: "Mono machine — black (K) will be requested automatically",
+        readingsTitle: "Machine reading history", noReadings: "No readings",
+        meterColBW: "Mono counter", meterColColor: "Colour counter", lastReadingCol: "Last reading",
+        meterStale: "Not read this month", meterCurrent: "Up to date",
+        details: "Details", dateCol: "Date",
         resetTitle: "Request Password Reset",
         resetNote: "A review request will be created for the system administrator.",
         dupWarn: "Warning: An open ticket already exists for this device or location.",
@@ -1631,8 +1657,18 @@
       hq: { ar: "الإدارة", en: "Management" },
       display: { ar: "شاشة عرض", en: "Display" }
     };
-    const TYPE_TO_WORKER = { it: "it", network: "network", printer: "printer", toner: "toner" };
-    const TYPE_ICONS = { it: "\u{1F4BB}", network: "\u{1F310}", printer: "\u{1F5A8}\uFE0F", toner: "\u{1F9F4}", computer: "\u{1F5A5}\uFE0F", laptop: "\u{1F4BB}", software: "\u{1F9E9}", other: "\u{1F527}" };
+    const TYPE_TO_WORKER = {
+      it: "it", network: "network", support: "support", computer: "computer",
+      laptop: "laptop", printer: "printer", toner: "toner", parts: "parts"
+    };
+    /* Types whose device list comes from POST /printers and require meter readings */
+    const PRINTER_TYPES = ["printer", "toner", "parts"];
+    const TYPE_LABEL_KEYS = {
+      it: "typeIt", network: "typeNetwork", support: "typeSupport", computer: "typeComputer",
+      laptop: "typeLaptop", printer: "typePrinter", toner: "typeToner", parts: "typeParts"
+    };
+    /* Roles allowed to pick the priority; everyone else sends عادية */
+    const PRIORITY_ROLES = ["admin", "manager", "it", "technician", "tech"];
     const PRIO_TO_WORKER = { normal: "عادية", high: "مهم", critical: "عاجل", urgent: "عاجل" };
     const TICKET_TYPES = {
       printer: { ar: "ماكينة تصوير", en: "Copier" }, toner: { ar: "حبر / تونر", en: "Toner" },
@@ -2204,6 +2240,28 @@
         out.push({ code: devCode, label: devName ? devCode + " — " + devName : devCode });
       });
       return out;
+    }
+    /* Normalize a machine row (POST /printers or list:"printers").
+       Reads: code=Title, model=field_2, project=field_4, ColorMode;
+       last readings: MeterBW/MeterMono/MeterBlack, MeterColor/MeterColour,
+       date: LastReadingDate/LastReadAt/ReadingDate. */
+    function printerInfo(row) {
+      const r = row || {};
+      const num = (v) => {
+        if (v === null || v === undefined || v === "") return null;
+        const n = Number(v);
+        return isNaN(n) ? null : n;
+      };
+      const cm = String(r.ColorMode || r.ColourMode || "").toLowerCase();
+      return {
+        code: String(r.Title || r.PrinterCode || r.Code || r.__id || "").trim(),
+        model: String(r.field_2 || r.Model || r.DeviceName || "").trim(),
+        project: String(r.field_4 || r.Project || r.ProjectName || "").trim(),
+        isColor: cm ? cm.includes("col") : true,
+        lastMono: num(r.MeterBW ?? r.MeterMono ?? r.MeterBlack ?? r.LastMono),
+        lastColor: num(r.MeterColor ?? r.MeterColour ?? r.LastColor),
+        lastDate: String(r.LastReadingDate ?? r.LastReadAt ?? r.ReadingDate ?? "").trim()
+      };
     }
 
     /* ==================== RENDER SIDEBAR ==================== */
@@ -2961,6 +3019,7 @@
         : filtered;
       const isAccounts = listName === "accounts";
       const isStock = listName === "stock";
+      const isPrinters = listName === "printers";
       const noEmail = isAccounts ? filtered.filter((r) => !String(r.email || r.Email || "").trim()) : [];
       const lowStockCount = isStock ? filtered.filter((r) => Number(r.Quantity) <= LOW_STOCK_THRESHOLD).length : 0;
 
@@ -2978,7 +3037,8 @@
       const head = cols.map((c) => `<th>${escapeHtml(ar ? c.ar : c.en)}</th>`).join("")
         + (listName === "notifications" ? `<th>${t("status")}</th>` : "")
         + (isAccounts ? `<th>${t("actionCol")}</th>` : "")
-        + (isStock ? `<th>${t("status")}</th>` : "");
+        + (isStock ? `<th>${t("status")}</th>` : "")
+        + (isPrinters ? `<th>${t("meterColBW")}</th><th>${t("meterColColor")}</th><th>${t("lastReadingCol")}</th><th>${t("status")}</th><th>${t("actionCol")}</th>` : "");
 
       const shownRows = (isAccounts && state.noEmailOnly)
         ? rowsMine.filter((r) => !String(r.email || r.Email || "").trim())
@@ -2995,6 +3055,20 @@
           const qty = Number(r.Quantity);
           const low = !isNaN(qty) && qty <= LOW_STOCK_THRESHOLD;
           return `<tr class="${low ? "row-low-stock" : ""}">${tds}<td>${low ? `<span class="badge badge-warn">${t("lowStockBadge")}</span>` : `<span class="badge badge-ok">${t("inStockBadge")}</span>`}</td></tr>`;
+        }
+        if (isPrinters) {
+          /* Meter columns + stale warning (no reading this month) + details */
+          const p = printerInfo(r);
+          const monthStart = new Date();
+          monthStart.setDate(1); monthStart.setHours(0, 0, 0, 0);
+          const lastTs = Date.parse(p.lastDate);
+          const stale = !p.lastDate || isNaN(lastTs) || lastTs < monthStart.getTime();
+          return `<tr class="${stale ? "row-low-stock" : ""}">${tds}` +
+            `<td dir="ltr"><bdi dir="ltr">${p.lastMono !== null ? escapeHtml(String(p.lastMono)) : "—"}</bdi></td>` +
+            `<td dir="ltr"><bdi dir="ltr">${p.isColor && p.lastColor !== null ? escapeHtml(String(p.lastColor)) : (p.isColor ? "—" : "0")}</bdi></td>` +
+            `<td style="white-space:nowrap;">${p.lastDate ? escapeHtml(fmtWhen(p.lastDate)) : "—"}</td>` +
+            `<td>${stale ? `<span class="badge badge-warn">⚠ ${t("meterStale")}</span>` : `<span class="badge badge-ok">${t("meterCurrent")}</span>`}</td>` +
+            `<td><button type="button" class="btn btn-outline btn-xs" data-machine-readings="${escapeHtml(p.code)}">${t("details")}</button></td></tr>`;
         }
         if (isAccounts) {
           return `<tr>${tds}<td style="white-space:nowrap;"><button type="button" class="btn btn-outline btn-sm" data-edit-email="${escapeHtml(rid)}">${t("email")}</button></td></tr>`;
@@ -3017,6 +3091,50 @@
       box.querySelectorAll("[data-edit-email]").forEach((b) => (b.onclick = () => editAccountEmail(b.dataset.editEmail)));
       box.querySelectorAll("[data-mark-read]").forEach((b) => (b.onclick = () => markNotificationRead(b.dataset.markRead)));
       box.querySelectorAll("[data-del-notif]").forEach((b) => (b.onclick = () => deleteNotification(b.dataset.delNotif)));
+      box.querySelectorAll("[data-machine-readings]").forEach((b) => (b.onclick = () => openMachineReadings(b.dataset.machineReadings)));
+    }
+
+    /* ==================== PRINTER READINGS ==================== */
+    /* Worker contract: POST /printer-readings { printerId, code } →
+       { ok, rows: [{ Date|CreatedAt, MeterBW|Mono, MeterColor|Color }] } */
+    async function openMachineReadings(code) {
+      openModal(t("readingsTitle") + " — " + code, `
+        <div style="padding:0.6rem 0.2rem;">
+          <div class="skeleton" style="height:16px;margin-bottom:8px;"></div>
+          <div class="skeleton" style="height:16px;margin-bottom:8px;"></div>
+          <div class="skeleton" style="height:16px;"></div>
+        </div>`);
+      const res = await apiPost("/printer-readings", { printerId: code, code });
+      if (!res.ok) {
+        openModal(t("readingsTitle") + " — " + code,
+          `<div class="alert alert-error">${errMessage(res.error)}</div>`);
+        return;
+      }
+      const rows = (res.rows || []).map((r) => ({
+        date: String(r.Date || r.CreatedAt || r.Time || r.ReadingDate || ""),
+        mono: r.MeterBW ?? r.Mono ?? r.MeterMono ?? null,
+        color: r.MeterColor ?? r.Color ?? r.MeterColour ?? null
+      })).sort((a, b) => (Date.parse(b.date) || 0) - (Date.parse(a.date) || 0));
+      if (!rows.length) {
+        openModal(t("readingsTitle") + " — " + code,
+          `<div style="padding:2rem 0.5rem;text-align:center;color:var(--text-tertiary);font-weight:700;">${t("noReadings")}</div>`);
+        return;
+      }
+      openModal(t("readingsTitle") + " — " + code, `
+        <div class="table-wrap">
+          <table style="min-width:0;">
+            <thead>
+              <tr><th>${t("dateCol")}</th><th>${t("meterColBW")}</th><th>${t("meterColColor")}</th></tr>
+            </thead>
+            <tbody>
+              ${rows.map((r) => `<tr>
+                <td style="white-space:nowrap;">${escapeHtml(fmtWhen(r.date))}</td>
+                <td dir="ltr"><bdi dir="ltr">${r.mono !== null && r.mono !== undefined ? escapeHtml(String(r.mono)) : "—"}</bdi></td>
+                <td dir="ltr"><bdi dir="ltr">${r.color !== null && r.color !== undefined ? escapeHtml(String(r.color)) : "—"}</bdi></td>
+              </tr>`).join("")}
+            </tbody>
+          </table>
+        </div>`);
     }
 
     /* ==================== ACCOUNT EMAIL ==================== */
@@ -4030,40 +4148,29 @@
          is restricted, and the choice is re-validated on submit. */
       const role = String(state.user?.role || "").toLowerCase();
       const isExternal = role === "vendor" || role === "partner";
-      const baseTypes = isExternal ? ["printer", "toner"] : ["it", "network", "printer", "toner"];
-      /* most-used type first */
-      const typeUse = {};
-      (state.cache.requests || []).forEach((r) => { const k = String(r.typeKey || ""); if (k) typeUse[k] = (typeUse[k] || 0) + 1; });
-      const allowedTypes = [...baseTypes].sort((a, b) => (typeUse[b] || 0) - (typeUse[a] || 0));
+      const allowedTypes = isExternal ? ["printer", "toner"] : ["it", "network", "support", "computer", "laptop", "printer", "toner", "parts"];
       const draftType = allowedTypes.includes(draft.type) ? draft.type : allowedTypes[0];
+      const canPickPriority = PRIORITY_ROLES.includes(role);
       const draftPrio = ["normal", "high", "critical"].includes(draft.priority) ? draft.priority : "normal";
-      const typeLabel = (ty) => ty === "it" ? t("typeIt") : ty === "network" ? t("typeNetwork") : ty === "printer" ? t("typePrinter") : t("typeToner");
+      const typeLabel = (ty) => t(TYPE_LABEL_KEYS[ty] || "typeIt");
+      const tonerSel = new Set(
+        typeof draft.tonerColors === "string" && draft.tonerColors
+          ? draft.tonerColors.split(",").filter((c) => ["C", "M", "Y", "K"].includes(c))
+          : []
+      );
 
       openModal(t("newTicket"), `
-        <style>
-          #ntTypeChips .nt-chip{display:flex;align-items:center;gap:0.45rem;padding:0.62rem 0.7rem;border:1.5px solid var(--border);border-radius:var(--radius-md);background:var(--surface);font:inherit;font-weight:700;font-size:var(--fs-sm);color:var(--text);cursor:pointer;text-align:start;transition:all .15s;}
-          #ntTypeChips .nt-chip:hover{border-color:var(--primary);}
-          #ntTypeChips .nt-chip.active{border-color:var(--primary);background:var(--primary-soft);color:var(--primary);}
-          #ntQuickTags .qtag{border:1px dashed var(--border-strong);background:transparent;border-radius:var(--radius-full);padding:0.24rem 0.62rem;font:inherit;font-size:var(--fs-xs);font-weight:600;color:var(--text-secondary);cursor:pointer;}
-          #ntQuickTags .qtag:hover{border-color:var(--primary);color:var(--primary);}
-          #ntDevList .nt-dev{display:block;width:100%;text-align:start;padding:0.55rem 0.7rem;border:0;border-bottom:1px solid var(--border);background:transparent;color:var(--text);font:inherit;font-size:var(--fs-sm);font-weight:600;cursor:pointer;}
-          #ntDevList .nt-dev:last-child{border-bottom:0;}
-          #ntDevList .nt-dev:hover{background:var(--surface-hover);}
-          #ntDevList .nt-dev.sel{background:var(--primary-soft);color:var(--primary);font-weight:800;}
-        </style>
         <div id="dupWarningBox" class="alert alert-warn hidden">${t("dupWarn")}</div>
         <div id="deviceHistoryBox" class="alert alert-info hidden"></div>
         <form id="newTicketForm" style="display:grid;gap:0.8rem;">
           <div>
             <label style="font-weight:700;font-size:var(--fs-sm);display:block;margin-bottom:0.3rem;">${t("type")}</label>
-            <input type="hidden" id="ntType" value="${draftType}" />
-            <div id="ntTypeChips" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0.45rem;">
-              ${allowedTypes.map((ty) => `<button type="button" class="nt-chip${draftType === ty ? " active" : ""}" data-type="${ty}"><span style="font-size:1.15rem;line-height:1;">${TYPE_ICONS[ty] || "\u2022"}</span><span>${typeLabel(ty)}</span></button>`).join("")}
-            </div>
-            <div id="ntQuickTags" style="display:flex;flex-wrap:wrap;gap:0.35rem;margin-top:0.5rem;"></div>
+            <select id="ntType" class="select">
+              ${allowedTypes.map((ty) => `<option value="${ty}" ${draftType === ty ? "selected" : ""}>${typeLabel(ty)}</option>`).join("")}
+            </select>
             ${isExternal ? `<div style="font-size:var(--fs-xs);color:var(--text-tertiary);margin-top:0.3rem;">${t("vendorTypeNote")}</div>` : ""}
           </div>
-          <div>
+          <div id="ntPrioBox" class="${canPickPriority ? "" : "hidden"}">
             <label style="font-weight:700;font-size:var(--fs-sm);display:block;margin-bottom:0.3rem;">${t("priority")}</label>
             <select id="ntPriority" class="select">
               <option value="normal" ${draftPrio === "normal" ? "selected" : ""}>${t("priorityNormal")}</option>
@@ -4078,18 +4185,32 @@
             </select>
           </div>
           <div>
-            <label style="font-weight:700;font-size:var(--fs-sm);display:block;margin-bottom:0.3rem;">${t("device")}</label>
-            <input type="hidden" id="ntDevice" value="${escapeHtml(draft.device || "")}" />
-            <div id="ntDevSeg" class="segmented hidden" style="margin-bottom:0.45rem;">
-              <button type="button" data-scope="mine" class="active">${state.lang === "ar" ? "أجهزتي" : "My devices"}</button>
-              <button type="button" data-scope="all">${state.lang === "ar" ? "كل الأجهزة" : "All devices"}</button>
-            </div>
-            <input id="ntDevSearch" class="input" type="search" placeholder="${state.lang === "ar" ? "ابحث بكود الجهاز أو اسمه..." : "Search by device code or name..."}" style="margin-bottom:0.45rem;" />
-            <div id="ntDevList" style="max-height:180px;overflow:auto;border:1px solid var(--border);border-radius:var(--radius-md);background:var(--surface);">
-              <div style="padding:0.85rem;text-align:center;color:var(--text-tertiary);font-size:var(--fs-sm);">${t("loading")}</div>
-            </div>
-            <div id="ntDevChosen" style="margin-top:0.4rem;font-size:var(--fs-xs);color:var(--text-tertiary);font-weight:600;"></div>
+            <label id="ntDeviceLabel" style="font-weight:700;font-size:var(--fs-sm);display:block;margin-bottom:0.3rem;">${t("device")}</label>
+            <select id="ntDevice" class="select">
+              <option value="">${t("loading")}</option>
+            </select>
           </div>
+          <div id="ntMeterBox" class="hidden" style="display:grid;gap:0.55rem;padding:0.8rem;border:1px solid var(--border);border-radius:var(--radius-md);background:var(--surface-alt);">
+            <div id="ntMeterInfo" style="font-size:var(--fs-xs);color:var(--text-tertiary);font-weight:600;"></div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.6rem;">
+              <div>
+                <label style="font-weight:700;font-size:var(--fs-sm);display:block;margin-bottom:0.3rem;">${t("meterMonoLabel")} <span style="color:var(--danger);">*</span></label>
+                <input id="ntMeterMono" class="input" type="number" min="0" step="1" inputmode="numeric" />
+              </div>
+              <div>
+                <label style="font-weight:700;font-size:var(--fs-sm);display:block;margin-bottom:0.3rem;">${t("meterColorLabel")} <span style="color:var(--danger);">*</span></label>
+                <input id="ntMeterColor" class="input" type="number" min="0" step="1" inputmode="numeric" />
+              </div>
+            </div>
+            <div id="ntMeterErr" class="alert alert-error hidden" style="margin:0;"></div>
+          </div>
+          <div id="ntTonerBox" class="hidden" style="display:grid;gap:0.45rem;">
+            <label style="font-weight:700;font-size:var(--fs-sm);display:block;">${t("tonerColorsLabel")}</label>
+            <div style="display:flex;gap:0.4rem;flex-wrap:wrap;">
+              ${["C", "M", "Y", "K"].map((c) => `<button type="button" class="chip nt-toner-chip" data-toner="${c}">${c}</button>`).join("")}
+            </div>
+          </div>
+          <div id="ntMonoNote" class="hidden" style="font-size:var(--fs-xs);color:var(--text-tertiary);">${t("monoAutoKNote")}</div>
           <div>
             <label style="font-weight:700;font-size:var(--fs-sm);display:block;margin-bottom:0.3rem;">${t("desc")}</label>
             <textarea id="ntDesc" class="textarea" rows="3" dir="auto" required>${escapeHtml(draft.desc || "")}</textarea>
@@ -4100,58 +4221,34 @@
           </div>
         </form>`);
 
+      const el = (id) => document.getElementById(id);
+      /* Machines (POST /printers) and custody devices:
+         undefined = loading, false = unavailable, array = loaded */
+      let machineRows, myDevices;
+
+      const isMeterType = () => PRINTER_TYPES.includes(el("ntType").value);
+      const selectedMachine = () => {
+        const node = el("ntDevice");
+        if (!isMeterType() || !Array.isArray(machineRows) || !node) return null;
+        const v = String(node.value || "").trim();
+        return machineRows.find((m) => String(printerInfo(m).code) === v) || null;
+      };
+
       const saveDraft = () => {
         localStorage.setItem(DRAFT_KEY, JSON.stringify({
-          type: document.getElementById("ntType").value,
-          priority: document.getElementById("ntPriority").value,
-          location: document.getElementById("ntLocation").value,
-          device: document.getElementById("ntDevice").value,
-          desc: document.getElementById("ntDesc").value
+          type: el("ntType").value,
+          priority: el("ntPriority").value,
+          location: el("ntLocation").value,
+          device: el("ntDevice") ? el("ntDevice").value : "",
+          desc: el("ntDesc").value,
+          meterMono: el("ntMeterMono") ? el("ntMeterMono").value : "",
+          meterColor: el("ntMeterColor") ? el("ntMeterColor").value : "",
+          tonerColors: [...tonerSel].join(",")
         }));
       };
-      const TYPE_TAGS = {
-        it: ["الجهاز لا يعمل", "بطء شديد في التشغيل", "شاشة سوداء", "أحد البرامج لا يعمل", "صوت غير طبيعي"],
-        network: ["انقطاع الشبكة", "بطء في الشبكة", "تعذر الاتصال بالشبكة الخاصة VPN", "الطابعة غير ظاهرة على الشبكة"],
-        printer: ["ورق معلق", "خطوط في الطباعة", "الطابعة لا تستجيب", "عطل في السخان أو الأسطوانة"],
-        toner: ["نفاد الحبر", "جودة الطباعة ضعيفة", "الحاجة إلى تونر جديد"]
-      };
-      const renderQuickTags = (ty) => {
-        const box = document.getElementById("ntQuickTags");
-        if (!box) return;
-        const tags = TYPE_TAGS[ty] || [];
-        box.innerHTML = tags.map((tg) => `<button type="button" class="qtag" data-tag="${escapeHtml(tg)}">${escapeHtml(tg)}</button>`).join("");
-        box.querySelectorAll("[data-tag]").forEach((b) => {
-          b.onclick = () => {
-            const ta = document.getElementById("ntDesc");
-            if (!ta) return;
-            const cur = ta.value.trim();
-            if (!cur.includes(b.dataset.tag)) ta.value = cur ? cur + "\n" + b.dataset.tag : b.dataset.tag;
-            ta.focus();
-            checkDupAndHistory();
-          };
-        });
-      };
-      const setType = (ty) => {
-        const hid = document.getElementById("ntType");
-        if (hid) hid.value = ty;
-        document.querySelectorAll("#ntTypeChips [data-type]").forEach((x) => x.classList.toggle("active", x.dataset.type === ty));
-        renderQuickTags(ty);
-        checkDupAndHistory();
-        saveDraft();
-      };
-      let renderDevList = () => {};
-      const setDev = (code) => {
-        const hid = document.getElementById("ntDevice");
-        if (hid) hid.value = code || "";
-        renderDevList();
-        checkDupAndHistory();
-        saveDraft();
-      };
-      document.querySelectorAll("#ntTypeChips [data-type]").forEach((b) => { b.onclick = () => setType(b.dataset.type); });
-      renderQuickTags(document.getElementById("ntType").value);
       const checkDupAndHistory = () => {
-        const dev = document.getElementById("ntDevice").value.trim().toLowerCase();
-        const loc = document.getElementById("ntLocation").value.trim().toLowerCase();
+        const dev = el("ntDevice").value.trim().toLowerCase();
+        const loc = el("ntLocation").value.trim().toLowerCase();
         const reqs = state.cache.requests || [];
         const hasDup = reqs.some((r) => {
           if (["completed", "closed", "rejected"].includes(r.status)) return false;
@@ -4159,8 +4256,8 @@
           if (loc && !dev && String(r.location || "").toLowerCase() === loc) return true;
           return false;
         });
-        document.getElementById("dupWarningBox").classList.toggle("hidden", !hasDup);
-        const histBox = document.getElementById("deviceHistoryBox");
+        el("dupWarningBox").classList.toggle("hidden", !hasDup);
+        const histBox = el("deviceHistoryBox");
         if (dev && dev.length >= 2) {
           const hist = reqs.filter((r) => String(r.deviceId || r.serial || "").toLowerCase() === dev).slice(0, 3);
           if (hist.length) {
@@ -4171,10 +4268,151 @@
         } else histBox.classList.add("hidden");
         saveDraft();
       };
-      ["ntType", "ntPriority", "ntLocation", "ntDevice", "ntDesc"].forEach((id) => {
-        document.getElementById(id).oninput = checkDupAndHistory;
-        document.getElementById(id).onchange = checkDupAndHistory;
+
+      /* Device field can be a select (list loaded) or a text input (fallback).
+         Both must notify the meter section when the machine changes. */
+      const onDeviceChange = () => { updateMeterSection(); checkDupAndHistory(); };
+      const setDeviceInput = (value, required) => {
+        const cur = el("ntDevice");
+        if (cur && cur.tagName === "INPUT") { if (value) cur.value = value; return; }
+        const inp = document.createElement("input");
+        inp.type = "text";
+        inp.className = "input";
+        inp.id = "ntDevice";
+        inp.value = value || "";
+        if (required) inp.required = true;
+        inp.oninput = onDeviceChange;
+        inp.onchange = onDeviceChange;
+        if (cur) cur.replaceWith(inp);
+      };
+      const ensureDeviceSelect = () => {
+        const cur = el("ntDevice");
+        let sel = cur;
+        if (!sel || sel.tagName !== "SELECT") {
+          sel = document.createElement("select");
+          sel.className = "select";
+          sel.id = "ntDevice";
+          if (cur) cur.replaceWith(sel);
+        }
+        /* Always (re)bind — the original select from the modal HTML has no
+           handlers of its own until it passes through here. */
+        sel.oninput = onDeviceChange;
+        sel.onchange = onDeviceChange;
+        return sel;
+      };
+
+      /* Rebuild the device list for the current type. Printer/toner/parts →
+         machines from POST /printers (code — model — project); everything
+         else → the employee's own custody devices. Never touches the
+         description field. */
+      const rebuildDeviceOptions = () => {
+        const useMachines = isMeterType();
+        const label = el("ntDeviceLabel");
+        if (label) {
+          label.innerHTML = useMachines
+            ? `${t("machineLabel")} <span style="color:var(--danger);">*</span>`
+            : escapeHtml(t("device"));
+        }
+        const src = useMachines ? machineRows : myDevices;
+        if (src === undefined) {
+          ensureDeviceSelect().innerHTML = `<option value="">${t("loading")}</option>`;
+          return;
+        }
+        if (!Array.isArray(src) || !src.length) {
+          setDeviceInput(draft.device || "", useMachines);
+          return;
+        }
+        const sel = ensureDeviceSelect();
+        const prev = sel.value || draft.device || "";
+        if (useMachines) {
+          sel.innerHTML = `<option value="">${t("chooseMachine")}</option>` + src.map((m) => {
+            const p = printerInfo(m);
+            const lbl = [p.code, p.model, p.project].filter(Boolean).join(" — ");
+            return `<option value="${escapeHtml(p.code)}">${escapeHtml(lbl)}</option>`;
+          }).join("");
+        } else {
+          sel.innerHTML = `<option value="">— ${t("optional")}</option>` + src.map((d) =>
+            `<option value="${escapeHtml(d.code)}">${escapeHtml(d.label)}</option>`).join("");
+        }
+        if (prev && [...sel.options].some((o) => o.value === prev)) sel.value = prev;
+      };
+
+      const renderTonerChips = () => {
+        document.querySelectorAll(".nt-toner-chip").forEach((b) => {
+          b.classList.toggle("active", tonerSel.has(b.dataset.toner));
+        });
+      };
+
+      /* Meter section: visible for printer/toner/parts. Shows the machine's
+         last recorded reading, locks the colour field for mono machines, and
+         toggles the CMYK picker (toner + colour machine only). */
+      const updateMeterSection = () => {
+        const ty = el("ntType").value;
+        el("ntMeterErr").classList.add("hidden");
+        if (!PRINTER_TYPES.includes(ty)) {
+          el("ntMeterBox").classList.add("hidden");
+          el("ntTonerBox").classList.add("hidden");
+          el("ntMonoNote").classList.add("hidden");
+          return;
+        }
+        el("ntMeterBox").classList.remove("hidden");
+        const m = selectedMachine();
+        const p = m ? printerInfo(m) : null;
+        const monoInp = el("ntMeterMono"), colorInp = el("ntMeterColor");
+        monoInp.disabled = false;
+        const info = el("ntMeterInfo");
+        if (!p) {
+          info.textContent = t("chooseMachineFirst");
+          colorInp.disabled = false;
+        } else {
+          if (p.lastMono !== null || p.lastColor !== null || p.lastDate) {
+            const parts = [`${t("lastMeterInfo")}: ${p.lastMono !== null ? p.lastMono : "—"} (${t("lastMeterBW")})`];
+            if (p.isColor) parts.push(`${p.lastColor !== null ? p.lastColor : "—"} (${t("lastMeterColor")})`);
+            if (p.lastDate) parts.push(fmt(t("lastMeterDate"), { d: fmtWhen(p.lastDate) }));
+            info.textContent = parts.join(" • ");
+          } else {
+            info.textContent = t("noLastMeter");
+          }
+          if (p.isColor) colorInp.disabled = false;
+          else { colorInp.disabled = true; colorInp.value = "0"; }
+        }
+        const tbox = el("ntTonerBox"), note = el("ntMonoNote");
+        if (ty === "toner" && p) {
+          if (p.isColor) { tbox.classList.remove("hidden"); note.classList.add("hidden"); renderTonerChips(); }
+          else { tbox.classList.add("hidden"); note.classList.remove("hidden"); }
+        } else {
+          tbox.classList.add("hidden");
+          note.classList.add("hidden");
+        }
+      };
+
+      ["ntType", "ntPriority", "ntLocation", "ntDesc"].forEach((id) => {
+        el(id).oninput = checkDupAndHistory;
+        el(id).onchange = checkDupAndHistory;
       });
+      /* Switching the type swaps the device list only — the description and
+         every other field keep their values. */
+      el("ntType").addEventListener("change", () => {
+        rebuildDeviceOptions();
+        updateMeterSection();
+        checkDupAndHistory();
+      });
+      ["ntMeterMono", "ntMeterColor"].forEach((id) => {
+        el(id).oninput = () => { el("ntMeterErr").classList.add("hidden"); saveDraft(); };
+      });
+      document.querySelectorAll(".nt-toner-chip").forEach((b) => {
+        b.onclick = () => {
+          const c = b.dataset.toner;
+          if (tonerSel.has(c)) tonerSel.delete(c); else tonerSel.add(c);
+          renderTonerChips();
+          el("ntMeterErr").classList.add("hidden");
+          saveDraft();
+        };
+      });
+      if (draft.meterMono !== undefined && draft.meterMono !== "") el("ntMeterMono").value = draft.meterMono;
+      if (draft.meterColor !== undefined && draft.meterColor !== "") el("ntMeterColor").value = draft.meterColor;
+      rebuildDeviceOptions();
+      updateMeterSection();
       checkDupAndHistory();
 
       /* If the worker list can't be loaded, fall back to a plain text input
@@ -4197,9 +4435,14 @@
         sel.options[0].value === "" && sel.options[0].textContent === t("loading");
 
       (async () => {
+        const [locRows, assetRows, printerRes] = await Promise.all([
+          fetchPickerData("locations").catch(() => null),
+          fetchPickerData("assets").catch(() => null),
+          /* Machines are fetched fresh every time — the last meter reading
+             shown for validation must be current. */
+          apiPost("/printers", {}).catch(() => null)
+        ]);
         /* Location: fixed list from the worker instead of free typing */
-        let locRows = null;
-        try { locRows = await fetchPickerData("locations"); } catch (_) {}
         const locSel = document.getElementById("ntLocation");
         if (isStillLoading(locSel)) {
           const names = [];
@@ -4217,65 +4460,35 @@
             swapPickerForInput("ntLocation", draft.location || "", true);
           }
         }
-        /* Device picker: my custody devices, or the full asset list */
-        let assetRows = null;
-        try { assetRows = await fetchPickerData("assets"); } catch (_) {}
-        const allDevs = [];
-        const seenDev = new Set();
-        (assetRows || []).forEach((r) => {
-          const code = String(r.AssetCode || r.DeviceId || r.SerialNumber || "").trim();
-          if (!code || seenDev.has(code)) return;
-          seenDev.add(code);
-          const nm = String(r.DeviceName || r.Title || "").trim();
-          allDevs.push({ code, label: nm ? code + " \u2014 " + nm : code });
-        });
-        let mineDevs = filterMyAssets(assetRows || []);
-        if (!mineDevs.length && allDevs.length && !can("assets.view")) mineDevs = filterMyAssets(assetRows || [], true);
-        let devScope = mineDevs.length ? "mine" : "all";
-        let devQuery = "";
-        renderDevList = () => {
-          const list = document.getElementById("ntDevList");
-          const chosen = document.getElementById("ntDevChosen");
-          if (!list) return;
-          const src = devScope === "mine" ? mineDevs : allDevs;
-          const q = devQuery.trim().toLowerCase();
-          const shown = q ? src.filter((d) => d.label.toLowerCase().includes(q)) : src;
-          const cur = (document.getElementById("ntDevice") || {}).value || "";
-          const seg = document.getElementById("ntDevSeg");
-          if (seg) seg.classList.toggle("hidden", !(mineDevs.length && allDevs.length && mineDevs.length !== allDevs.length));
-          if (!shown.length) {
-            list.innerHTML = `<div style="padding:0.85rem;text-align:center;color:var(--text-tertiary);font-size:var(--fs-sm);">${src.length ? t("noData") : (state.lang === "ar" ? "لا توجد أجهزة في عهدتك — اختر «كل الأجهزة»" : "No devices in your custody")}</div>`;
-          } else {
-            list.innerHTML = shown.map((d) => `<button type="button" class="nt-dev${d.code === cur ? " sel" : ""}" data-code="${escapeHtml(d.code)}">${escapeHtml(d.label)}</button>`).join("");
-            list.querySelectorAll("[data-code]").forEach((b) => { b.onclick = () => setDev(b.dataset.code); });
+        /* Device code: the employee's own custody devices */
+        if (Array.isArray(assetRows)) {
+          let devs = filterMyAssets(assetRows);
+          if (!devs.length && assetRows.length && !can("assets.view")) {
+            /* Worker likely already scopes assets to the session user */
+            devs = filterMyAssets(assetRows, true);
           }
-          const hit = allDevs.concat(mineDevs).find((d) => d.code === cur);
-          if (chosen) chosen.textContent = cur
-            ? (state.lang === "ar" ? "الجهاز المختار: " : "Selected: ") + (hit ? hit.label : cur)
-            : (state.lang === "ar" ? "لم يتم اختيار جهاز (اختياري)" : "No device selected (optional)");
-        };
-        document.querySelectorAll("#ntDevSeg [data-scope]").forEach((b) => {
-          b.onclick = () => {
-            devScope = b.dataset.scope;
-            document.querySelectorAll("#ntDevSeg [data-scope]").forEach((x) => x.classList.toggle("active", x.dataset.scope === devScope));
-            renderDevList();
-          };
-        });
-        const devSearch = document.getElementById("ntDevSearch");
-        if (devSearch) devSearch.oninput = (e) => { devQuery = e.target.value; renderDevList(); };
-        if (!(document.getElementById("ntDevice") || {}).value && mineDevs.length === 1) document.getElementById("ntDevice").value = mineDevs[0].code;
-        renderDevList();
+          myDevices = devs;
+        } else {
+          myDevices = false;
+        }
+        /* Machines from the worker (POST /printers) */
+        machineRows = printerRes && printerRes.ok && Array.isArray(printerRes.rows) ? printerRes.rows : false;
+        rebuildDeviceOptions();
+        updateMeterSection();
         checkDupAndHistory();
       })();
 
       document.getElementById("clearDraftBtn").onclick = () => {
         localStorage.removeItem(DRAFT_KEY);
-        document.getElementById("ntLocation").value = "";
-        document.getElementById("ntDevice").value = "";
-        document.getElementById("ntDesc").value = "";
-        const s = document.getElementById("ntDevSearch");
-        if (s) s.value = "";
-        renderDevList();
+        el("ntLocation").value = "";
+        const dv = el("ntDevice");
+        if (dv) dv.value = "";
+        el("ntDesc").value = "";
+        el("ntMeterMono").value = "";
+        el("ntMeterColor").value = "";
+        tonerSel.clear();
+        renderTonerChips();
+        updateMeterSection();
         checkDupAndHistory();
       };
 
@@ -4283,24 +4496,62 @@
         e.preventDefault();
         if (state.sendingTicket) return;
         /* Capture values before the modal DOM is torn down */
-        const typeVal = document.getElementById("ntType").value;
+        const typeVal = el("ntType").value;
         if (isExternal && !allowedTypes.includes(typeVal)) { toast(t("vendorTypeNote"), "warn"); return; }
-        const prioVal = document.getElementById("ntPriority").value;
-        const locVal = document.getElementById("ntLocation").value.trim();
-        const devVal = document.getElementById("ntDevice").value.trim();
-        const descVal = document.getElementById("ntDesc").value.trim();
+        const prioVal = canPickPriority ? el("ntPriority").value : "normal";
+        const locVal = el("ntLocation").value.trim();
+        const devVal = el("ntDevice").value.trim();
+        const descVal = el("ntDesc").value.trim();
+
+        /* Meter + toner-colour validation for printer / toner / parts */
+        const meterErr = el("ntMeterErr");
+        const failMeter = (msg) => {
+          meterErr.textContent = msg;
+          meterErr.classList.remove("hidden");
+          el("ntMeterBox").scrollIntoView({ block: "center", behavior: "smooth" });
+        };
+        let meterMono = null, meterColor = null, tonerColors = "";
+        if (PRINTER_TYPES.includes(typeVal)) {
+          meterErr.classList.add("hidden");
+          if (!devVal) { failMeter(t("chooseMachine")); return; }
+          const m = selectedMachine();
+          const p = m ? printerInfo(m) : null;
+          const monoNum = Number(el("ntMeterMono").value);
+          if (el("ntMeterMono").value.trim() === "" || isNaN(monoNum) || monoNum < 0) { failMeter(t("meterRequired")); return; }
+          if (p && p.lastMono !== null && monoNum < p.lastMono) { failMeter(t("meterBelowLast")); return; }
+          meterMono = monoNum;
+          if (p && !p.isColor) {
+            meterColor = 0;   /* mono machine: colour locked at zero */
+          } else {
+            const colorNum = Number(el("ntMeterColor").value);
+            if (el("ntMeterColor").value.trim() === "" || isNaN(colorNum) || colorNum < 0) { failMeter(t("meterRequired")); return; }
+            if (p && p.lastColor !== null && colorNum < p.lastColor) { failMeter(t("meterBelowLast")); return; }
+            meterColor = colorNum;
+          }
+          if (typeVal === "toner") {
+            if (p && !p.isColor) tonerColors = "K";   /* mono: black only, automatic */
+            else if (p) {
+              if (!tonerSel.size) { failMeter(t("tonerColorRequired")); return; }
+              tonerColors = ["C", "M", "Y", "K"].filter((c) => tonerSel.has(c)).join(",");
+            }
+          }
+        }
+
         const btn = e.target.querySelector('button[type="submit"]');
         state.sendingTicket = true;
         if (btn) { btn.disabled = true; btn.classList.add("loading"); }
         try {
-          const res = await apiPost("/request", {
+          const payload = {
             clientRequestId: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()),
             type: TYPE_TO_WORKER[typeVal] || typeVal,
             priority: PRIO_TO_WORKER[prioVal] || "",
             locationName: locVal,
             assetCode: devVal,
             description: descVal
-          });
+          };
+          if (meterMono !== null) { payload.meterMono = meterMono; payload.meterColor = meterColor; }
+          if (tonerColors) payload.tonerColors = tonerColors;
+          const res = await apiPost("/request", payload);
           if (res.ok) {
             localStorage.removeItem(DRAFT_KEY);
             const createdId = res.id || res.ticketId || "";
@@ -4441,7 +4692,7 @@
         const row = rows.find((r) => String(r.id || r.ticketId) === String(id));
         if (row) { openTicketModal(id); return; }
         if (tries > 0) { setTimeout(() => tryOpen(tries - 1), 400); return; }
-        toast("التذكرة رقم " + id + " غير موجودة أو لا تملك صلاحية عرضها", "info");
+        toast("التذكرة رقم " + id + " مش موجودة أو مش من حقك تشوفها", "info");
       };
       tryOpen(8);
     }
