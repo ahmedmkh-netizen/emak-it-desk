@@ -1291,7 +1291,7 @@
   </script>
   <script type="module">
     /* ==================== CONFIG ==================== */
-    const BUILD = "v27.16";
+    const BUILD = "v27.17";
     const API_BASE = "https://broken-snowflake-1d26.ahmedmkh.workers.dev";
     const LOW_STOCK_THRESHOLD = 3;
     const DRAFT_KEY = "emakNewTicketDraft";
@@ -2313,9 +2313,17 @@
         head.setAttribute("aria-expanded", open ? "true" : "false");
         head.innerHTML = `<span>${state.lang === "ar" ? g.ar : g.en}</span><span class="nav-group-chev" aria-hidden="true">${open ? "▾" : "▸"}</span>`;
         head.onclick = () => {
+          /* v27.17 — الطي يعمل في مكانه بلا إعادة رسم الشاشة: كانت إعادة الرسم
+             تُرجع الشاشة إلى هيكل التحميل وتُفقد مكان المستخدم. */
           const now = collapsed.includes(g.id) ? collapsed.filter((x) => x !== g.id) : collapsed.concat([g.id]);
+          collapsed = now;
           try { localStorage.setItem("emakNavCollapsed", JSON.stringify(now)); } catch (e) {}
-          renderApp(false);
+          const isOpen = !now.includes(g.id) || g.id === activeGroup;
+          head.setAttribute("aria-expanded", isOpen ? "true" : "false");
+          const chev = head.querySelector(".nav-group-chev");
+          if (chev) chev.textContent = isOpen ? "▾" : "▸";
+          head.classList.toggle("open", isOpen);
+          bodyEl.style.display = isOpen ? "" : "none";
         };
         const bodyEl = document.createElement("div");
         bodyEl.className = "nav-group-body";
