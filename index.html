@@ -1114,7 +1114,7 @@
 
   <script>
     /* بصمة البناء — تُقرأ في شارة النسخة */
-    var BUILD = 'v24.0';
+    var BUILD = 'v24.1';
     const API_BASE = "https://broken-snowflake-1d26.ahmedmkh.workers.dev";
     const APP_VERSION = "22.1";
 
@@ -1375,6 +1375,9 @@
       delete_failed: { ar: "تعذّر الحذف — جرّب تاني", en: "Could not delete — try again" },
       bad_action: { ar: "الإجراء غير معروف", en: "Unknown action" },
       unknown_list: { ar: "الشاشة غير معروفة", en: "Unknown screen" },
+      bad_type: { ar: "نوع الملف غير مقبول", en: "That file type is not allowed" },
+      too_large: { ar: "حجم الملف أكبر من المسموح", en: "The file is larger than allowed" },
+      part_missing: { ar: "فشل رفع الملف — جرّب تاني", en: "Upload failed, try again" },
       list_not_found: { ar: "القائمة غير موجودة", en: "That list does not exist" },
       bad_role: { ar: "الصلاحية المختارة غير مقبولة", en: "That role is not accepted" },
       bad_json: { ar: "البيانات ناقصة أو غير صحيحة", en: "Missing or invalid data" },
@@ -2030,18 +2033,50 @@
         const nameEl = document.getElementById("attachName");
         if (nameEl) nameEl.textContent = file ? file.name : (state.lang === "ar" ? "لم يتم اختيار ملف" : "No file chosen");
         if (!file) return;
+        /* v24.1 — الرفع في أجزاء: الشاشة تبعت ٣ ميجا في المرة، والـWorker يجمّع
+           ويرفع لـSharePoint مرة واحدة. الرفع القديم كان بينادي إجراءً غير موجود
+           في الـWorker فما كانش بيوصل أي ملف. */
         const statusEl = document.getElementById("attachStatus");
-        statusEl.textContent = t("loading");
-        const buf = await file.arrayBuffer();
-        const base64 = btoa(String.fromCharCode(...new Uint8Array(buf)));
-        const res = await apiPost("/api", {
-          action: "upload_attachment",
-          ticketId,
-          fileName: file.name,
-          mimeType: file.type || "application/octet-stream",
-          contentBase64: base64
-        });
-        statusEl.textContent = res.ok ? ("✓ " + t("uploaded")) : ("✕ " + (res.error ? errMessage(res.error) : t("uploadFailed")));
+        const ar = state.lang === "ar";
+        const TYPES = ["image/jpeg", "image/png", "image/webp", "image/heic", "application/pdf"];
+        const MAXB = 10 * 1024 * 1024;
+        if (!TYPES.includes(file.type)) {
+          statusEl.textContent = "✕ " + (ar ? "نوع الملف غير مقبول (صور أو PDF فقط)" : "File type not allowed (images or PDF only)");
+          return;
+        }
+        if (file.size > MAXB) {
+          statusEl.textContent = "✕ " + (ar ? "الحد الأقصى ١٠ ميجابايت" : "Maximum size is 10 MB");
+          return;
+        }
+        const uploadId = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now())).replace(/[^\w-]/g, "");
+        const PART = 3 * 1024 * 1024;
+        const total = Math.max(1, Math.ceil(file.size / PART));
+        let failed = false;
+        for (let i = 0; i < total; i++) {
+          const slice = file.slice(i * PART, Math.min((i + 1) * PART, file.size));
+          const buf = await slice.arrayBuffer();
+          const bytes = new Uint8Array(buf);
+          let bin = "";
+          for (let k = 0; k < bytes.length; k += 8192) {
+            bin += String.fromCharCode.apply(null, bytes.subarray(k, k + 8192));
+          }
+          statusEl.textContent = (ar ? "جارٍ الرفع… " : "Uploading… ") + Math.round(((i + 1) / total) * 100) + "%";
+          const res = await apiPost("/attach-part", {
+            ticketId,
+            uploadId,
+            index: i,
+            total,
+            name: file.name,
+            type: file.type,
+            data: btoa(bin)
+          });
+          if (!res.ok) {
+            failed = true;
+            statusEl.textContent = "✕ " + (ar ? "فشل رفع الملف — جرّب تاني" : "Upload failed, try again");
+            break;
+          }
+        }
+        if (!failed) statusEl.textContent = "✓ " + t("uploaded") + " — " + file.name;
       };
     };
 
