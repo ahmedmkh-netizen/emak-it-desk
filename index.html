@@ -1265,11 +1265,16 @@
      - New ticket appears immediately (local insert if server cache lags)
      - Bulk delete uses the same softDelete path as single delete
      - Results counter no longer overlaps the filters row at 390px
+     v27.2 changes:
+     - New ticket: problem type as 4 icon cards (most-used first) instead of a dropdown
+     - New ticket: quick problem tags that write the description for you
+     - New ticket: device picker with «أجهزتي / كل الأجهزة» tabs + search, single device auto-selected
+     - Deep link /?ticket=<id> opens the ticket after sign-in
      ========================================================================= */
   </script>
   <script type="module">
     /* ==================== CONFIG ==================== */
-    const BUILD = "v27.1";
+    const BUILD = "v27.2";
     const API_BASE = "https://broken-snowflake-1d26.ahmedmkh.workers.dev";
     const LOW_STOCK_THRESHOLD = 3;
     const DRAFT_KEY = "emakNewTicketDraft";
@@ -1627,6 +1632,7 @@
       display: { ar: "شاشة عرض", en: "Display" }
     };
     const TYPE_TO_WORKER = { it: "it", network: "network", printer: "printer", toner: "toner" };
+    const TYPE_ICONS = { it: "\u{1F4BB}", network: "\u{1F310}", printer: "\u{1F5A8}\uFE0F", toner: "\u{1F9F4}", computer: "\u{1F5A5}\uFE0F", laptop: "\u{1F4BB}", software: "\u{1F9E9}", other: "\u{1F527}" };
     const PRIO_TO_WORKER = { normal: "عادية", high: "مهم", critical: "عاجل", urgent: "عاجل" };
     const TICKET_TYPES = {
       printer: { ar: "ماكينة تصوير", en: "Copier" }, toner: { ar: "حبر / تونر", en: "Toner" },
@@ -4024,20 +4030,37 @@
          is restricted, and the choice is re-validated on submit. */
       const role = String(state.user?.role || "").toLowerCase();
       const isExternal = role === "vendor" || role === "partner";
-      const allowedTypes = isExternal ? ["printer", "toner"] : ["it", "network", "printer", "toner"];
+      const baseTypes = isExternal ? ["printer", "toner"] : ["it", "network", "printer", "toner"];
+      /* most-used type first */
+      const typeUse = {};
+      (state.cache.requests || []).forEach((r) => { const k = String(r.typeKey || ""); if (k) typeUse[k] = (typeUse[k] || 0) + 1; });
+      const allowedTypes = [...baseTypes].sort((a, b) => (typeUse[b] || 0) - (typeUse[a] || 0));
       const draftType = allowedTypes.includes(draft.type) ? draft.type : allowedTypes[0];
       const draftPrio = ["normal", "high", "critical"].includes(draft.priority) ? draft.priority : "normal";
       const typeLabel = (ty) => ty === "it" ? t("typeIt") : ty === "network" ? t("typeNetwork") : ty === "printer" ? t("typePrinter") : t("typeToner");
 
       openModal(t("newTicket"), `
+        <style>
+          #ntTypeChips .nt-chip{display:flex;align-items:center;gap:0.45rem;padding:0.62rem 0.7rem;border:1.5px solid var(--border);border-radius:var(--radius-md);background:var(--surface);font:inherit;font-weight:700;font-size:var(--fs-sm);color:var(--text);cursor:pointer;text-align:start;transition:all .15s;}
+          #ntTypeChips .nt-chip:hover{border-color:var(--primary);}
+          #ntTypeChips .nt-chip.active{border-color:var(--primary);background:var(--primary-soft);color:var(--primary);}
+          #ntQuickTags .qtag{border:1px dashed var(--border-strong);background:transparent;border-radius:var(--radius-full);padding:0.24rem 0.62rem;font:inherit;font-size:var(--fs-xs);font-weight:600;color:var(--text-secondary);cursor:pointer;}
+          #ntQuickTags .qtag:hover{border-color:var(--primary);color:var(--primary);}
+          #ntDevList .nt-dev{display:block;width:100%;text-align:start;padding:0.55rem 0.7rem;border:0;border-bottom:1px solid var(--border);background:transparent;color:var(--text);font:inherit;font-size:var(--fs-sm);font-weight:600;cursor:pointer;}
+          #ntDevList .nt-dev:last-child{border-bottom:0;}
+          #ntDevList .nt-dev:hover{background:var(--surface-hover);}
+          #ntDevList .nt-dev.sel{background:var(--primary-soft);color:var(--primary);font-weight:800;}
+        </style>
         <div id="dupWarningBox" class="alert alert-warn hidden">${t("dupWarn")}</div>
         <div id="deviceHistoryBox" class="alert alert-info hidden"></div>
         <form id="newTicketForm" style="display:grid;gap:0.8rem;">
           <div>
             <label style="font-weight:700;font-size:var(--fs-sm);display:block;margin-bottom:0.3rem;">${t("type")}</label>
-            <select id="ntType" class="select">
-              ${allowedTypes.map((ty) => `<option value="${ty}" ${draftType === ty ? "selected" : ""}>${typeLabel(ty)}</option>`).join("")}
-            </select>
+            <input type="hidden" id="ntType" value="${draftType}" />
+            <div id="ntTypeChips" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0.45rem;">
+              ${allowedTypes.map((ty) => `<button type="button" class="nt-chip${draftType === ty ? " active" : ""}" data-type="${ty}"><span style="font-size:1.15rem;line-height:1;">${TYPE_ICONS[ty] || "\u2022"}</span><span>${typeLabel(ty)}</span></button>`).join("")}
+            </div>
+            <div id="ntQuickTags" style="display:flex;flex-wrap:wrap;gap:0.35rem;margin-top:0.5rem;"></div>
             ${isExternal ? `<div style="font-size:var(--fs-xs);color:var(--text-tertiary);margin-top:0.3rem;">${t("vendorTypeNote")}</div>` : ""}
           </div>
           <div>
@@ -4056,9 +4079,16 @@
           </div>
           <div>
             <label style="font-weight:700;font-size:var(--fs-sm);display:block;margin-bottom:0.3rem;">${t("device")}</label>
-            <select id="ntDevice" class="select">
-              <option value="">${t("loading")}</option>
-            </select>
+            <input type="hidden" id="ntDevice" value="${escapeHtml(draft.device || "")}" />
+            <div id="ntDevSeg" class="segmented hidden" style="margin-bottom:0.45rem;">
+              <button type="button" data-scope="mine" class="active">${state.lang === "ar" ? "أجهزتي" : "My devices"}</button>
+              <button type="button" data-scope="all">${state.lang === "ar" ? "كل الأجهزة" : "All devices"}</button>
+            </div>
+            <input id="ntDevSearch" class="input" type="search" placeholder="${state.lang === "ar" ? "ابحث بكود الجهاز أو اسمه..." : "Search by device code or name..."}" style="margin-bottom:0.45rem;" />
+            <div id="ntDevList" style="max-height:180px;overflow:auto;border:1px solid var(--border);border-radius:var(--radius-md);background:var(--surface);">
+              <div style="padding:0.85rem;text-align:center;color:var(--text-tertiary);font-size:var(--fs-sm);">${t("loading")}</div>
+            </div>
+            <div id="ntDevChosen" style="margin-top:0.4rem;font-size:var(--fs-xs);color:var(--text-tertiary);font-weight:600;"></div>
           </div>
           <div>
             <label style="font-weight:700;font-size:var(--fs-sm);display:block;margin-bottom:0.3rem;">${t("desc")}</label>
@@ -4079,6 +4109,46 @@
           desc: document.getElementById("ntDesc").value
         }));
       };
+      const TYPE_TAGS = {
+        it: ["الجهاز لا يعمل", "بطء شديد في التشغيل", "شاشة سوداء", "أحد البرامج لا يعمل", "صوت غير طبيعي"],
+        network: ["انقطاع الشبكة", "بطء في الشبكة", "تعذر الاتصال بالشبكة الخاصة VPN", "الطابعة غير ظاهرة على الشبكة"],
+        printer: ["ورق معلق", "خطوط في الطباعة", "الطابعة لا تستجيب", "عطل في السخان أو الأسطوانة"],
+        toner: ["نفاد الحبر", "جودة الطباعة ضعيفة", "الحاجة إلى تونر جديد"]
+      };
+      const renderQuickTags = (ty) => {
+        const box = document.getElementById("ntQuickTags");
+        if (!box) return;
+        const tags = TYPE_TAGS[ty] || [];
+        box.innerHTML = tags.map((tg) => `<button type="button" class="qtag" data-tag="${escapeHtml(tg)}">${escapeHtml(tg)}</button>`).join("");
+        box.querySelectorAll("[data-tag]").forEach((b) => {
+          b.onclick = () => {
+            const ta = document.getElementById("ntDesc");
+            if (!ta) return;
+            const cur = ta.value.trim();
+            if (!cur.includes(b.dataset.tag)) ta.value = cur ? cur + "\n" + b.dataset.tag : b.dataset.tag;
+            ta.focus();
+            checkDupAndHistory();
+          };
+        });
+      };
+      const setType = (ty) => {
+        const hid = document.getElementById("ntType");
+        if (hid) hid.value = ty;
+        document.querySelectorAll("#ntTypeChips [data-type]").forEach((x) => x.classList.toggle("active", x.dataset.type === ty));
+        renderQuickTags(ty);
+        checkDupAndHistory();
+        saveDraft();
+      };
+      let renderDevList = () => {};
+      const setDev = (code) => {
+        const hid = document.getElementById("ntDevice");
+        if (hid) hid.value = code || "";
+        renderDevList();
+        checkDupAndHistory();
+        saveDraft();
+      };
+      document.querySelectorAll("#ntTypeChips [data-type]").forEach((b) => { b.onclick = () => setType(b.dataset.type); });
+      renderQuickTags(document.getElementById("ntType").value);
       const checkDupAndHistory = () => {
         const dev = document.getElementById("ntDevice").value.trim().toLowerCase();
         const loc = document.getElementById("ntLocation").value.trim().toLowerCase();
@@ -4147,26 +4217,54 @@
             swapPickerForInput("ntLocation", draft.location || "", true);
           }
         }
-        /* Device code: the employee's own custody devices */
+        /* Device picker: my custody devices, or the full asset list */
         let assetRows = null;
         try { assetRows = await fetchPickerData("assets"); } catch (_) {}
-        const devSel = document.getElementById("ntDevice");
-        if (isStillLoading(devSel)) {
-          let devs = filterMyAssets(assetRows || []);
-          if (!devs.length && (assetRows || []).length && !can("assets.view")) {
-            /* Worker likely already scopes assets to the session user */
-            devs = filterMyAssets(assetRows || [], true);
-          }
-          if (devs.length) {
-            devSel.innerHTML = `<option value="">— ${t("optional")}</option>` +
-              devs.map((d) => `<option value="${escapeHtml(d.code)}"${draft.device === d.code ? " selected" : ""}>${escapeHtml(d.label)}</option>`).join("");
-            if (draft.device && !devs.some((d) => d.code === draft.device) && ![...devSel.options].some((o) => o.value === draft.device)) {
-              devSel.insertAdjacentHTML("beforeend", `<option value="${escapeHtml(draft.device)}" selected>${escapeHtml(draft.device)}</option>`);
-            }
+        const allDevs = [];
+        const seenDev = new Set();
+        (assetRows || []).forEach((r) => {
+          const code = String(r.AssetCode || r.DeviceId || r.SerialNumber || "").trim();
+          if (!code || seenDev.has(code)) return;
+          seenDev.add(code);
+          const nm = String(r.DeviceName || r.Title || "").trim();
+          allDevs.push({ code, label: nm ? code + " \u2014 " + nm : code });
+        });
+        let mineDevs = filterMyAssets(assetRows || []);
+        if (!mineDevs.length && allDevs.length && !can("assets.view")) mineDevs = filterMyAssets(assetRows || [], true);
+        let devScope = mineDevs.length ? "mine" : "all";
+        let devQuery = "";
+        renderDevList = () => {
+          const list = document.getElementById("ntDevList");
+          const chosen = document.getElementById("ntDevChosen");
+          if (!list) return;
+          const src = devScope === "mine" ? mineDevs : allDevs;
+          const q = devQuery.trim().toLowerCase();
+          const shown = q ? src.filter((d) => d.label.toLowerCase().includes(q)) : src;
+          const cur = (document.getElementById("ntDevice") || {}).value || "";
+          const seg = document.getElementById("ntDevSeg");
+          if (seg) seg.classList.toggle("hidden", !(mineDevs.length && allDevs.length && mineDevs.length !== allDevs.length));
+          if (!shown.length) {
+            list.innerHTML = `<div style="padding:0.85rem;text-align:center;color:var(--text-tertiary);font-size:var(--fs-sm);">${src.length ? t("noData") : (state.lang === "ar" ? "لا توجد أجهزة في عهدتك — اختر «كل الأجهزة»" : "No devices in your custody")}</div>`;
           } else {
-            swapPickerForInput("ntDevice", draft.device || "", false);
+            list.innerHTML = shown.map((d) => `<button type="button" class="nt-dev${d.code === cur ? " sel" : ""}" data-code="${escapeHtml(d.code)}">${escapeHtml(d.label)}</button>`).join("");
+            list.querySelectorAll("[data-code]").forEach((b) => { b.onclick = () => setDev(b.dataset.code); });
           }
-        }
+          const hit = allDevs.concat(mineDevs).find((d) => d.code === cur);
+          if (chosen) chosen.textContent = cur
+            ? (state.lang === "ar" ? "الجهاز المختار: " : "Selected: ") + (hit ? hit.label : cur)
+            : (state.lang === "ar" ? "لم يتم اختيار جهاز (اختياري)" : "No device selected (optional)");
+        };
+        document.querySelectorAll("#ntDevSeg [data-scope]").forEach((b) => {
+          b.onclick = () => {
+            devScope = b.dataset.scope;
+            document.querySelectorAll("#ntDevSeg [data-scope]").forEach((x) => x.classList.toggle("active", x.dataset.scope === devScope));
+            renderDevList();
+          };
+        });
+        const devSearch = document.getElementById("ntDevSearch");
+        if (devSearch) devSearch.oninput = (e) => { devQuery = e.target.value; renderDevList(); };
+        if (!(document.getElementById("ntDevice") || {}).value && mineDevs.length === 1) document.getElementById("ntDevice").value = mineDevs[0].code;
+        renderDevList();
         checkDupAndHistory();
       })();
 
@@ -4175,6 +4273,9 @@
         document.getElementById("ntLocation").value = "";
         document.getElementById("ntDevice").value = "";
         document.getElementById("ntDesc").value = "";
+        const s = document.getElementById("ntDevSearch");
+        if (s) s.value = "";
+        renderDevList();
         checkDupAndHistory();
       };
 
@@ -4340,7 +4441,7 @@
         const row = rows.find((r) => String(r.id || r.ticketId) === String(id));
         if (row) { openTicketModal(id); return; }
         if (tries > 0) { setTimeout(() => tryOpen(tries - 1), 400); return; }
-        toast("التذكرة رقم " + id + " مش موجودة أو مش من حقك تشوفها", "info");
+        toast("التذكرة رقم " + id + " غير موجودة أو لا تملك صلاحية عرضها", "info");
       };
       tryOpen(8);
     }
