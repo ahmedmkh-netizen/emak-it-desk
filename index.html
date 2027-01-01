@@ -1291,7 +1291,7 @@
   </script>
   <script type="module">
     /* ==================== CONFIG ==================== */
-    const BUILD = "v27.11";
+    const BUILD = "v27.12";
     const API_BASE = "https://broken-snowflake-1d26.ahmedmkh.workers.dev";
     const LOW_STOCK_THRESHOLD = 3;
     const DRAFT_KEY = "emakNewTicketDraft";
@@ -2744,7 +2744,36 @@
         <div class="card">
           <div class="card-header"><h3>تقييم الخدمة</h3></div>
           ${csatHtml}
+        </div>
+        <div class="card" id="reportsTeamCard" style="margin-top:1rem;">
+          <div class="card-header"><h3>أداء الفرق والفنيين</h3></div>
+          <div id="reportsTeamBody" style="padding:0.5rem 0;color:var(--text-tertiary);font-size:var(--fs-sm);">جارٍ التحميل…</div>
         </div>`;
+      /* v27.12 — جدول أداء الفنيين انتقل من تبويب «التحليلات» في Enterprise إلى التقارير.
+         نفس المسار ونفس الأرقام؛ لا حساب في المتصفح ولا صلاحية جديدة. */
+      try {
+        const an = await apiPost("/enterprise/analytics", {}, { noLogout: true });
+        const a = an && (an.data || an) || {};
+        const tech = Array.isArray(a.technicians) ? a.technicians : [];
+        const body = document.getElementById("reportsTeamBody");
+        if (body) {
+          const fmt = (v) => (v === null || v === undefined || v === "") ? "—" : String(v);
+          const rowsHtml = tech.length
+            ? tech.map((r) => `<tr><td data-label="الفني">${escapeHtml(fmt(r.name))}</td><td data-label="مسند">${escapeHtml(fmt(r.assigned))}</td><td data-label="تم الحل">${escapeHtml(fmt(r.resolved))}</td><td data-label="متوسط الحل">${escapeHtml(fmt(r.avgResolution))}</td><td data-label="التزام SLA">${escapeHtml(fmt(r.slaCompliance))}</td></tr>`).join("")
+            : `<tr><td colspan="5" style="text-align:center;color:var(--text-tertiary);">لا توجد بيانات أداء بعد</td></tr>`;
+          body.innerHTML = `
+            <div style="display:flex;gap:1rem;flex-wrap:wrap;margin-bottom:0.75rem;font-size:var(--fs-sm);">
+              <span><strong>متوسط زمن الاستجابة:</strong> ${escapeHtml(fmt(a.mttrResponse))}</span>
+              <span><strong>متوسط زمن الحل:</strong> ${escapeHtml(fmt(a.mttrResolution))}</span>
+              <span><strong>نسبة إعادة الفتح:</strong> ${escapeHtml(fmt(a.reopenRate))}</span>
+              <span><strong>رضا المستخدمين:</strong> ${escapeHtml(fmt(a.csat))}</span>
+            </div>
+            <div class="table-wrap"><table><thead><tr><th>الفني</th><th>مسند</th><th>تم الحل</th><th>متوسط الحل</th><th>التزام SLA</th></tr></thead><tbody>${rowsHtml}</tbody></table></div>`;
+        }
+      } catch (e) {
+        const body = document.getElementById("reportsTeamBody");
+        if (body) body.textContent = "تعذّر تحميل بيانات الأداء الآن.";
+      }
     }
 
     /* ==================== PRINTERS PAGE ==================== */
@@ -5093,7 +5122,7 @@ body.ent-open #kpiContainer,body.ent-open #execSummary,body.ent-open #chartsRow,
  const endpoint={overview:'/enterprise/overview',kanban:'/enterprise/kanban',sla:'/enterprise/sla',knowledge:'/enterprise/knowledge',assets:'/enterprise/assets',assetLifecycle:'/enterprise/assets/lifecycle',licenses:'/enterprise/licenses',timeline:'/enterprise/tickets/timeline',analytics:'/enterprise/analytics',printers:'/enterprise/printers',stock:'/enterprise/stock',audit:'/enterprise/audit',notifications:'/enterprise/notifications',ai:'/enterprise/ai/assist'};
  const tabs=[
   ['kanban','▤',()=>tr('لوحة التذاكر','Ticket board')],['sla','◷',()=>tr('مراقبة SLA','SLA monitor')],
-  ['knowledge','▧',()=>tr('قاعدة المعرفة','Knowledge base')],['analytics','▥',()=>tr('التحليلات','Analytics')],
+  ['knowledge','▧',()=>tr('قاعدة المعرفة','Knowledge base')],
   ['licenses','▣',()=>tr('التراخيص والبرامج','Software & licenses')],['ai','✦',()=>tr('مساعد EMAK AI','EMAK AI assistant')]
  ];
  /* v27.9 — أُزيلت أربعة تبويبات مكررة بعد نقل ما تحتاجه:
