@@ -1255,7 +1255,14 @@
 
   <script>
   /* =========================================================================
-     EMAK IT Desk — v27.1 Pro Edition
+     EMAK IT Desk — v27.5 + Enterprise Pro Edition
+     v27.5 changes:
+     - New ticket: no priority field for anyone — the requester never sets it; every ticket starts «عادية»
+     - Ticket screen: priority shown, and staff with assign rights can change it there (Worker /priority)
+     - New ticket: choosing a project narrows the printer/device list to that project, with a count and «عرض الكل»
+     Enterprise changes:
+     - Enterprise workspace: overview, kanban, SLA, knowledge base, assets, printers, stock, analytics, audit, notifications, AI assistant
+     - Observers scoped to #appView only (no document.body watching) so the page cannot freeze itself
      v27.1 changes:
      - «المحذوفة» screen (admin) with restore + honest hide wording on delete
      - Vendor can open printer/toner tickets only
@@ -1284,7 +1291,7 @@
   </script>
   <script type="module">
     /* ==================== CONFIG ==================== */
-    const BUILD = "v27.4";
+    const BUILD = "v27.5";
     const API_BASE = "https://broken-snowflake-1d26.ahmedmkh.workers.dev";
     const LOW_STOCK_THRESHOLD = 3;
     const DRAFT_KEY = "emakNewTicketDraft";
@@ -2212,6 +2219,26 @@
       return state.cache[listName];
     }
     /* Custody devices of the logged-in employee (matched on holder code/name) */
+    /* Arabic-insensitive compare: «الادارة» must match «ورشة الادارة» */
+    function normAr(v) {
+      return String(v || "").toLowerCase()
+        .replace(/[\u064B-\u0652\u0640]/g, "")
+        .replace(/[\u0623\u0625\u0622\u0671]/g, "\u0627")
+        .replace(/\u0649/g, "\u064A")
+        .replace(/\u0629/g, "\u0647")
+        .replace(/[^0-9a-z\u0621-\u064A]+/g, " ")
+        .trim();
+    }
+    function sameProject(a, b) {
+      const x = normAr(a), y = normAr(b);
+      if (!x || !y) return false;
+      return x === y || x.includes(y) || y.includes(x);
+    }
+    function assetProject(r) {
+      const p = (r && (r.project || r.Project)) || "";
+      if (p && typeof p === "object") return String(p.name || p.code || "").trim();
+      return String(p || r.project_name || r.ProjectName || r.LocationName || "").trim();
+    }
     function filterMyAssets(rows, treatAllAsMine = false) {
       const code = String(state.user?.code || state.user?.employeeId || "").trim().toLowerCase();
       const nameAr = String(state.user?.nameAr || state.user?.name || "").trim().toLowerCase();
@@ -2231,7 +2258,7 @@
         if (!devCode || seen.has(devCode)) return;
         seen.add(devCode);
         const devName = String(r.DeviceName || r.Title || "").trim();
-        out.push({ code: devCode, label: devName ? devCode + " — " + devName : devCode });
+        out.push({ code: devCode, label: devName ? devCode + " — " + devName : devCode, project: assetProject(r) });
       });
       return out;
     }
@@ -3495,10 +3522,20 @@
             <span class="badge ${age.overdue ? "badge-danger" : age.paused ? "badge-warn" : "badge-info"}">${escapeHtml(age.label)}${age.overdue ? " • " + t("overdueBadge") : ""}</span>
           </div>
           <div><strong>${t("location")}:</strong> <bdi dir="auto">${escapeHtml(row.location || "—")}</bdi></div>
+          <div><strong>${t("priority")}:</strong> <span class="badge ${row.priorityKey === "critical" ? "badge-danger" : row.priorityKey === "high" ? "badge-warn" : "badge-info"}">${row.priorityKey === "critical" ? t("priorityCritical") : row.priorityKey === "high" ? t("priorityHigh") : t("priorityNormal")}</span></div>
           <div><strong>${t("status")}:</strong> ${renderStatusBadge(row.status)} ${row.assignee ? `<span class="badge badge-info" style="margin-inline-start:0.35rem;">${escapeHtml(row.assignee)}</span>` : ""}</div>
           <div><strong>${t("desc")}:</strong> <bdi dir="auto">${escapeHtml(row.description || "—")}</bdi></div>
           ${row.stockUsed?.length ? `<div><strong>${t("stockUsed")}:</strong> ${row.stockUsed.map(s => escapeHtml(s.name || s)).join(" • ")}</div>` : ""}
           <div id="ticketActions" style="display:flex;gap:0.45rem;flex-wrap:wrap;"></div>
+          ${can("requests.assign") ? `<div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;">
+            <label for="ticketPrioSel" style="font-weight:700;font-size:var(--fs-sm);">${t("priority")}</label>
+            <select id="ticketPrioSel" class="select" style="max-width:11rem;">
+              <option value="normal"${row.priorityKey === "normal" ? " selected" : ""}>${t("priorityNormal")}</option>
+              <option value="high"${row.priorityKey === "high" ? " selected" : ""}>${t("priorityHigh")}</option>
+              <option value="critical"${row.priorityKey === "critical" ? " selected" : ""}>${t("priorityCritical")}</option>
+            </select>
+            <span id="ticketPrioMsg" style="font-size:var(--fs-xs);color:var(--text-tertiary);font-weight:600;"></span>
+          </div>` : ""}
 
           <div class="divider"></div>
           <h4 style="margin:0;font-size:var(--fs-md);">${t("comments")}</h4>
@@ -3556,6 +3593,35 @@
         };
         bar.appendChild(b);
       });
+
+      const prioSel = document.getElementById("ticketPrioSel");
+      if (prioSel) prioSel.onchange = async () => {
+        const want = prioSel.value;
+        const msg = document.getElementById("ticketPrioMsg");
+        const prev = row.priorityKey || "normal";
+        prioSel.disabled = true;
+        if (msg) msg.textContent = "جارٍ الحفظ…";
+        const res = await apiPost("/priority", { ticketId, priority: want });
+        prioSel.disabled = false;
+        if (res && res.ok) {
+          row.priorityKey = want;
+          row.priority = res.priority || want;
+          const cached = (state.cache.requests || []).find((r) => String(r.id || r.ticketId) === String(ticketId));
+          if (cached) { cached.priorityKey = want; cached.priority = row.priority; }
+          if (msg) msg.textContent = "تم تحديث الأولوية";
+          toast("تم تحديث الأولوية");
+          renderRequestsPage(false).catch(() => {});
+        } else {
+          const code = (res && res.error) || "network";
+          const m = code === "forbidden" ? "غير مسموح بتغيير الأولوية"
+            : code === "ticket_not_found" ? "التذكرة غير موجودة"
+            : code === "bad_priority" ? "قيمة أولوية غير صحيحة"
+            : "تعذّر تحديث الأولوية الآن";
+          if (msg) msg.textContent = m;
+          prioSel.value = prev;
+          toast(m, "error");
+        }
+      };
 
       const commentsBox = document.getElementById("ticketComments");
       let commentsShown = 4;
@@ -4341,12 +4407,11 @@
       const typeUse = {};
       (state.cache.requests || []).forEach((r) => { const k = String(r.typeKey || ""); if (k) typeUse[k] = (typeUse[k] || 0) + 1; });
       const allowedTypes = [...baseTypes].sort((a, b) => (typeUse[b] || 0) - (typeUse[a] || 0));
-      const canPrioritise = ["admin", "manager", "it", "tech", "technician"].includes(role);
       const MACHINE_TYPES = ["printer", "toner", "parts"];
       const isMachineType = (ty) => MACHINE_TYPES.includes(String(ty || "").toLowerCase());
       const tonerSel = new Set();
       const draftType = allowedTypes.includes(draft.type) ? draft.type : allowedTypes[0];
-      const draftPrio = ["normal", "high", "critical"].includes(draft.priority) ? draft.priority : "normal";
+      const draftPrio = "normal"; /* كل تذكرة جديدة تبدأ «عادية» وتُصنَّف لاحقًا من الدعم */
       const typeLabel = (ty) => ty === "it" ? t("typeIt") : ty === "network" ? t("typeNetwork") : ty === "printer" ? t("typePrinter") : ty === "parts" ? "قطع غيار" : t("typeToner");
 
       openModal(t("newTicket"), `
@@ -4373,14 +4438,7 @@
             <div id="ntQuickTags" style="display:flex;flex-wrap:wrap;gap:0.35rem;margin-top:0.5rem;"></div>
             ${isExternal ? `<div style="font-size:var(--fs-xs);color:var(--text-tertiary);margin-top:0.3rem;">${t("vendorTypeNote")}</div>` : ""}
           </div>
-          <div id="ntPrioWrap" class="${canPrioritise ? "" : "hidden"}">
-            <label style="font-weight:700;font-size:var(--fs-sm);display:block;margin-bottom:0.3rem;">${t("priority")}</label>
-            <select id="ntPriority" class="select">
-              <option value="normal" ${draftPrio === "normal" ? "selected" : ""}>${t("priorityNormal")}</option>
-              <option value="high" ${draftPrio === "high" ? "selected" : ""}>${t("priorityHigh")}</option>
-              <option value="critical" ${draftPrio === "critical" ? "selected" : ""}>${t("priorityCritical")}</option>
-            </select>
-          </div>
+          <!-- الأولوية لا يحددها مقدّم الطلب: تُضبط من شاشة التذكرة بمعرفة الدعم -->
           <div>
             <label style="font-weight:700;font-size:var(--fs-sm);display:block;margin-bottom:0.3rem;">${t("location")}</label>
             <select id="ntLocation" class="select">
@@ -4394,6 +4452,7 @@
               <button type="button" data-scope="mine" class="active">${state.lang === "ar" ? "أجهزتي" : "My devices"}</button>
               <button type="button" data-scope="all">${state.lang === "ar" ? "كل الأجهزة" : "All devices"}</button>
             </div>
+            <div id="ntProjNote" class="hidden" style="display:flex;align-items:center;gap:0.45rem;flex-wrap:wrap;font-size:var(--fs-xs);color:var(--text-tertiary);font-weight:700;margin-bottom:0.45rem;"></div>
             <input id="ntDevSearch" class="input" type="search" placeholder="${state.lang === "ar" ? "ابحث بكود الجهاز أو اسمه..." : "Search by device code or name..."}" style="margin-bottom:0.45rem;" />
             <div id="ntDevList" style="max-height:180px;overflow:auto;border:1px solid var(--border);border-radius:var(--radius-md);background:var(--surface);">
               <div style="padding:0.85rem;text-align:center;color:var(--text-tertiary);font-size:var(--fs-sm);">${t("loading")}</div>
@@ -4431,7 +4490,7 @@
       const saveDraft = () => {
         localStorage.setItem(DRAFT_KEY, JSON.stringify({
           type: document.getElementById("ntType").value,
-          priority: document.getElementById("ntPriority").value,
+          priority: "normal",
           location: document.getElementById("ntLocation").value,
           device: document.getElementById("ntDevice").value,
           desc: document.getElementById("ntDesc").value
@@ -4517,7 +4576,7 @@
         } else histBox.classList.add("hidden");
         saveDraft();
       };
-      ["ntType", "ntPriority", "ntLocation", "ntDevice", "ntDesc"].forEach((id) => {
+      ["ntType", "ntLocation", "ntDevice", "ntDesc"].forEach((id) => {
         document.getElementById(id).oninput = checkDupAndHistory;
         document.getElementById(id).onchange = checkDupAndHistory;
       });
@@ -4573,7 +4632,7 @@
           if (!code || seenDev.has(code)) return;
           seenDev.add(code);
           const nm = String(r.DeviceName || r.Title || "").trim();
-          allDevs.push({ code, label: nm ? code + " \u2014 " + nm : code });
+          allDevs.push({ code, label: nm ? code + " \u2014 " + nm : code, project: assetProject(r) });
         });
         let mineDevs = filterMyAssets(assetRows || []);
         if (!mineDevs.length && allDevs.length && !can("assets.view")) mineDevs = filterMyAssets(assetRows || [], true);
@@ -4586,6 +4645,7 @@
             printerRows = pr.rows.map((r) => ({
               code: String(r.code || ""),
               label: [r.code, r.model, r.project].filter(Boolean).join(" \u2014 "),
+              project: String(r.project || "").trim(),
               isColor: !!r.isColor,
               lastMono: (r.lastMono === null || r.lastMono === undefined) ? null : Number(r.lastMono),
               lastColor: (r.lastColor === null || r.lastColor === undefined) ? null : Number(r.lastColor),
@@ -4599,6 +4659,7 @@
         }
 
         let devScope = mineDevs.length ? "mine" : "all";
+        let showAllForProject = false; /* داخل مشروع مختار: ماكيناته فقط، أو الكل بطلب منه */
         let devQuery = "";
         currentPrinter = () => {
           const cur = ((document.getElementById("ntDevice") || {}).value) || "";
@@ -4646,7 +4707,30 @@
           if (searchEl) searchEl.placeholder = machine
             ? "ابحث بكود الماكينة أو الموديل..."
             : "ابحث بكود الجهاز أو اسمه...";
-          const src = machine ? printerRows : (devScope === "mine" ? mineDevs : allDevs);
+          const baseSrc = machine ? printerRows : (devScope === "mine" ? mineDevs : allDevs);
+          /* فلتر المشروع: لو المشروع مختار وعنده ماكينات مسجّلة، تظهر ماكيناته كلها أولًا */
+          const locVal = String((document.getElementById("ntLocation") || {}).value || "").trim();
+          const hasProjData = !!normAr(locVal) && baseSrc.some((d) => d.project);
+          const inProj = hasProjData ? baseSrc.filter((d) => sameProject(d.project, locVal)) : [];
+          const projectFilterActive = hasProjData && inProj.length > 0 && !showAllForProject;
+          const src = projectFilterActive ? inProj : baseSrc;
+          const note = document.getElementById("ntProjNote");
+          if (note) {
+            if (!normAr(locVal) || !hasProjData) {
+              note.classList.add("hidden"); note.innerHTML = "";
+            } else if (!inProj.length) {
+              note.classList.remove("hidden");
+              note.innerHTML = `<span>لا توجد ${machine ? "ماكينات" : "أجهزة"} مسجّلة على «${escapeHtml(locVal)}» — تظهر كل ${machine ? "الماكينات" : "الأجهزة"}.</span>`;
+            } else if (projectFilterActive) {
+              note.classList.remove("hidden");
+              note.innerHTML = `<span>${inProj.length} ${machine ? "ماكينة" : "جهاز"} في «${escapeHtml(locVal)}» من ${baseSrc.length}</span><button type="button" class="btn btn-ghost btn-xs" id="ntProjAllBtn">عرض الكل</button>`;
+            } else {
+              note.classList.remove("hidden");
+              note.innerHTML = `<span>كل ${machine ? "الماكينات" : "الأجهزة"} (${baseSrc.length})</span><button type="button" class="btn btn-ghost btn-xs" id="ntProjAllBtn">${machine ? "ماكينات" : "أجهزة"} «${escapeHtml(locVal)}» فقط (${inProj.length})</button>`;
+            }
+            const pb = document.getElementById("ntProjAllBtn");
+            if (pb) pb.onclick = () => { showAllForProject = !showAllForProject; renderDevList(); };
+          }
           const q = devQuery.trim().toLowerCase();
           const shown = q ? src.filter((d) => String(d.label || "").toLowerCase().includes(q)) : src;
           const cur = (document.getElementById("ntDevice") || {}).value || "";
@@ -4666,6 +4750,8 @@
           renderLastRead();
           updateTonerUI();
         };
+        const locEl = document.getElementById("ntLocation");
+        if (locEl) locEl.addEventListener("change", () => { showAllForProject = false; renderDevList(); });
         document.querySelectorAll("#ntDevSeg [data-scope]").forEach((b) => {
           b.onclick = () => {
             devScope = b.dataset.scope;
@@ -4706,7 +4792,7 @@
         /* Capture values before the modal DOM is torn down */
         const typeVal = document.getElementById("ntType").value;
         if (isExternal && !allowedTypes.includes(typeVal)) { toast(t("vendorTypeNote"), "warn"); return; }
-        const prioVal = document.getElementById("ntPriority").value;
+        const prioVal = "normal"; /* لا يختارها مقدّم الطلب */
         const locVal = document.getElementById("ntLocation").value.trim();
         const devVal = document.getElementById("ntDevice").value.trim();
         const descVal = document.getElementById("ntDesc").value.trim();
