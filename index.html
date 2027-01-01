@@ -5221,6 +5221,7 @@ body.ent-open #kpiContainer,body.ent-open #execSummary,body.ent-open #chartsRow,
  const token=()=>sessionStorage.getItem('emakToken')||'';
  const state={tab:'sla',data:{},loading:false,requestNo:0,filter:'',lastUpdated:null};
  const endpoint={overview:'/enterprise/overview',kanban:'/enterprise/kanban',sla:'/enterprise/sla',knowledge:'/enterprise/knowledge',assets:'/enterprise/assets',assetLifecycle:'/enterprise/assets/lifecycle',licenses:'/enterprise/licenses',timeline:'/enterprise/tickets/timeline',analytics:'/enterprise/analytics',printers:'/enterprise/printers',stock:'/enterprise/stock',audit:'/enterprise/audit',notifications:'/enterprise/notifications',ai:'/enterprise/ai/assist'};
+ function entEmptyState(msg,compact){return `<div class="ent-empty${compact?' compact':''}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M8 15h8M9 9h.01M15 9h.01"/></svg><div>${esc(msg)}</div></div>`}
  const tabs=[
   ['sla','◷',()=>tr('مراقبة SLA','SLA monitor')],
   ['knowledge','▧',()=>tr('قاعدة المعرفة','Knowledge base')],
