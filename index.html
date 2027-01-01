@@ -2600,18 +2600,19 @@
         const rows = pr.rows || [];
         const t = pr.totals || {};
         const period = pr.period || {};
+        const stateLabel = (st) => st === "no_reading" ? "بدون قراءة" : st === "first" ? "أول قراءة" : "محدّث";
         const active = rows.filter((r) => Number(r.mono || 0) + Number(r.color || 0) > 0)
           .sort((a, b) => (Number(b.mono || 0) + Number(b.color || 0)) - (Number(a.mono || 0) + Number(a.color || 0)));
         printHtml = `
           <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.7rem;">
-            <span class="badge badge-info">الفترة: ${escapeHtml(fmtD(period.from))} — ${escapeHtml(fmtD(period.to))}</span>
-            <span class="badge badge-neutral">ماكينات لها قراءة: ${fmtNum(t.withReading)} من ${fmtNum(t.printers)}</span>
+            <span class="badge badge-info">الفترة: ${escapeHtml(period.label || (fmtD(period.start) + " — " + fmtD(period.end)))}</span>
+            <span class="badge badge-neutral">ماكينات لها قراءة: ${fmtNum(t.read)} من ${fmtNum(t.machines)}</span>
           </div>
           <div class="table-wrap">
             <table>
               <thead><tr>
                 <th>كود الماكينة</th><th>المشروع</th><th>أبيض وأسود</th><th>السابق</th><th>الفرق</th>
-                <th>ألوان</th><th>السابق</th><th>الفرق</th><th>قراءات</th><th>آخر قراءة</th>
+                <th>ألوان</th><th>السابق</th><th>الفرق</th><th>الحالة</th><th>آخر قراءة</th>
               </tr></thead>
               <tbody>
                 ${active.length ? active.map((r) => `<tr>
@@ -2623,8 +2624,8 @@
                   <td data-label="ألوان">${r.isColor ? fmtNum(r.color) : "—"}</td>
                   <td data-label="السابق">${r.isColor ? fmtNum(r.prevColor) : "—"}</td>
                   <td data-label="الفرق">${r.isColor ? deltaCell(r.colorDelta) : "—"}</td>
-                  <td data-label="قراءات">${fmtNum(r.readings)}</td>
-                  <td data-label="آخر قراءة" style="white-space:nowrap;">${escapeHtml(fmtD(r.lastReadAt))}</td>
+                  <td data-label="الحالة">${escapeHtml(stateLabel(r.state))}</td>
+                  <td data-label="آخر قراءة" style="white-space:nowrap;">${escapeHtml(fmtD(r.readAt))}</td>
                 </tr>`).join("") : `<tr><td colspan="10" style="text-align:center;color:var(--text-tertiary);padding:1.5rem;">لا توجد قراءات مسجّلة في هذه الفترة</td></tr>`}
               </tbody>
               <tfoot><tr style="background:var(--surface-alt);font-weight:800;">
@@ -2642,8 +2643,9 @@
       if (!cs.ok) {
         csatHtml = `<div style="padding:1rem;color:var(--text-tertiary);font-size:var(--fs-sm);">تعذّر تحميل تقييم الخدمة الآن. حاول بعد قليل.</div>`;
       } else {
-        const o = cs.overall || { count: 0, avg: 0, dist: [0, 0, 0, 0, 0] };
-        const dist = o.dist || [0, 0, 0, 0, 0];
+        const o = cs.overall || { count: 0, avg: 0, dist: {} };
+        const dObj = o.dist || {};
+        const dist = [dObj["1"] || 0, dObj["2"] || 0, dObj["3"] || 0, dObj["4"] || 0, dObj["5"] || 0];
         const total = dist.reduce((a, b) => a + Number(b || 0), 0) || 1;
         const labels = ["سيئة جدًا", "سيئة", "عادية", "جيدة", "ممتازة"];
         const byA = cs.byAssignee || [];
@@ -2666,11 +2668,11 @@
           <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:0.8rem;">
             <div class="exec-card">
               <h4>حسب الفني</h4>
-              ${byA.length ? byA.map((r) => `<div class="bar-row"><div class="bar-row-head"><span>${escapeHtml(String(r.name || r.assignee || "—"))}</span><strong>${Number(r.avg || 0).toFixed(1)} · ${fmtNum(r.count)}</strong></div></div>`).join("") : '<div style="color:var(--text-tertiary);font-size:var(--fs-sm);">لا توجد تقييمات بعد</div>'}
+              ${byA.length ? byA.map((r) => `<div class="bar-row"><div class="bar-row-head"><span>${escapeHtml(String(r.label || r.name || "—"))}</span><strong>${Number(r.avg || 0).toFixed(1)} · ${fmtNum(r.count)}</strong></div></div>`).join("") : '<div style="color:var(--text-tertiary);font-size:var(--fs-sm);">لا توجد تقييمات بعد</div>'}
             </div>
             <div class="exec-card">
               <h4>حسب نوع الطلب</h4>
-              ${byT.length ? byT.map((r) => `<div class="bar-row"><div class="bar-row-head"><span>${escapeHtml(String(r.type || "—"))}</span><strong>${Number(r.avg || 0).toFixed(1)} · ${fmtNum(r.count)}</strong></div></div>`).join("") : '<div style="color:var(--text-tertiary);font-size:var(--fs-sm);">لا توجد تقييمات بعد</div>'}
+              ${byT.length ? byT.map((r) => `<div class="bar-row"><div class="bar-row-head"><span>${escapeHtml(String(r.label || r.type || "—"))}</span><strong>${Number(r.avg || 0).toFixed(1)} · ${fmtNum(r.count)}</strong></div></div>`).join("") : '<div style="color:var(--text-tertiary);font-size:var(--fs-sm);">لا توجد تقييمات بعد</div>'}
             </div>
           </div>`;
       }
