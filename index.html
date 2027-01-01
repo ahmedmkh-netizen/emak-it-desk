@@ -1291,7 +1291,7 @@
   </script>
   <script type="module">
     /* ==================== CONFIG ==================== */
-    const BUILD = "v27.8";
+    const BUILD = "v27.9";
     const API_BASE = "https://broken-snowflake-1d26.ahmedmkh.workers.dev";
     const LOW_STOCK_THRESHOLD = 3;
     const DRAFT_KEY = "emakNewTicketDraft";
@@ -5067,10 +5067,12 @@ body.ent-open #kpiContainer,body.ent-open #execSummary,body.ent-open #chartsRow,
  const endpoint={overview:'/enterprise/overview',kanban:'/enterprise/kanban',sla:'/enterprise/sla',knowledge:'/enterprise/knowledge',assets:'/enterprise/assets',assetLifecycle:'/enterprise/assets/lifecycle',licenses:'/enterprise/licenses',timeline:'/enterprise/tickets/timeline',analytics:'/enterprise/analytics',printers:'/enterprise/printers',stock:'/enterprise/stock',audit:'/enterprise/audit',notifications:'/enterprise/notifications',ai:'/enterprise/ai/assist'};
  const tabs=[
   ['overview','▦',()=>tr('نظرة عامة','Overview')],['kanban','▤',()=>tr('لوحة التذاكر','Ticket board')],['sla','◷',()=>tr('مراقبة SLA','SLA monitor')],
-  ['knowledge','▧',()=>tr('قاعدة المعرفة','Knowledge base')],['assets','▣',()=>tr('الأصول','Assets')],['printers','▤',()=>tr('الطابعات','Printers')],
-  ['stock','▥',()=>tr('المخزون','Stock')],['analytics','▥',()=>tr('التحليلات','Analytics')],['audit','≡',()=>tr('سجل التدقيق','Audit log')],
-  ['notifications','♢',()=>tr('التنبيهات','Notifications')],['licenses','▣',()=>tr('التراخيص والبرامج','Software & licenses')],['ai','✦',()=>tr('مساعد EMAK AI','EMAK AI assistant')]
+  ['knowledge','▧',()=>tr('قاعدة المعرفة','Knowledge base')],['assets','▣',()=>tr('الأصول','Assets')],['analytics','▥',()=>tr('التحليلات','Analytics')],
+  ['licenses','▣',()=>tr('التراخيص والبرامج','Software & licenses')],['ai','✦',()=>tr('مساعد EMAK AI','EMAK AI assistant')]
  ];
+ /* v27.9 — أُزيلت أربعة تبويبات مكررة بعد نقل ما تحتاجه:
+    الطابعات والمخزون وسجل التدقيق والتنبيهات موجودة في شاشات التطبيق نفسها وأقوى منها.
+    المسارات باقية على الخادم ومحمية بالصلاحيات، والتبويبات هي التي ذهبت. */
  const inFlight=new Map();
  async function api(path,body={},opts={}){
   if(!token())throw new Error(tr('انتهت الجلسة أو لم يتم تسجيل الدخول. سجّل الدخول أولاً.','Session missing. Please sign in first.'));
