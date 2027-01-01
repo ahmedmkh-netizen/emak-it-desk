@@ -1265,6 +1265,10 @@
      - New ticket appears immediately (local insert if server cache lags)
      - Bulk delete uses the same softDelete path as single delete
      - Results counter no longer overlaps the filters row at 390px
+     v27.4 changes:
+     - Reports screen: print consumption per machine (month vs previous) and CSAT by technician/type
+     - Bulk approve for admin/manager
+     - Printers: a machine never read shows «بدون قراءة», not a false «متأخرة»
      v27.3 changes:
      - New ticket: machine picker (159 printers) for printer/toner/parts types
      - New ticket: meter reading (mono + colour) required for machine types, validated against the last reading
@@ -1280,7 +1284,7 @@
   </script>
   <script type="module">
     /* ==================== CONFIG ==================== */
-    const BUILD = "v27.3";
+    const BUILD = "v27.4";
     const API_BASE = "https://broken-snowflake-1d26.ahmedmkh.workers.dev";
     const LOW_STOCK_THRESHOLD = 3;
     const DRAFT_KEY = "emakNewTicketDraft";
@@ -1638,7 +1642,7 @@
       display: { ar: "شاشة عرض", en: "Display" }
     };
     const TYPE_TO_WORKER = { it: "it", network: "network", printer: "printer", toner: "toner" };
-    const TYPE_ICONS = { it: "\u{1F4BB}", network: "\u{1F310}", printer: "\u{1F5A8}\uFE0F", toner: "\u{1F9F4}", computer: "\u{1F5A5}\uFE0F", laptop: "\u{1F4BB}", software: "\u{1F9E9}", other: "\u{1F527}" };
+    const TYPE_ICONS = { it: "\u{1F4BB}", network: "\u{1F310}", printer: "\u{1F5A8}\uFE0F", toner: "\u{1F9F4}", parts: "\u{1F527}", computer: "\u{1F5A5}\uFE0F", laptop: "\u{1F4BB}", software: "\u{1F9E9}", other: "\u{1F527}" };
     const PRIO_TO_WORKER = { normal: "عادية", high: "مهم", critical: "عاجل", urgent: "عاجل" };
     const TICKET_TYPES = {
       printer: { ar: "ماكينة تصوير", en: "Copier" }, toner: { ar: "حبر / تونر", en: "Toner" },
@@ -1690,6 +1694,8 @@
       "attachments.upload": ["admin", "it", "tech", "technician", "hq", "employee", "project"],
       "bulk.delete": ["admin"],
       "bulk.assign": ["admin", "manager"],
+      "bulk.approve": ["admin", "manager"],
+      "reports.view": ["admin", "manager", "it"],
       "bulk.close": ["admin", "it", "tech", "technician"]
     };
     function can(action) {
@@ -2101,6 +2107,7 @@
         { id: "dashboard", label: t("navDashboard"), icon: "dashboard" },
         { id: "requests", label: t("navRequests"), icon: "requests" }
       ];
+      if (can("reports.view")) items.push({ id: "reports", label: state.lang === "ar" ? "التقارير" : "Reports", icon: "audit" });
       if (can("requests.delete")) items.push({ id: "deleted", label: t("navDeleted"), icon: "deleted" });
       items.push({ id: "notifications", label: t("navNotifications"), icon: "notifications" });
       if (["admin", "it", "tech", "technician", "hq", "consultant", "consult"].includes(role)) {
@@ -2131,6 +2138,7 @@
     function pageTitleOf(pageId) {
       const map = {
         dashboard: "navDashboard", requests: "navRequests", deleted: "navDeleted", notifications: "navNotifications",
+        reports: state.lang === "ar" ? "التقارير" : "Reports",
         printers: "navPrinters", assets: "navAssets", locations: "navLocations",
         stock: "navStock", accounts: "navAccounts", audit: "navAudit",
         settings: "settingsTitle", profile: "profileTitle", help: "helpPageTitle"
@@ -2553,6 +2561,131 @@
       box.querySelectorAll("[data-open-ticket]").forEach((el) => { el.onclick = () => openTicketModal(el.dataset.openTicket); });
     }
 
+    /* ==================== REPORTS ==================== */
+    async function renderReportsPage(force = false) {
+      const box = document.getElementById("tableContainer");
+      box.classList.remove("hidden");
+      document.getElementById("pageCustom").classList.add("hidden");
+      document.getElementById("kpiContainer").innerHTML = "";
+      document.getElementById("execSummary").classList.add("hidden");
+      document.getElementById("chartsRow").classList.add("hidden");
+      box.innerHTML = `<div style="padding:1rem;">
+        <div class="skeleton" style="height:20px;margin-bottom:10px;width:30%"></div>
+        ${Array.from({ length: 8 }, () => '<div class="skeleton" style="margin-bottom:8px;height:16px;"></div>').join("")}
+      </div>`;
+
+      const [pr, cs] = await Promise.all([
+        apiPost("/admin/print-report", {}, { noLogout: true }),
+        apiPost("/admin/csat-report", {}, { noLogout: true })
+      ]);
+
+      const fmtNum = (v) => (v === null || v === undefined || v === "") ? "—" : Number(v).toLocaleString("en-US");
+      const fmtD = (v) => {
+        if (!v) return "—";
+        const d = new Date(v);
+        return isNaN(d.getTime()) ? "—" : new Intl.DateTimeFormat("ar-EG", { dateStyle: "medium" }).format(d);
+      };
+      const deltaCell = (d) => {
+        if (d === null || d === undefined) return '<span style="color:var(--text-tertiary);">—</span>';
+        const n = Number(d);
+        if (n === 0) return '<span style="color:var(--text-tertiary);">0</span>';
+        return `<span style="font-weight:700;color:${n > 0 ? "var(--danger)" : "var(--ok)"};">${n > 0 ? "+" : ""}${n.toLocaleString("en-US")}</span>`;
+      };
+
+      /* ---- print consumption ---- */
+      let printHtml;
+      if (!pr.ok) {
+        printHtml = `<div style="padding:1rem;color:var(--text-tertiary);font-size:var(--fs-sm);">تعذّر تحميل تقرير الطباعة الآن. حاول بعد قليل.</div>`;
+      } else {
+        const rows = pr.rows || [];
+        const t = pr.totals || {};
+        const period = pr.period || {};
+        const active = rows.filter((r) => Number(r.mono || 0) + Number(r.color || 0) > 0)
+          .sort((a, b) => (Number(b.mono || 0) + Number(b.color || 0)) - (Number(a.mono || 0) + Number(a.color || 0)));
+        printHtml = `
+          <div style="display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:0.7rem;">
+            <span class="badge badge-info">الفترة: ${escapeHtml(fmtD(period.from))} — ${escapeHtml(fmtD(period.to))}</span>
+            <span class="badge badge-neutral">ماكينات لها قراءة: ${fmtNum(t.withReading)} من ${fmtNum(t.printers)}</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr>
+                <th>كود الماكينة</th><th>المشروع</th><th>أبيض وأسود</th><th>السابق</th><th>الفرق</th>
+                <th>ألوان</th><th>السابق</th><th>الفرق</th><th>قراءات</th><th>آخر قراءة</th>
+              </tr></thead>
+              <tbody>
+                ${active.length ? active.map((r) => `<tr>
+                  <td data-label="كود الماكينة"><strong>${escapeHtml(String(r.code || "—"))}</strong></td>
+                  <td data-label="المشروع"><bdi dir="auto">${escapeHtml(String(r.project || "—"))}</bdi></td>
+                  <td data-label="أبيض وأسود">${fmtNum(r.mono)}</td>
+                  <td data-label="السابق">${fmtNum(r.prevMono)}</td>
+                  <td data-label="الفرق">${deltaCell(r.monoDelta)}</td>
+                  <td data-label="ألوان">${r.isColor ? fmtNum(r.color) : "—"}</td>
+                  <td data-label="السابق">${r.isColor ? fmtNum(r.prevColor) : "—"}</td>
+                  <td data-label="الفرق">${r.isColor ? deltaCell(r.colorDelta) : "—"}</td>
+                  <td data-label="قراءات">${fmtNum(r.readings)}</td>
+                  <td data-label="آخر قراءة" style="white-space:nowrap;">${escapeHtml(fmtD(r.lastReadAt))}</td>
+                </tr>`).join("") : `<tr><td colspan="10" style="text-align:center;color:var(--text-tertiary);padding:1.5rem;">لا توجد قراءات مسجّلة في هذه الفترة</td></tr>`}
+              </tbody>
+              <tfoot><tr style="background:var(--surface-alt);font-weight:800;">
+                <td colspan="2">الإجمالي</td>
+                <td>${fmtNum(t.mono)}</td><td></td><td>${deltaCell(t.monoDelta)}</td>
+                <td>${fmtNum(t.color)}</td><td></td><td>${deltaCell(t.colorDelta)}</td>
+                <td colspan="2"></td>
+              </tr></tfoot>
+            </table>
+          </div>`;
+      }
+
+      /* ---- CSAT ---- */
+      let csatHtml;
+      if (!cs.ok) {
+        csatHtml = `<div style="padding:1rem;color:var(--text-tertiary);font-size:var(--fs-sm);">تعذّر تحميل تقييم الخدمة الآن. حاول بعد قليل.</div>`;
+      } else {
+        const o = cs.overall || { count: 0, avg: 0, dist: [0, 0, 0, 0, 0] };
+        const dist = o.dist || [0, 0, 0, 0, 0];
+        const total = dist.reduce((a, b) => a + Number(b || 0), 0) || 1;
+        const labels = ["سيئة جدًا", "سيئة", "عادية", "جيدة", "ممتازة"];
+        const byA = cs.byAssignee || [];
+        const byT = cs.byType || [];
+        csatHtml = `
+          <div style="display:flex;gap:1rem;flex-wrap:wrap;margin-bottom:0.8rem;">
+            <div class="kpi-card kpi-ok" style="flex:1;min-width:180px;">
+              <div class="kpi-label">متوسط التقييم</div>
+              <div class="kpi-val">${o.count ? Number(o.avg).toFixed(1) : "—"}</div>
+              <div class="kpi-sub">${fmtNum(o.count)} تقييم</div>
+            </div>
+            <div class="exec-card" style="flex:2;min-width:260px;">
+              ${dist.map((c, i) => `
+                <div class="bar-row">
+                  <div class="bar-row-head"><span>${labels[i]}</span><strong>${fmtNum(c)}</strong></div>
+                  <div class="bar-track"><div class="bar-fill" style="width:${Math.round((Number(c || 0) / total) * 100)}%"></div></div>
+                </div>`).join("")}
+            </div>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:0.8rem;">
+            <div class="exec-card">
+              <h4>حسب الفني</h4>
+              ${byA.length ? byA.map((r) => `<div class="bar-row"><div class="bar-row-head"><span>${escapeHtml(String(r.name || r.assignee || "—"))}</span><strong>${Number(r.avg || 0).toFixed(1)} · ${fmtNum(r.count)}</strong></div></div>`).join("") : '<div style="color:var(--text-tertiary);font-size:var(--fs-sm);">لا توجد تقييمات بعد</div>'}
+            </div>
+            <div class="exec-card">
+              <h4>حسب نوع الطلب</h4>
+              ${byT.length ? byT.map((r) => `<div class="bar-row"><div class="bar-row-head"><span>${escapeHtml(String(r.type || "—"))}</span><strong>${Number(r.avg || 0).toFixed(1)} · ${fmtNum(r.count)}</strong></div></div>`).join("") : '<div style="color:var(--text-tertiary);font-size:var(--fs-sm);">لا توجد تقييمات بعد</div>'}
+            </div>
+          </div>`;
+      }
+
+      box.innerHTML = `
+        <div class="card" style="margin-bottom:1rem;">
+          <div class="card-header"><h3>استهلاك الطباعة</h3></div>
+          ${printHtml}
+        </div>
+        <div class="card">
+          <div class="card-header"><h3>تقييم الخدمة</h3></div>
+          ${csatHtml}
+        </div>`;
+    }
+
     /* ==================== PRINTERS PAGE ==================== */
     /* Counters come from the Worker (/printers), not the raw SharePoint list. */
     async function renderPrintersPage(force = false) {
@@ -2585,10 +2718,12 @@
       const monthStart = new Date();
       monthStart.setDate(1);
       monthStart.setHours(0, 0, 0, 0);
+      /* A printer that was never read is not "late" — it is simply unread.
+         Flagging all 159 on day one would make the badge meaningless. */
       const isStale = (r) => {
-        if (!r.lastReadAt) return true;
+        if (!r.lastReadAt) return false;
         const d = new Date(r.lastReadAt);
-        return isNaN(d.getTime()) ? true : d < monthStart;
+        return isNaN(d.getTime()) ? false : d < monthStart;
       };
       const fmtNum = (v) => (v === null || v === undefined || v === "") ? "—" : Number(v).toLocaleString("en-US");
       const fmtDate = (v) => {
@@ -2634,7 +2769,7 @@
                   <td data-label="النوع">${r.isColor ? '<span class="badge badge-info">ألوان</span>' : '<span class="badge badge-neutral">أبيض وأسود</span>'}</td>
                   <td data-label="عداد أبيض وأسود" style="white-space:nowrap;">${fmtNum(r.lastMono)}</td>
                   <td data-label="عداد الألوان" style="white-space:nowrap;">${r.isColor ? fmtNum(r.lastColor) : "—"}</td>
-                  <td data-label="آخر قراءة" style="white-space:nowrap;">${escapeHtml(fmtDate(r.lastReadAt))}${stale ? ' <span class="badge badge-warn">متأخرة</span>' : ""}</td>
+                  <td data-label="آخر قراءة" style="white-space:nowrap;">${escapeHtml(fmtDate(r.lastReadAt))}${stale ? ' <span class="badge badge-warn">متأخرة</span>' : (!r.lastReadAt ? ' <span class="badge badge-neutral">بدون قراءة</span>' : "")}</td>
                   <td data-label="${t("actionCol")}" style="white-space:nowrap;">
                     <button type="button" class="btn btn-outline btn-xs" data-print-details="${escapeHtml(String(r.code || ""))}">تفاصيل</button>
                   </td>
@@ -2746,6 +2881,7 @@
         ? `<div class="bulk-bar">
              <span class="bulk-count">${state.selected.size} ${t("selected")}</span>
              ${can("bulk.assign") ? `<button class="btn btn-outline btn-sm" id="bulkAssignBtn">${t("bulkAssign")}</button>` : ""}
+             ${(can("bulk.approve") && selRows.length > 0 && selRows.every((r) => r.status === "pending_approval")) ? `<button class="btn btn-outline btn-sm" id="bulkApproveBtn">اعتماد المحدد</button>` : ""}
              ${canBulkClose ? `<button class="btn btn-outline btn-sm" id="bulkCloseBtn">${t("bulkClose")}</button>` : ""}
              ${can("bulk.delete") ? `<button class="btn btn-outline btn-sm" style="color:var(--danger);" id="bulkDeleteBtn">${t("bulkDelete")}</button>` : ""}
              <button class="btn btn-ghost btn-sm" id="bulkClearBtn" style="margin-inline-start:auto;">${t("cancel")}</button>
@@ -2868,6 +3004,7 @@
         };
       });
       document.getElementById("bulkAssignBtn")?.addEventListener("click", () => bulkAction("assign"));
+      document.getElementById("bulkApproveBtn")?.addEventListener("click", () => bulkAction("approve"));
       document.getElementById("bulkCloseBtn")?.addEventListener("click", () => bulkAction("close"));
       document.getElementById("bulkDeleteBtn")?.addEventListener("click", () => bulkAction("delete"));
       document.getElementById("bulkClearBtn")?.addEventListener("click", () => { state.selected.clear(); renderRequestsPage(false); });
@@ -2880,7 +3017,7 @@
       const ids = [...state.selected];
       if (!ids.length) return;
       if (op === "delete" && !confirm(t("confirmHideMsg"))) return;
-      const btnMap = { assign: "#bulkAssignBtn", close: "#bulkCloseBtn", delete: "#bulkDeleteBtn" };
+      const btnMap = { assign: "#bulkAssignBtn", close: "#bulkCloseBtn", delete: "#bulkDeleteBtn", approve: "#bulkApproveBtn" };
       const btn = document.querySelector(btnMap[op]);
       if (btn) btn.classList.add("loading");
       let assignee = "";
@@ -3978,6 +4115,8 @@
 
         if (state.activePage === "dashboard") {
           await renderDashboardPage(force);
+        } else if (state.activePage === "reports") {
+          await renderReportsPage(force);
         } else if (state.activePage === "printers") {
           await renderPrintersPage(force);
         } else if (state.activePage === "requests") {
@@ -4179,7 +4318,7 @@
          is restricted, and the choice is re-validated on submit. */
       const role = String(state.user?.role || "").toLowerCase();
       const isExternal = role === "vendor" || role === "partner";
-      const baseTypes = isExternal ? ["printer", "toner"] : ["it", "network", "printer", "toner"];
+      const baseTypes = isExternal ? ["printer", "toner"] : ["it", "network", "printer", "toner", "parts"];
       /* most-used type first */
       const typeUse = {};
       (state.cache.requests || []).forEach((r) => { const k = String(r.typeKey || ""); if (k) typeUse[k] = (typeUse[k] || 0) + 1; });
@@ -4190,7 +4329,7 @@
       const tonerSel = new Set();
       const draftType = allowedTypes.includes(draft.type) ? draft.type : allowedTypes[0];
       const draftPrio = ["normal", "high", "critical"].includes(draft.priority) ? draft.priority : "normal";
-      const typeLabel = (ty) => ty === "it" ? t("typeIt") : ty === "network" ? t("typeNetwork") : ty === "printer" ? t("typePrinter") : t("typeToner");
+      const typeLabel = (ty) => ty === "it" ? t("typeIt") : ty === "network" ? t("typeNetwork") : ty === "printer" ? t("typePrinter") : ty === "parts" ? "قطع غيار" : t("typeToner");
 
       openModal(t("newTicket"), `
         <style>
@@ -4206,7 +4345,7 @@
         </style>
         <div id="dupWarningBox" class="alert alert-warn hidden">${t("dupWarn")}</div>
         <div id="deviceHistoryBox" class="alert alert-info hidden"></div>
-        <form id="newTicketForm" style="display:grid;gap:0.8rem;">
+        <form id="newTicketForm" novalidate style="display:grid;gap:0.8rem;">
           <div>
             <label style="font-weight:700;font-size:var(--fs-sm);display:block;margin-bottom:0.3rem;">${t("type")}</label>
             <input type="hidden" id="ntType" value="${draftType}" />
@@ -4226,7 +4365,7 @@
           </div>
           <div>
             <label style="font-weight:700;font-size:var(--fs-sm);display:block;margin-bottom:0.3rem;">${t("location")}</label>
-            <select id="ntLocation" class="select" required>
+            <select id="ntLocation" class="select">
               <option value="">${t("loading")}</option>
             </select>
           </div>
@@ -4263,7 +4402,7 @@
           </div>
           <div>
             <label style="font-weight:700;font-size:var(--fs-sm);display:block;margin-bottom:0.3rem;">${t("desc")}</label>
-            <textarea id="ntDesc" class="textarea" rows="3" dir="auto" required>${escapeHtml(draft.desc || "")}</textarea>
+            <textarea id="ntDesc" class="textarea" rows="3" dir="auto">${escapeHtml(draft.desc || "")}</textarea>
           </div>
           <div style="display:flex;gap:0.5rem;">
             <button type="submit" class="btn btn-primary" style="flex:1;">${t("submit")}</button>
@@ -4542,7 +4681,10 @@
 
       document.getElementById("newTicketForm").onsubmit = async (e) => {
         e.preventDefault();
-        if (state.sendingTicket) return;
+        /* A submit that never resolved used to leave this flag set for ever,
+           and every later press then did nothing at all with no message. */
+        if (state.sendingTicket && (Date.now() - (state.sendingSince || 0)) < 30000) return;
+        state.sendingTicket = false;
         /* Capture values before the modal DOM is torn down */
         const typeVal = document.getElementById("ntType").value;
         if (isExternal && !allowedTypes.includes(typeVal)) { toast(t("vendorTypeNote"), "warn"); return; }
@@ -4550,6 +4692,8 @@
         const locVal = document.getElementById("ntLocation").value.trim();
         const devVal = document.getElementById("ntDevice").value.trim();
         const descVal = document.getElementById("ntDesc").value.trim();
+        if (!locVal) { toast("اختر الموقع أولًا.", "warn"); return; }
+        if (!descVal) { toast("الوصف مطلوب.", "warn"); return; }
         const machine = isMachineType(typeVal);
         const pr = machine ? currentPrinter() : null;
         let meterMono = null;
@@ -4581,6 +4725,7 @@
         }
         const btn = e.target.querySelector('button[type="submit"]');
         state.sendingTicket = true;
+        state.sendingSince = Date.now();
         if (btn) { btn.disabled = true; btn.classList.add("loading"); }
         try {
           const res = await apiPost("/request", {
@@ -4594,6 +4739,10 @@
             meterColor,
             tonerColors
           });
+          if (res.ok && !(res.id || res.ticketId)) {
+            toast("لم يتم إنشاء التذكرة — حاول مرة أخرى.", "error", 7000);
+            return;
+          }
           if (res.ok) {
             localStorage.removeItem(DRAFT_KEY);
             const createdId = res.id || res.ticketId || "";
@@ -4641,7 +4790,7 @@
               invalid_type: "نوع الطلب غير صحيح.",
               description_required: "الوصف مطلوب."
             };
-            showAlert("appAlert", REQ_ERR[res.error] || res.message || errMessage(res.error));
+            toast(REQ_ERR[res.error] || res.message || errMessage(res.error), "error", 7000);
           }
         } catch {
           showAlert("appAlert", t("networkErr"));
