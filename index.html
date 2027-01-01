@@ -4978,7 +4978,7 @@
   if(!r.ok||d.ok===false)throw new Error(d.message||d.error||('HTTP '+r.status));return d;
  }
  const tabs=[['overview','▦',()=>tr('نظرة عامة','Overview')],['kanban','▤',()=>tr('لوحة التذاكر','Ticket board')],['sla','◷',()=>tr('مراقبة SLA','SLA monitor')],['knowledge','▧',()=>tr('قاعدة المعرفة','Knowledge base')],['assets','▣',()=>tr('دورة حياة الأصول','Asset lifecycle')],['analytics','▥',()=>tr('التحليلات','Analytics')],['ai','✦',()=>tr('مساعد EMAK AI','EMAK AI assistant')]];
- function shell(){let x=$('#emakEnterprisePanel');if(!x){x=document.createElement('section');x.id='emakEnterprisePanel';x.className='ent-wrap ent-hidden';$('#mainContent').appendChild(x)}return x}
+ function shell(){let x=$('#emakEnterprisePanel');if(!x){x=document.createElement('section');x.id='emakEnterprisePanel';x.className='ent-wrap ent-hidden';const host=$('#mainContent');if(host)host.appendChild(x)}return x}
  function show(){const x=shell();x.classList.remove('ent-hidden');['kpiContainer','execSummary','chartsRow','tableContainer','pageCustom'].forEach(id=>$('#'+id)?.classList.add('hidden'));$('#pageTitle').textContent=tr('منصة EMAK IT Desk Enterprise','EMAK IT Desk Enterprise');$('#pageSub').textContent=tr('إدارة خدمات تقنية المعلومات والأصول ومستويات الخدمة','IT service, asset and service-level management');render()}
  function hide(){shell().classList.add('ent-hidden')}
  function addNav(){const nav=$('#navList');if(!nav||nav.querySelector('[data-emak-ent]'))return;const b=document.createElement('button');b.className='nav-item';b.dataset.emakEnt='1';b.innerHTML='<span class="nav-label"><span aria-hidden="true">✦</span><span>'+tr('منصة Enterprise','Enterprise')+'</span></span>';b.addEventListener('click',()=>{nav.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('active'));b.classList.add('active');show()});nav.appendChild(b)}
@@ -5004,7 +5004,12 @@
  async function newArticle(){const title=prompt(tr('عنوان المقال','Article title'));if(!title)return;const body=prompt(tr('محتوى المقال','Article content'));if(!body)return;try{await api('/enterprise/knowledge',{action:'create',title,body});await load()}catch(e){alert(e.message)}}
  async function aiSubmit(e){e.preventDefault();const f=new FormData(e.target),promptText=String(f.get('prompt')||'');const out=$('#entAiResult');out.textContent=tr('جارٍ التحليل...','Analyzing...');try{const d=await api(endpoint.ai,{prompt:promptText,context:{source:'itdesk-enterprise'}});const a=d.data||d;out.innerHTML=`<div class="ent-ai">${esc(a.answer||a.summary||JSON.stringify(a,null,2))}</div>`}catch(err){out.innerHTML=`<div class="ent-note ent-error">${esc(err.message)}</div>`}}
  function exportCurrent(){return ()=>{const d=state.data[state.tab];if(!d)return;const blob=new Blob([JSON.stringify(d,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='emak-'+state.tab+'-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(a.href)}}
- const mo=new MutationObserver(()=>{if(!$('#appView')?.classList.contains('hidden'))addNav();else hide()});mo.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
+ /* The observer's callback writes to the DOM, so an unthrottled one re-enters itself and freezes the tab.
+    Throttle to one sync per 200 ms and never throw out of the callback. */
+ let entSyncQueued=false;
+ const entSync=()=>{entSyncQueued=false;try{if(!$('#appView')?.classList.contains('hidden'))addNav();else hide()}catch(_){}};
+ const mo=new MutationObserver(()=>{if(entSyncQueued)return;entSyncQueued=true;setTimeout(entSync,200)});
+ mo.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class']});
  window.addEventListener('storage',()=>{if(!shell().classList.contains('ent-hidden'))render()});
  document.addEventListener('click',e=>{const navButton=e.target.closest('#navList .nav-item');if(navButton&&!navButton.hasAttribute('data-emak-ent'))setTimeout(hide,0);if(e.target.closest('#langBtnApp'))setTimeout(()=>{if(!shell().classList.contains('ent-hidden'))render()},30)});
  setTimeout(addNav,500);
