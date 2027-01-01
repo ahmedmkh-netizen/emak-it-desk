@@ -81,16 +81,17 @@
     .btn-ghost { background: transparent; color: var(--muted); }
     .btn-ghost:hover { color: var(--text); background: var(--surface-alt); }
     .btn-sm { padding: 0.4rem 0.72rem; font-size: 0.82rem; border-radius: 8px; }
+    .btn-xs { padding: 0.25rem 0.55rem; font-size: 0.76rem; border-radius: 7px; }
 
     .input, .select, .textarea {
       width: 100%;
-      padding: 0.7rem 0.88rem;
+      padding: 0.65rem 0.85rem;
       border: 1px solid var(--border);
       border-radius: 10px;
       background: var(--surface);
       color: var(--text);
       font: inherit;
-      font-size: 0.93rem;
+      font-size: 0.91rem;
       outline: none;
       transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
@@ -98,6 +99,7 @@
       border-color: var(--primary);
       box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.14);
     }
+    .select-sm { padding: 0.35rem 0.6rem; font-size: 0.8rem; width: auto; min-width: 120px; }
 
     .alert {
       padding: 0.68rem 0.9rem;
@@ -110,7 +112,7 @@
     .alert-ok { background: var(--ok-bg); color: var(--ok); border-color: rgba(5,150,105,0.25); }
     .alert-warn { background: var(--warn-bg); color: var(--warn); border-color: rgba(217,119,6,0.25); }
 
-    .divider { height: 1px; background: var(--border); margin: 1.1rem 0; }
+    .divider { height: 1px; background: var(--border); margin: 1.05rem 0; }
 
     /* ==================== APP SHELL ==================== */
     .app-shell {
@@ -174,9 +176,9 @@
     .badge {
       display: inline-flex;
       align-items: center;
-      padding: 0.2rem 0.6rem;
+      padding: 0.18rem 0.58rem;
       border-radius: 999px;
-      font-size: 0.74rem;
+      font-size: 0.73rem;
       font-weight: 700;
       white-space: nowrap;
     }
@@ -200,7 +202,7 @@
     }
     .topbar-search { flex: 1; max-width: 460px; }
     .topbar-actions { display: flex; align-items: center; gap: 0.5rem; }
-    .content { padding: 1.4rem; max-width: 1440px; width: 100%; margin-inline: auto; }
+    .content { padding: 1.4rem; max-width: 1480px; width: 100%; margin-inline: auto; }
     .page-head {
       display: flex;
       justify-content: space-between;
@@ -214,12 +216,12 @@
     .toolbar {
       display: flex;
       flex-wrap: wrap;
-      gap: 0.45rem;
+      gap: 0.55rem;
       align-items: center;
       justify-content: space-between;
       margin-bottom: 0.9rem;
     }
-    .chip-group { display: flex; flex-wrap: wrap; gap: 0.35rem; }
+    .chip-group { display: flex; flex-wrap: wrap; gap: 0.35rem; align-items: center; }
     .chip {
       border: 1px solid var(--border);
       background: var(--surface-alt);
@@ -239,19 +241,39 @@
 
     .kpi-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
       gap: 1rem;
-      margin-bottom: 1.25rem;
+      margin-bottom: 1.15rem;
     }
     .kpi-card {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 1.1rem 1.2rem;
+      padding: 1.05rem 1.2rem;
       box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
     }
-    .kpi-label { font-size: 0.84rem; color: var(--muted); font-weight: 600; }
-    .kpi-val { font-size: 1.85rem; font-weight: 800; margin-top: 0.25rem; font-variant-numeric: tabular-nums; }
+    .kpi-label { font-size: 0.83rem; color: var(--muted); font-weight: 600; }
+    .kpi-val { font-size: 1.8rem; font-weight: 800; margin-top: 0.2rem; font-variant-numeric: tabular-nums; }
+    .kpi-sub { font-size: 0.74rem; color: var(--muted); margin-top: 0.15rem; }
+
+    /* Executive Summary Grid */
+    .exec-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+      gap: 1rem;
+      margin-bottom: 1.15rem;
+    }
+    .exec-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1rem 1.1rem;
+    }
+    .exec-card h4 { margin: 0 0 0.7rem; font-size: 0.9rem; font-weight: 800; }
+    .bar-row { display: grid; gap: 0.22rem; margin-bottom: 0.55rem; font-size: 0.8rem; }
+    .bar-row-head { display: flex; justify-content: space-between; align-items: center; }
+    .bar-track { height: 7px; border-radius: 999px; background: var(--surface-alt); overflow: hidden; border: 1px solid var(--border); }
+    .bar-fill { height: 100%; background: var(--primary); border-radius: 999px; }
 
     .card {
       background: var(--surface);
@@ -263,16 +285,52 @@
     .table-wrap { overflow-x: auto; scrollbar-width: thin; }
     .table-wrap::-webkit-scrollbar { height: 10px; }
     .table-wrap::-webkit-scrollbar-thumb { background: var(--border); border-radius: 6px; }
-    table { width: 100%; border-collapse: collapse; min-width: 740px; }
+    table { width: 100%; border-collapse: collapse; min-width: 820px; }
     th, td {
-      padding: 0.74rem 0.82rem;
+      padding: 0.72rem 0.78rem;
       border-bottom: 1px solid var(--border);
       text-align: start;
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       vertical-align: middle;
     }
-    th { font-size: 0.8rem; color: var(--muted); font-weight: 700; background: var(--surface-alt); }
+    th {
+      font-size: 0.79rem;
+      color: var(--muted);
+      font-weight: 700;
+      background: var(--surface-alt);
+      white-space: nowrap;
+    }
+    th.sortable { cursor: pointer; user-select: none; }
+    th.sortable:hover { color: var(--primary); }
     tr:hover td { background: var(--surface-alt); }
+    tr.row-overdue td { background: rgba(220, 38, 38, 0.04); }
+    tr.row-low-stock td { background: rgba(217, 119, 6, 0.06); }
+
+    /* Dropzone & Attachment List */
+    .dropzone {
+      border: 1.5px dashed var(--border);
+      border-radius: 12px;
+      padding: 0.85rem;
+      text-align: center;
+      background: var(--surface-alt);
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .dropzone.dragover {
+      border-color: var(--primary);
+      background: rgba(29, 78, 216, 0.07);
+    }
+    .attach-list { display: grid; gap: 0.45rem; margin-top: 0.55rem; }
+    .attach-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0.48rem 0.7rem;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: var(--surface);
+      font-size: 0.82rem;
+    }
 
     .progress-track {
       width: 100%;
@@ -281,13 +339,16 @@
       border: 1px solid var(--border);
       border-radius: 999px;
       overflow: hidden;
-      margin-top: 0.35rem;
+      margin-top: 0.45rem;
     }
     .progress-fill {
       height: 100%;
       background: var(--primary);
       transition: width 0.2s ease;
     }
+
+    /* Quick reply pills */
+    .template-pills { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-bottom: 0.4rem; }
 
     /* Modal */
     .modal-backdrop {
@@ -305,8 +366,8 @@
       border: 1px solid var(--border);
       border-radius: 16px;
       width: 100%;
-      max-width: 680px;
-      max-height: 90vh;
+      max-width: 720px;
+      max-height: 92vh;
       overflow-y: auto;
       padding: 1.35rem;
       box-shadow: var(--shadow);
@@ -349,9 +410,6 @@
       --pd-shadow-lg:0 20px 60px rgba(0,0,0,.30);
       --pd-radius-sm:8px; --pd-fast:.15s; --pd-tint:#eaf1ff; --pd-tint-2:#e9f0ff; --pd-theme:#2158e4;
       --it-field:#f6f8fc; --it-text:#162549; --it-line:#e3e8f1; --it-hover:#f1f5ff; --it-active:#eaf1ff;
-      --it-paper:#ffffff; --it-grad-btn:linear-gradient(135deg,#174ED3,#2168EA);
-      --it-grad-logo:linear-gradient(135deg,#368AFF,#143ED6);
-      --disc:26px; --btn-h:42px;
       color: var(--pd-text);
     }
     #view-login .login-wrapper{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;background:radial-gradient(circle at 78% 18%,rgba(33,93,234,.16),transparent 58%),linear-gradient(135deg,#050C15 0%,#0B1721 48%,#132C46 100%)}
@@ -379,9 +437,8 @@
     #view-login .checkbox-lg{width:18px;height:18px;accent-color:var(--pd-accent)}
     #view-login .forgot-link{color:var(--pd-accent);background:none!important;border:0!important;padding:0!important;cursor:pointer;font:inherit;font-weight:700}
     #view-login .forgot-link:hover{text-decoration:underline}
-    #view-login .btn-primary{background:var(--pd-accent)!important;border-color:var(--pd-accent)!important;color:#fff!important;box-shadow:0 6px 16px rgba(216,70,57,.24)!important;min-height:42px;border-radius:11px;padding:10px 14px;font-size:.95rem}
+    #view-login .btn-primary{background:var(--pd-accent)!important;border-color:var(--pd-accent)!important;color:#fff!important;box-shadow:0 6px 16px rgba(33,88,228,.24)!important;min-height:42px;border-radius:11px;padding:10px 14px;font-size:.95rem}
     #view-login .btn-primary:hover{background:var(--pd-accent-2)!important;transform:translateY(-1px)}
-    #view-login .login-divider{border-top:1px solid var(--pd-border);margin:18px 0}
     #view-login .login-footer{margin-top:12px;text-align:center;font-size:.72rem;color:#64748b!important}
     #view-login .login-card .brand-side{position:relative;display:flex;flex-direction:column;justify-content:space-between;align-items:stretch;overflow:hidden;background:#0B1721}
     #view-login .login-card .brand-side::after{content:'';position:absolute;inset:0;z-index:0;background-image:radial-gradient(rgba(255,255,255,.075) 1px,transparent 1px);background-size:20px 20px;opacity:.55;pointer-events:none}
@@ -531,6 +588,7 @@
 
         <div id="appAlert" class="alert alert-error hidden"></div>
         <div id="kpiContainer" class="kpi-grid"></div>
+        <div id="execSummary" class="exec-grid hidden"></div>
         <div id="mainContent" class="card"></div>
       </main>
     </div>
@@ -548,9 +606,11 @@
   </div>
 
   <script>
-    var BUILD = "v24.3";
+    var BUILD = "v25.0";
     const API_BASE = "https://broken-snowflake-1d26.ahmedmkh.workers.dev";
-    const APP_VERSION = "22.1";
+    const SLA_HOURS = { urgent: 4, critical: 4, high: 12, normal: 48 };
+    const LOW_STOCK_THRESHOLD = 3;
+    const DRAFT_KEY = "emakNewTicketDraft";
 
     const I18N = {
       ar: {
@@ -575,6 +635,7 @@
         kpiPending: "بانتظار الاعتماد",
         kpiInProgress: "قيد التنفيذ",
         kpiCompleted: "مكتملة / مغلقة",
+        kpiOverdue: "متجاوزة لـ SLA",
         errInvalidSession: "انتهت الجلسة، يرجى تسجيل الدخول مجدداً.",
         errNetwork: "تعذر الاتصال بالخادم.",
         submit: "إرسال",
@@ -587,7 +648,8 @@
         resetTitle: "طلب إعادة تعيين كلمة المرور",
         resetNote: "سيتم إرسال طلب مراجعة إلى مدير النظام لإصدار كلمة مرور مؤقتة.",
         loading: "جارٍ التحميل...",
-        dupWarn: "تنبيه: توجد تذكرة مفتوحة بالفعل لنفس الجهاز أو الموقع."
+        dupWarn: "تنبيه: توجد تذكرة مفتوحة بالفعل لنفس الجهاز أو الموقع.",
+        confirmAbortUpload: "يوجد ملف قيد الرفع حالياً. هل تريد الإلغاء والمغادرة؟"
       },
       en: {
         empIdLabel: "Employee ID / Account ID",
@@ -611,6 +673,7 @@
         kpiPending: "Pending Approval",
         kpiInProgress: "In Progress",
         kpiCompleted: "Completed / Closed",
+        kpiOverdue: "SLA Overdue",
         errInvalidSession: "Session expired. Please sign in again.",
         errNetwork: "Failed to connect to server.",
         submit: "Submit",
@@ -623,9 +686,17 @@
         resetTitle: "Request Password Reset",
         resetNote: "A review request will be created for the system administrator.",
         loading: "Loading...",
-        dupWarn: "Warning: An open ticket already exists for this device or location."
+        dupWarn: "Warning: An open ticket already exists for this device or location.",
+        confirmAbortUpload: "A file upload is currently in progress. Cancel and leave?"
       }
     };
+
+    const QUICK_REPLIES = [
+      { ar: "تم الفحص وجارٍ العمل على المشكلة.", en: "Inspected and currently working on the issue." },
+      { ar: "بانتظار توفير قطعة غيار / تونر.", en: "Waiting for spare part / toner." },
+      { ar: "تم الحل والتأكد من تشغيل الجهاز.", en: "Resolved and verified device operation." },
+      { ar: "يرجى تزويدنا بصورة أو تفاصيل إضافية.", en: "Please share a screenshot or more details." }
+    ];
 
     const ROLE_LABELS = {
       admin: { ar: "مسؤول النظام", en: "System Admin" },
@@ -677,7 +748,6 @@
       rejected: { ar: "مرفوضة", en: "Rejected", cls: "badge-danger" }
     };
 
-    /* Single canonical stripHtml */
     function stripHtml(v) {
       if (v === null || v === undefined) return "";
       let s = String(v);
@@ -689,20 +759,45 @@
       return s.replace(/\s+/g, " ").trim();
     }
 
+    function normalizePriority(p) {
+      const s = String(p || "").toLowerCase().trim();
+      if (s.includes("عاجل") || s.includes("critical") || s.includes("urgent")) return "critical";
+      if (s.includes("مهم") || s.includes("high")) return "high";
+      return "normal";
+    }
+
     function mapRequest(r) {
-      const t = String(r.RequestType || "").toLowerCase();
+      const tKey = String(r.RequestType || "").toLowerCase();
       const st = String(r.RequestStatus || "").toLowerCase();
       return Object.assign({}, r, {
         id: r.id,
-        type: TICKET_TYPES[t] || String(r.RequestType || "—"),
+        typeKey: tKey,
+        type: TICKET_TYPES[tKey] || String(r.RequestType || "—"),
         description: stripHtml(r.FaultDescription || r.Resolution || ""),
         location: String(r.LocationName || "—"),
         deviceId: String(r.AssetCode || r.DeviceId || r.SerialNumber || "").trim(),
         serial: String(r.SerialNumber || r.AssetCode || "").trim(),
         status: TICKET_STATUS[st] || st || "pending_approval",
+        priorityKey: normalizePriority(r.Priority),
         priority: String(r.Priority || ""),
+        assignee: String(r.AssignedTo || r.Assignee || r.Technician || r.AssignedCode || "").trim(),
         created: r.Created || r.CreatedAt || ""
       });
+    }
+
+    function ticketAgeInfo(row) {
+      const ar = state.lang === "ar";
+      const closed = ["completed", "closed", "rejected"].includes(row.status);
+      const ts = Date.parse(String(row.created || ""));
+      if (!ts || isNaN(ts)) return { label: "—", overdue: false, hours: 0 };
+      const hours = Math.max(0, (Date.now() - ts) / 3600000);
+      const sla = SLA_HOURS[row.priorityKey] || 48;
+      const overdue = !closed && hours > sla;
+      let label;
+      if (hours < 1) label = ar ? "منذ أقل من ساعة" : "< 1h ago";
+      else if (hours < 24) label = ar ? `منذ ${Math.round(hours)} س` : `${Math.round(hours)}h ago`;
+      else label = ar ? `منذ ${Math.floor(hours / 24)} ي` : `${Math.floor(hours / 24)}d ago`;
+      return { label, overdue, hours };
     }
 
     const state = {
@@ -712,12 +807,22 @@
       user: null,
       activePage: "dashboard",
       statusFilter: "all",
+      typeFilter: "all",
+      priorityFilter: "all",
+      locationFilter: "all",
+      mineOnly: false,
+      sortCol: "created",
+      sortDir: "desc",
       cache: {},
+      uploadedByTicket: {},
+      lastFilteredRows: [],
       search: "",
       sendingTicket: false,
       rendering: false,
+      uploadActive: false,
       notifAll: false,
-      noEmailOnly: false
+      noEmailOnly: false,
+      pollTimer: null
     };
 
     const t = (key) => (I18N[state.lang] && I18N[state.lang][key]) || key;
@@ -735,6 +840,13 @@
       if (isNaN(d.getTime())) return s;
       const p = (n) => String(n).padStart(2, "0");
       return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()) + " " + p(d.getHours()) + ":" + p(d.getMinutes());
+    }
+
+    function fmtBytes(bytes) {
+      if (!bytes && bytes !== 0) return "";
+      if (bytes < 1024) return bytes + " B";
+      if (bytes < 1048576) return (bytes / 1024).toFixed(1) + " KB";
+      return (bytes / 1048576).toFixed(2) + " MB";
     }
 
     async function applyPrefs() {
@@ -804,12 +916,28 @@
       el.classList.remove("hidden");
     }
 
-    function clearSession(msg = "") {
+    function stopPolling() {
+      if (state.pollTimer) { clearInterval(state.pollTimer); state.pollTimer = null; }
+    }
+    function startPolling() {
+      stopPolling();
+      state.pollTimer = setInterval(() => {
+        if (!document.hidden && state.token && state.user) {
+          refreshNotifCount();
+        }
+      }, 90000);
+    }
+
+    function clearSession(msg = "", force = false) {
+      if (!force && state.uploadActive && !confirm(t("confirmAbortUpload"))) return;
+      state.uploadActive = false;
+      stopPolling();
       state.token = "";
       state.user = null;
       state.cache = {};
+      state.lastFilteredRows = [];
       sessionStorage.removeItem("emakToken");
-      closeModal();
+      closeModal(true);
       closeSidebar();
       document.getElementById("appView").classList.add("hidden");
       document.getElementById("loginView").classList.remove("hidden");
@@ -821,7 +949,9 @@
       document.getElementById("modalBody").innerHTML = html;
       document.getElementById("modalBackdrop").classList.remove("hidden");
     }
-    function closeModal() {
+    function closeModal(force = false) {
+      if (!force && state.uploadActive && !confirm(t("confirmAbortUpload"))) return;
+      state.uploadActive = false;
       document.getElementById("modalBackdrop").classList.add("hidden");
       document.getElementById("modalBody").innerHTML = "";
     }
@@ -902,16 +1032,65 @@
     }
 
     function renderKPIs(rows) {
+      const ar = state.lang === "ar";
       const kpiBox = document.getElementById("kpiContainer");
       const open = rows.filter((r) => !["completed", "closed", "rejected"].includes(r.status)).length;
       const pending = rows.filter((r) => r.status === "pending_approval").length;
       const inProg = rows.filter((r) => r.status === "in_progress").length;
       const done = rows.filter((r) => ["completed", "closed"].includes(r.status)).length;
+      const overdue = rows.filter((r) => ticketAgeInfo(r).overdue).length;
+      const rate = rows.length ? Math.round((done / rows.length) * 100) : 0;
+
       kpiBox.innerHTML = `
         <div class="kpi-card"><div class="kpi-label">${t("kpiOpen")}</div><div class="kpi-val">${open}</div></div>
         <div class="kpi-card"><div class="kpi-label">${t("kpiPending")}</div><div class="kpi-val">${pending}</div></div>
         <div class="kpi-card"><div class="kpi-label">${t("kpiInProgress")}</div><div class="kpi-val">${inProg}</div></div>
-        <div class="kpi-card"><div class="kpi-label">${t("kpiCompleted")}</div><div class="kpi-val">${done}</div></div>
+        <div class="kpi-card"><div class="kpi-label">${t("kpiCompleted")}</div><div class="kpi-val">${done}</div><div class="kpi-sub">${ar ? `نسبة الإغلاق: ${rate}%` : `Closure rate: ${rate}%`}</div></div>
+        <div class="kpi-card" style="${overdue ? 'border-color:rgba(220,38,38,0.4);' : ''}"><div class="kpi-label">${t("kpiOverdue")}</div><div class="kpi-val" style="${overdue ? 'color:var(--danger);' : ''}">${overdue}</div></div>
+      `;
+    }
+
+    function renderExecSummary(rows) {
+      const box = document.getElementById("execSummary");
+      if (state.activePage !== "dashboard" || !rows.length) {
+        box.classList.add("hidden");
+        box.innerHTML = "";
+        return;
+      }
+      const ar = state.lang === "ar";
+      const byType = {};
+      const byLoc = {};
+      rows.forEach((r) => {
+        const tk = r.type || "—";
+        byType[tk] = (byType[tk] || 0) + 1;
+        const lk = r.location || "—";
+        byLoc[lk] = (byLoc[lk] || 0) + 1;
+      });
+      const topTypes = Object.entries(byType).sort((a, b) => b[1] - a[1]).slice(0, 4);
+      const topLocs = Object.entries(byLoc).sort((a, b) => b[1] - a[1]).slice(0, 4);
+      const maxT = topTypes[0]?.[1] || 1;
+      const maxL = topLocs[0]?.[1] || 1;
+
+      box.classList.remove("hidden");
+      box.innerHTML = `
+        <div class="exec-card">
+          <h4>${ar ? "التذاكر حسب النوع" : "Tickets by Type"}</h4>
+          ${topTypes.map(([k, v]) => `
+            <div class="bar-row">
+              <div class="bar-row-head"><span>${escapeHtml(k)}</span><strong>${v}</strong></div>
+              <div class="bar-track"><div class="bar-fill" style="width:${Math.round((v / maxT) * 100)}%"></div></div>
+            </div>
+          `).join("")}
+        </div>
+        <div class="exec-card">
+          <h4>${ar ? "أكثر المواقع طلباً للدعم" : "Top Requesting Locations"}</h4>
+          ${topLocs.map(([k, v]) => `
+            <div class="bar-row">
+              <div class="bar-row-head"><bdi dir="auto">${escapeHtml(k)}</bdi><strong>${v}</strong></div>
+              <div class="bar-track"><div class="bar-fill" style="width:${Math.round((v / maxL) * 100)}%;background:var(--info);"></div></div>
+            </div>
+          `).join("")}
+        </div>
       `;
     }
 
@@ -925,57 +1104,106 @@
       main.innerHTML = `<div style="padding:1rem;color:var(--muted);">${t("loading")}</div>`;
       const rows = await loadList("requests", force);
       renderKPIs(rows);
+      renderExecSummary(rows);
 
       const ar = state.lang === "ar";
+      const role = String(state.user?.role || "").toLowerCase();
+      const isAdmin = role === "admin" || role === "manager";
+      const myCode = String(state.user?.code || state.user?.employeeId || "").toLowerCase();
       const q = state.search.trim().toLowerCase();
-      const filtered = rows.filter((r) => {
+
+      const uniqueTypes = [...new Set(rows.map((r) => r.type).filter(Boolean))].sort();
+      const uniqueLocs = [...new Set(rows.map((r) => r.location).filter(Boolean))].sort();
+
+      let filtered = rows.filter((r) => {
         if (state.statusFilter !== "all" && r.status !== state.statusFilter) return false;
+        if (state.typeFilter !== "all" && r.type !== state.typeFilter) return false;
+        if (state.priorityFilter !== "all" && r.priorityKey !== state.priorityFilter) return false;
+        if (state.locationFilter !== "all" && r.location !== state.locationFilter) return false;
+        if (state.mineOnly && myCode && !String(r.assignee || "").toLowerCase().includes(myCode)) return false;
         return !q || JSON.stringify(r).toLowerCase().includes(q);
       });
-      const isAdmin = String(state.user?.role || "").toLowerCase() === "admin";
+
+      filtered.sort((a, b) => {
+        const dir = state.sortDir === "asc" ? 1 : -1;
+        if (state.sortCol === "created") {
+          return ((Date.parse(String(a.created || "")) || 0) - (Date.parse(String(b.created || "")) || 0)) * dir;
+        }
+        return String(a[state.sortCol] || "").localeCompare(String(b[state.sortCol] || ""), ar ? "ar" : "en") * dir;
+      });
+
+      state.lastFilteredRows = filtered;
+
       const filters = [
         ["all", ar ? "الكل" : "All"],
         ["pending_approval", ar ? "بانتظار الاعتماد" : "Pending"],
         ["in_progress", ar ? "قيد التنفيذ" : "In Progress"],
         ["completed", ar ? "مكتملة" : "Completed"]
       ];
+      const arrow = (col) => state.sortCol === col ? (state.sortDir === "asc" ? " ▲" : " ▼") : "";
 
       main.innerHTML = `
         <div class="toolbar">
           <div class="chip-group">
             ${filters.map(([k, lbl]) => `<button type="button" class="chip ${state.statusFilter === k ? "active" : ""}" data-filter="${k}">${lbl}</button>`).join("")}
+            <button type="button" class="chip ${state.mineOnly ? "active" : ""}" id="mineOnlyBtn">${ar ? "المسندة إليّ" : "Assigned to me"}</button>
           </div>
-          <span style="font-size:0.8rem;color:var(--muted);">${ar ? `النتائج: ${filtered.length}` : `Results: ${filtered.length}`}</span>
+          <div class="chip-group">
+            <select id="typeFilterSel" class="select select-sm">
+              <option value="all">${ar ? "كل الأنواع" : "All types"}</option>
+              ${uniqueTypes.map((ty) => `<option value="${escapeHtml(ty)}" ${state.typeFilter === ty ? "selected" : ""}>${escapeHtml(ty)}</option>`).join("")}
+            </select>
+            <select id="prioFilterSel" class="select select-sm">
+              <option value="all">${ar ? "كل الأولويات" : "All priorities"}</option>
+              <option value="critical" ${state.priorityFilter === "critical" ? "selected" : ""}>${ar ? "عاجل" : "Critical"}</option>
+              <option value="high" ${state.priorityFilter === "high" ? "selected" : ""}>${ar ? "مهم" : "High"}</option>
+              <option value="normal" ${state.priorityFilter === "normal" ? "selected" : ""}>${ar ? "عادية" : "Normal"}</option>
+            </select>
+            <select id="locFilterSel" class="select select-sm">
+              <option value="all">${ar ? "كل المواقع" : "All locations"}</option>
+              ${uniqueLocs.map((lc) => `<option value="${escapeHtml(lc)}" ${state.locationFilter === lc ? "selected" : ""}>${escapeHtml(lc)}</option>`).join("")}
+            </select>
+            <span style="font-size:0.8rem;color:var(--muted);">${ar ? `النتائج: ${filtered.length}` : `Results: ${filtered.length}`}</span>
+          </div>
         </div>
         <div class="table-wrap">
           <table>
             <thead>
               <tr>
-                <th>#</th>
-                <th>${ar ? "النوع" : "Type"}</th>
+                <th class="sortable" data-sort="id">#${arrow("id")}</th>
+                <th class="sortable" data-sort="type">${ar ? "النوع" : "Type"}${arrow("type")}</th>
                 <th>${ar ? "الوصف" : "Description"}</th>
-                <th>${ar ? "الموقع" : "Location"}</th>
-                <th>${ar ? "الحالة" : "Status"}</th>
+                <th class="sortable" data-sort="location">${ar ? "الموقع" : "Location"}${arrow("location")}</th>
+                <th class="sortable" data-sort="created">${ar ? "العمر / SLA" : "Age / SLA"}${arrow("created")}</th>
+                <th>${ar ? "المسند إليه" : "Assignee"}</th>
+                <th class="sortable" data-sort="status">${ar ? "الحالة" : "Status"}${arrow("status")}</th>
                 <th>${ar ? "إجراء" : "Action"}</th>
               </tr>
             </thead>
             <tbody>
               ${filtered.map((r) => {
                 const id = String(r.id || r.ticketId || "");
+                const age = ticketAgeInfo(r);
+                const openish = !["completed", "closed", "rejected"].includes(r.status);
                 return `
-                  <tr>
+                  <tr class="${age.overdue ? "row-overdue" : ""}">
                     <td><strong>${escapeHtml(id)}</strong></td>
                     <td>${escapeHtml(r.type || "—")}</td>
-                    <td>${escapeHtml(r.description || "—")}</td>
+                    <td style="max-width:260px;">${escapeHtml(r.description || "—")}</td>
                     <td><bdi dir="auto">${escapeHtml(r.location || "—")}</bdi></td>
+                    <td style="white-space:nowrap;">
+                      <span class="badge ${age.overdue ? "badge-danger" : "badge-info"}">${escapeHtml(age.label)}${age.overdue ? (ar ? " • متأخر" : " • SLA") : ""}</span>
+                    </td>
+                    <td>${escapeHtml(r.assignee || "—")}</td>
                     <td>${renderStatusBadge(r.status)}</td>
                     <td style="white-space:nowrap;">
-                      <button type="button" class="btn btn-outline btn-sm" data-open-ticket="${escapeHtml(id)}">${ar ? "فتح" : "Open"}</button>
-                      ${isAdmin ? `<button type="button" class="btn btn-outline btn-sm" style="margin-inline-start:0.35rem;color:var(--danger);" data-del-ticket="${escapeHtml(id)}">${ar ? "حذف" : "Delete"}</button>` : ""}
+                      <button type="button" class="btn btn-outline btn-xs" data-open-ticket="${escapeHtml(id)}">${ar ? "فتح" : "Open"}</button>
+                      ${isAdmin && openish ? `<button type="button" class="btn btn-outline btn-xs" style="margin-inline-start:0.25rem;" data-assign-ticket="${escapeHtml(id)}">${ar ? "إسناد" : "Assign"}</button>` : ""}
+                      ${isAdmin ? `<button type="button" class="btn btn-outline btn-xs" style="margin-inline-start:0.25rem;color:var(--danger);" data-del-ticket="${escapeHtml(id)}">${ar ? "حذف" : "Del"}</button>` : ""}
                     </td>
                   </tr>
                 `;
-              }).join("") || `<tr><td colspan="6" style="text-align:center;color:var(--muted);">${ar ? "لا توجد تذاكر مطابقة" : "No matching tickets"}</td></tr>`}
+              }).join("") || `<tr><td colspan="8" style="text-align:center;color:var(--muted);">${ar ? "لا توجد تذاكر مطابقة" : "No matching tickets"}</td></tr>`}
             </tbody>
           </table>
         </div>
@@ -984,12 +1212,21 @@
       main.querySelectorAll("[data-filter]").forEach((el) => {
         el.onclick = () => { state.statusFilter = el.dataset.filter; renderRequestsPage(false); };
       });
-      main.querySelectorAll("[data-open-ticket]").forEach((el) => {
-        el.onclick = () => openTicketModal(el.dataset.openTicket);
+      document.getElementById("mineOnlyBtn").onclick = () => { state.mineOnly = !state.mineOnly; renderRequestsPage(false); };
+      document.getElementById("typeFilterSel").onchange = (e) => { state.typeFilter = e.target.value; renderRequestsPage(false); };
+      document.getElementById("prioFilterSel").onchange = (e) => { state.priorityFilter = e.target.value; renderRequestsPage(false); };
+      document.getElementById("locFilterSel").onchange = (e) => { state.locationFilter = e.target.value; renderRequestsPage(false); };
+      main.querySelectorAll("[data-sort]").forEach((th) => {
+        th.onclick = () => {
+          const col = th.dataset.sort;
+          if (state.sortCol === col) state.sortDir = state.sortDir === "asc" ? "desc" : "asc";
+          else { state.sortCol = col; state.sortDir = col === "created" ? "desc" : "asc"; }
+          renderRequestsPage(false);
+        };
       });
-      main.querySelectorAll("[data-del-ticket]").forEach((el) => {
-        el.onclick = () => deleteTicket(el.dataset.delTicket);
-      });
+      main.querySelectorAll("[data-open-ticket]").forEach((el) => { el.onclick = () => openTicketModal(el.dataset.openTicket); });
+      main.querySelectorAll("[data-assign-ticket]").forEach((el) => { el.onclick = () => openAssignModal(el.dataset.assignTicket); });
+      main.querySelectorAll("[data-del-ticket]").forEach((el) => { el.onclick = () => deleteTicket(el.dataset.delTicket); });
     }
 
     const ROLE_LABEL = {
@@ -1076,12 +1313,15 @@
     async function renderList(listName, force = false) {
       const main = document.getElementById("mainContent");
       document.getElementById("kpiContainer").innerHTML = "";
+      document.getElementById("execSummary").classList.add("hidden");
       main.innerHTML = `<div style="padding:1rem;color:var(--muted);">${t("loading")}</div>`;
       const rows = await loadList(listName, force);
       const ar = state.lang === "ar";
       const cols = LIST_COLS[listName] || [];
       const q = state.search.trim().toLowerCase();
       const filtered = rows.filter((r) => !q || JSON.stringify(r).toLowerCase().includes(q));
+      state.lastFilteredRows = filtered;
+
       if (!filtered.length) {
         main.innerHTML = `<div style="padding:1.5rem;text-align:center;color:var(--muted);">${ar ? "لا توجد بيانات" : "No data"}</div>`;
         return;
@@ -1096,21 +1336,25 @@
         : shown;
 
       const isAccounts = listName === "accounts";
+      const isStock = listName === "stock";
       const noEmail = isAccounts ? filtered.filter((r) => !String(r.email || r.Email || "").trim()) : [];
+      const lowStockCount = isStock ? filtered.filter((r) => Number(r.Quantity) <= LOW_STOCK_THRESHOLD).length : 0;
+
       const barHtml = isAccounts
-        ? `<div class="toolbar">
-             <button type="button" class="btn btn-outline btn-sm" id="toggleNoEmailBtn">${state.noEmailOnly ? (ar ? "عرض كل الحسابات" : "Show all accounts") : (ar ? `بدون بريد (${noEmail.length})` : `No email (${noEmail.length})`)}</button>
-           </div>`
-        : (listName === "notifications"
-          ? `<div class="toolbar"><div class="chip-group">
-               ${canMark && rowsMine.some((r) => !r.Read) ? `<button type="button" class="btn btn-outline btn-sm" id="markAllReadBtn">${ar ? "تعليم الكل كمقروء" : "Mark all read"}</button>` : ""}
-               ${isAdminNotif ? `<button type="button" class="btn btn-outline btn-sm" id="toggleNotifScopeBtn">${state.notifAll ? (ar ? "إشعاراتي فقط" : "Only mine") : (ar ? "عرض إشعارات كل الموظفين" : "Show everyone's")}</button>` : ""}
-             </div></div>`
-          : "");
+        ? `<div class="toolbar"><button type="button" class="btn btn-outline btn-sm" id="toggleNoEmailBtn">${state.noEmailOnly ? (ar ? "عرض كل الحسابات" : "Show all accounts") : (ar ? `بدون بريد (${noEmail.length})` : `No email (${noEmail.length})`)}</button></div>`
+        : (isStock && lowStockCount > 0
+          ? `<div class="alert alert-warn" style="margin-bottom:0.8rem;">${ar ? `تنبيه مخزون: توجد ${lowStockCount} أصناف وصلت للحد الأدنى (≤ ${LOW_STOCK_THRESHOLD}).` : `Stock alert: ${lowStockCount} items are low in stock (≤ ${LOW_STOCK_THRESHOLD}).`}</div>`
+          : (listName === "notifications"
+            ? `<div class="toolbar"><div class="chip-group">
+                 ${canMark && rowsMine.some((r) => !r.Read) ? `<button type="button" class="btn btn-outline btn-sm" id="markAllReadBtn">${ar ? "تعليم الكل كمقروء" : "Mark all read"}</button>` : ""}
+                 ${isAdminNotif ? `<button type="button" class="btn btn-outline btn-sm" id="toggleNotifScopeBtn">${state.notifAll ? (ar ? "إشعاراتي فقط" : "Only mine") : (ar ? "عرض إشعارات كل الموظفين" : "Show everyone's")}</button>` : ""}
+               </div></div>`
+            : ""));
 
       const head = cols.map((c) => `<th>${escapeHtml(ar ? c.ar : c.en)}</th>`).join("")
         + (listName === "notifications" ? `<th>${ar ? "الحالة" : "Status"}</th>` : "")
-        + (isAccounts ? `<th>${ar ? "إجراء" : "Action"}</th>` : "");
+        + (isAccounts ? `<th>${ar ? "إجراء" : "Action"}</th>` : "")
+        + (isStock ? `<th>${ar ? "الحالة" : "Status"}</th>` : "");
 
       const shownRows = (isAccounts && state.noEmailOnly)
         ? rowsMine.filter((r) => !String(r.email || r.Email || "").trim())
@@ -1123,6 +1367,11 @@
           return `<td dir="auto"${wide}><bdi dir="auto">${escapeHtml(v)}</bdi></td>`;
         }).join("");
         const rid = String(r.__id || r.id || "");
+        if (isStock) {
+          const qty = Number(r.Quantity);
+          const low = !isNaN(qty) && qty <= LOW_STOCK_THRESHOLD;
+          return `<tr class="${low ? "row-low-stock" : ""}">${tds}<td>${low ? `<span class="badge badge-warn">${ar ? "مخزون منخفض" : "Low stock"}</span>` : `<span class="badge badge-ok">${ar ? "متوفر" : "In stock"}</span>`}</td></tr>`;
+        }
         if (isAccounts) {
           return `<tr>${tds}<td style="white-space:nowrap;"><button type="button" class="btn btn-outline btn-sm" data-edit-email="${escapeHtml(rid)}">${ar ? "البريد" : "Email"}</button></td></tr>`;
         }
@@ -1160,7 +1409,7 @@
           </div>
         </div>
       `);
-      document.getElementById("cancelAccEmail").onclick = closeModal;
+      document.getElementById("cancelAccEmail").onclick = () => closeModal();
       document.getElementById("saveAccEmail").onclick = async () => {
         const btn = document.getElementById("saveAccEmail");
         const val = document.getElementById("accEmailInput").value.trim();
@@ -1170,7 +1419,7 @@
         if (!res.ok) { showAlert("appAlert", errMessage(res.error)); return; }
         row.email = val;
         row.Email = val;
-        closeModal();
+        closeModal(true);
         await renderList("accounts", false);
         showAlert("appAlert", ar ? "تم حفظ البريد" : "Email saved", "ok");
       };
@@ -1203,10 +1452,10 @@
           </div>
         </div>
       `);
-      document.getElementById("cancelDelNotif").onclick = closeModal;
+      document.getElementById("cancelDelNotif").onclick = () => closeModal();
       document.getElementById("confirmDelNotif").onclick = async () => {
         const res = await apiPost("/api", { list: "notifications", action: "delete", id: String(id) });
-        closeModal();
+        closeModal(true);
         if (!res.ok) { showAlert("appAlert", errMessage(res.error)); return; }
         state.cache.notifications = (state.cache.notifications || []).filter((r) => String(r.__id || r.id) !== String(id));
         await renderList("notifications", false);
@@ -1273,7 +1522,7 @@
       const ar = state.lang === "ar";
       const res = await apiPost("/api", { list: "requests", action: "ticketAction", id: String(ticketId), op, assignee: assignee || "" });
       if (!res.ok) { showAlert("appAlert", errMessage(res.error)); return; }
-      closeModal();
+      closeModal(true);
       const OK = {
         approve: ["تم اعتماد التذكرة", "Ticket approved"],
         reject: ["تم رفض التذكرة", "Ticket rejected"],
@@ -1306,7 +1555,7 @@
           </div>
         </div>
       `);
-      document.getElementById("cancelAssign").onclick = closeModal;
+      document.getElementById("cancelAssign").onclick = () => closeModal();
       document.getElementById("confirmAssign").onclick = () => {
         const v = document.getElementById("assignSelect").value;
         if (v) ticketAction(ticketId, "assign", v);
@@ -1326,12 +1575,12 @@
           </div>
         </div>
       `);
-      document.getElementById("cancelDeleteBtn").onclick = closeModal;
+      document.getElementById("cancelDeleteBtn").onclick = () => closeModal();
       document.getElementById("confirmDeleteBtn").onclick = async () => {
         const btn = document.getElementById("confirmDeleteBtn");
         btn.disabled = true;
         const res = await apiPost("/api", { list: "requests", action: "delete", id: String(row.__id || row.id || ticketId) });
-        closeModal();
+        closeModal(true);
         if (!res.ok) { showAlert("appAlert", errMessage(res.error)); return; }
         state.cache.requests = null;
         await renderApp(true);
@@ -1345,33 +1594,56 @@
       const role = String(state.user?.role || "").toLowerCase();
       const isConsultant = ["consult", "consultant"].includes(role);
       const isStaff = ["admin", "manager", "it", "technician", "tech"].includes(role);
+      const age = ticketAgeInfo(row);
 
       openModal(`${t("ticketDetails")} #${ticketId}`, `
         <div style="display:grid;gap:0.65rem;">
-          <div><strong>${ar ? "النوع:" : "Type:"}</strong> ${escapeHtml(row.type || "—")}</div>
+          <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:0.5rem;">
+            <div><strong>${ar ? "النوع:" : "Type:"}</strong> ${escapeHtml(row.type || "—")}</div>
+            <span class="badge ${age.overdue ? "badge-danger" : "badge-info"}">${escapeHtml(age.label)}</span>
+          </div>
           <div><strong>${ar ? "الموقع:" : "Location:"}</strong> <bdi dir="auto">${escapeHtml(row.location || "—")}</bdi></div>
-          <div><strong>${ar ? "الحالة:" : "Status:"}</strong> ${renderStatusBadge(row.status)}</div>
+          <div><strong>${ar ? "الحالة:" : "Status:"}</strong> ${renderStatusBadge(row.status)} ${row.assignee ? `<span class="badge badge-info" style="margin-inline-start:0.35rem;">${escapeHtml(row.assignee)}</span>` : ""}</div>
           <div><strong>${ar ? "الوصف:" : "Description:"}</strong> <bdi dir="auto">${escapeHtml(row.description || "—")}</bdi></div>
           <div id="ticketActions" style="display:flex;gap:0.45rem;flex-wrap:wrap;"></div>
+
           <div class="divider"></div>
           <h4>${t("comments")}</h4>
           <div id="ticketComments" style="display:grid;gap:0.5rem;margin-bottom:0.4rem;"></div>
-          ${isConsultant ? "" : `<textarea id="commentInput" class="textarea" rows="2" dir="auto" placeholder="..."></textarea>`}
+          ${isConsultant ? "" : `
+            <div class="template-pills">
+              ${QUICK_REPLIES.map((qr) => `<button type="button" class="btn btn-outline btn-xs" data-qr="${escapeHtml(ar ? qr.ar : qr.en)}">${escapeHtml(ar ? qr.ar : qr.en)}</button>`).join("")}
+            </div>
+            <textarea id="commentInput" class="textarea" rows="2" dir="auto" placeholder="..."></textarea>
+          `}
           ${isStaff ? `<label style="display:flex;align-items:center;gap:0.4rem;font-size:0.84rem;"><input type="checkbox" id="internalCommentChk" /> ${t("internalNote")}</label>` : `<input type="checkbox" id="internalCommentChk" class="hidden" />`}
           ${isConsultant ? "" : `<button type="button" class="btn btn-primary btn-sm" id="sendCommentBtn">${t("submit")}</button>`}
+
           <div class="divider"></div>
           <h4>${t("attachments")}</h4>
-          <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;">
-            <input type="file" id="attachFileInput" style="display:none;" />
-            <label for="attachFileInput" class="btn btn-outline btn-sm" style="cursor:pointer;">${ar ? "اختيار ملف" : "Choose file"}</label>
-            <span id="attachName" style="font-size:0.82rem;color:var(--muted);">${ar ? "لم يتم اختيار ملف" : "No file chosen"}</span>
-            <button type="button" class="btn btn-outline btn-sm hidden" id="retryUploadBtn">${ar ? "إعادة المحاولة" : "Retry"}</button>
-            <button type="button" class="btn btn-ghost btn-sm hidden" id="cancelUploadBtn">${ar ? "إلغاء" : "Cancel"}</button>
+          <div class="dropzone" id="attachDropzone">
+            <div style="font-size:0.84rem;color:var(--muted);margin-bottom:0.5rem;">
+              ${ar ? "اسحب الملف وأفلته هنا، أو الصق لقطة شاشة (Ctrl+V)، أو اختر ملفاً" : "Drag & drop a file here, paste a screenshot (Ctrl+V), or choose a file"}
+            </div>
+            <div style="display:flex;align-items:center;justify-content:center;gap:0.5rem;flex-wrap:wrap;">
+              <input type="file" id="attachFileInput" style="display:none;" />
+              <label for="attachFileInput" class="btn btn-outline btn-sm" style="cursor:pointer;">${ar ? "اختيار ملف" : "Choose file"}</label>
+              <button type="button" class="btn btn-outline btn-sm hidden" id="retryUploadBtn">${ar ? "إعادة المحاولة" : "Retry"}</button>
+              <button type="button" class="btn btn-ghost btn-sm hidden" id="cancelUploadBtn">${ar ? "إلغاء" : "Cancel"}</button>
+            </div>
+            <div class="progress-track hidden" id="uploadProgressWrap"><div class="progress-fill" id="uploadProgressFill" style="width:0%"></div></div>
+            <div id="attachStatus" style="font-size:0.82rem;color:var(--muted);margin-top:0.35rem;"></div>
           </div>
-          <div class="progress-track hidden" id="uploadProgressWrap"><div class="progress-fill" id="uploadProgressFill" style="width:0%"></div></div>
-          <div id="attachStatus" style="font-size:0.82rem;color:var(--muted);"></div>
+          <div id="attachListBox" class="attach-list"></div>
         </div>
       `);
+
+      document.querySelectorAll("[data-qr]").forEach((b) => {
+        b.onclick = () => {
+          const inp = document.getElementById("commentInput");
+          if (inp) inp.value = (inp.value ? inp.value + "\n" : "") + b.dataset.qr;
+        };
+      });
 
       const bar = document.getElementById("ticketActions");
       const isAdmin = role === "admin" || role === "manager";
@@ -1385,7 +1657,6 @@
       if (isTech && st === "approved") actions.push({ op: "start", label: ar ? "بدء التنفيذ" : "Start" });
       if ((isTech || isAdmin) && st === "in_progress") actions.push({ op: "close", label: ar ? "إغلاق" : "Close" });
       if (isAdmin && !openish) actions.push({ op: "reopen", label: ar ? "إعادة فتح" : "Reopen" });
-
       actions.forEach((a) => {
         const b = document.createElement("button");
         b.type = "button";
@@ -1449,15 +1720,32 @@
         }
       };
 
-      /* Chunked upload with retry & cancel */
+      /* Render uploaded attachments list */
+      function renderAttachList() {
+        const box = document.getElementById("attachListBox");
+        if (!box) return;
+        const list = state.uploadedByTicket[ticketId] || [];
+        if (!list.length) { box.innerHTML = ""; return; }
+        box.innerHTML = list.map((f) => `
+          <div class="attach-item">
+            <span>📎 <strong>${escapeHtml(f.name)}</strong> <span style="color:var(--muted);">(${fmtBytes(f.size)})</span></span>
+            ${f.previewUrl ? `<a href="${escapeHtml(f.previewUrl)}" target="_blank" rel="noopener" class="btn btn-outline btn-xs">${ar ? "معاينة" : "Preview"}</a>` : ""}
+          </div>
+        `).join("");
+      }
+      renderAttachList();
+
+      /* Chunked upload with retry, cancel, Drag & Drop, and Paste */
       let pendingUpload = null;
       const retryBtn = document.getElementById("retryUploadBtn");
       const cancelBtn = document.getElementById("cancelUploadBtn");
       const progWrap = document.getElementById("uploadProgressWrap");
       const progFill = document.getElementById("uploadProgressFill");
       const statusEl = document.getElementById("attachStatus");
+      const dropzone = document.getElementById("attachDropzone");
 
       async function runChunkedUpload(session) {
+        state.uploadActive = true;
         retryBtn.classList.add("hidden");
         cancelBtn.classList.remove("hidden");
         progWrap.classList.remove("hidden");
@@ -1465,6 +1753,7 @@
 
         for (let i = session.nextIndex; i < session.total; i++) {
           if (session.cancelled) {
+            state.uploadActive = false;
             statusEl.textContent = ar ? "تم إلغاء الرفع" : "Upload cancelled";
             cancelBtn.classList.add("hidden");
             return;
@@ -1489,6 +1778,7 @@
             data: btoa(bin)
           });
           if (!res.ok) {
+            state.uploadActive = false;
             session.nextIndex = i;
             statusEl.textContent = "✕ " + (ar ? `فشل الجزء ${i + 1} من ${session.total}` : `Part ${i + 1} of ${session.total} failed`);
             retryBtn.classList.remove("hidden");
@@ -1496,17 +1786,18 @@
           }
           session.nextIndex = i + 1;
         }
+        state.uploadActive = false;
         cancelBtn.classList.add("hidden");
         statusEl.textContent = "✓ " + t("uploaded") + " — " + session.file.name;
+        const previewUrl = session.file.type.startsWith("image/") || session.file.type === "application/pdf"
+          ? URL.createObjectURL(session.file) : "";
+        state.uploadedByTicket[ticketId] = state.uploadedByTicket[ticketId] || [];
+        state.uploadedByTicket[ticketId].push({ name: session.file.name, size: session.file.size, type: session.file.type, previewUrl });
+        renderAttachList();
         pendingUpload = null;
       }
 
-      retryBtn.onclick = () => { if (pendingUpload) runChunkedUpload(pendingUpload); };
-      cancelBtn.onclick = () => { if (pendingUpload) pendingUpload.cancelled = true; };
-
-      document.getElementById("attachFileInput").onchange = async (e) => {
-        const file = e.target.files?.[0];
-        document.getElementById("attachName").textContent = file ? file.name : (ar ? "لم يتم اختيار ملف" : "No file chosen");
+      async function handleFileSelection(file) {
         if (!file) return;
         const TYPES = ["image/jpeg", "image/png", "image/webp", "image/heic", "application/pdf"];
         const MAXB = 10 * 1024 * 1024;
@@ -1528,7 +1819,30 @@
           cancelled: false
         };
         await runChunkedUpload(pendingUpload);
-      };
+      }
+
+      retryBtn.onclick = () => { if (pendingUpload) runChunkedUpload(pendingUpload); };
+      cancelBtn.onclick = () => { if (pendingUpload) pendingUpload.cancelled = true; };
+      document.getElementById("attachFileInput").onchange = (e) => handleFileSelection(e.target.files?.[0]);
+
+      dropzone.addEventListener("dragover", (e) => { e.preventDefault(); dropzone.classList.add("dragover"); });
+      dropzone.addEventListener("dragleave", () => dropzone.classList.remove("dragover"));
+      dropzone.addEventListener("drop", (e) => {
+        e.preventDefault();
+        dropzone.classList.remove("dragover");
+        const f = e.dataTransfer?.files?.[0];
+        if (f) handleFileSelection(f);
+      });
+      document.getElementById("modalBody").addEventListener("paste", (e) => {
+        const items = e.clipboardData?.items || [];
+        for (const it of items) {
+          if (it.kind === "file" && it.type.startsWith("image/")) {
+            const f = it.getAsFile();
+            if (f) handleFileSelection(f);
+            break;
+          }
+        }
+      });
     }
 
     /* ==================== EVENTS ==================== */
@@ -1536,7 +1850,7 @@
     document.getElementById("langBtnApp").onclick = toggleLang;
     document.getElementById("themeBtnLogin").onclick = toggleTheme;
     document.getElementById("themeBtnApp").onclick = toggleTheme;
-    document.getElementById("modalCloseBtn").onclick = closeModal;
+    document.getElementById("modalCloseBtn").onclick = () => closeModal();
     document.getElementById("modalBackdrop").onclick = (e) => { if (e.target.id === "modalBackdrop") closeModal(); };
     document.getElementById("sidebarBackdrop").onclick = closeSidebar;
     document.getElementById("mobileMenuBtn").onclick = () => {
@@ -1548,17 +1862,40 @@
     document.getElementById("notifBtn").onclick = async () => { state.activePage = "notifications"; await renderApp(false); };
     document.getElementById("globalSearch").oninput = (e) => { state.search = e.target.value; renderApp(false); };
 
+    /* Localized CSV export of currently filtered rows */
     document.getElementById("exportCsvBtn").onclick = () => {
-      const rows = state.cache[state.activePage === "dashboard" ? "requests" : state.activePage] || [];
+      const pageKey = state.activePage === "dashboard" ? "requests" : state.activePage;
+      const rows = state.lastFilteredRows.length ? state.lastFilteredRows : (state.cache[pageKey] || []);
       if (!rows.length) return;
-      const keys = Object.keys(rows[0]).filter((k) => typeof rows[0][k] !== "object");
+      const ar = state.lang === "ar";
       const esc = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
-      const csv = [keys.map(esc).join(","), ...rows.map((r) => keys.map((k) => esc(r[k])).join(","))].join("\n");
+
+      let cols;
+      if (pageKey === "requests") {
+        cols = [
+          { k: "id", h: ar ? "رقم التذكرة" : "Ticket ID" },
+          { k: "type", h: ar ? "النوع" : "Type" },
+          { k: "description", h: ar ? "الوصف" : "Description" },
+          { k: "location", h: ar ? "الموقع" : "Location" },
+          { k: "deviceId", h: ar ? "كود الجهاز" : "Device ID" },
+          { k: "assignee", h: ar ? "المسند إليه" : "Assignee" },
+          { k: "status", h: ar ? "الحالة" : "Status" },
+          { k: "created", h: ar ? "تاريخ الإنشاء" : "Created" }
+        ];
+      } else if (LIST_COLS[pageKey]) {
+        cols = LIST_COLS[pageKey].map((c) => ({ c, h: ar ? c.ar : c.en }));
+      } else {
+        cols = Object.keys(rows[0]).filter((k) => typeof rows[0][k] !== "object").map((k) => ({ k, h: k }));
+      }
+
+      const header = cols.map((x) => esc(x.h)).join(",");
+      const body = rows.map((r) => cols.map((x) => esc(x.c ? cellValue(r, x.c, ar) : r[x.k])).join(","));
+      const csv = [header, ...body].join("\n");
       const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `emak-${state.activePage}.csv`;
+      a.download = `emak-${pageKey}-${state.lang}.csv`;
       a.click();
       URL.revokeObjectURL(url);
     };
@@ -1592,6 +1929,7 @@
         state.token = res.token;
         sessionStorage.setItem("emakToken", res.token);
         state.user = userFrom(res);
+        startPolling();
         await renderApp(true);
       } catch {
         showAlert("loginAlert", t("errNetwork"));
@@ -1604,7 +1942,7 @@
       openModal(t("resetTitle"), `
         <p style="font-size:0.88rem;color:var(--muted);margin-top:0;">${t("resetNote")}</p>
         <form id="resetForm">
-          <div class="field">
+          <div style="margin-bottom:0.8rem;">
             <label>${t("empIdLabel")}</label>
             <input id="resetEmpInput" class="input" type="text" required />
           </div>
@@ -1615,62 +1953,107 @@
         e.preventDefault();
         const emp = document.getElementById("resetEmpInput").value.trim();
         const res = await apiPost("/reset-request", { employeeId: emp }, { noLogout: true });
-        closeModal();
+        closeModal(true);
         showAlert("loginAlert", res.ok ? ("✓ " + t("submitted")) : errMessage(res.error), res.ok ? "ok" : "error");
       };
     };
 
     document.getElementById("newTicketBtn").onclick = () => {
       const ar = state.lang === "ar";
+      let draft = {};
+      try { draft = JSON.parse(localStorage.getItem(DRAFT_KEY) || "{}"); } catch (_) {}
+
       openModal(t("newTicket"), `
         <div id="dupWarningBox" class="alert alert-warn hidden">${t("dupWarn")}</div>
+        <div id="deviceHistoryBox" class="alert hidden" style="background:var(--info-bg);color:var(--info);border-color:rgba(2,132,199,0.25);"></div>
         <form id="newTicketForm" style="display:grid;gap:0.75rem;">
           <div>
             <label>${ar ? "النوع" : "Type"}</label>
             <select id="ntType" class="select">
-              <option value="it">IT / Device</option>
-              <option value="network">Network / VPN</option>
-              <option value="printer">Printer / Copier</option>
-              <option value="toner">Toner / Ink</option>
+              <option value="it" ${draft.type === "it" ? "selected" : ""}>IT / Device</option>
+              <option value="network" ${draft.type === "network" ? "selected" : ""}>Network / VPN</option>
+              <option value="printer" ${draft.type === "printer" ? "selected" : ""}>Printer / Copier</option>
+              <option value="toner" ${draft.type === "toner" ? "selected" : ""}>Toner / Ink</option>
             </select>
           </div>
           <div>
             <label>${ar ? "الأولوية" : "Priority"}</label>
             <select id="ntPriority" class="select">
-              <option value="normal">Normal</option>
-              <option value="high">High</option>
-              <option value="critical">Critical</option>
+              <option value="normal" ${draft.priority === "normal" ? "selected" : ""}>Normal</option>
+              <option value="high" ${draft.priority === "high" ? "selected" : ""}>High</option>
+              <option value="critical" ${draft.priority === "critical" ? "selected" : ""}>Critical</option>
             </select>
           </div>
           <div>
             <label>${ar ? "الموقع" : "Location"}</label>
-            <input id="ntLocation" class="input" type="text" required />
+            <input id="ntLocation" class="input" type="text" required value="${escapeHtml(draft.location || "")}" />
           </div>
           <div>
             <label>${ar ? "كود الجهاز / السيريال (اختياري)" : "Device ID / Serial"}</label>
-            <input id="ntDevice" class="input" type="text" />
+            <input id="ntDevice" class="input" type="text" value="${escapeHtml(draft.device || "")}" />
           </div>
           <div>
             <label>${ar ? "الوصف" : "Description"}</label>
-            <textarea id="ntDesc" class="textarea" rows="3" dir="auto" required></textarea>
+            <textarea id="ntDesc" class="textarea" rows="3" dir="auto" required>${escapeHtml(draft.desc || "")}</textarea>
           </div>
-          <button type="submit" class="btn btn-primary" style="width:100%;">${t("submit")}</button>
+          <div style="display:flex;gap:0.5rem;">
+            <button type="submit" class="btn btn-primary" style="flex:1;">${t("submit")}</button>
+            <button type="button" class="btn btn-outline" id="clearDraftBtn">${ar ? "مسح المسودة" : "Clear draft"}</button>
+          </div>
         </form>
       `);
 
-      const checkDup = () => {
+      const saveDraft = () => {
+        localStorage.setItem(DRAFT_KEY, JSON.stringify({
+          type: document.getElementById("ntType").value,
+          priority: document.getElementById("ntPriority").value,
+          location: document.getElementById("ntLocation").value,
+          device: document.getElementById("ntDevice").value,
+          desc: document.getElementById("ntDesc").value
+        }));
+      };
+
+      const checkDupAndHistory = () => {
         const dev = document.getElementById("ntDevice").value.trim().toLowerCase();
         const loc = document.getElementById("ntLocation").value.trim().toLowerCase();
-        const hasDup = (state.cache.requests || []).some((r) => {
+        const reqs = state.cache.requests || [];
+        const hasDup = reqs.some((r) => {
           if (["completed", "closed", "rejected"].includes(r.status)) return false;
           if (dev && String(r.deviceId || r.serial || "").toLowerCase() === dev) return true;
           if (loc && !dev && String(r.location || "").toLowerCase() === loc) return true;
           return false;
         });
         document.getElementById("dupWarningBox").classList.toggle("hidden", !hasDup);
+
+        const histBox = document.getElementById("deviceHistoryBox");
+        if (dev && dev.length >= 2) {
+          const hist = reqs.filter((r) => String(r.deviceId || r.serial || "").toLowerCase() === dev).slice(0, 3);
+          if (hist.length) {
+            histBox.classList.remove("hidden");
+            histBox.innerHTML = `<strong>${ar ? "آخر تذاكر هذا الجهاز:" : "Recent tickets for this device:"}</strong> ` +
+              hist.map((h) => `#${escapeHtml(String(h.id))} (${escapeHtml(h.type)})`).join(" • ");
+          } else {
+            histBox.classList.add("hidden");
+          }
+        } else {
+          histBox.classList.add("hidden");
+        }
+        saveDraft();
       };
-      document.getElementById("ntDevice").oninput = checkDup;
-      document.getElementById("ntLocation").oninput = checkDup;
+
+      ["ntType", "ntPriority", "ntLocation", "ntDevice", "ntDesc"].forEach((id) => {
+        document.getElementById(id).oninput = checkDupAndHistory;
+        document.getElementById(id).onchange = checkDupAndHistory;
+      });
+      checkDupAndHistory();
+
+      document.getElementById("clearDraftBtn").onclick = () => {
+        localStorage.removeItem(DRAFT_KEY);
+        document.getElementById("ntLocation").value = "";
+        document.getElementById("ntDevice").value = "";
+        document.getElementById("ntDesc").value = "";
+        checkDupAndHistory();
+      };
 
       document.getElementById("newTicketForm").onsubmit = async (e) => {
         e.preventDefault();
@@ -1688,7 +2071,8 @@
             description: document.getElementById("ntDesc").value.trim()
           });
           if (res.ok) {
-            closeModal();
+            localStorage.removeItem(DRAFT_KEY);
+            closeModal(true);
             await renderApp(true);
             showAlert("appAlert", (ar ? "تم إرسال التذكرة رقم " : "Ticket submitted: #") + (res.id || ""), "ok");
           } else {
@@ -1702,6 +2086,13 @@
         }
       };
     };
+
+    window.addEventListener("beforeunload", (e) => {
+      if (state.uploadActive) {
+        e.preventDefault();
+        e.returnValue = "";
+      }
+    });
 
     (async function init() {
       await applyPrefs();
@@ -1723,10 +2114,11 @@
         const me = await apiPost("/me", {}, { noLogout: true });
         if (me.ok) {
           state.user = userFrom(me);
+          startPolling();
           await renderApp(true);
           return;
         }
-        clearSession("");
+        clearSession("", true);
       }
     })();
   </script>
