@@ -1291,7 +1291,7 @@
   </script>
   <script type="module">
     /* ==================== CONFIG ==================== */
-    const BUILD = "v27.17";
+    const BUILD = "v27.18";
     const API_BASE = "https://broken-snowflake-1d26.ahmedmkh.workers.dev";
     const LOW_STOCK_THRESHOLD = 3;
     const DRAFT_KEY = "emakNewTicketDraft";
@@ -2297,7 +2297,11 @@
         { id: "licenses", icon: "▣", label: state.lang === "ar" ? "التراخيص والبرامج" : "Software & licenses" },
         { id: "ai", icon: "✦", label: state.lang === "ar" ? "مساعد EMAK AI" : "EMAK AI assistant" }
       ];
-      const allItems = getNavItems().map((i) => ({ id: i.id, label: i.label, icon: i.icon, ent: false })).concat(entNav.map((i) => ({ id: i.id, label: i.label, icon: i.icon, ent: true })));
+      /* v27.18 — عنصر «التراخيص» لا يظهر إلا لمن يسمح له الخادم بها (الإدارة ونظم المعلومات)،
+         فلا يرى الموظف زرًّا يردّ عليه 403. */
+      const _role = String(state.user && state.user.role || "").toLowerCase();
+      const entNavVisible = entNav.filter((i) => i.id !== "licenses" || _role === "admin" || _role === "it");
+      const allItems = getNavItems().map((i) => ({ id: i.id, label: i.label, icon: i.icon, ent: false })).concat(entNavVisible.map((i) => ({ id: i.id, label: i.label, icon: i.icon, ent: true })));
       let collapsed = [];
       try { collapsed = JSON.parse(localStorage.getItem("emakNavCollapsed") || "[]") || []; } catch (e) { collapsed = []; }
       const activeGroup = NAV_GROUP_OF[state.activePage] || "daily";
