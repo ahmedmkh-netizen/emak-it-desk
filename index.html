@@ -1291,7 +1291,7 @@
   </script>
   <script type="module">
     /* ==================== CONFIG ==================== */
-    const BUILD = "v27.12";
+    const BUILD = "v27.13";
     const API_BASE = "https://broken-snowflake-1d26.ahmedmkh.workers.dev";
     const LOW_STOCK_THRESHOLD = 3;
     const DRAFT_KEY = "emakNewTicketDraft";
@@ -3100,6 +3100,27 @@
       document.getElementById("bulkClearBtn")?.addEventListener("click", () => { state.selected.clear(); renderRequestsPage(false); });
       document.getElementById("prevPageBtn")?.addEventListener("click", () => { if (state.page > 1) { state.page--; renderRequestsPage(false); } });
       document.getElementById("nextPageBtn")?.addEventListener("click", () => { if (state.page < pages) { state.page++; renderRequestsPage(false); } });
+
+      /* v27.13 — لوحة التذاكر انتقلت من Enterprise إلى هذه الشاشة، بنفس المصدر
+         (/enterprise/kanban) وبنفس نافذة سجل التذكرة. لا شيء يُحسب هنا. */
+      box.insertAdjacentHTML("beforeend", `<details id="boardDetails" style="margin-top:1rem;"><summary style="cursor:pointer;font-weight:700;">${state.lang === "ar" ? "عرض اللوحة" : "Board view"}</summary><div id="boardBody" style="margin-top:0.75rem;color:var(--text-tertiary);font-size:var(--fs-sm);">${state.lang === "ar" ? "افتح اللوحة لتحميلها" : "Open the board to load it"}</div></details>`);
+      const det = document.getElementById("boardDetails");
+      det.addEventListener("toggle", async () => {
+        if (!det.open) return;
+        const bEl = document.getElementById("boardBody");
+        bEl.textContent = state.lang === "ar" ? "جارٍ التحميل…" : "Loading…";
+        try {
+          const d = await apiPost("/enterprise/kanban", { limit: 200 }, { noLogout: true });
+          const o = (d && (d.data || d)) || {};
+          const cols = Array.isArray(o.columns) ? o.columns : [];
+          bEl.innerHTML = `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0.75rem;">` + cols.map((c) => `
+            <div style="background:var(--surface-2,#f8fafc);border:1px solid var(--border,#e5e7eb);border-radius:10px;padding:0.6rem;">
+              <div style="font-weight:700;font-size:var(--fs-sm);margin-bottom:0.5rem;">${escapeHtml(String(c.label || c.status))} · ${(c.items || []).length}</div>
+              ${(c.items || []).map((it) => `<div data-board-ticket="${escapeHtml(String(it.id))}" style="background:#fff;border:1px solid var(--border,#e5e7eb);border-radius:8px;padding:0.5rem;margin-bottom:0.5rem;cursor:pointer;"><div style="font-size:var(--fs-sm);">${escapeHtml(String(it.title || "").slice(0, 90))}</div><div style="font-size:var(--fs-xs);color:var(--text-tertiary);margin-top:0.25rem;">${escapeHtml(String(it.id))} · ${escapeHtml(String(it.priority || ""))}</div></div>`).join("")}
+            </div>`).join("") + `</div>`;
+          bEl.querySelectorAll("[data-board-ticket]").forEach((el) => { el.onclick = () => window.__emakEntHooks && window.__emakEntHooks.ticketAction(el.dataset.boardTicket); });
+        } catch (e) { bEl.textContent = state.lang === "ar" ? "تعذّر تحميل اللوحة الآن." : "Could not load the board."; }
+      });
     }
 
     /* ==================== BULK ==================== */
@@ -5118,10 +5139,10 @@ body.ent-open #kpiContainer,body.ent-open #execSummary,body.ent-open #chartsRow,
  const ar=()=>lang().toLowerCase().startsWith('ar');
  const tr=(a,e)=>ar()?a:e;
  const token=()=>sessionStorage.getItem('emakToken')||'';
- const state={tab:'kanban',data:{},loading:false,requestNo:0,filter:'',lastUpdated:null};
+ const state={tab:'sla',data:{},loading:false,requestNo:0,filter:'',lastUpdated:null};
  const endpoint={overview:'/enterprise/overview',kanban:'/enterprise/kanban',sla:'/enterprise/sla',knowledge:'/enterprise/knowledge',assets:'/enterprise/assets',assetLifecycle:'/enterprise/assets/lifecycle',licenses:'/enterprise/licenses',timeline:'/enterprise/tickets/timeline',analytics:'/enterprise/analytics',printers:'/enterprise/printers',stock:'/enterprise/stock',audit:'/enterprise/audit',notifications:'/enterprise/notifications',ai:'/enterprise/ai/assist'};
  const tabs=[
-  ['kanban','▤',()=>tr('لوحة التذاكر','Ticket board')],['sla','◷',()=>tr('مراقبة SLA','SLA monitor')],
+  ['sla','◷',()=>tr('مراقبة SLA','SLA monitor')],
   ['knowledge','▧',()=>tr('قاعدة المعرفة','Knowledge base')],
   ['licenses','▣',()=>tr('التراخيص والبرامج','Software & licenses')],['ai','✦',()=>tr('مساعد EMAK AI','EMAK AI assistant')]
  ];
@@ -5160,7 +5181,7 @@ body.ent-open #kpiContainer,body.ent-open #execSummary,body.ent-open #chartsRow,
  function kpi(label,value,hint=''){return `<div class="ent-kpi"><small>${esc(label)}</small><strong>${esc(value??'—')}</strong><em>${esc(hint)}</em></div>`}
  function card(title,body){return `<section class="ent-card"><h3>${esc(title)}</h3>${body}</section>`}
  function status(v){const s=String(v||'').toLowerCase(),cl=['breached','overdue','critical','failed','expired'].includes(s)?'bad':['at_risk','warning','pending','expiring'].includes(s)?'warn':'good';return `<span class="ent-pill ${cl}">${esc(v||'—')}</span>`}
- window.__emakEntHooks={recordAssetEvent:recordAssetEvent,showAssetHistory:showAssetHistory,newArticle:newArticle,newLicense:newLicense};
+ window.__emakEntHooks={recordAssetEvent:recordAssetEvent,showAssetHistory:showAssetHistory,newArticle:newArticle,newLicense:newLicense,ticketAction:ticketAction};
  function render(){const x=shell();if(!x)return;if(x.classList.contains('ent-hidden'))return;state.filter='';x.innerHTML=`<div class="ent-toolbar"><div><strong>${tr('مركز العمليات','Operations center')}</strong><div class="ent-meta" id="entMeta">${tr('بيانات حسب صلاحيات حسابك','Data available to your account')}</div></div><div class="ent-actions"><button type="button" class="ent-btn secondary" id="entRefresh">${tr('تحديث','Refresh')}</button><button type="button" class="ent-btn secondary" id="entExport">${tr('تصدير CSV','Export CSV')}</button><button type="button" class="ent-btn secondary" id="entPrint">${tr('طباعة','Print')}</button></div></div><nav class="ent-tabs" aria-label="${tr('أقسام المنصة','Platform sections')}">${tabs.map(([id,ic,label])=>`<button type="button" class="ent-tab ${state.tab===id?'active':''}" data-tab="${id}" aria-current="${state.tab===id?'page':'false'}">${ic} ${label()}</button>`).join('')}</nav><div class="ent-toolbar ent-filterbar"><input class="ent-search" id="entGlobalSearch" type="search" placeholder="${tr('تصفية الجدول الحالي...','Filter current table...')}" aria-label="${tr('تصفية النتائج','Filter results')}"><span class="ent-meta" id="entResultCount"></span></div><div id="entContent"><div class="ent-loading">${tr('جارٍ تحميل البيانات...','Loading data...')}</div></div>`;
   x.querySelectorAll('[data-tab]').forEach(b=>b.addEventListener('click',()=>{state.tab=b.dataset.tab;render()}));$('#entRefresh').onclick=()=>load(true);$('#entExport').onclick=exportCurrent;$('#entPrint').onclick=()=>window.print();$('#entGlobalSearch').addEventListener('input',filterTable);load();}
  async function load(force=false){const box=$('#entContent');if(!box)return;
