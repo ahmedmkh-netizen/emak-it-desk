@@ -1291,7 +1291,7 @@
   </script>
   <script type="module">
     /* ==================== CONFIG ==================== */
-    const BUILD = "v27.14";
+    const BUILD = "v27.15";
     const API_BASE = "https://broken-snowflake-1d26.ahmedmkh.workers.dev";
     const LOW_STOCK_THRESHOLD = 3;
     const DRAFT_KEY = "emakNewTicketDraft";
@@ -2278,21 +2278,77 @@
       const nav = document.getElementById("navList");
       nav.innerHTML = "";
       const unread = parseInt(document.getElementById("notifCount")?.textContent || "0", 10);
-      getNavItems().forEach((item) => {
-        const btn = document.createElement("button");
-        btn.className = "nav-item" + (state.activePage === item.id ? " active" : "");
-        const badge = item.id === "notifications" && unread > 0 ? `<span class="nav-badge">${unread}</span>` : "";
-        btn.innerHTML = `<span class="nav-label">${ICONS[item.icon] || ""}<span>${escapeHtml(item.label)}</span></span>${badge}`;
-        btn.onclick = async () => {
-          try{if(window.__emakEntHide)window.__emakEntHide()}catch(_){}
-          state.activePage = item.id;
-          state.statusFilter = "all";
-          state.page = 1;
-          state.selected.clear();
-          closeSidebar();
-          await renderApp(false);
+      /* v27.15 — الشريط صار خمس مجموعات قابلة للطي. الترتيب والانتماء هنا وحده،
+         والشاشات نفسها لم تُمس: كل عنصر يُنفّذ نفس ما كان يُنفّذه. */
+      const NAV_GROUPS = [
+        { id: "daily", ar: "العمل اليومي", en: "Daily work" },
+        { id: "assets", ar: "الأصول والمواقع", en: "Assets & locations" },
+        { id: "admin", ar: "الإدارة", en: "Management" },
+        { id: "knowledge", ar: "المعرفة", en: "Knowledge" },
+        { id: "account", ar: "الحساب", en: "Account" }
+      ];
+      const NAV_GROUP_OF = { dashboard: "daily", requests: "daily", printers: "daily", stock: "daily",
+        assets: "assets", locations: "assets", licenses: "assets",
+        reports: "admin", sla: "admin", audit: "admin", notifications: "admin", deleted: "admin", accounts: "admin",
+        knowledge: "knowledge", ai: "knowledge", profile: "account", help: "account" };
+      const entNav = [
+        { id: "sla", icon: "◷", label: state.lang === "ar" ? "مراقبة SLA" : "SLA monitor" },
+        { id: "knowledge", icon: "▧", label: state.lang === "ar" ? "قاعدة المعرفة" : "Knowledge base" },
+        { id: "licenses", icon: "▣", label: state.lang === "ar" ? "التراخيص والبرامج" : "Software & licenses" },
+        { id: "ai", icon: "✦", label: state.lang === "ar" ? "مساعد EMAK AI" : "EMAK AI assistant" }
+      ];
+      const allItems = getNavItems().map((i) => ({ id: i.id, label: i.label, icon: i.icon, ent: false })).concat(entNav.map((i) => ({ id: i.id, label: i.label, icon: i.icon, ent: true })));
+      let collapsed = [];
+      try { collapsed = JSON.parse(localStorage.getItem("emakNavCollapsed") || "[]") || []; } catch (e) { collapsed = []; }
+      const activeGroup = NAV_GROUP_OF[state.activePage] || "daily";
+      NAV_GROUPS.forEach((g) => {
+        const items = allItems.filter((i) => (NAV_GROUP_OF[i.id] || "daily") === g.id);
+        if (!items.length) return;
+        const open = !collapsed.includes(g.id) || g.id === activeGroup;
+        const wrap = document.createElement("div");
+        wrap.className = "nav-group";
+        const head = document.createElement("button");
+        head.type = "button";
+        head.className = "nav-group-head" + (open ? " open" : "");
+        head.setAttribute("aria-expanded", open ? "true" : "false");
+        head.innerHTML = `<span>${state.lang === "ar" ? g.ar : g.en}</span><span class="nav-group-chev" aria-hidden="true">${open ? "▾" : "▸"}</span>`;
+        head.onclick = () => {
+          const now = collapsed.includes(g.id) ? collapsed.filter((x) => x !== g.id) : collapsed.concat([g.id]);
+          try { localStorage.setItem("emakNavCollapsed", JSON.stringify(now)); } catch (e) {}
+          renderApp(false);
         };
-        nav.appendChild(btn);
+        const bodyEl = document.createElement("div");
+        bodyEl.className = "nav-group-body";
+        if (!open) bodyEl.style.display = "none";
+        items.forEach((item) => {
+          const btn = document.createElement("button");
+          btn.className = "nav-item" + (state.activePage === item.id ? " active" : "");
+          if (item.ent) btn.dataset.emakEnt = item.id;
+          const badge = item.id === "notifications" && unread > 0 ? `<span class="nav-badge">${unread}</span>` : "";
+          const icon = item.ent ? item.icon : (ICONS[item.icon] || "");
+          btn.innerHTML = `<span class="nav-label">${icon}<span>${escapeHtml(item.label)}</span></span>${badge}`;
+          btn.onclick = async () => {
+            if (item.ent) {
+              nav.querySelectorAll(".nav-item").forEach((n) => n.classList.remove("active"));
+              btn.classList.add("active");
+              state.activePage = item.id;
+              closeSidebar();
+              if (window.__emakEntShowTab) window.__emakEntShowTab(item.id);
+              return;
+            }
+            try { if (window.__emakEntHide) window.__emakEntHide(); } catch (_) {}
+            state.activePage = item.id;
+            state.statusFilter = "all";
+            state.page = 1;
+            state.selected.clear();
+            closeSidebar();
+            await renderApp(false);
+          };
+          bodyEl.appendChild(btn);
+        });
+        wrap.appendChild(head);
+        wrap.appendChild(bodyEl);
+        nav.appendChild(wrap);
       });
     }
 
@@ -5118,6 +5174,7 @@
 <style id="emak-enterprise-styles">
 :root{--ent-accent:#2563eb;--ent-border:var(--border,#e5e7eb);--ent-muted:var(--text-secondary,#64748b)}
 body.ent-open #exportCsvBtn,body.ent-open #printBtn,body.ent-open #refreshBtn{display:none!important}
+.nav-group{margin:2px 0 6px}.nav-group-head{display:flex;align-items:center;justify-content:space-between;width:100%;background:none;border:0;padding:8px 10px;font:inherit;font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--text-tertiary,#94a3b8);cursor:pointer;border-radius:8px}.nav-group-head:hover{background:var(--surface-hover,rgba(148,163,184,.12));color:var(--text-secondary,#64748b)}.nav-group-head:focus-visible{outline:2px solid var(--brand-500,#3b82f6);outline-offset:2px}.nav-group-body{display:flex;flex-direction:column;gap:2px}
 /* v27.8 — الصفحة تعيد رسم لوحتها كل فترة، فإخفاء أقسامها بالجافاسكربت وحده كان يرتد. القاعدة هنا تمنع أي محتوى من التطبيق من الظهور تحت منصة Enterprise. */
 body.ent-open #kpiContainer,body.ent-open #execSummary,body.ent-open #chartsRow,body.ent-open #tableContainer,body.ent-open #pageCustom,body.ent-open #dashboardGrid{display:none!important}
 .ent-wrap{display:grid;gap:18px}.ent-toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between}.ent-tabs{display:flex;gap:7px;flex-wrap:wrap;border-bottom:1px solid var(--ent-border);padding-bottom:10px}.ent-tab{border:1px solid var(--ent-border);background:var(--surface,#fff);color:var(--text-primary,inherit);padding:9px 13px;border-radius:10px;cursor:pointer;font:inherit}.ent-tab.active{background:var(--ent-accent);color:#fff;border-color:var(--ent-accent)}.ent-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}.ent-kpi,.ent-card{background:var(--surface,#fff);border:1px solid var(--ent-border);border-radius:14px;padding:16px;min-width:0}.ent-kpi small{display:block;color:var(--ent-muted);margin-bottom:8px}.ent-kpi strong{font-size:26px;letter-spacing:-.5px}.ent-kpi em{display:block;color:var(--ent-muted);font-style:normal;font-size:12px;margin-top:5px}.ent-card h3{font-size:15px;margin:0 0 12px}.ent-table-wrap{overflow:auto}.ent-table{width:100%;border-collapse:collapse;font-size:13px}.ent-table th,.ent-table td{padding:10px 11px;border-bottom:1px solid var(--ent-border);text-align:start;white-space:nowrap}.ent-table th{color:var(--ent-muted);font-weight:650;background:var(--surface-2,transparent)}.ent-pill{display:inline-flex;padding:4px 8px;border-radius:999px;background:var(--surface-2,#eef2ff);font-size:11px}.ent-pill.bad{background:#fee2e2;color:#991b1b}.ent-pill.warn{background:#fef3c7;color:#92400e}.ent-pill.good{background:#dcfce7;color:#166534}.ent-kanban{display:grid;grid-template-columns:repeat(4,minmax(230px,1fr));gap:12px;overflow:auto;padding-bottom:6px}.ent-lane{background:var(--surface-2,rgba(100,116,139,.07));border:1px solid var(--ent-border);border-radius:13px;padding:10px;min-height:180px}.ent-lane h3{font-size:13px;margin:3px 4px 10px}.ent-ticket{background:var(--surface,#fff);border:1px solid var(--ent-border);border-radius:10px;padding:11px;margin-bottom:8px;cursor:pointer}.ent-ticket strong{display:block;font-size:13px;margin-bottom:6px}.ent-ticket small{color:var(--ent-muted)}.ent-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.ent-field{display:grid;gap:5px;font-size:12px;color:var(--ent-muted)}.ent-field input,.ent-field select,.ent-field textarea,.ent-search{width:100%;box-sizing:border-box;border:1px solid var(--ent-border);border-radius:9px;padding:10px;background:var(--surface,#fff);color:var(--text-primary,inherit);font:inherit}.ent-field textarea{min-height:85px}.ent-btn{border:0;border-radius:9px;padding:10px 14px;background:var(--ent-accent);color:white;cursor:pointer;font:inherit}.ent-btn.secondary{background:var(--surface-2,#eef2f7);color:var(--text-primary,inherit);border:1px solid var(--ent-border)}.ent-btn:disabled{opacity:.55;cursor:not-allowed}.ent-note{border:1px dashed var(--ent-border);padding:13px;border-radius:10px;color:var(--ent-muted);font-size:12px}.ent-error{color:#b91c1c}.ent-loading{color:var(--ent-muted);padding:20px;text-align:center}.ent-progress{height:7px;background:var(--surface-2,#e5e7eb);border-radius:9px;overflow:hidden}.ent-progress span{display:block;height:100%;background:var(--ent-accent)}.ent-actions{display:flex;gap:7px;flex-wrap:wrap}.ent-ai{border-inline-start:3px solid var(--ent-accent);padding:12px;background:var(--surface-2,rgba(37,99,235,.06));border-radius:8px;white-space:pre-wrap}.ent-hidden{display:none!important}
@@ -5171,12 +5228,7 @@ body.ent-open #kpiContainer,body.ent-open #execSummary,body.ent-open #chartsRow,
  function shell(){let x=$('#emakEnterprisePanel');const host=$('#mainContent');if(!x&&host){x=document.createElement('section');x.id='emakEnterprisePanel';x.className='ent-wrap ent-hidden';x.setAttribute('aria-live','polite');host.appendChild(x)}return x}
  function hide(){document.body.classList.remove('ent-open');const x=$('#emakEnterprisePanel');if(x)x.classList.add('ent-hidden')}
  window.__emakEntHide=hide
- function addNav(){const nav=$('#navList');if(!nav||nav.querySelector('[data-emak-ent]'))return;
-  /* v27.14 — منصة Enterprise كمدخل واحد انتهت: الأقسام الأربعة الباقية صارت عناصر
-     مستقلة في الشريط، ولكل واحد تبويبه. لا شيء آخر تغيّر. */
-  const items=[['sla','◷',()=>tr('مراقبة SLA','SLA monitor')],['knowledge','▧',()=>tr('قاعدة المعرفة','Knowledge base')],['licenses','▣',()=>tr('التراخيص والبرامج','Software & licenses')],['ai','✦',()=>tr('مساعد EMAK AI','EMAK AI assistant')]];
-  items.forEach(function(it){const b=document.createElement('button');b.type='button';b.className='nav-item';b.dataset.emakEnt=it[0];b.innerHTML='<span class="nav-label"><span aria-hidden="true">'+it[1]+'</span><span>'+it[2]()+'</span></span>';b.addEventListener('click',function(){nav.querySelectorAll('.nav-item').forEach(function(n){n.classList.remove('active')});b.classList.add('active');if(window.__emakEntShowTab)window.__emakEntShowTab(it[0]);});nav.appendChild(b);});
- }
+ function addNav(){/* v27.15 — صار الدمج داخل renderNav؛ لا شيء يُضاف هنا */}
  function show(){if(!token()){alert(tr('يرجى تسجيل الدخول أولاً.','Please sign in first.'));return}const x=shell();if(!x)return;x.classList.remove('ent-hidden');document.body.classList.add('ent-open');['kpiContainer','execSummary','chartsRow','tableContainer','pageCustom'].forEach(id=>$('#'+id)?.classList.add('hidden'));if($('#pageTitle'))$('#pageTitle').textContent=tr('منصة EMAK IT Desk Enterprise','EMAK IT Desk Enterprise');if($('#pageSub'))$('#pageSub').textContent=tr('إدارة خدمات تقنية المعلومات والأصول ومستويات الخدمة','IT service, asset and service-level management');render()}
  function table(rows,cols,tableId='entDataTable'){
   if(!Array.isArray(rows)||!rows.length)return `<div class="ent-note">${tr('لا توجد بيانات متاحة.','No records available.')}</div>`;
