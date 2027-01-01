@@ -1291,7 +1291,7 @@
   </script>
   <script type="module">
     /* ==================== CONFIG ==================== */
-    const BUILD = "v27.19";
+    const BUILD = "v27.20";
     const API_BASE = "https://broken-snowflake-1d26.ahmedmkh.workers.dev";
     const LOW_STOCK_THRESHOLD = 3;
     const DRAFT_KEY = "emakNewTicketDraft";
@@ -2838,14 +2838,15 @@
           const rowsHtml = tech.length
             ? tech.map((r) => `<tr><td data-label="الفني">${escapeHtml(fmt(r.name))}</td><td data-label="مسند">${escapeHtml(fmt(r.assigned))}</td><td data-label="تم الحل">${escapeHtml(fmt(r.resolved))}</td><td data-label="متوسط الحل">${escapeHtml(fmt(r.avgResolution))}</td><td data-label="التزام SLA">${escapeHtml(fmt(r.slaCompliance))}</td></tr>`).join("")
             : `<tr><td colspan="5" style="text-align:center;color:var(--text-tertiary);">لا توجد بيانات أداء بعد</td></tr>`;
+const L = (ar, en) => (state.lang === "ar" ? ar : en);
           body.innerHTML = `
             <div style="display:flex;gap:1rem;flex-wrap:wrap;margin-bottom:0.75rem;font-size:var(--fs-sm);">
-              <span><strong>متوسط زمن الاستجابة:</strong> ${escapeHtml(fmt(a.mttrResponse))}</span>
-              <span><strong>متوسط زمن الحل:</strong> ${escapeHtml(fmt(a.mttrResolution))}</span>
-              <span><strong>نسبة إعادة الفتح:</strong> ${escapeHtml(fmt(a.reopenRate))}</span>
-              <span><strong>رضا المستخدمين:</strong> ${escapeHtml(fmt(a.csat))}</span>
+              <span><strong>${L("متوسط زمن الاستجابة","Mean response time")}:</strong> ${escapeHtml(fmt(a.mttrResponse))}</span>
+              <span><strong>${L("متوسط زمن الحل","Mean resolution time")}:</strong> ${escapeHtml(fmt(a.mttrResolution))}</span>
+              <span><strong>${L("نسبة إعادة الفتح","Reopen rate")}:</strong> ${escapeHtml(fmt(a.reopenRate))}</span>
+              <span><strong>${L("رضا المستخدمين","User satisfaction")}:</strong> ${escapeHtml(fmt(a.csat))}</span>
             </div>
-            <div class="table-wrap"><table><thead><tr><th>الفني</th><th>مسند</th><th>تم الحل</th><th>متوسط الحل</th><th>التزام SLA</th></tr></thead><tbody>${rowsHtml}</tbody></table></div>`;
+            <div class="table-wrap"><table><thead><tr><th>${L("الفني","Technician")}</th><th>${L("مسند","Assigned")}</th><th>${L("تم الحل","Resolved")}</th><th>${L("متوسط الحل","Avg resolution")}</th><th>${L("التزام SLA","SLA compliance")}</th></tr></thead><tbody>${rowsHtml}</tbody></table></div>`;
         }
       } catch (e) {
         const body = document.getElementById("reportsTeamBody");
@@ -3193,7 +3194,7 @@
           bEl.innerHTML = `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:0.75rem;">` + cols.map((c) => `
             <div style="background:var(--surface-2,#f8fafc);border:1px solid var(--border,#e5e7eb);border-radius:10px;padding:0.6rem;">
               <div style="font-weight:700;font-size:var(--fs-sm);margin-bottom:0.5rem;">${escapeHtml(String(c.label || c.status))} · ${(c.items || []).length}</div>
-              ${(c.items || []).map((it) => `<div data-board-ticket="${escapeHtml(String(it.id))}" style="background:#fff;border:1px solid var(--border,#e5e7eb);border-radius:8px;padding:0.5rem;margin-bottom:0.5rem;cursor:pointer;"><div style="font-size:var(--fs-sm);">${escapeHtml(String(it.title || "").slice(0, 90))}</div><div style="font-size:var(--fs-xs);color:var(--text-tertiary);margin-top:0.25rem;">${escapeHtml(String(it.id))} · ${escapeHtml(String(it.priority || ""))}</div></div>`).join("")}
+              ${(c.items || []).map((it) => `<div data-board-ticket="${escapeHtml(String(it.id))}" style="background:#fff;border:1px solid var(--border,#e5e7eb);border-radius:8px;padding:0.5rem;margin-bottom:0.5rem;cursor:pointer;"><div style="font-size:var(--fs-sm);">${escapeHtml(String(it.title || "").slice(0, 90))}</div><div style="font-size:var(--fs-xs);color:var(--text-tertiary);margin-top:0.25rem;">${escapeHtml(String(it.id))} · ${escapeHtml(({ normal: state.lang === "ar" ? "عادية" : "Normal", high: state.lang === "ar" ? "مهم" : "High", critical: state.lang === "ar" ? "عاجل" : "Critical" })[String(it.priority || "").toLowerCase()] || String(it.priority || ""))}</div></div>`).join("")}
             </div>`).join("") + `</div>`;
           bEl.querySelectorAll("[data-board-ticket]").forEach((el) => { el.onclick = () => window.__emakEntHooks && window.__emakEntHooks.ticketAction(el.dataset.boardTicket); });
         } catch (e) { bEl.textContent = state.lang === "ar" ? "تعذّر تحميل اللوحة الآن." : "Could not load the board."; }
