@@ -1114,7 +1114,7 @@
 
   <script>
     /* بصمة البناء — تُقرأ في شارة النسخة */
-    var BUILD = 'v24.1';
+    var BUILD = 'v24.2';
     const API_BASE = "https://broken-snowflake-1d26.ahmedmkh.workers.dev";
     const APP_VERSION = "22.1";
 
@@ -1686,6 +1686,18 @@
       const rowsMine = listName === "notifications" && !state.notifAll
         ? shown.filter((r) => String(r.EmployeeId || "").toLowerCase() === mineId)
         : shown;
+      /* v24.2 — شاشة الحسابات: البريد يُدخل يدويًا، فالمسؤول يعدّله من مكانه،
+         وفيه عدّاد وفلتر للحسابات اللي لسه من غير بريد. */
+      const isAccounts = listName === "accounts";
+      const noEmail = isAccounts ? filtered.filter((r) => !String(r.email || "").trim()) : [];
+      const accBar = isAccounts
+        ? `<div style="padding:0.4rem 0.15rem;display:flex;gap:0.5rem;flex-wrap:wrap;align-items:center;">
+             <button class="btn btn-outline btn-sm" onclick="toggleNoEmail()">${state.noEmailOnly
+               ? (ar ? "عرض كل الحسابات" : "Show all accounts")
+               : (ar ? ("بدون بريد (" + noEmail.length + ")") : ("No email (" + noEmail.length + ")"))}</button>
+             ${state.noEmailOnly ? `<span style="font-size:0.8rem;color:var(--muted);">${ar ? "الحسابات اللي من غير بريد فقط" : "Accounts without an email only"}</span>` : ""}
+           </div>`
+        : "";
       const notifBar = listName === "notifications"
         ? `<div style="padding:0.4rem 0.15rem;display:flex;gap:0.5rem;flex-wrap:wrap;align-items:center;">
              ${canMark && rowsMine.some((r) => !r.Read) ? `<button class="btn btn-outline btn-sm" onclick="markAllRead()">${ar ? "تعليم الكل كمقروء" : "Mark all read"}</button>` : ""}
@@ -1697,8 +1709,12 @@
         ? `<div style="padding:0.55rem 0.15rem;color:var(--muted);font-size:0.8rem;">${ar ? ("عرض " + shown.length + " من " + filtered.length) : ("Showing " + shown.length + " of " + filtered.length)}</div>`
         : "";
       const head = cols.map((c) => `<th>${escapeHtml(ar ? c.ar : c.en)}</th>`).join("")
-        + (listName === "notifications" ? `<th>${ar ? "الحالة" : "Status"}</th>` : "");
-      const body = rowsMine.map((r) => {
+        + (listName === "notifications" ? `<th>${ar ? "الحالة" : "Status"}</th>` : "")
+        + (isAccounts ? `<th>${ar ? "إجراء" : "Action"}</th>` : "");
+      const shownRows = (isAccounts && state.noEmailOnly)
+        ? rowsMine.filter((r) => !String(r.email || "").trim())
+        : rowsMine;
+      const body = shownRows.map((r) => {
         const tds = cols.map((c) => {
           const v = cellValue(r, c, ar);
           const wide = c.long ? ' style="max-width:26rem;white-space:normal;overflow-wrap:anywhere;"' : "";
@@ -1706,7 +1722,12 @@
              ما يقلبوش علامات الترقيم */
           return `<td dir="auto"${wide}><bdi dir="auto">${escapeHtml(v)}</bdi></td>`;
         }).join("");
-        if (listName !== "notifications") return `<tr>${tds}</tr>`;
+        if (listName !== "notifications") {
+          if (!isAccounts) return `<tr>${tds}</tr>`;
+          const rid = String(r.__id || r.id || "");
+          const edit = `<td style="white-space:nowrap;"><button class="btn btn-outline btn-sm" onclick="editAccountEmail('${escapeHtml(rid)}')">${ar ? "البريد" : "Email"}</button></td>`;
+          return `<tr>${tds}${edit}</tr>`;
+        }
         const id = String(r.__id || r.id || "");
         const cell = r.Read
           ? `<span class="badge badge-ok">${ar ? "مقروء" : "Read"}</span>`
@@ -1718,7 +1739,7 @@
           : "";
         return `<tr>${tds}<td style="white-space:nowrap;">${cell}${del}</td></tr>`;
       }).join("");
-      main.innerHTML = notifBar + note + `<div class="table-wrap"><table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
+      main.innerHTML = (isAccounts ? accBar : notifBar) + note + `<div class="table-wrap"><table><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
     }
 
     /* v23.1 — الصف يتعلّم مقروء على الشاشة فورًا والكتابة تمشي في الخلف،
@@ -1733,6 +1754,43 @@
       const el = document.getElementById("notifCount");
       if (el) el.textContent = String(unread);
     }
+
+    window.toggleNoEmail = async function () {
+      state.noEmailOnly = !state.noEmailOnly;
+      await renderList("accounts", false);
+    };
+
+    /* v24.2 — تعديل بريد الحساب: يُحفظ في نفس الصف، والـWorker يسجّله في التدقيق */
+    window.editAccountEmail = async function (id) {
+      const ar = state.lang === "ar";
+      const rows = state.cache.accounts || [];
+      const row = rows.find((r) => String(r.__id || r.id) === String(id)) || {};
+      openModal(ar ? "بريد الحساب" : "Account email", `
+        <div style="display:grid;gap:0.7rem;">
+          <div><strong>${ar ? "الموظف:" : "Employee:"}</strong> ${escapeHtml(String(row.name || "—"))} — ${escapeHtml(String(row.employeeId || ""))}</div>
+          <label style="font-size:0.86rem;">${ar ? "البريد الإلكتروني" : "Email"}</label>
+          <input id="accEmailInput" class="input" type="email" dir="ltr" value="${escapeHtml(String(row.email || ""))}" placeholder="name@kharafi-egypt.com" />
+          <div style="font-size:0.8rem;color:var(--muted);">${ar ? "يجب أن يكون على نطاق الشركة. بدون بريد، إعادة تعيين كلمة المرور تتم من المسؤول." : "Must be on the company domain. Without an email, password resets go through the admin."}</div>
+          <div style="display:flex;gap:0.5rem;">
+            <button class="btn btn-primary btn-sm" id="saveAccEmail">${ar ? "حفظ" : "Save"}</button>
+            <button class="btn btn-outline btn-sm" id="cancelAccEmail">${ar ? "إلغاء" : "Cancel"}</button>
+          </div>
+        </div>
+      `);
+      document.getElementById("cancelAccEmail").onclick = () => closeModal();
+      document.getElementById("saveAccEmail").onclick = async () => {
+        const btn = document.getElementById("saveAccEmail");
+        const val = document.getElementById("accEmailInput").value.trim();
+        btn.disabled = true;
+        const res = await apiPost("/api", { list: "accounts", action: "update", id: String(id), fields: { Email: val } });
+        btn.disabled = false;
+        if (!res.ok) { showAlert("appAlert", errMessage(res.error)); return; }
+        if (row) row.email = val;
+        closeModal();
+        await renderList("accounts", false);
+        showAlert("appAlert", ar ? "تم حفظ البريد" : "Email saved", "ok");
+      };
+    };
 
     window.markNotificationRead = async function (id) {
       const rows = state.cache.notifications || [];
