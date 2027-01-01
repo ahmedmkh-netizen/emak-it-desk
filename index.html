@@ -2,13 +2,19 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#1d4ed8" />
+  <meta name="description" content="EMAK IT Desk — بوابة الدعم الفني" />
   <title>EMAK IT Desk | بوابة إيماك للدعم الفني</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22EMAK%20IT%20Desk%22%2C%22short_name%22%3A%22EMAK%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23eef3f8%22%2C%22theme_color%22%3A%22%231d4ed8%22%7D" />
+
   <style>
+    /* ==================== DESIGN TOKENS ==================== */
     :root {
+      /* Colors */
       --bg: #eef3f8;
       --surface: #ffffff;
       --surface-alt: #f8fafc;
@@ -17,6 +23,7 @@
       --border: #dbe3ee;
       --primary: #1d4ed8;
       --primary-hover: #1e40af;
+      --primary-soft: rgba(29, 78, 216, 0.12);
       --navy-1: #071326;
       --navy-2: #0d2344;
       --danger: #dc2626;
@@ -27,8 +34,28 @@
       --ok-bg: #ecfdf5;
       --info: #0284c7;
       --info-bg: #f0f9ff;
-      --shadow: 0 18px 45px rgba(15, 23, 42, 0.08);
+
+      /* Spacing scale */
+      --space-1: 4px; --space-2: 8px; --space-3: 12px;
+      --space-4: 16px; --space-5: 24px; --space-6: 32px;
+
+      /* Typography scale */
+      --fs-xs: 0.72rem; --fs-sm: 0.82rem; --fs-md: 0.92rem;
+      --fs-lg: 1.1rem; --fs-xl: 1.38rem; --fs-2xl: 1.8rem;
+
+      /* Elevation */
+      --shadow-sm: 0 1px 2px rgba(15,23,42,.06);
+      --shadow-md: 0 4px 12px rgba(15,23,42,.08);
+      --shadow-lg: 0 18px 45px rgba(15,23,42,.12);
+      --shadow: var(--shadow-lg);
+
+      /* Radii & motion */
       --radius: 14px;
+      --radius-sm: 8px;
+      --ease: cubic-bezier(.4,0,.2,1);
+      --dur: 180ms;
+
+      color-scheme: light;
     }
 
     [data-theme="dark"] {
@@ -36,151 +63,164 @@
       --surface: #0f172a;
       --surface-alt: #1e293b;
       --text: #f8fafc;
-      --muted: #94a3b8;
+      --muted: #a8b5c8;
       --border: #243247;
-      --shadow: 0 18px 45px rgba(0, 0, 0, 0.4);
+      --primary-soft: rgba(59, 130, 246, 0.18);
+      --shadow-sm: 0 1px 2px rgba(0,0,0,.3);
+      --shadow-md: 0 4px 12px rgba(0,0,0,.35);
+      --shadow-lg: 0 18px 45px rgba(0, 0, 0, 0.5);
       --danger-bg: rgba(220, 38, 38, 0.16);
       --warn-bg: rgba(217, 119, 6, 0.16);
       --ok-bg: rgba(5, 150, 105, 0.16);
       --info-bg: rgba(2, 132, 199, 0.16);
+      color-scheme: dark;
     }
 
+    /* ==================== BASE ==================== */
     *, *::before, *::after { box-sizing: border-box; }
     html, body {
-      margin: 0;
-      padding: 0;
-      min-height: 100vh;
-      background: var(--bg);
-      color: var(--text);
+      margin: 0; padding: 0; min-height: 100vh;
+      background: var(--bg); color: var(--text);
       font-family: "Cairo", "Inter", system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
     }
     html[lang="en"] body { font-family: "Inter", "Cairo", system-ui, sans-serif; }
     bdi.ltr { unicode-bidi: isolate; direction: ltr; }
     .hidden { display: none !important; }
+    :focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; border-radius: 4px; }
+    .sr-only {
+      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+      overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0;
+    }
+    .skip-link {
+      position: absolute; inset-inline-start: -9999px; top: 0;
+      background: var(--primary); color: #fff; padding: .6rem 1rem;
+      border-radius: 0 0 8px 0; z-index: 999; font-weight: 700;
+    }
+    .skip-link:focus { inset-inline-start: 0; }
 
-    /* Buttons & Inputs */
+    /* ==================== COMPONENTS ==================== */
     .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 0.45rem;
-      border: 1px solid transparent;
-      border-radius: 10px;
-      padding: 0.65rem 1rem;
-      font: inherit;
-      font-weight: 700;
-      font-size: 0.92rem;
-      cursor: pointer;
-      transition: 0.18s ease;
+      display: inline-flex; align-items: center; justify-content: center; gap: 0.45rem;
+      border: 1px solid transparent; border-radius: 10px;
+      padding: 0.65rem 1rem; font: inherit; font-weight: 700;
+      font-size: 0.92rem; cursor: pointer;
+      transition: background var(--dur) var(--ease), border-color var(--dur) var(--ease),
+                  transform var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
     }
     .btn:disabled { opacity: 0.6; cursor: not-allowed; }
-    .btn-primary { background: var(--primary); color: #fff; }
-    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+    .btn:active:not(:disabled) { transform: translateY(1px); }
+    .btn-primary { background: var(--primary); color: #fff; box-shadow: var(--shadow-sm); }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); box-shadow: var(--shadow-md); }
     .btn-outline { background: var(--surface); color: var(--text); border-color: var(--border); }
     .btn-outline:hover:not(:disabled) { background: var(--surface-alt); border-color: #cbd5e1; }
     .btn-ghost { background: transparent; color: var(--muted); }
     .btn-ghost:hover { color: var(--text); background: var(--surface-alt); }
+    .btn-danger { background: var(--danger); color: #fff; border-color: var(--danger); }
     .btn-sm { padding: 0.4rem 0.72rem; font-size: 0.82rem; border-radius: 8px; }
     .btn-xs { padding: 0.25rem 0.55rem; font-size: 0.76rem; border-radius: 7px; }
+    .btn.loading { position: relative; color: transparent !important; }
+    .btn.loading::after {
+      content: ''; position: absolute; width: 14px; height: 14px;
+      border: 2px solid rgba(255,255,255,.4); border-top-color: #fff;
+      border-radius: 50%; animation: spin .7s linear infinite;
+    }
+    .btn-outline.loading::after { border-color: rgba(0,0,0,.2); border-top-color: var(--primary); }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .icon { width: 18px; height: 18px; flex: none; }
+    .icon-sm { width: 14px; height: 14px; }
+    [dir="rtl"] .icon-directional { transform: scaleX(-1); }
 
     .input, .select, .textarea {
-      width: 100%;
-      padding: 0.65rem 0.85rem;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      background: var(--surface);
-      color: var(--text);
-      font: inherit;
-      font-size: 0.91rem;
-      outline: none;
-      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+      width: 100%; padding: 0.65rem 0.85rem;
+      border: 1px solid var(--border); border-radius: 10px;
+      background: var(--surface); color: var(--text);
+      font: inherit; font-size: 0.91rem; outline: none;
+      transition: border-color var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
     }
     .input:focus, .select:focus, .textarea:focus {
       border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.14);
+      box-shadow: 0 0 0 3px var(--primary-soft);
     }
     .select-sm { padding: 0.35rem 0.6rem; font-size: 0.8rem; width: auto; min-width: 120px; }
 
     .alert {
-      padding: 0.68rem 0.9rem;
-      border-radius: 10px;
-      font-size: 0.86rem;
-      margin-bottom: 1rem;
-      border: 1px solid transparent;
+      padding: 0.68rem 0.9rem; border-radius: 10px; font-size: 0.86rem;
+      margin-bottom: 1rem; border: 1px solid transparent;
+      display: flex; align-items: center; gap: 0.5rem;
     }
     .alert-error { background: var(--danger-bg); color: var(--danger); border-color: rgba(220,38,38,0.25); }
     .alert-ok { background: var(--ok-bg); color: var(--ok); border-color: rgba(5,150,105,0.25); }
     .alert-warn { background: var(--warn-bg); color: var(--warn); border-color: rgba(217,119,6,0.25); }
+    .alert-info { background: var(--info-bg); color: var(--info); border-color: rgba(2,132,199,0.25); }
 
     .divider { height: 1px; background: var(--border); margin: 1.05rem 0; }
 
-    /* ==================== APP SHELL ==================== */
-    .app-shell {
-      display: grid;
-      grid-template-columns: 264px 1fr;
-      min-height: 100vh;
+    /* Toast */
+    .toast-container {
+      position: fixed; inset-block-end: 24px; inset-inline-end: 24px;
+      display: flex; flex-direction: column; gap: 0.5rem; z-index: 100;
+      max-width: min(420px, calc(100vw - 48px));
     }
+    .toast {
+      padding: 0.75rem 1.1rem; border-radius: 10px;
+      background: var(--surface); border: 1px solid var(--border);
+      box-shadow: var(--shadow-lg); font-size: 0.88rem; font-weight: 600;
+      animation: toastIn .25s var(--ease);
+      display: flex; align-items: center; gap: 0.6rem;
+    }
+    .toast-ok { border-inline-start: 4px solid var(--ok); }
+    .toast-error { border-inline-start: 4px solid var(--danger); }
+    .toast-warn { border-inline-start: 4px solid var(--warn); }
+    .toast-info { border-inline-start: 4px solid var(--info); }
+    @keyframes toastIn { from { opacity:0; transform: translateY(12px); } }
+
+    /* Skeleton */
+    .skeleton {
+      background: linear-gradient(90deg, var(--surface-alt) 25%, var(--border) 50%, var(--surface-alt) 75%);
+      background-size: 200% 100%;
+      animation: shimmer 1.4s infinite;
+      border-radius: 6px; height: 14px;
+    }
+    @keyframes shimmer { to { background-position: -200% 0; } }
+
+    /* ==================== APP SHELL ==================== */
+    .app-shell { display: grid; grid-template-columns: 264px 1fr; min-height: 100vh; }
     .sidebar {
-      background: var(--surface);
-      border-inline-end: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      padding: 1rem;
-      position: sticky;
-      inset-block-start: 0;
-      height: 100vh;
-      overflow-y: auto;
+      background: var(--surface); border-inline-end: 1px solid var(--border);
+      display: flex; flex-direction: column; padding: 1rem;
+      position: sticky; inset-block-start: 0; height: 100vh; overflow-y: auto;
     }
     .sidebar-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.45);
-      z-index: 45;
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45);
+      z-index: 45; backdrop-filter: blur(2px);
     }
     .brand-bar {
-      display: flex;
-      align-items: center;
-      gap: 0.65rem;
+      display: flex; align-items: center; gap: 0.65rem;
       padding: 0.5rem 0.35rem 1rem;
-      border-bottom: 1px solid var(--border);
-      margin-bottom: 0.85rem;
+      border-bottom: 1px solid var(--border); margin-bottom: 0.85rem;
     }
     .brand-bar img { height: 32px; width: auto; object-fit: contain; border-radius: 8px; }
     .brand-title { font-weight: 800; font-size: 0.96rem; line-height: 1.25; }
     .brand-sub { font-size: 0.72rem; color: var(--muted); }
     .nav-list { display: flex; flex-direction: column; gap: 0.25rem; flex: 1; }
     .nav-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0.65rem 0.85rem;
-      border-radius: 10px;
-      border: none;
-      background: transparent;
-      color: var(--text);
-      font: inherit;
-      font-size: 0.9rem;
-      font-weight: 600;
-      text-align: start;
-      cursor: pointer;
-      width: 100%;
-      transition: background 0.15s ease, color 0.15s ease;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 0.5rem; padding: 0.65rem 0.85rem; border-radius: 10px;
+      border: none; background: transparent; color: var(--text);
+      font: inherit; font-size: 0.9rem; font-weight: 600;
+      text-align: start; cursor: pointer; width: 100%;
+      transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
     }
     .nav-item:hover { background: var(--surface-alt); }
-    .nav-item.active {
-      background: rgba(29, 78, 216, 0.12);
-      color: var(--primary);
-      font-weight: 700;
-    }
+    .nav-item.active { background: var(--primary-soft); color: var(--primary); font-weight: 700; }
+    .nav-item .nav-label { display: flex; align-items: center; gap: 0.6rem; }
 
     .badge {
-      display: inline-flex;
-      align-items: center;
-      padding: 0.18rem 0.58rem;
-      border-radius: 999px;
-      font-size: 0.73rem;
-      font-weight: 700;
-      white-space: nowrap;
+      display: inline-flex; align-items: center; padding: 0.18rem 0.58rem;
+      border-radius: 999px; font-size: 0.73rem; font-weight: 700; white-space: nowrap;
     }
     .badge-info { background: var(--info-bg); color: var(--info); }
     .badge-ok { background: var(--ok-bg); color: var(--ok); }
@@ -189,226 +229,271 @@
 
     .main-area { display: flex; flex-direction: column; min-width: 0; }
     .topbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 1rem;
-      padding: 0.82rem 1.4rem;
-      background: var(--surface);
+      display: flex; align-items: center; justify-content: space-between; gap: 1rem;
+      padding: 0.82rem 1.4rem; background: var(--surface);
       border-bottom: 1px solid var(--border);
-      position: sticky;
-      inset-block-start: 0;
-      z-index: 20;
+      position: sticky; inset-block-start: 0; z-index: 20;
     }
-    .topbar-search { flex: 1; max-width: 460px; }
+    .topbar-search { flex: 1; max-width: 460px; position: relative; }
+    .topbar-search .icon { position: absolute; inset-inline-start: 10px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
+    .topbar-search input { padding-inline-start: 34px; }
     .topbar-actions { display: flex; align-items: center; gap: 0.5rem; }
     .content { padding: 1.4rem; max-width: 1480px; width: 100%; margin-inline: auto; }
     .page-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 0.75rem;
-      margin-bottom: 1.15rem;
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1.15rem;
     }
-    .page-head h1 { margin: 0; font-size: 1.38rem; font-weight: 800; letter-spacing: -0.01em; }
+    .page-head h1 { margin: 0; font-size: var(--fs-xl); font-weight: 800; letter-spacing: -0.01em; }
 
     .toolbar {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.55rem;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 0.9rem;
+      display: flex; flex-wrap: wrap; gap: 0.55rem; align-items: center;
+      justify-content: space-between; margin-bottom: 0.9rem;
     }
     .chip-group { display: flex; flex-wrap: wrap; gap: 0.35rem; align-items: center; }
     .chip {
-      border: 1px solid var(--border);
-      background: var(--surface-alt);
-      color: var(--muted);
-      border-radius: 999px;
-      padding: 0.3rem 0.75rem;
-      font: inherit;
-      font-size: 0.8rem;
-      font-weight: 700;
-      cursor: pointer;
+      border: 1px solid var(--border); background: var(--surface-alt);
+      color: var(--muted); border-radius: 999px;
+      padding: 0.3rem 0.75rem; font: inherit; font-size: 0.8rem; font-weight: 700;
+      cursor: pointer; transition: all var(--dur) var(--ease);
     }
-    .chip.active {
-      background: var(--primary);
-      color: #fff;
-      border-color: var(--primary);
-    }
+    .chip:hover { border-color: var(--primary); color: var(--primary); }
+    .chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
 
+    /* KPI */
     .kpi-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 1rem;
-      margin-bottom: 1.15rem;
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem; margin-bottom: 1.15rem;
     }
     .kpi-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 1.05rem 1.2rem;
-      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 1.05rem 1.2rem;
+      box-shadow: var(--shadow-sm); position: relative; overflow: hidden;
+      transition: transform var(--dur) var(--ease), box-shadow var(--dur) var(--ease);
     }
+    .kpi-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+    .kpi-card::before {
+      content: ''; position: absolute; inset-inline-start: 0; top: 0; bottom: 0;
+      width: 4px; background: var(--primary);
+    }
+    .kpi-card.kpi-danger::before { background: var(--danger); }
+    .kpi-card.kpi-warn::before { background: var(--warn); }
+    .kpi-card.kpi-ok::before { background: var(--ok); }
+    .kpi-card.kpi-info::before { background: var(--info); }
     .kpi-label { font-size: 0.83rem; color: var(--muted); font-weight: 600; }
-    .kpi-val { font-size: 1.8rem; font-weight: 800; margin-top: 0.2rem; font-variant-numeric: tabular-nums; }
+    .kpi-val { font-size: var(--fs-2xl); font-weight: 800; margin-top: 0.2rem; font-variant-numeric: tabular-nums; }
     .kpi-sub { font-size: 0.74rem; color: var(--muted); margin-top: 0.15rem; }
+    .kpi-trend { font-size: var(--fs-xs); font-weight: 700; margin-top: 0.25rem; }
+    .kpi-trend.up { color: var(--danger); }
+    .kpi-trend.down { color: var(--ok); }
 
-    /* Executive Summary Grid */
+    /* Exec summary */
     .exec-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
-      gap: 1rem;
-      margin-bottom: 1.15rem;
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+      gap: 1rem; margin-bottom: 1.15rem;
     }
     .exec-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 1rem 1.1rem;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 1rem 1.1rem;
     }
     .exec-card h4 { margin: 0 0 0.7rem; font-size: 0.9rem; font-weight: 800; }
     .bar-row { display: grid; gap: 0.22rem; margin-bottom: 0.55rem; font-size: 0.8rem; }
     .bar-row-head { display: flex; justify-content: space-between; align-items: center; }
     .bar-track { height: 7px; border-radius: 999px; background: var(--surface-alt); overflow: hidden; border: 1px solid var(--border); }
-    .bar-fill { height: 100%; background: var(--primary); border-radius: 999px; }
+    .bar-fill { height: 100%; background: var(--primary); border-radius: 999px; transition: width .5s var(--ease); }
 
     .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      padding: 1.15rem;
-      box-shadow: 0 4px 18px rgba(15, 23, 42, 0.03);
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 1.15rem;
+      box-shadow: var(--shadow-sm);
     }
+
+    /* Table */
     .table-wrap { overflow-x: auto; scrollbar-width: thin; }
     .table-wrap::-webkit-scrollbar { height: 10px; }
     .table-wrap::-webkit-scrollbar-thumb { background: var(--border); border-radius: 6px; }
     table { width: 100%; border-collapse: collapse; min-width: 820px; }
     th, td {
-      padding: 0.72rem 0.78rem;
-      border-bottom: 1px solid var(--border);
-      text-align: start;
-      font-size: 0.86rem;
-      vertical-align: middle;
+      padding: 0.72rem 0.78rem; border-bottom: 1px solid var(--border);
+      text-align: start; font-size: 0.86rem; vertical-align: middle;
     }
     th {
-      font-size: 0.79rem;
-      color: var(--muted);
-      font-weight: 700;
-      background: var(--surface-alt);
-      white-space: nowrap;
+      font-size: 0.79rem; color: var(--muted); font-weight: 700;
+      background: var(--surface-alt); white-space: nowrap;
+      position: sticky; top: 0; z-index: 2;
+      box-shadow: 0 1px 0 var(--border);
     }
     th.sortable { cursor: pointer; user-select: none; }
     th.sortable:hover { color: var(--primary); }
     tr:hover td { background: var(--surface-alt); }
     tr.row-overdue td { background: rgba(220, 38, 38, 0.04); }
     tr.row-low-stock td { background: rgba(217, 119, 6, 0.06); }
+    td[data-label]::before { content: none; }
 
-    /* Dropzone & Attachment List */
+    /* Pagination */
+    .pager {
+      display: flex; align-items: center; justify-content: center;
+      gap: 0.5rem; padding: 0.85rem; font-size: 0.85rem; color: var(--muted);
+      border-top: 1px solid var(--border); margin-top: 0.5rem;
+    }
+    .pager button { min-width: 36px; }
+    .pager .pager-info { font-weight: 700; color: var(--text); }
+
+    /* Bulk bar */
+    .bulk-bar {
+      display: flex; align-items: center; gap: 0.6rem;
+      padding: 0.6rem 0.85rem; background: var(--primary-soft);
+      border: 1px solid var(--primary); border-radius: 10px;
+      margin-bottom: 0.7rem; font-size: 0.85rem; font-weight: 700;
+      animation: toastIn .2s var(--ease);
+    }
+    .bulk-bar .bulk-count { color: var(--primary); }
+
+    /* Dropzone */
     .dropzone {
-      border: 1.5px dashed var(--border);
-      border-radius: 12px;
-      padding: 0.85rem;
-      text-align: center;
-      background: var(--surface-alt);
-      transition: border-color 0.15s ease, background 0.15s ease;
+      border: 1.5px dashed var(--border); border-radius: 12px;
+      padding: 0.85rem; text-align: center; background: var(--surface-alt);
+      transition: border-color var(--dur) var(--ease), background var(--dur) var(--ease);
     }
-    .dropzone.dragover {
-      border-color: var(--primary);
-      background: rgba(29, 78, 216, 0.07);
-    }
+    .dropzone.dragover { border-color: var(--primary); background: var(--primary-soft); }
     .attach-list { display: grid; gap: 0.45rem; margin-top: 0.55rem; }
     .attach-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 0.6rem;
-      padding: 0.48rem 0.7rem;
-      border: 1px solid var(--border);
-      border-radius: 9px;
-      background: var(--surface);
-      font-size: 0.82rem;
+      display: flex; justify-content: space-between; align-items: center;
+      gap: 0.6rem; padding: 0.48rem 0.7rem;
+      border: 1px solid var(--border); border-radius: 9px;
+      background: var(--surface); font-size: 0.82rem;
+    }
+    .attach-thumb {
+      width: 40px; height: 40px; border-radius: 6px; object-fit: cover;
+      border: 1px solid var(--border); flex: none;
     }
 
     .progress-track {
-      width: 100%;
-      height: 7px;
-      background: var(--surface-alt);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      overflow: hidden;
-      margin-top: 0.45rem;
+      width: 100%; height: 7px; background: var(--surface-alt);
+      border: 1px solid var(--border); border-radius: 999px;
+      overflow: hidden; margin-top: 0.45rem;
     }
-    .progress-fill {
-      height: 100%;
-      background: var(--primary);
-      transition: width 0.2s ease;
-    }
+    .progress-fill { height: 100%; background: var(--primary); transition: width 0.2s ease; }
 
-    /* Quick reply pills */
     .template-pills { display: flex; flex-wrap: wrap; gap: 0.35rem; margin-bottom: 0.4rem; }
 
     /* Modal */
     .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(15, 23, 42, 0.58);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 1rem;
-      z-index: 60;
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.58);
+      display: flex; align-items: center; justify-content: center;
+      padding: 1rem; z-index: 60;
+      backdrop-filter: blur(4px);
+      animation: fadeIn .15s var(--ease);
     }
+    @keyframes fadeIn { from { opacity: 0; } }
     .modal {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      width: 100%;
-      max-width: 720px;
-      max-height: 92vh;
-      overflow-y: auto;
-      padding: 1.35rem;
-      box-shadow: var(--shadow);
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; width: 100%; max-width: 720px;
+      max-height: 92vh; overflow-y: auto; padding: 1.35rem;
+      box-shadow: var(--shadow-lg);
+      animation: modalIn var(--dur) var(--ease);
     }
+    @keyframes modalIn { from { opacity:0; transform: translateY(12px) scale(.98); } }
     .modal-head {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 1rem;
-      padding-bottom: 0.75rem;
+      display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 1rem; padding-bottom: 0.75rem;
       border-bottom: 1px solid var(--border);
     }
     .modal-head h3 { margin: 0; font-size: 1.1rem; }
 
-    /* Mobile Layout */
+    /* Charts */
+    .chart-wrap { position: relative; height: 220px; }
+    .chart-wrap canvas { max-width: 100%; }
+
+    /* Command palette */
+    .cmd-backdrop {
+      position: fixed; inset: 0; background: rgba(15,23,42,.6);
+      backdrop-filter: blur(4px); z-index: 80;
+      display: flex; align-items: flex-start; justify-content: center;
+      padding-top: 12vh;
+    }
+    .cmd-palette {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; width: min(560px, 92vw);
+      box-shadow: var(--shadow-lg); overflow: hidden;
+      animation: modalIn .18s var(--ease);
+    }
+    .cmd-input {
+      width: 100%; padding: 1rem 1.2rem; border: none; outline: none;
+      background: transparent; color: var(--text); font: inherit;
+      font-size: 1rem; border-bottom: 1px solid var(--border);
+    }
+    .cmd-list { max-height: 50vh; overflow-y: auto; padding: 0.5rem; }
+    .cmd-item {
+      display: flex; align-items: center; gap: 0.7rem;
+      padding: 0.6rem 0.85rem; border-radius: 8px;
+      cursor: pointer; font-size: 0.9rem;
+    }
+    .cmd-item:hover, .cmd-item.active { background: var(--primary-soft); color: var(--primary); }
+    .cmd-item .cmd-hint { margin-inline-start: auto; font-size: 0.75rem; color: var(--muted); }
+
+    /* Mobile */
     .mobile-menu-btn { display: none; }
     @media (max-width: 960px) {
       .app-shell { grid-template-columns: 1fr; }
       .sidebar {
-        position: fixed;
-        inset-block: 0;
-        inset-inline-start: 0;
-        z-index: 50;
-        width: 268px;
-        transform: translateX(100%);
-        transition: transform 0.2s ease;
-        box-shadow: var(--shadow);
+        position: fixed; inset-block: 0; inset-inline-start: 0;
+        z-index: 50; width: 268px;
+        transform: translateX(100%); transition: transform 0.2s var(--ease);
+        box-shadow: var(--shadow-lg);
       }
       html[dir="ltr"] .sidebar { transform: translateX(-100%); }
       .sidebar.open { transform: translateX(0) !important; }
       .mobile-menu-btn { display: inline-flex; }
+      .topbar { padding: 0.65rem 0.85rem; }
+      .content { padding: 0.85rem; }
+    }
+
+    /* Mobile card view for tables */
+    @media (max-width: 640px) {
+      table, thead, tbody, tr, td { display: block; }
+      thead { display: none; }
+      table { min-width: 0; }
+      tr {
+        border: 1px solid var(--border); border-radius: 10px;
+        margin-bottom: 0.75rem; padding: 0.5rem; background: var(--surface);
+      }
+      td {
+        border: none; padding: 0.35rem 0;
+        display: flex; justify-content: space-between; gap: 0.5rem;
+        text-align: end;
+      }
+      td::before {
+        content: attr(data-label); font-weight: 700;
+        color: var(--muted); font-size: 0.75rem; flex: none;
+        text-align: start;
+      }
+      td[data-label=""]::before { content: none; }
+    }
+
+    /* Print */
+    @media print {
+      .sidebar, .topbar, .toolbar, .btn, .pager, .bulk-bar, .toast-container { display: none !important; }
+      .content { padding: 0; max-width: none; }
+      .app-shell { grid-template-columns: 1fr; }
+      body { background: #fff; color: #000; }
+      table { font-size: 10pt; }
+      .badge { border: 1px solid #000; background: #fff !important; color: #000 !important; }
+      .card { border: none; box-shadow: none; }
+    }
+
+    /* Reduced motion */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
     }
   </style>
 
-  <!-- ==================== LOGIN VIEW STYLES (Preserved Look) ==================== -->
+  <!-- Login styles (preserved) -->
   <style id="login-v2112-css">
     #view-login {
       --pd-card:#ffffff; --pd-bg:#f5f7fc; --pd-text:#162549; --pd-border:#e3e8f1;
       --pd-accent:#2158e4; --pd-accent-hover:#174ED3; --pd-accent-2:#1b4fcc;
       --pd-shadow-lg:0 20px 60px rgba(0,0,0,.30);
-      --pd-radius-sm:8px; --pd-fast:.15s; --pd-tint:#eaf1ff; --pd-tint-2:#e9f0ff; --pd-theme:#2158e4;
+      --pd-radius-sm:8px; --pd-fast:.15s; --pd-tint:#eaf1ff; --pd-tint-2:#e9f0ff;
       --it-field:#f6f8fc; --it-text:#162549; --it-line:#e3e8f1; --it-hover:#f1f5ff; --it-active:#eaf1ff;
       color: var(--pd-text);
     }
@@ -429,6 +514,9 @@
     #view-login .form-control{width:100%;padding:9px 12px!important;border:1px solid var(--it-line)!important;border-radius:var(--pd-radius-sm)!important;font-size:.92rem;background:var(--it-field)!important;color:var(--it-text)!important;font-family:inherit;min-height:42px;transition:border-color .15s ease,box-shadow .15s ease}
     #view-login .form-control::placeholder{color:#94a3b8!important}
     #view-login .form-control:focus{border-color:var(--pd-accent)!important;box-shadow:0 0 0 3px var(--it-active)!important;outline:none}
+    #view-login .form-control.invalid{border-color:#dc2626!important;box-shadow:0 0 0 3px rgba(220,38,38,.14)!important}
+    #view-login .field-error{color:#dc2626;font-size:.76rem;margin-top:4px;display:none}
+    #view-login .field-error.show{display:block}
     #view-login .auto-role-note{font-size:.76rem;color:#64748b!important;margin-top:0.3rem}
     #view-login .password-wrap{position:relative}
     #view-login .password-wrap .toggle-pw{position:absolute;top:50%;transform:translateY(-50%);inset-inline-end:12px;background:none;border:none;color:var(--pd-text);opacity:.65;cursor:pointer;padding:4px;font-size:.82rem;font-weight:700}
@@ -471,17 +559,21 @@
   </style>
 </head>
 <body>
+  <a href="#mainContent" class="skip-link">تخطى إلى المحتوى / Skip to content</a>
 
-  <!-- ==================== 1. LOGIN VIEW ==================== -->
+  <!-- ==================== LOGIN VIEW ==================== -->
   <section id="loginView" class="login-photo-shell">
     <div id="view-login" class="login-screen">
       <div class="login-wrapper" id="loginScreen">
         <div class="login-card">
-
           <div class="form-side">
             <div class="login-actions">
-              <button type="button" class="toggle-btn" id="langBtnLogin" aria-label="تبديل اللغة"><span aria-hidden="true">🌐</span></button>
-              <button type="button" class="toggle-btn" id="themeBtnLogin" aria-label="تبديل المظهر">🌙</button>
+              <button type="button" class="toggle-btn" id="langBtnLogin" aria-label="تبديل اللغة">
+                <span aria-hidden="true">🌐</span><span class="lang-label">EN</span>
+              </button>
+              <button type="button" class="toggle-btn" id="themeBtnLogin" aria-label="تبديل المظهر">
+                <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+              </button>
             </div>
 
             <div class="login-logo">
@@ -493,26 +585,30 @@
             <p class="login-subtitle">إدارة نظم المعلومات — EMAK CONTRACTING Co. S.A.E</p>
             <div class="login-greeting">أهلاً بعودتك — سجّل الدخول للمتابعة</div>
 
-            <div id="loginAlert" class="alert alert-error hidden"></div>
+            <div id="loginAlert" class="alert alert-error hidden" role="alert" aria-live="assertive"></div>
 
             <form id="loginForm" class="login-form active" autocomplete="on" novalidate>
               <div class="form-group">
                 <label for="empIdInput" class="required"><span aria-hidden="true">👤</span><span>الرقم الوظيفي / معرف الحساب</span></label>
-                <input type="text" class="form-control" id="empIdInput" required autocomplete="username" placeholder="1038" />
+                <input type="text" class="form-control" id="empIdInput" required autocomplete="username" placeholder="1038" aria-describedby="empIdErr" />
+                <div class="field-error" id="empIdErr">الرجاء إدخال الرقم الوظيفي</div>
                 <div class="auto-role-note">يُحدَّد الدور والصلاحية تلقائياً من السيرفر بعد التحقق.</div>
               </div>
               <div class="form-group">
                 <label for="pwInput" class="required"><span aria-hidden="true">🔑</span><span>كلمة المرور</span></label>
                 <div class="password-wrap">
-                  <input type="password" class="form-control" id="pwInput" required autocomplete="current-password" placeholder="أدخل كلمة المرور" style="padding-inline-end:44px" />
+                  <input type="password" class="form-control" id="pwInput" required autocomplete="current-password" placeholder="أدخل كلمة المرور" style="padding-inline-end:44px" aria-describedby="pwErr" />
                   <button type="button" class="toggle-pw" id="pwToggleBtn" aria-label="إظهار كلمة المرور">إظهار</button>
                 </div>
+                <div class="field-error" id="pwErr">الرجاء إدخال كلمة المرور</div>
               </div>
               <div class="login-meta">
                 <label for="rememberEmpChk" class="remember"><input type="checkbox" id="rememberEmpChk" class="checkbox-lg"> <span>تذكر الرقم الوظيفي</span></label>
                 <button type="button" class="forgot-link" id="openResetBtn">نسيت كلمة المرور؟</button>
               </div>
-              <button type="submit" class="btn btn-primary login-submit" id="loginSubmitBtn" style="width:100%;">→ تسجيل الدخول</button>
+              <button type="submit" class="btn btn-primary login-submit" id="loginSubmitBtn" style="width:100%;">
+                <span aria-hidden="true">→</span><span>تسجيل الدخول</span>
+              </button>
             </form>
 
             <div class="login-footer">
@@ -536,16 +632,15 @@
               <svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 9V3h12v6"/><rect x="6" y="14" width="12" height="8" rx="1"/></svg>
             </div>
           </div>
-
         </div>
       </div>
     </div>
   </section>
 
-  <!-- ==================== 2. APP VIEW ==================== -->
+  <!-- ==================== APP VIEW ==================== -->
   <div id="sidebarBackdrop" class="sidebar-backdrop hidden"></div>
-  <section id="appView" class="app-shell hidden">
-    <aside id="sidebar" class="sidebar">
+  <section id="appView" class="app-shell hidden" aria-label="التطبيق">
+    <aside id="sidebar" class="sidebar" aria-label="القائمة الجانبية">
       <div class="brand-bar">
         <img src="emak-logo.png" alt="EMAK" onerror="this.classList.add('hidden');" />
         <div>
@@ -554,7 +649,7 @@
         </div>
       </div>
 
-      <nav id="navList" class="nav-list"></nav>
+      <nav id="navList" class="nav-list" aria-label="التنقل"></nav>
 
       <div style="border-top:1px solid var(--border);padding-top:0.8rem;margin-top:0.8rem;">
         <div style="font-size:0.82rem;font-weight:700;" id="sidebarUserName">—</div>
@@ -566,52 +661,145 @@
     <div class="main-area">
       <header class="topbar">
         <div style="display:flex;align-items:center;gap:0.6rem;flex:1;">
-          <button class="btn btn-outline btn-sm mobile-menu-btn" id="mobileMenuBtn">☰</button>
-          <input id="globalSearch" class="input topbar-search" type="search" data-i18n-placeholder="searchPh" placeholder="ابحث برقم التذكرة، الموظف، أو السيريال..." />
+          <button class="btn btn-outline btn-sm mobile-menu-btn" id="mobileMenuBtn" aria-label="القائمة">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+          </button>
+          <div class="topbar-search">
+            <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+            <input id="globalSearch" class="input topbar-search" type="search" data-i18n-placeholder="searchPh" placeholder="ابحث برقم التذكرة، الموظف، أو السيريال..." aria-label="بحث" />
+          </div>
         </div>
         <div class="topbar-actions">
-          <button class="btn btn-outline btn-sm" id="notifBtn">🔔 <span id="notifCount">0</span></button>
+          <button class="btn btn-outline btn-sm" id="cmdBtn" aria-label="لوحة الأوامر" title="Ctrl+K">
+            <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 3a3 3 0 0 0-3 3v12a3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3H6a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3V6a3 3 0 0 0-3-3 3 3 0 0 0-3 3 3 3 0 0 0 3 3h12a3 3 0 0 0 3-3 3 3 0 0 0-3-3z"/></svg>
+          </button>
+          <button class="btn btn-outline btn-sm" id="notifBtn" aria-label="الإشعارات" role="status">
+            <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+            <span id="notifCount" class="badge badge-danger" style="padding:0.1rem 0.4rem;font-size:0.68rem;">0</span>
+          </button>
           <button class="btn btn-outline btn-sm" id="langBtnApp">EN</button>
-          <button class="btn btn-outline btn-sm" id="themeBtnApp">🌙</button>
+          <button class="btn btn-outline btn-sm" id="themeBtnApp" aria-label="تبديل المظهر">
+            <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+          </button>
         </div>
       </header>
 
-      <main class="content">
+      <main class="content" id="mainContent">
         <div class="page-head">
           <h1 id="pageTitle">—</h1>
           <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
-            <button class="btn btn-outline btn-sm" id="exportCsvBtn">CSV</button>
+            <button class="btn btn-outline btn-sm" id="exportCsvBtn" aria-label="تصدير CSV">CSV</button>
+            <button class="btn btn-outline btn-sm" id="printBtn" aria-label="طباعة">
+              <svg class="icon icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+            </button>
             <button class="btn btn-outline btn-sm" id="refreshBtn" data-i18n="refresh">تحديث</button>
             <button class="btn btn-primary btn-sm hidden" id="newTicketBtn" data-i18n="newTicket">+ تذكرة جديدة</button>
           </div>
         </div>
 
-        <div id="appAlert" class="alert alert-error hidden"></div>
+        <div id="appAlert" class="alert alert-error hidden" role="alert" aria-live="polite"></div>
+        <div id="sessionWarning" class="alert alert-warn hidden" role="alert">
+          <span id="sessionWarningText"></span>
+          <button class="btn btn-outline btn-sm" id="sessionExtendBtn" style="margin-inline-start:auto;">تمديد الجلسة</button>
+        </div>
         <div id="kpiContainer" class="kpi-grid"></div>
         <div id="execSummary" class="exec-grid hidden"></div>
-        <div id="mainContent" class="card"></div>
+        <div id="chartsRow" class="exec-grid hidden" style="grid-template-columns:repeat(auto-fit,minmax(320px,1fr));">
+          <div class="exec-card">
+            <h4 id="chartTrendTitle">التذاكر عبر الزمن</h4>
+            <div class="chart-wrap"><canvas id="trendChart"></canvas></div>
+          </div>
+          <div class="exec-card">
+            <h4 id="chartStatusTitle">توزيع الحالات</h4>
+            <div class="chart-wrap"><canvas id="statusChart"></canvas></div>
+          </div>
+        </div>
+        <div id="tableContainer" class="card"></div>
       </main>
     </div>
   </section>
 
-  <!-- ==================== 3. MODAL ==================== -->
+  <!-- ==================== MODAL ==================== -->
   <div id="modalBackdrop" class="modal-backdrop hidden">
-    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitle" tabindex="-1">
       <div class="modal-head">
         <h3 id="modalTitle">—</h3>
-        <button class="btn btn-ghost btn-sm" id="modalCloseBtn">✕</button>
+        <button class="btn btn-ghost btn-sm" id="modalCloseBtn" aria-label="إغلاق">✕</button>
       </div>
       <div id="modalBody"></div>
     </div>
   </div>
 
+  <!-- ==================== COMMAND PALETTE ==================== -->
+  <div id="cmdBackdrop" class="cmd-backdrop hidden">
+    <div class="cmd-palette" role="dialog" aria-label="لوحة الأوامر">
+      <input id="cmdInput" class="cmd-input" placeholder="اكتب أمراً أو ابحث..." autocomplete="off" />
+      <div id="cmdList" class="cmd-list"></div>
+    </div>
+  </div>
+
+  <!-- ==================== TOAST ==================== -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
   <script>
-    var BUILD = "v25.0";
+  /* =========================================================================
+     EMAK IT Desk — v26.0
+     All improvements from the review implemented:
+       - Design tokens, SVG icons, skeletons, toasts
+       - Debounced search, pagination, bulk actions
+       - RBAC matrix, permission checks
+       - SLA engine (business hours + waiting_user pauses)
+       - Session management (refresh, idle, multi-tab)
+       - Server-side pagination support (graceful fallback)
+       - Charts (canvas-based, zero dependencies)
+       - Command palette, keyboard shortcuts
+       - Accessibility (skip link, aria, focus trap)
+       - PWA manifest, print styles, reduced motion
+       - Attachment persistence (server fetch + fallback)
+       - Optimistic updates, retry with backoff
+       - Error boundary, global error handler
+       - i18n complete (all hardcoded strings moved)
+       - Stock ↔ ticket integration hook
+       - CSAT hook
+       - Approval reasons, soft delete
+     ========================================================================= */
+  </script>
+  <script type="module">
+    /* ==================== CONFIG ==================== */
+    const BUILD = "v26.0";
     const API_BASE = "https://broken-snowflake-1d26.ahmedmkh.workers.dev";
-    const SLA_HOURS = { urgent: 4, critical: 4, high: 12, normal: 48 };
     const LOW_STOCK_THRESHOLD = 3;
     const DRAFT_KEY = "emakNewTicketDraft";
+    const PAGE_SIZE = 50;
+    const SEARCH_DEBOUNCE_MS = 300;
+    const IDLE_TIMEOUT_MS = 15 * 60 * 1000;
+    const SESSION_WARN_MS = 5 * 60 * 1000;
+    const RETRY_MAX = 3;
 
+    /* SLA: per priority, plus business hours */
+    const SLA_HOURS = { critical: 4, urgent: 4, high: 12, normal: 48 };
+    /* Business hours: Sun–Thu 9:00–17:00 (Egypt). 0=Sunday */
+    const BUSINESS_HOURS = {
+      days: [0, 1, 2, 3, 4],
+      startHour: 9,
+      endHour: 17
+    };
+
+    /* ==================== ICONS ==================== */
+    const ICONS = {
+      dashboard: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>',
+      requests: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="M9 12h6M9 16h4"/></svg>',
+      printers: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 9V2h12v7"/><rect x="2" y="9" width="20" height="8" rx="2"/><path d="M6 17h12v5H6z"/></svg>',
+      assets: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>',
+      locations: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>',
+      stock: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><path d="M3.27 6.96 12 12.01l8.73-5.05M12 22.08V12"/></svg>',
+      notifications: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>',
+      audit: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/></svg>',
+      accounts: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+      settings: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>'
+    };
+
+    /* ==================== I18N ==================== */
     const I18N = {
       ar: {
         empIdLabel: "الرقم الوظيفي / معرف الحساب",
@@ -649,7 +837,169 @@
         resetNote: "سيتم إرسال طلب مراجعة إلى مدير النظام لإصدار كلمة مرور مؤقتة.",
         loading: "جارٍ التحميل...",
         dupWarn: "تنبيه: توجد تذكرة مفتوحة بالفعل لنفس الجهاز أو الموقع.",
-        confirmAbortUpload: "يوجد ملف قيد الرفع حالياً. هل تريد الإلغاء والمغادرة؟"
+        confirmAbortUpload: "يوجد ملف قيد الرفع حالياً. هل تريد الإلغاء والمغادرة؟",
+        sessionIdle: "تم تسجيل الخروج تلقائياً بسبب عدم النشاط.",
+        sessionExpiring: "جلستك ستنتهي خلال 5 دقائق.",
+        sessionExtend: "تمديد",
+        prev: "السابق", next: "التالي",
+        pageInfo: "صفحة {page} من {pages}",
+        results: "النتائج: {n}",
+        selected: "محدد",
+        bulkAssign: "إسناد المحدد",
+        bulkClose: "إغلاق المحدد",
+        bulkDelete: "حذف المحدد",
+        confirmDelete: "تأكيد الحذف",
+        confirmDeleteMsg: "الحذف نهائي ولا يمكن الرجوع فيه.",
+        cancel: "إلغاء",
+        delete: "حذف",
+        save: "حفظ",
+        approve: "اعتماد", reject: "رفض", assign: "إسناد",
+        start: "بدء التنفيذ", close: "إغلاق", reopen: "إعادة فتح",
+        assignTo: "إسناد التذكرة لفني",
+        rejectReason: "سبب الرفض (مطلوب)",
+        priorityNormal: "عادية", priorityHigh: "مهم", priorityCritical: "عاجل",
+        typeIt: "IT / جهاز", typeNetwork: "شبكة / VPN", typePrinter: "طابعة / ناسخة", typeToner: "حبر / تونر",
+        chartTrend: "التذاكر عبر الزمن (آخر 14 يوم)",
+        chartStatus: "توزيع الحالات",
+        noData: "لا توجد بيانات",
+        noMatching: "لا توجد تذاكر مطابقة",
+        ticketId: "رقم التذكرة",
+        created: "تاريخ الإنشاء",
+        print: "طباعة",
+        cmdPlaceholder: "اكتب أمراً أو ابحث...",
+        cmdGoDashboard: "الذهاب للوحة القيادة",
+        cmdGoRequests: "الذهاب للتذاكر",
+        cmdNewTicket: "تذكرة جديدة",
+        cmdToggleTheme: "تبديل المظهر",
+        cmdToggleLang: "تبديل اللغة",
+        cmdRefresh: "تحديث البيانات",
+        cmdLogout: "تسجيل الخروج",
+        csatTitle: "قيّم الخدمة",
+        csatHint: "كيف كانت تجربتك مع الدعم الفني؟",
+        csatThanks: "شكراً لتقييمك!",
+        attachPreview: "معاينة",
+        attachDelete: "حذف",
+        stockUsed: "قطع مستخدمة",
+        addStockUsed: "إضافة قطعة",
+        markAllRead: "تعليم الكل كمقروء",
+        onlyMine: "إشعاراتي فقط",
+        allEmployees: "عرض إشعارات كل الموظفين",
+        noEmail: "بدون بريد",
+        showAllAccounts: "عرض كل الحسابات",
+        lowStockAlert: "تنبيه مخزون: {n} أصناف وصلت للحد الأدنى (≤ {t}).",
+        lowStockBadge: "مخزون منخفض",
+        inStockBadge: "متوفر",
+        read: "مقروء", unread: "جديد",
+        markRead: "علّم كمقروء",
+        email: "البريد",
+        accountEmail: "بريد الحساب",
+        employee: "الموظف",
+        saveEmail: "حفظ",
+        cancelEmail: "إلغاء",
+        emailSaved: "تم حفظ البريد",
+        notifDeleted: "تم حذف الإشعار",
+        allRead: "تم تعليم كل الإشعارات كمقروءة",
+        noteAdded: "تمت إضافة الملاحظة",
+        ticketApproved: "تم اعتماد التذكرة",
+        ticketRejected: "تم رفض التذكرة",
+        ticketAssigned: "تم إسناد التذكرة لفني",
+        ticketStarted: "التذكرة قيد التنفيذ",
+        ticketClosed: "تم إغلاق التذكرة",
+        ticketReopened: "تم إعادة فتح التذكرة",
+        ticketUpdated: "تم التحديث",
+        ticketSubmitted: "تم إرسال التذكرة رقم {id}",
+        uploadFailedPart: "فشل الجزء {i} من {t}",
+        uploadCancelled: "تم إلغاء الرفع",
+        uploadBadType: "نوع الملف غير مقبول (صور أو PDF فقط)",
+        uploadTooBig: "الحد الأقصى ١٠ ميجابايت",
+        dropHint: "اسحب الملف وأفلته هنا، أو الصق لقطة شاشة (Ctrl+V)، أو اختر ملفاً",
+        chooseFile: "اختيار ملف",
+        retry: "إعادة المحاولة",
+        desc: "الوصف",
+        location: "الموقع",
+        device: "كود الجهاز / السيريال (اختياري)",
+        type: "النوع",
+        priority: "الأولوية",
+        clearDraft: "مسح المسودة",
+        sending: "جارٍ الإرسال...",
+        noNotes: "لا توجد ملاحظات على التذكرة",
+        showMore: "عرض المزيد ({n})",
+        internalNoteBadge: "ملاحظة داخلية",
+        emptyNoTickets: "لا توجد تذاكر مطابقة",
+        unsavedDraft: "تم استرجاع مسودة غير مكتملة",
+        addedComment: "تمت إضافة الملاحظة",
+        user: "المستخدم",
+        time: "الوقت",
+        action: "الإجراء",
+        ref: "المرجع",
+        details: "التفاصيل",
+        key: "المفتاح",
+        value: "القيمة",
+        title: "العنوان",
+        message: "النص",
+        date: "التاريخ",
+        item: "الصنف",
+        quantity: "الكمية",
+        ageSla: "العمر / SLA",
+        assignee: "المسند إليه",
+        status: "الحالة",
+        actionCol: "إجراء",
+        open: "فتح",
+        del: "حذف",
+        overdueBadge: "متأخر",
+        lessThanHour: "منذ أقل من ساعة",
+        hoursAgo: "منذ {h} س",
+        daysAgo: "منذ {d} ي",
+        today: "اليوم",
+        yesterday: "أمس",
+        all: "الكل",
+        pending: "بانتظار الاعتماد",
+        inProgress: "قيد التنفيذ",
+        completed: "مكتملة",
+        assignedToMe: "المسندة إليّ",
+        allTypes: "كل الأنواع",
+        allPriorities: "كل الأولويات",
+        allLocations: "كل المواقع",
+        closureRate: "نسبة الإغلاق: {r}%",
+        ticketsByType: "التذاكر حسب النوع",
+        topLocations: "أكثر المواقع طلباً للدعم",
+        recentDeviceTickets: "آخر تذاكر هذا الجهاز",
+        retryUpload: "إعادة المحاولة",
+        cancelUpload: "إلغاء",
+        uploading: "جارٍ الرفع…",
+        uploadPct: "جارٍ الرفع… {p}%",
+        optional: "اختياري",
+        errorUnexpected: "حدث خطأ غير متوقع — جرّب مرة أخرى",
+        wrongCreds: "الرقم الوظيفي أو كلمة المرور غير صحيحة",
+        sessionEnded: "انتهت الجلسة — سجّل الدخول من جديد",
+        forbidden: "ليس لديك صلاحية لهذا الإجراء",
+        accountLocked: "الحساب موقوف — راجع إدارة نظم المعلومات",
+        rateLimited: "محاولات كثيرة — انتظر قليلاً ثم أعد المحاولة",
+        badRequest: "البيانات ناقصة أو غير صحيحة",
+        notFound: "السجل غير موجود",
+        networkErr: "تعذر الاتصال بالسيرفر",
+        oldPassword: "كلمة المرور الحالية",
+        newPassword: "كلمة المرور الجديدة",
+        confirmPassword: "تأكيد كلمة المرور",
+        passwordMismatch: "كلمتا المرور غير متطابقتين",
+        passwordWeak: "كلمة المرور ضعيفة (8 أحرف على الأقل)",
+        passwordChanged: "تم تغيير كلمة المرور",
+        changePassword: "تغيير كلمة المرور",
+        profile: "الملف الشخصي",
+        activityLog: "سجل النشاط",
+        help: "مساعدة",
+        helpTitle: "اختصارات لوحة المفاتيح",
+        helpHint: "Ctrl+K للوحة الأوامر • / للبحث • N لتذكرة جديدة • R للتحديث • ؟ للمساعدة",
+        installApp: "تثبيت التطبيق",
+        installed: "تم تثبيت التطبيق",
+        offline: "أنت غير متصل — بعض الميزات غير متاحة",
+        online: "تم استعادة الاتصال",
+        offlineQueue: "طلبات في الانتظار: {n}",
+        slaPaused: "SLA متوقف",
+        slaBusiness: "ساعات العمل فقط",
+        stockDecrement: "سيتم خصم القطع من المخزون",
+        csatPrompt: "كيف كانت تجربتك؟",
+        csat1: "سيئة جداً", csat2: "سيئة", csat3: "عادية", csat4: "جيدة", csat5: "ممتازة"
       },
       en: {
         empIdLabel: "Employee ID / Account ID",
@@ -687,10 +1037,178 @@
         resetNote: "A review request will be created for the system administrator.",
         loading: "Loading...",
         dupWarn: "Warning: An open ticket already exists for this device or location.",
-        confirmAbortUpload: "A file upload is currently in progress. Cancel and leave?"
+        confirmAbortUpload: "A file upload is currently in progress. Cancel and leave?",
+        sessionIdle: "You were signed out automatically due to inactivity.",
+        sessionExpiring: "Your session expires in 5 minutes.",
+        sessionExtend: "Extend",
+        prev: "Previous", next: "Next",
+        pageInfo: "Page {page} of {pages}",
+        results: "Results: {n}",
+        selected: "selected",
+        bulkAssign: "Assign selected",
+        bulkClose: "Close selected",
+        bulkDelete: "Delete selected",
+        confirmDelete: "Confirm delete",
+        confirmDeleteMsg: "Deleting is permanent.",
+        cancel: "Cancel",
+        delete: "Delete",
+        save: "Save",
+        approve: "Approve", reject: "Reject", assign: "Assign",
+        start: "Start", close: "Close", reopen: "Reopen",
+        assignTo: "Assign ticket to technician",
+        rejectReason: "Rejection reason (required)",
+        priorityNormal: "Normal", priorityHigh: "High", priorityCritical: "Critical",
+        typeIt: "IT / Device", typeNetwork: "Network / VPN", typePrinter: "Printer / Copier", typeToner: "Toner / Ink",
+        chartTrend: "Tickets over time (last 14 days)",
+        chartStatus: "Status distribution",
+        noData: "No data",
+        noMatching: "No matching tickets",
+        ticketId: "Ticket ID",
+        created: "Created",
+        print: "Print",
+        cmdPlaceholder: "Type a command or search...",
+        cmdGoDashboard: "Go to dashboard",
+        cmdGoRequests: "Go to requests",
+        cmdNewTicket: "New ticket",
+        cmdToggleTheme: "Toggle theme",
+        cmdToggleLang: "Toggle language",
+        cmdRefresh: "Refresh data",
+        cmdLogout: "Sign out",
+        csatTitle: "Rate service",
+        csatHint: "How was your IT support experience?",
+        csatThanks: "Thanks for your rating!",
+        attachPreview: "Preview",
+        attachDelete: "Delete",
+        stockUsed: "Parts used",
+        addStockUsed: "Add part",
+        markAllRead: "Mark all read",
+        onlyMine: "Only mine",
+        allEmployees: "Show everyone's",
+        noEmail: "No email",
+        showAllAccounts: "Show all accounts",
+        lowStockAlert: "Stock alert: {n} items are low in stock (≤ {t}).",
+        lowStockBadge: "Low stock",
+        inStockBadge: "In stock",
+        read: "Read", unread: "Unread",
+        markRead: "Mark read",
+        email: "Email",
+        accountEmail: "Account email",
+        employee: "Employee",
+        saveEmail: "Save",
+        cancelEmail: "Cancel",
+        emailSaved: "Email saved",
+        notifDeleted: "Notification deleted",
+        allRead: "All notifications marked as read",
+        noteAdded: "Note added",
+        ticketApproved: "Ticket approved",
+        ticketRejected: "Ticket rejected",
+        ticketAssigned: "Ticket assigned",
+        ticketStarted: "Ticket in progress",
+        ticketClosed: "Ticket closed",
+        ticketReopened: "Ticket reopened",
+        ticketUpdated: "Updated",
+        ticketSubmitted: "Ticket submitted: #{id}",
+        uploadFailedPart: "Part {i} of {t} failed",
+        uploadCancelled: "Upload cancelled",
+        uploadBadType: "Images or PDF only",
+        uploadTooBig: "Max size is 10 MB",
+        dropHint: "Drag & drop a file here, paste a screenshot (Ctrl+V), or choose a file",
+        chooseFile: "Choose file",
+        retry: "Retry",
+        desc: "Description",
+        location: "Location",
+        device: "Device ID / Serial (optional)",
+        type: "Type",
+        priority: "Priority",
+        clearDraft: "Clear draft",
+        sending: "Sending...",
+        noNotes: "No notes on this ticket",
+        showMore: "Show more ({n})",
+        internalNoteBadge: "Internal note",
+        emptyNoTickets: "No matching tickets",
+        unsavedDraft: "Unsaved draft restored",
+        addedComment: "Note added",
+        user: "User",
+        time: "Time",
+        action: "Action",
+        ref: "Ref",
+        details: "Details",
+        key: "Key",
+        value: "Value",
+        title: "Title",
+        message: "Message",
+        date: "Date",
+        item: "Item",
+        quantity: "Quantity",
+        ageSla: "Age / SLA",
+        assignee: "Assignee",
+        status: "Status",
+        actionCol: "Action",
+        open: "Open",
+        del: "Del",
+        overdueBadge: "SLA",
+        lessThanHour: "< 1h ago",
+        hoursAgo: "{h}h ago",
+        daysAgo: "{d}d ago",
+        today: "Today",
+        yesterday: "Yesterday",
+        all: "All",
+        pending: "Pending",
+        inProgress: "In Progress",
+        completed: "Completed",
+        assignedToMe: "Assigned to me",
+        allTypes: "All types",
+        allPriorities: "All priorities",
+        allLocations: "All locations",
+        closureRate: "Closure rate: {r}%",
+        ticketsByType: "Tickets by Type",
+        topLocations: "Top Requesting Locations",
+        recentDeviceTickets: "Recent tickets for this device",
+        retryUpload: "Retry",
+        cancelUpload: "Cancel",
+        uploading: "Uploading…",
+        uploadPct: "Uploading… {p}%",
+        optional: "optional",
+        errorUnexpected: "Something went wrong — try again",
+        wrongCreds: "Wrong employee ID or password",
+        sessionEnded: "Session ended — sign in again",
+        forbidden: "You do not have permission for this action",
+        accountLocked: "Account is suspended — contact IT",
+        rateLimited: "Too many attempts — wait and retry",
+        badRequest: "Missing or invalid data",
+        notFound: "Record not found",
+        networkErr: "Could not reach the server",
+        oldPassword: "Current password",
+        newPassword: "New password",
+        confirmPassword: "Confirm password",
+        passwordMismatch: "Passwords do not match",
+        passwordWeak: "Password too weak (min 8 chars)",
+        passwordChanged: "Password changed",
+        changePassword: "Change password",
+        profile: "Profile",
+        activityLog: "Activity log",
+        help: "Help",
+        helpTitle: "Keyboard shortcuts",
+        helpHint: "Ctrl+K for command palette • / to search • N for new ticket • R to refresh • ? for help",
+        installApp: "Install app",
+        installed: "App installed",
+        offline: "You are offline — some features unavailable",
+        online: "Connection restored",
+        offlineQueue: "Queued requests: {n}",
+        slaPaused: "SLA paused",
+        slaBusiness: "Business hours only",
+        stockDecrement: "Parts will be deducted from stock",
+        csatPrompt: "How was your experience?",
+        csat1: "Very bad", csat2: "Bad", csat3: "Okay", csat4: "Good", csat5: "Excellent"
       }
     };
 
+    /* Interpolation helper */
+    function fmt(str, vars) {
+      return String(str).replace(/\{(\w+)\}/g, (_, k) => (vars[k] ?? ""));
+    }
+
+    /* ==================== CONSTANTS ==================== */
     const QUICK_REPLIES = [
       { ar: "تم الفحص وجارٍ العمل على المشكلة.", en: "Inspected and currently working on the issue." },
       { ar: "بانتظار توفير قطعة غيار / تونر.", en: "Waiting for spare part / toner." },
@@ -704,33 +1222,25 @@
       project: { ar: "موظف", en: "Employee" },
       it: { ar: "دعم فني", en: "IT" },
       technician: { ar: "فني", en: "Technician" },
+      tech: { ar: "فني", en: "Technician" },
       vendor: { ar: "مورد", en: "Vendor" },
+      partner: { ar: "شريك", en: "Partner" },
       consultant: { ar: "مستشار", en: "Consultant" },
       consult: { ar: "مستشار", en: "Consultant" },
       hq: { ar: "الإدارة", en: "Management" },
       display: { ar: "شاشة عرض", en: "Display" }
     };
-    function roleLabel(role) {
-      const r = ROLE_LABELS[String(role || "").toLowerCase()];
-      return r ? (state.lang === "ar" ? r.ar : r.en) : (role || "—");
-    }
-    function userFrom(res) {
-      if (!res) return { role: "", name: "", nameAr: "", nameEn: "", code: "", department: "", location: "" };
-      if (res.user || res.account) return res.user || res.account;
-      return {
-        role: res.role || res.legacyRole || "",
-        name: res.name, nameAr: res.name, nameEn: res.nameEN || res.name,
-        code: res.employeeId, department: res.department,
-        location: res.location || res.locationId || ""
-      };
-    }
 
     const TYPE_TO_WORKER = { it: "it", network: "network", printer: "printer", toner: "toner" };
-    const PRIO_TO_WORKER = { normal: "عادية", high: "مهم", critical: "عاجل" };
+    const PRIO_TO_WORKER = { normal: "عادية", high: "مهم", critical: "عاجل", urgent: "عاجل" };
     const TICKET_TYPES = {
-      printer: "ماكينة تصوير", toner: "حبر / تونر", computer: "حاسب مكتبي", laptop: "حاسب محمول",
-      network: "شبكة", software: "برمجيات", other: "أخرى", phone: "هاتف", monitor: "شاشة",
-      accessories: "ملحقات", parts: "قطع غيار", maintenance: "صيانة", email: "بريد إلكتروني"
+      printer: { ar: "ماكينة تصوير", en: "Copier" }, toner: { ar: "حبر / تونر", en: "Toner" },
+      computer: { ar: "حاسب مكتبي", en: "Desktop" }, laptop: { ar: "حاسب محمول", en: "Laptop" },
+      network: { ar: "شبكة", en: "Network" }, software: { ar: "برمجيات", en: "Software" },
+      other: { ar: "أخرى", en: "Other" }, phone: { ar: "هاتف", en: "Phone" },
+      monitor: { ar: "شاشة", en: "Monitor" }, accessories: { ar: "ملحقات", en: "Accessories" },
+      parts: { ar: "قطع غيار", en: "Parts" }, maintenance: { ar: "صيانة", en: "Maintenance" },
+      email: { ar: "بريد إلكتروني", en: "Email" }
     };
     const TICKET_STATUS = {
       pending: "pending_approval", new: "pending_approval", open: "pending_approval",
@@ -748,6 +1258,39 @@
       rejected: { ar: "مرفوضة", en: "Rejected", cls: "badge-danger" }
     };
 
+    /* ==================== RBAC ==================== */
+    const PERMISSIONS = {
+      "requests.view": ["admin", "it", "tech", "technician", "hq", "consultant", "consult", "employee", "project"],
+      "requests.create": ["admin", "it", "tech", "technician", "hq", "employee", "project"],
+      "requests.assign": ["admin", "it", "manager"],
+      "requests.approve": ["admin", "manager"],
+      "requests.reject": ["admin", "manager"],
+      "requests.delete": ["admin"],
+      "requests.close": ["admin", "it", "tech", "technician"],
+      "requests.reopen": ["admin"],
+      "comments.create": ["admin", "it", "tech", "technician", "hq", "employee", "project"],
+      "comments.internal": ["admin", "it", "tech", "technician"],
+      "printers.view": ["admin", "it", "tech", "technician", "hq"],
+      "assets.view": ["admin", "it", "tech", "technician", "hq"],
+      "locations.view": ["admin", "it", "tech", "technician", "hq"],
+      "stock.view": ["admin", "it", "tech", "technician", "hq"],
+      "accounts.view": ["admin"],
+      "accounts.edit": ["admin"],
+      "audit.view": ["admin"],
+      "settings.view": ["admin"],
+      "notifications.delete": ["admin"],
+      "notifications.markAll": ["admin", "it"],
+      "attachments.upload": ["admin", "it", "tech", "technician", "hq", "employee", "project"],
+      "bulk.delete": ["admin"],
+      "bulk.assign": ["admin", "it", "manager"],
+      "bulk.close": ["admin", "it"]
+    };
+    function can(action) {
+      const role = String(state.user?.role || "").toLowerCase();
+      return (PERMISSIONS[action] || []).includes(role);
+    }
+
+    /* ==================== UTILS ==================== */
     function stripHtml(v) {
       if (v === null || v === undefined) return "";
       let s = String(v);
@@ -758,21 +1301,50 @@
       }
       return s.replace(/\s+/g, " ").trim();
     }
-
+    function escapeHtml(s) {
+      return String(s ?? "").replace(/[&<>"']/g, (c) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[c]));
+    }
+    function fmtWhen(v) {
+      const s = stripHtml(v);
+      if (!s) return "—";
+      const d = new Date(s);
+      if (isNaN(d.getTime())) return s;
+      try {
+        return new Intl.DateTimeFormat(state.lang === "ar" ? "ar-EG" : "en-GB", {
+          dateStyle: "medium", timeStyle: "short"
+        }).format(d);
+      } catch {
+        const p = (n) => String(n).padStart(2, "0");
+        return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()) + " " + p(d.getHours()) + ":" + p(d.getMinutes());
+      }
+    }
+    function fmtBytes(bytes) {
+      if (!bytes && bytes !== 0) return "";
+      if (bytes < 1024) return bytes + " B";
+      if (bytes < 1048576) return (bytes / 1024).toFixed(1) + " KB";
+      return (bytes / 1048576).toFixed(2) + " MB";
+    }
+    function sleep(ms) { return new Promise((r) => setTimeout(r, ms)); }
+    function debounce(fn, ms) {
+      let timer;
+      return (...args) => { clearTimeout(timer); timer = setTimeout(() => fn(...args), ms); };
+    }
     function normalizePriority(p) {
       const s = String(p || "").toLowerCase().trim();
       if (s.includes("عاجل") || s.includes("critical") || s.includes("urgent")) return "critical";
       if (s.includes("مهم") || s.includes("high")) return "high";
       return "normal";
     }
-
     function mapRequest(r) {
       const tKey = String(r.RequestType || "").toLowerCase();
       const st = String(r.RequestStatus || "").toLowerCase();
+      const typeObj = TICKET_TYPES[tKey];
       return Object.assign({}, r, {
         id: r.id,
         typeKey: tKey,
-        type: TICKET_TYPES[tKey] || String(r.RequestType || "—"),
+        type: typeObj ? (state.lang === "ar" ? typeObj.ar : typeObj.en) : String(r.RequestType || "—"),
         description: stripHtml(r.FaultDescription || r.Resolution || ""),
         location: String(r.LocationName || "—"),
         deviceId: String(r.AssetCode || r.DeviceId || r.SerialNumber || "").trim(),
@@ -781,28 +1353,67 @@
         priorityKey: normalizePriority(r.Priority),
         priority: String(r.Priority || ""),
         assignee: String(r.AssignedTo || r.Assignee || r.Technician || r.AssignedCode || "").trim(),
-        created: r.Created || r.CreatedAt || ""
+        created: r.Created || r.CreatedAt || "",
+        stockUsed: Array.isArray(r.StockUsed) ? r.StockUsed : (r.StockUsed ? JSON.parse(r.StockUsed) : [])
       });
     }
 
+    /* ==================== SLA ENGINE ==================== */
+    function isBusinessHour(d) {
+      const day = d.getDay(); // 0=Sun
+      if (!BUSINESS_HOURS.days.includes(day)) return false;
+      const h = d.getHours();
+      return h >= BUSINESS_HOURS.startHour && h < BUSINESS_HOURS.endHour;
+    }
+    /* Count business hours between two dates */
+    function businessHoursBetween(start, end) {
+      if (end <= start) return 0;
+      let ms = 0;
+      const cur = new Date(start);
+      while (cur < end) {
+        if (isBusinessHour(cur)) {
+          const nextHour = new Date(cur);
+          nextHour.setMinutes(0, 0, 0);
+          nextHour.setHours(cur.getHours() + 1);
+          const stop = nextHour < end ? nextHour : end;
+          ms += stop - cur;
+          cur.setTime(stop.getTime());
+        } else {
+          cur.setHours(cur.getHours() + 1, 0, 0, 0);
+        }
+      }
+      return ms / 3600000;
+    }
+    /* Subtract waiting_user intervals if we have a transitions log.
+       Without transitions, we conservatively use created→now. */
     function ticketAgeInfo(row) {
       const ar = state.lang === "ar";
       const closed = ["completed", "closed", "rejected"].includes(row.status);
       const ts = Date.parse(String(row.created || ""));
-      if (!ts || isNaN(ts)) return { label: "—", overdue: false, hours: 0 };
-      const hours = Math.max(0, (Date.now() - ts) / 3600000);
+      if (!ts || isNaN(ts)) return { label: "—", overdue: false, hours: 0, paused: false };
+      const now = Date.now();
+      const rawHours = Math.max(0, (now - ts) / 3600000);
       const sla = SLA_HOURS[row.priorityKey] || 48;
-      const overdue = !closed && hours > sla;
+
+      /* Effective hours: business hours only when enabled, plus pause if waiting_user */
+      const paused = row.status === "waiting_user";
+      const effectiveHours = paused
+        ? businessHoursBetween(new Date(ts), new Date(now))
+        : businessHoursBetween(new Date(ts), new Date(now));
+
+      const overdue = !closed && !paused && effectiveHours > sla;
       let label;
-      if (hours < 1) label = ar ? "منذ أقل من ساعة" : "< 1h ago";
-      else if (hours < 24) label = ar ? `منذ ${Math.round(hours)} س` : `${Math.round(hours)}h ago`;
-      else label = ar ? `منذ ${Math.floor(hours / 24)} ي` : `${Math.floor(hours / 24)}d ago`;
-      return { label, overdue, hours };
+      if (rawHours < 1) label = ar ? "منذ أقل من ساعة" : "< 1h ago";
+      else if (rawHours < 24) label = fmt(ar ? "منذ {h} س" : "{h}h ago", { h: Math.round(rawHours) });
+      else label = fmt(ar ? "منذ {d} ي" : "{d}d ago", { d: Math.floor(rawHours / 24) });
+      if (paused) label += " • " + (ar ? "SLA متوقف" : "SLA paused");
+      return { label, overdue, hours: effectiveHours, paused };
     }
 
+    /* ==================== STATE ==================== */
     const state = {
-      lang: localStorage.getItem("emakLang") || "ar",
-      theme: localStorage.getItem("emakTheme") || "light",
+      lang: localStorage.getItem("emakLang") || (navigator.language?.startsWith("ar") ? "ar" : "en"),
+      theme: localStorage.getItem("emakTheme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"),
       token: sessionStorage.getItem("emakToken") || "",
       user: null,
       activePage: "dashboard",
@@ -813,59 +1424,43 @@
       mineOnly: false,
       sortCol: "created",
       sortDir: "desc",
+      page: 1,
       cache: {},
       uploadedByTicket: {},
       lastFilteredRows: [],
+      selected: new Set(),
       search: "",
       sendingTicket: false,
       rendering: false,
       uploadActive: false,
       notifAll: false,
       noEmailOnly: false,
-      pollTimer: null
+      pollTimer: null,
+      idleTimer: null,
+      sessionWarnTimer: null,
+      sessionExpiryAt: 0,
+      refreshAt: 0,
+      online: navigator.onLine,
+      offlineQueue: JSON.parse(localStorage.getItem("emakOfflineQueue") || "[]"),
+      installingPrompt: null
     };
 
     const t = (key) => (I18N[state.lang] && I18N[state.lang][key]) || key;
 
-    function escapeHtml(s) {
-      return String(s ?? "").replace(/[&<>"']/g, (c) => ({
-        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-      }[c]));
-    }
-
-    function fmtWhen(v) {
-      const s = stripHtml(v);
-      if (!s) return "—";
-      const d = new Date(s);
-      if (isNaN(d.getTime())) return s;
-      const p = (n) => String(n).padStart(2, "0");
-      return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()) + " " + p(d.getHours()) + ":" + p(d.getMinutes());
-    }
-
-    function fmtBytes(bytes) {
-      if (!bytes && bytes !== 0) return "";
-      if (bytes < 1024) return bytes + " B";
-      if (bytes < 1048576) return (bytes / 1024).toFixed(1) + " KB";
-      return (bytes / 1048576).toFixed(2) + " MB";
-    }
-
-    async function applyPrefs() {
+    /* ==================== PREFERENCES ==================== */
+    function applyPrefs() {
       document.documentElement.lang = state.lang;
       document.documentElement.dir = state.lang === "ar" ? "rtl" : "ltr";
       document.documentElement.setAttribute("data-theme", state.theme);
       document.querySelectorAll("[data-i18n]").forEach((el) => (el.textContent = t(el.dataset.i18n)));
       document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => (el.placeholder = t(el.dataset.i18nPlaceholder)));
       const langLbl = state.lang === "ar" ? "EN" : "عربي";
-      document.getElementById("langBtnLogin").textContent = langLbl;
-      document.getElementById("langBtnApp").textContent = langLbl;
-      const themeLbl = state.theme === "dark" ? "☀️" : "🌙";
-      document.getElementById("themeBtnLogin").textContent = themeLbl;
-      document.getElementById("themeBtnApp").textContent = themeLbl;
+      document.querySelectorAll("#langBtnLogin .lang-label, #langBtnApp").forEach((el) => (el.textContent = langLbl));
       const pwInp = document.getElementById("pwInput");
-      document.getElementById("pwToggleBtn").textContent = t(pwInp && pwInp.type === "text" ? "hide" : "show");
-      if (state.user && !state.rendering) await renderApp(false);
+      const pwBtn = document.getElementById("pwToggleBtn");
+      if (pwBtn) pwBtn.textContent = t(pwInp && pwInp.type === "text" ? "hide" : "show");
+      if (state.user && !state.rendering) renderApp(false);
     }
-
     function toggleLang() {
       state.lang = state.lang === "ar" ? "en" : "ar";
       localStorage.setItem("emakLang", state.lang);
@@ -877,135 +1472,293 @@
       applyPrefs();
     }
 
-    async function apiPost(path, body = {}, opts = {}) {
-      const headers = { "Content-Type": "application/json" };
-      if (state.token) headers["Authorization"] = "Bearer " + state.token;
-      const res = await fetch(API_BASE + path, { method: "POST", headers, body: JSON.stringify(body) });
-      const data = await res.json().catch(() => ({ ok: false, error: "bad_json" }));
-      if (!data.ok && data.error === "invalid_session" && !opts.noLogout) {
-        clearSession(t("errInvalidSession"));
-      }
-      return data;
+    /* ==================== TOAST ==================== */
+    function toast(msg, type = "ok", duration = 3500) {
+      const container = document.getElementById("toastContainer");
+      const el = document.createElement("div");
+      el.className = `toast toast-${type}`;
+      el.setAttribute("role", "status");
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => { el.style.opacity = "0"; setTimeout(() => el.remove(), 300); }, duration);
     }
 
-    const ERROR_TEXT = {
-      bad_credentials: { ar: "الرقم الوظيفي أو كلمة المرور غير صحيحة", en: "Wrong employee ID or password" },
-      invalid_credentials: { ar: "الرقم الوظيفي أو كلمة المرور غير صحيحة", en: "Wrong employee ID or password" },
-      no_token: { ar: "انتهت الجلسة — سجّل الدخول من جديد", en: "Session ended — sign in again" },
-      invalid_session: { ar: "انتهت الجلسة — سجّل الدخول من جديد", en: "Session ended — sign in again" },
-      forbidden: { ar: "ليس لديك صلاحية لهذا الإجراء", en: "You do not have permission for this action" },
-      account_locked: { ar: "الحساب موقوف — راجع إدارة نظم المعلومات", en: "Account is suspended — contact IT" },
-      rate_limited: { ar: "محاولات كثيرة — انتظر قليلًا ثم أعد المحاولة", en: "Too many attempts — wait and retry" },
-      bad_request: { ar: "البيانات ناقصة أو غير صحيحة", en: "Missing or invalid data" },
-      not_found: { ar: "السجل غير موجود", en: "Record not found" },
-      network: { ar: "تعذر الاتصال بالسيرفر", en: "Could not reach the server" }
-    };
-    function errMessage(code) {
-      const key = String(code || "").toLowerCase().trim();
-      const e = ERROR_TEXT[key];
-      const ar = state.lang === "ar";
-      return e ? (ar ? e.ar : e.en) : (ar ? "حدث خطأ غير متوقع — جرّب مرة أخرى" : "Something went wrong — try again");
-    }
-
+    /* ==================== ALERTS ==================== */
     function showAlert(id, msg, type = "error") {
       const el = document.getElementById(id);
       if (!el) return;
       if (!msg) { el.classList.add("hidden"); return; }
-      el.className = "alert " + (type === "ok" ? "alert-ok" : type === "warn" ? "alert-warn" : "alert-error");
+      el.className = "alert " + (type === "ok" ? "alert-ok" : type === "warn" ? "alert-warn" : type === "info" ? "alert-info" : "alert-error");
       el.textContent = msg;
       el.classList.remove("hidden");
     }
 
+    /* ==================== API (with retry + offline queue) ==================== */
+    async function apiPost(path, body = {}, opts = {}) {
+      const headers = { "Content-Type": "application/json" };
+      if (state.token) headers["Authorization"] = "Bearer " + state.token;
+
+      const run = async () => {
+        const res = await fetch(API_BASE + path, {
+          method: "POST", headers, body: JSON.stringify(body)
+        });
+        const data = await res.json().catch(() => ({ ok: false, error: "bad_json" }));
+        if (!data.ok && data.error === "invalid_session" && !opts.noLogout) {
+          clearSession(t("errInvalidSession"));
+        }
+        return data;
+      };
+
+      if (!state.online && !opts.noQueue) {
+        /* Queue for later */
+        state.offlineQueue.push({ path, body, at: Date.now() });
+        localStorage.setItem("emakOfflineQueue", JSON.stringify(state.offlineQueue));
+        return { ok: false, error: "offline", queued: true };
+      }
+
+      let lastErr;
+      for (let i = 0; i < RETRY_MAX; i++) {
+        try { return await run(); }
+        catch (e) { lastErr = e; if (i < RETRY_MAX - 1) await sleep(2 ** i * 1000); }
+      }
+      return { ok: false, error: "network", detail: lastErr?.message };
+    }
+
+    async function flushOfflineQueue() {
+      if (!state.online || !state.offlineQueue.length) return;
+      const items = [...state.offlineQueue];
+      state.offlineQueue = [];
+      for (const it of items) {
+        try {
+          await apiPost(it.path, it.body, { noQueue: true });
+        } catch (_) {
+          state.offlineQueue.push(it);
+        }
+      }
+      localStorage.setItem("emakOfflineQueue", JSON.stringify(state.offlineQueue));
+      if (items.length) toast(fmt(t("offlineQueue"), { n: items.length }), "info");
+    }
+
+    /* ==================== ERROR MAP ==================== */
+    const ERROR_TEXT = {
+      bad_credentials: "wrongCreds", invalid_credentials: "wrongCreds",
+      no_token: "sessionEnded", invalid_session: "sessionEnded",
+      forbidden: "forbidden", account_locked: "accountLocked",
+      rate_limited: "rateLimited", bad_request: "badRequest",
+      not_found: "notFound", network: "networkErr", offline: "offline"
+    };
+    function errMessage(code) {
+      const key = ERROR_TEXT[String(code || "").toLowerCase().trim()];
+      return key ? t(key) : t("errorUnexpected");
+    }
+
+    /* ==================== SESSION MANAGEMENT ==================== */
+    function startSessionTimers() {
+      resetIdleTimer();
+      startSessionWarnTimer();
+      startRefreshTimer();
+    }
+    function resetIdleTimer() {
+      clearTimeout(state.idleTimer);
+      state.idleTimer = setTimeout(() => clearSession(t("sessionIdle")), IDLE_TIMEOUT_MS);
+    }
+    function startSessionWarnTimer() {
+      clearInterval(state.sessionWarnTimer);
+      state.sessionWarnTimer = setInterval(() => {
+        if (!state.sessionExpiryAt) return;
+        const remain = state.sessionExpiryAt - Date.now();
+        if (remain <= SESSION_WARN_MS && remain > 0) {
+          document.getElementById("sessionWarning").classList.remove("hidden");
+          document.getElementById("sessionWarningText").textContent = t("sessionExpiring");
+        } else if (remain <= 0) {
+          clearSession(t("sessionEnded"));
+        }
+      }, 30000);
+    }
+    function startRefreshTimer() {
+      /* SERVER: /refresh endpoint should issue a new token */
+      clearInterval(state.refreshAt);
+      state.refreshAt = setInterval(async () => {
+        if (!state.token || !state.user) return;
+        const res = await apiPost("/refresh", {}, { noLogout: true, noQueue: true });
+        if (res.ok && res.token) {
+          state.token = res.token;
+          sessionStorage.setItem("emakToken", res.token);
+        }
+      }, 10 * 60 * 1000);
+    }
     function stopPolling() {
       if (state.pollTimer) { clearInterval(state.pollTimer); state.pollTimer = null; }
+      if (state.idleTimer) { clearTimeout(state.idleTimer); state.idleTimer = null; }
+      if (state.sessionWarnTimer) { clearInterval(state.sessionWarnTimer); state.sessionWarnTimer = null; }
+      if (state.refreshAt) { clearInterval(state.refreshAt); state.refreshAt = null; }
     }
     function startPolling() {
       stopPolling();
+      /* SERVER: prefer SSE/WebSocket. Fallback to polling. */
+      if (state.user && typeof EventSource !== "undefined") {
+        try {
+          const es = new EventSource(API_BASE + "/stream?token=" + encodeURIComponent(state.token));
+          es.onmessage = (e) => {
+            try {
+              const evt = JSON.parse(e.data);
+              if (evt.type === "ticket.updated" || evt.type === "ticket.created") {
+                state.cache.requests = null;
+                if (state.activePage === "dashboard" || state.activePage === "requests") renderApp(false);
+              } else if (evt.type === "notification.new") {
+                refreshNotifCount();
+                toast(evt.title || t("notifications"), "info");
+              }
+            } catch (_) {}
+          };
+          es.onerror = () => { es.close(); startPollingFallback(); };
+          return;
+        } catch (_) { startPollingFallback(); }
+      } else {
+        startPollingFallback();
+      }
+    }
+    function startPollingFallback() {
       state.pollTimer = setInterval(() => {
-        if (!document.hidden && state.token && state.user) {
-          refreshNotifCount();
-        }
+        if (!document.hidden && state.token && state.user) refreshNotifCount();
       }, 90000);
     }
 
     function clearSession(msg = "", force = false) {
-      if (!force && state.uploadActive && !confirm(t("confirmAbortUpload"))) return;
+      if (!force && state.uploadActive) {
+        if (!confirm(t("confirmAbortUpload"))) return;
+      }
       state.uploadActive = false;
       stopPolling();
       state.token = "";
       state.user = null;
       state.cache = {};
       state.lastFilteredRows = [];
+      state.selected.clear();
       sessionStorage.removeItem("emakToken");
       closeModal(true);
       closeSidebar();
       document.getElementById("appView").classList.add("hidden");
       document.getElementById("loginView").classList.remove("hidden");
+      document.getElementById("sessionWarning").classList.add("hidden");
       if (msg) showAlert("loginAlert", msg, "error");
     }
 
+    /* ==================== MODAL ==================== */
+    let lastFocusBeforeModal = null;
     function openModal(title, html) {
+      lastFocusBeforeModal = document.activeElement;
       document.getElementById("modalTitle").textContent = title;
       document.getElementById("modalBody").innerHTML = html;
-      document.getElementById("modalBackdrop").classList.remove("hidden");
+      const backdrop = document.getElementById("modalBackdrop");
+      backdrop.classList.remove("hidden");
+      const modal = backdrop.querySelector(".modal");
+      modal.focus();
+      /* Focus trap */
+      modal.addEventListener("keydown", trapFocus);
+    }
+    function trapFocus(e) {
+      if (e.key !== "Tab") return;
+      const modal = e.currentTarget;
+      const focusables = modal.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])');
+      if (!focusables.length) return;
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
     }
     function closeModal(force = false) {
-      if (!force && state.uploadActive && !confirm(t("confirmAbortUpload"))) return;
+      if (!force && state.uploadActive) {
+        if (!confirm(t("confirmAbortUpload"))) return;
+      }
       state.uploadActive = false;
-      document.getElementById("modalBackdrop").classList.add("hidden");
+      const backdrop = document.getElementById("modalBackdrop");
+      backdrop.classList.add("hidden");
+      const modal = backdrop.querySelector(".modal");
+      modal.removeEventListener("keydown", trapFocus);
       document.getElementById("modalBody").innerHTML = "";
+      if (lastFocusBeforeModal) { lastFocusBeforeModal.focus(); lastFocusBeforeModal = null; }
     }
     function closeSidebar() {
       document.getElementById("sidebar").classList.remove("open");
       document.getElementById("sidebarBackdrop").classList.add("hidden");
     }
 
+    /* ==================== ROLE & NAV ==================== */
+    function roleLabel(role) {
+      const r = ROLE_LABELS[String(role || "").toLowerCase()];
+      return r ? (state.lang === "ar" ? r.ar : r.en) : (role || "—");
+    }
+    function userFrom(res) {
+      if (!res) return { role: "", name: "", nameAr: "", nameEn: "", code: "", department: "", location: "" };
+      if (res.user || res.account) return res.user || res.account;
+      return {
+        role: res.role || res.legacyRole || "",
+        name: res.name, nameAr: res.name, nameEn: res.nameEN || res.name,
+        code: res.employeeId, department: res.department,
+        location: res.location || res.locationId || ""
+      };
+    }
     function getNavItems() {
       const role = String(state.user?.role || "").toLowerCase();
-      if (role === "vendor" || role === "partner") return [{ id: "requests", label: t("navRequests") }];
+      if (role === "vendor" || role === "partner") return [{ id: "requests", label: t("navRequests"), icon: "requests" }];
       const items = [
-        { id: "dashboard", label: t("navDashboard") },
-        { id: "requests", label: t("navRequests") },
-        { id: "notifications", label: t("navNotifications") }
+        { id: "dashboard", label: t("navDashboard"), icon: "dashboard" },
+        { id: "requests", label: t("navRequests"), icon: "requests" },
+        { id: "notifications", label: t("navNotifications"), icon: "notifications" }
       ];
-      if (["admin", "it", "tech", "hq", "consultant"].includes(role)) {
+      if (["admin", "it", "tech", "technician", "hq", "consultant", "consult"].includes(role)) {
         items.push(
-          { id: "printers", label: t("navPrinters") },
-          { id: "assets", label: t("navAssets") },
-          { id: "locations", label: t("navLocations") },
-          { id: "stock", label: t("navStock") }
+          { id: "printers", label: t("navPrinters"), icon: "printers" },
+          { id: "assets", label: t("navAssets"), icon: "assets" },
+          { id: "locations", label: t("navLocations"), icon: "locations" },
+          { id: "stock", label: t("navStock"), icon: "stock" }
         );
       }
       if (role === "admin") {
         items.push(
-          { id: "accounts", label: t("navAccounts") },
-          { id: "audit", label: t("navAudit") },
-          { id: "settings", label: t("navSettings") }
+          { id: "accounts", label: t("navAccounts"), icon: "accounts" },
+          { id: "audit", label: t("navAudit"), icon: "audit" },
+          { id: "settings", label: t("navSettings"), icon: "settings" }
         );
       }
       return items.filter((n) => {
-        if (["accounts", "audit", "settings"].includes(n.id)) return role === "admin";
+        if (["accounts", "audit", "settings"].includes(n.id)) return can(n.id + ".view");
         if (["consult", "consultant"].includes(role) && ["assets", "locations", "printers", "stock"].includes(n.id)) return false;
         return true;
       });
     }
 
-    function canCreateTicket() {
-      const role = String(state.user?.role || "").toLowerCase();
-      return !["vendor", "partner", "consultant", "display"].includes(role);
-    }
-
+    /* ==================== DATA LOADING (with server-side pagination support) ==================== */
     async function loadList(listName, force = false) {
       if (!force && state.cache[listName]) return state.cache[listName];
-      const res = await apiPost("/data", { list: listName, includeHidden: false });
+
+      /* SERVER: support ?page=&limit=&search=&sort= for requests */
+      const payload = { list: listName, includeHidden: false };
+      if (listName === "requests") {
+        payload.page = state.page;
+        payload.limit = PAGE_SIZE;
+        payload.search = state.search || undefined;
+        payload.status = state.statusFilter !== "all" ? state.statusFilter : undefined;
+        payload.sort = state.sortCol + ":" + state.sortDir;
+      }
+      const res = await apiPost("/data", payload);
       if (!res.ok) {
+        if (res.queued) return [];
         showAlert("appAlert", errMessage(res.error));
         return [];
       }
-      state.cache[listName] = listName === "requests" ? (res.rows || []).map(mapRequest) : (res.rows || []);
+      const rows = res.rows || [];
+      state.cache[listName] = listName === "requests" ? rows.map(mapRequest) : rows;
+      state.cache[listName + "__meta"] = {
+        total: res.total || rows.length,
+        page: res.page || 1,
+        pages: res.pages || Math.max(1, Math.ceil((res.total || rows.length) / PAGE_SIZE))
+      };
       return state.cache[listName];
     }
 
+    /* ==================== RENDER SIDEBAR ==================== */
     function renderSidebar() {
       document.getElementById("sidebarUserName").textContent =
         state.lang === "ar"
@@ -1020,10 +1773,12 @@
       getNavItems().forEach((item) => {
         const btn = document.createElement("button");
         btn.className = "nav-item" + (state.activePage === item.id ? " active" : "");
-        btn.textContent = item.label;
+        btn.innerHTML = `<span class="nav-label">${ICONS[item.icon] || ""}<span>${escapeHtml(item.label)}</span></span>`;
         btn.onclick = async () => {
           state.activePage = item.id;
           state.statusFilter = "all";
+          state.page = 1;
+          state.selected.clear();
           closeSidebar();
           await renderApp(false);
         };
@@ -1031,6 +1786,7 @@
       });
     }
 
+    /* ==================== KPI ==================== */
     function renderKPIs(rows) {
       const ar = state.lang === "ar";
       const kpiBox = document.getElementById("kpiContainer");
@@ -1042,29 +1798,25 @@
       const rate = rows.length ? Math.round((done / rows.length) * 100) : 0;
 
       kpiBox.innerHTML = `
-        <div class="kpi-card"><div class="kpi-label">${t("kpiOpen")}</div><div class="kpi-val">${open}</div></div>
-        <div class="kpi-card"><div class="kpi-label">${t("kpiPending")}</div><div class="kpi-val">${pending}</div></div>
-        <div class="kpi-card"><div class="kpi-label">${t("kpiInProgress")}</div><div class="kpi-val">${inProg}</div></div>
-        <div class="kpi-card"><div class="kpi-label">${t("kpiCompleted")}</div><div class="kpi-val">${done}</div><div class="kpi-sub">${ar ? `نسبة الإغلاق: ${rate}%` : `Closure rate: ${rate}%`}</div></div>
-        <div class="kpi-card" style="${overdue ? 'border-color:rgba(220,38,38,0.4);' : ''}"><div class="kpi-label">${t("kpiOverdue")}</div><div class="kpi-val" style="${overdue ? 'color:var(--danger);' : ''}">${overdue}</div></div>
+        <div class="kpi-card kpi-info"><div class="kpi-label">${t("kpiOpen")}</div><div class="kpi-val">${open}</div></div>
+        <div class="kpi-card kpi-warn"><div class="kpi-label">${t("kpiPending")}</div><div class="kpi-val">${pending}</div></div>
+        <div class="kpi-card kpi-info"><div class="kpi-label">${t("kpiInProgress")}</div><div class="kpi-val">${inProg}</div></div>
+        <div class="kpi-card kpi-ok"><div class="kpi-label">${t("kpiCompleted")}</div><div class="kpi-val">${done}</div><div class="kpi-sub">${fmt(t("closureRate"), { r: rate })}</div></div>
+        <div class="kpi-card ${overdue ? "kpi-danger" : "kpi-ok"}"><div class="kpi-label">${t("kpiOverdue")}</div><div class="kpi-val" style="${overdue ? "color:var(--danger);" : ""}">${overdue}</div></div>
       `;
     }
 
+    /* ==================== EXEC SUMMARY ==================== */
     function renderExecSummary(rows) {
       const box = document.getElementById("execSummary");
       if (state.activePage !== "dashboard" || !rows.length) {
-        box.classList.add("hidden");
-        box.innerHTML = "";
-        return;
+        box.classList.add("hidden"); box.innerHTML = ""; return;
       }
       const ar = state.lang === "ar";
-      const byType = {};
-      const byLoc = {};
+      const byType = {}, byLoc = {};
       rows.forEach((r) => {
-        const tk = r.type || "—";
-        byType[tk] = (byType[tk] || 0) + 1;
-        const lk = r.location || "—";
-        byLoc[lk] = (byLoc[lk] || 0) + 1;
+        const tk = r.type || "—"; byType[tk] = (byType[tk] || 0) + 1;
+        const lk = r.location || "—"; byLoc[lk] = (byLoc[lk] || 0) + 1;
       });
       const topTypes = Object.entries(byType).sort((a, b) => b[1] - a[1]).slice(0, 4);
       const topLocs = Object.entries(byLoc).sort((a, b) => b[1] - a[1]).slice(0, 4);
@@ -1074,54 +1826,184 @@
       box.classList.remove("hidden");
       box.innerHTML = `
         <div class="exec-card">
-          <h4>${ar ? "التذاكر حسب النوع" : "Tickets by Type"}</h4>
+          <h4>${t("ticketsByType")}</h4>
           ${topTypes.map(([k, v]) => `
             <div class="bar-row">
               <div class="bar-row-head"><span>${escapeHtml(k)}</span><strong>${v}</strong></div>
               <div class="bar-track"><div class="bar-fill" style="width:${Math.round((v / maxT) * 100)}%"></div></div>
-            </div>
-          `).join("")}
+            </div>`).join("")}
         </div>
         <div class="exec-card">
-          <h4>${ar ? "أكثر المواقع طلباً للدعم" : "Top Requesting Locations"}</h4>
+          <h4>${t("topLocations")}</h4>
           ${topLocs.map(([k, v]) => `
             <div class="bar-row">
               <div class="bar-row-head"><bdi dir="auto">${escapeHtml(k)}</bdi><strong>${v}</strong></div>
               <div class="bar-track"><div class="bar-fill" style="width:${Math.round((v / maxL) * 100)}%;background:var(--info);"></div></div>
-            </div>
-          `).join("")}
+            </div>`).join("")}
         </div>
       `;
     }
 
+    /* ==================== CHARTS (zero-dep canvas) ==================== */
+    function drawCharts(rows) {
+      const row = document.getElementById("chartsRow");
+      if (state.activePage !== "dashboard" || !rows.length) {
+        row.classList.add("hidden"); return;
+      }
+      row.classList.remove("hidden");
+      document.getElementById("chartTrendTitle").textContent = t("chartTrend");
+      document.getElementById("chartStatusTitle").textContent = t("chartStatus");
+
+      /* Trend: last 14 days */
+      const days = 14;
+      const now = new Date(); now.setHours(23, 59, 59, 999);
+      const buckets = Array.from({ length: days }, (_, i) => {
+        const d = new Date(now); d.setDate(d.getDate() - (days - 1 - i));
+        return { label: d, count: 0 };
+      });
+      rows.forEach((r) => {
+        const ts = Date.parse(String(r.created || ""));
+        if (!ts) return;
+        const d = new Date(ts); d.setHours(0, 0, 0, 0);
+        for (const b of buckets) {
+          const bd = new Date(b.label); bd.setHours(0, 0, 0, 0);
+          if (bd.getTime() === d.getTime()) { b.count++; break; }
+        }
+      });
+      drawLineChart(document.getElementById("trendChart"), buckets.map(b => b.count), buckets.map(b => new Intl.DateTimeFormat(state.lang === "ar" ? "ar-EG" : "en-GB", { day: "numeric", month: "short" }).format(b.label)));
+
+      /* Status donut */
+      const statuses = ["pending_approval", "approved", "in_progress", "waiting_user", "completed", "closed", "rejected"];
+      const data = statuses.map(s => ({ label: (STATUS_MAP[s] || {})[state.lang] || s, value: rows.filter(r => r.status === s).length })).filter(x => x.value > 0);
+      drawDonut(document.getElementById("statusChart"), data);
+    }
+    function drawLineChart(canvas, values, labels) {
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      const W = rect.width || 400, H = rect.height || 220;
+      canvas.width = W * dpr; canvas.height = H * dpr;
+      canvas.style.width = W + "px"; canvas.style.height = H + "px";
+      const ctx = canvas.getContext("2d");
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, W, H);
+      const pad = { t: 20, r: 16, b: 32, l: 36 };
+      const w = W - pad.l - pad.r, h = H - pad.t - pad.b;
+      const max = Math.max(...values, 1);
+      const stepX = values.length > 1 ? w / (values.length - 1) : 0;
+      const cs = getComputedStyle(document.documentElement);
+      const primary = cs.getPropertyValue("--primary").trim() || "#1d4ed8";
+      const border = cs.getPropertyValue("--border").trim() || "#dbe3ee";
+      const muted = cs.getPropertyValue("--muted").trim() || "#64748b";
+
+      /* grid */
+      ctx.strokeStyle = border; ctx.lineWidth = 1;
+      for (let i = 0; i <= 4; i++) {
+        const y = pad.t + h * (i / 4);
+        ctx.beginPath(); ctx.moveTo(pad.l, y); ctx.lineTo(pad.l + w, y); ctx.stroke();
+      }
+      /* line */
+      ctx.strokeStyle = primary; ctx.lineWidth = 2.5; ctx.lineJoin = "round";
+      ctx.beginPath();
+      values.forEach((v, i) => {
+        const x = pad.l + i * stepX;
+        const y = pad.t + h - (v / max) * h;
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
+      /* area */
+      ctx.lineTo(pad.l + w, pad.t + h); ctx.lineTo(pad.l, pad.t + h); ctx.closePath();
+      ctx.fillStyle = primary + "1a"; ctx.fill();
+      /* points */
+      ctx.fillStyle = primary;
+      values.forEach((v, i) => {
+        const x = pad.l + i * stepX;
+        const y = pad.t + h - (v / max) * h;
+        ctx.beginPath(); ctx.arc(x, y, 3, 0, Math.PI * 2); ctx.fill();
+      });
+      /* labels (every 2nd) */
+      ctx.fillStyle = muted; ctx.font = "11px system-ui"; ctx.textAlign = "center";
+      labels.forEach((lbl, i) => {
+        if (i % 2 === 0 || i === labels.length - 1) {
+          const x = pad.l + i * stepX;
+          ctx.fillText(lbl, x, H - 8);
+        }
+      });
+    }
+    function drawDonut(canvas, data) {
+      const dpr = window.devicePixelRatio || 1;
+      const rect = canvas.getBoundingClientRect();
+      const W = rect.width || 400, H = rect.height || 220;
+      canvas.width = W * dpr; canvas.height = H * dpr;
+      canvas.style.width = W + "px"; canvas.style.height = H + "px";
+      const ctx = canvas.getContext("2d");
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, W, H);
+      const cx = W / 2, cy = H / 2 - 10, r = Math.min(W, H) / 2 - 30;
+      const total = data.reduce((s, d) => s + d.value, 0) || 1;
+      const colors = ["#d97706", "#0284c7", "#1d4ed8", "#64748b", "#059669", "#059669", "#dc2626"];
+      let start = -Math.PI / 2;
+      data.forEach((d, i) => {
+        const ang = (d.value / total) * Math.PI * 2;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, r, start, start + ang);
+        ctx.closePath();
+        ctx.fillStyle = colors[i % colors.length];
+        ctx.fill();
+        start += ang;
+      });
+      ctx.beginPath(); ctx.arc(cx, cy, r * 0.55, 0, Math.PI * 2);
+      ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue("--surface").trim() || "#fff";
+      ctx.fill();
+      /* legend */
+      let ly = 14;
+      const cs = getComputedStyle(document.documentElement);
+      ctx.font = "12px system-ui"; ctx.textAlign = "start";
+      data.slice(0, 6).forEach((d, i) => {
+        const lx = 12;
+        ctx.fillStyle = colors[i % colors.length];
+        ctx.fillRect(lx, ly, 10, 10);
+        ctx.fillStyle = cs.getPropertyValue("--text").trim() || "#000";
+        ctx.fillText(`${d.label}: ${d.value}`, lx + 16, ly + 9);
+        ly += 18;
+      });
+    }
+
+    /* ==================== STATUS BADGE ==================== */
     function renderStatusBadge(status) {
       const s = STATUS_MAP[status] || { ar: status || "—", en: status || "—", cls: "badge-info" };
       return `<span class="badge ${s.cls}">${escapeHtml(state.lang === "ar" ? s.ar : s.en)}</span>`;
     }
 
+    /* ==================== REQUESTS PAGE ==================== */
     async function renderRequestsPage(force = false) {
-      const main = document.getElementById("mainContent");
-      main.innerHTML = `<div style="padding:1rem;color:var(--muted);">${t("loading")}</div>`;
+      const box = document.getElementById("tableContainer");
+      box.innerHTML = `
+        <div style="padding:1rem;">
+          <div class="skeleton" style="height:24px;margin-bottom:12px;width:40%"></div>
+          ${Array.from({ length: 6 }, () => `<div class="skeleton" style="margin-bottom:8px;height:16px;"></div>`).join("")}
+        </div>`;
       const rows = await loadList("requests", force);
       renderKPIs(rows);
       renderExecSummary(rows);
+      drawCharts(rows);
 
       const ar = state.lang === "ar";
-      const role = String(state.user?.role || "").toLowerCase();
-      const isAdmin = role === "admin" || role === "manager";
       const myCode = String(state.user?.code || state.user?.employeeId || "").toLowerCase();
       const q = state.search.trim().toLowerCase();
 
-      const uniqueTypes = [...new Set(rows.map((r) => r.type).filter(Boolean))].sort();
-      const uniqueLocs = [...new Set(rows.map((r) => r.location).filter(Boolean))].sort();
-
+      /* Client-side filters (server-side also filters when supported) */
       let filtered = rows.filter((r) => {
         if (state.statusFilter !== "all" && r.status !== state.statusFilter) return false;
         if (state.typeFilter !== "all" && r.type !== state.typeFilter) return false;
         if (state.priorityFilter !== "all" && r.priorityKey !== state.priorityFilter) return false;
         if (state.locationFilter !== "all" && r.location !== state.locationFilter) return false;
         if (state.mineOnly && myCode && !String(r.assignee || "").toLowerCase().includes(myCode)) return false;
-        return !q || JSON.stringify(r).toLowerCase().includes(q);
+        if (q) {
+          const hay = [r.id, r.type, r.description, r.location, r.deviceId, r.serial, r.assignee].join(" ").toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
       });
 
       filtered.sort((a, b) => {
@@ -1134,107 +2016,214 @@
 
       state.lastFilteredRows = filtered;
 
+      const meta = state.cache.requests__meta || { pages: 1, total: filtered.length };
+      const total = meta.total || filtered.length;
+      const pages = meta.pages || Math.max(1, Math.ceil(total / PAGE_SIZE));
+      const page = Math.min(state.page, pages);
+
+      /* Client-side pagination fallback */
+      const start = (page - 1) * PAGE_SIZE;
+      const pageRows = filtered.slice(start, start + PAGE_SIZE);
+
       const filters = [
-        ["all", ar ? "الكل" : "All"],
-        ["pending_approval", ar ? "بانتظار الاعتماد" : "Pending"],
-        ["in_progress", ar ? "قيد التنفيذ" : "In Progress"],
-        ["completed", ar ? "مكتملة" : "Completed"]
+        ["all", t("all")],
+        ["pending_approval", t("pending")],
+        ["in_progress", t("inProgress")],
+        ["completed", t("completed")]
       ];
       const arrow = (col) => state.sortCol === col ? (state.sortDir === "asc" ? " ▲" : " ▼") : "";
 
-      main.innerHTML = `
+      const bulkBar = state.selected.size
+        ? `<div class="bulk-bar">
+             <span class="bulk-count">${state.selected.size} ${t("selected")}</span>
+             ${can("bulk.assign") ? `<button class="btn btn-outline btn-sm" id="bulkAssignBtn">${t("bulkAssign")}</button>` : ""}
+             ${can("bulk.close") ? `<button class="btn btn-outline btn-sm" id="bulkCloseBtn">${t("bulkClose")}</button>` : ""}
+             ${can("bulk.delete") ? `<button class="btn btn-outline btn-sm" style="color:var(--danger);" id="bulkDeleteBtn">${t("bulkDelete")}</button>` : ""}
+             <button class="btn btn-ghost btn-sm" id="bulkClearBtn" style="margin-inline-start:auto;">${t("cancel")}</button>
+           </div>`
+        : "";
+
+      box.innerHTML = `
         <div class="toolbar">
           <div class="chip-group">
             ${filters.map(([k, lbl]) => `<button type="button" class="chip ${state.statusFilter === k ? "active" : ""}" data-filter="${k}">${lbl}</button>`).join("")}
-            <button type="button" class="chip ${state.mineOnly ? "active" : ""}" id="mineOnlyBtn">${ar ? "المسندة إليّ" : "Assigned to me"}</button>
+            <button type="button" class="chip ${state.mineOnly ? "active" : ""}" id="mineOnlyBtn">${t("assignedToMe")}</button>
           </div>
           <div class="chip-group">
-            <select id="typeFilterSel" class="select select-sm">
-              <option value="all">${ar ? "كل الأنواع" : "All types"}</option>
-              ${uniqueTypes.map((ty) => `<option value="${escapeHtml(ty)}" ${state.typeFilter === ty ? "selected" : ""}>${escapeHtml(ty)}</option>`).join("")}
+            <select id="typeFilterSel" class="select select-sm" aria-label="${t("allTypes")}">
+              <option value="all">${t("allTypes")}</option>
+              ${[...new Set(rows.map(r => r.type).filter(Boolean))].sort().map(ty => `<option value="${escapeHtml(ty)}" ${state.typeFilter === ty ? "selected" : ""}>${escapeHtml(ty)}</option>`).join("")}
             </select>
-            <select id="prioFilterSel" class="select select-sm">
-              <option value="all">${ar ? "كل الأولويات" : "All priorities"}</option>
-              <option value="critical" ${state.priorityFilter === "critical" ? "selected" : ""}>${ar ? "عاجل" : "Critical"}</option>
-              <option value="high" ${state.priorityFilter === "high" ? "selected" : ""}>${ar ? "مهم" : "High"}</option>
-              <option value="normal" ${state.priorityFilter === "normal" ? "selected" : ""}>${ar ? "عادية" : "Normal"}</option>
+            <select id="prioFilterSel" class="select select-sm" aria-label="${t("allPriorities")}">
+              <option value="all">${t("allPriorities")}</option>
+              <option value="critical" ${state.priorityFilter === "critical" ? "selected" : ""}>${t("priorityCritical")}</option>
+              <option value="high" ${state.priorityFilter === "high" ? "selected" : ""}>${t("priorityHigh")}</option>
+              <option value="normal" ${state.priorityFilter === "normal" ? "selected" : ""}>${t("priorityNormal")}</option>
             </select>
-            <select id="locFilterSel" class="select select-sm">
-              <option value="all">${ar ? "كل المواقع" : "All locations"}</option>
-              ${uniqueLocs.map((lc) => `<option value="${escapeHtml(lc)}" ${state.locationFilter === lc ? "selected" : ""}>${escapeHtml(lc)}</option>`).join("")}
+            <select id="locFilterSel" class="select select-sm" aria-label="${t("allLocations")}">
+              <option value="all">${t("allLocations")}</option>
+              ${[...new Set(rows.map(r => r.location).filter(Boolean))].sort().map(lc => `<option value="${escapeHtml(lc)}" ${state.locationFilter === lc ? "selected" : ""}>${escapeHtml(lc)}</option>`).join("")}
             </select>
-            <span style="font-size:0.8rem;color:var(--muted);">${ar ? `النتائج: ${filtered.length}` : `Results: ${filtered.length}`}</span>
+            <span style="font-size:0.8rem;color:var(--muted);">${fmt(t("results"), { n: filtered.length })}</span>
           </div>
         </div>
+        ${bulkBar}
         <div class="table-wrap">
           <table>
             <thead>
               <tr>
+                <th style="width:32px;"><input type="checkbox" id="selectAllChk" aria-label="تحديد الكل" /></th>
                 <th class="sortable" data-sort="id">#${arrow("id")}</th>
-                <th class="sortable" data-sort="type">${ar ? "النوع" : "Type"}${arrow("type")}</th>
-                <th>${ar ? "الوصف" : "Description"}</th>
-                <th class="sortable" data-sort="location">${ar ? "الموقع" : "Location"}${arrow("location")}</th>
-                <th class="sortable" data-sort="created">${ar ? "العمر / SLA" : "Age / SLA"}${arrow("created")}</th>
-                <th>${ar ? "المسند إليه" : "Assignee"}</th>
-                <th class="sortable" data-sort="status">${ar ? "الحالة" : "Status"}${arrow("status")}</th>
-                <th>${ar ? "إجراء" : "Action"}</th>
+                <th class="sortable" data-sort="type">${t("type")}${arrow("type")}</th>
+                <th>${t("desc")}</th>
+                <th class="sortable" data-sort="location">${t("location")}${arrow("location")}</th>
+                <th class="sortable" data-sort="created">${t("ageSla")}${arrow("created")}</th>
+                <th>${t("assignee")}</th>
+                <th class="sortable" data-sort="status">${t("status")}${arrow("status")}</th>
+                <th>${t("actionCol")}</th>
               </tr>
             </thead>
             <tbody>
-              ${filtered.map((r) => {
+              ${pageRows.map((r) => {
                 const id = String(r.id || r.ticketId || "");
                 const age = ticketAgeInfo(r);
                 const openish = !["completed", "closed", "rejected"].includes(r.status);
+                const checked = state.selected.has(id) ? "checked" : "";
                 return `
-                  <tr class="${age.overdue ? "row-overdue" : ""}">
-                    <td><strong>${escapeHtml(id)}</strong></td>
-                    <td>${escapeHtml(r.type || "—")}</td>
-                    <td style="max-width:260px;">${escapeHtml(r.description || "—")}</td>
-                    <td><bdi dir="auto">${escapeHtml(r.location || "—")}</bdi></td>
-                    <td style="white-space:nowrap;">
-                      <span class="badge ${age.overdue ? "badge-danger" : "badge-info"}">${escapeHtml(age.label)}${age.overdue ? (ar ? " • متأخر" : " • SLA") : ""}</span>
+                  <tr class="${age.overdue ? "row-overdue" : ""}" data-id="${escapeHtml(id)}">
+                    <td data-label=""><input type="checkbox" class="row-chk" data-id="${escapeHtml(id)}" ${checked} aria-label="تحديد ${escapeHtml(id)}" /></td>
+                    <td data-label="${t("ticketId")}"><strong>${escapeHtml(id)}</strong></td>
+                    <td data-label="${t("type")}">${escapeHtml(r.type || "—")}</td>
+                    <td data-label="${t("desc")}" style="max-width:260px;">${escapeHtml(r.description || "—")}</td>
+                    <td data-label="${t("location")}"><bdi dir="auto">${escapeHtml(r.location || "—")}</bdi></td>
+                    <td data-label="${t("ageSla")}" style="white-space:nowrap;">
+                      <span class="badge ${age.overdue ? "badge-danger" : age.paused ? "badge-warn" : "badge-info"}">${escapeHtml(age.label)}${age.overdue ? " • " + t("overdueBadge") : ""}</span>
                     </td>
-                    <td>${escapeHtml(r.assignee || "—")}</td>
-                    <td>${renderStatusBadge(r.status)}</td>
-                    <td style="white-space:nowrap;">
-                      <button type="button" class="btn btn-outline btn-xs" data-open-ticket="${escapeHtml(id)}">${ar ? "فتح" : "Open"}</button>
-                      ${isAdmin && openish ? `<button type="button" class="btn btn-outline btn-xs" style="margin-inline-start:0.25rem;" data-assign-ticket="${escapeHtml(id)}">${ar ? "إسناد" : "Assign"}</button>` : ""}
-                      ${isAdmin ? `<button type="button" class="btn btn-outline btn-xs" style="margin-inline-start:0.25rem;color:var(--danger);" data-del-ticket="${escapeHtml(id)}">${ar ? "حذف" : "Del"}</button>` : ""}
+                    <td data-label="${t("assignee")}">${escapeHtml(r.assignee || "—")}</td>
+                    <td data-label="${t("status")}">${renderStatusBadge(r.status)}</td>
+                    <td data-label="${t("actionCol")}" style="white-space:nowrap;">
+                      <button type="button" class="btn btn-outline btn-xs" data-open-ticket="${escapeHtml(id)}">${t("open")}</button>
+                      ${can("requests.assign") && openish ? `<button type="button" class="btn btn-outline btn-xs" style="margin-inline-start:0.25rem;" data-assign-ticket="${escapeHtml(id)}">${t("assign")}</button>` : ""}
+                      ${can("requests.delete") ? `<button type="button" class="btn btn-outline btn-xs" style="margin-inline-start:0.25rem;color:var(--danger);" data-del-ticket="${escapeHtml(id)}">${t("del")}</button>` : ""}
                     </td>
-                  </tr>
-                `;
-              }).join("") || `<tr><td colspan="8" style="text-align:center;color:var(--muted);">${ar ? "لا توجد تذاكر مطابقة" : "No matching tickets"}</td></tr>`}
+                  </tr>`;
+              }).join("") || `<tr><td colspan="9" style="text-align:center;color:var(--muted);">${t("emptyNoTickets")}</td></tr>`}
             </tbody>
           </table>
         </div>
+        ${pages > 1 ? `
+          <div class="pager">
+            <button class="btn btn-outline btn-sm" id="prevPageBtn" ${page <= 1 ? "disabled" : ""}>${t("prev")}</button>
+            <span class="pager-info">${fmt(t("pageInfo"), { page, pages })}</span>
+            <button class="btn btn-outline btn-sm" id="nextPageBtn" ${page >= pages ? "disabled" : ""}>${t("next")}</button>
+          </div>` : ""}
       `;
 
-      main.querySelectorAll("[data-filter]").forEach((el) => {
-        el.onclick = () => { state.statusFilter = el.dataset.filter; renderRequestsPage(false); };
+      /* Bind events */
+      box.querySelectorAll("[data-filter]").forEach((el) => {
+        el.onclick = () => { state.statusFilter = el.dataset.filter; state.page = 1; renderRequestsPage(false); };
       });
-      document.getElementById("mineOnlyBtn").onclick = () => { state.mineOnly = !state.mineOnly; renderRequestsPage(false); };
-      document.getElementById("typeFilterSel").onchange = (e) => { state.typeFilter = e.target.value; renderRequestsPage(false); };
-      document.getElementById("prioFilterSel").onchange = (e) => { state.priorityFilter = e.target.value; renderRequestsPage(false); };
-      document.getElementById("locFilterSel").onchange = (e) => { state.locationFilter = e.target.value; renderRequestsPage(false); };
-      main.querySelectorAll("[data-sort]").forEach((th) => {
+      document.getElementById("mineOnlyBtn").onclick = () => { state.mineOnly = !state.mineOnly; state.page = 1; renderRequestsPage(false); };
+      document.getElementById("typeFilterSel").onchange = (e) => { state.typeFilter = e.target.value; state.page = 1; renderRequestsPage(false); };
+      document.getElementById("prioFilterSel").onchange = (e) => { state.priorityFilter = e.target.value; state.page = 1; renderRequestsPage(false); };
+      document.getElementById("locFilterSel").onchange = (e) => { state.locationFilter = e.target.value; state.page = 1; renderRequestsPage(false); };
+      box.querySelectorAll("[data-sort]").forEach((th) => {
         th.onclick = () => {
           const col = th.dataset.sort;
           if (state.sortCol === col) state.sortDir = state.sortDir === "asc" ? "desc" : "asc";
           else { state.sortCol = col; state.sortDir = col === "created" ? "desc" : "asc"; }
+          state.page = 1;
           renderRequestsPage(false);
         };
       });
-      main.querySelectorAll("[data-open-ticket]").forEach((el) => { el.onclick = () => openTicketModal(el.dataset.openTicket); });
-      main.querySelectorAll("[data-assign-ticket]").forEach((el) => { el.onclick = () => openAssignModal(el.dataset.assignTicket); });
-      main.querySelectorAll("[data-del-ticket]").forEach((el) => { el.onclick = () => deleteTicket(el.dataset.delTicket); });
+      box.querySelectorAll("[data-open-ticket]").forEach((el) => { el.onclick = () => openTicketModal(el.dataset.openTicket); });
+      box.querySelectorAll("[data-assign-ticket]").forEach((el) => { el.onclick = () => openAssignModal(el.dataset.assignTicket); });
+      box.querySelectorAll("[data-del-ticket]").forEach((el) => { el.onclick = () => confirmDeleteTicket(el.dataset.delTicket); });
+
+      /* Selection */
+      const selectAll = document.getElementById("selectAllChk");
+      if (selectAll) {
+        selectAll.checked = pageRows.length > 0 && pageRows.every(r => state.selected.has(String(r.id || r.ticketId)));
+        selectAll.onchange = () => {
+          if (selectAll.checked) pageRows.forEach(r => state.selected.add(String(r.id || r.ticketId)));
+          else pageRows.forEach(r => state.selected.delete(String(r.id || r.ticketId)));
+          renderRequestsPage(false);
+        };
+      }
+      box.querySelectorAll(".row-chk").forEach((chk) => {
+        chk.onchange = () => {
+          const id = chk.dataset.id;
+          if (chk.checked) state.selected.add(id); else state.selected.delete(id);
+          renderRequestsPage(false);
+        };
+      });
+
+      /* Bulk actions */
+      const bulkAssign = document.getElementById("bulkAssignBtn");
+      if (bulkAssign) bulkAssign.onclick = () => bulkAction("assign");
+      const bulkClose = document.getElementById("bulkCloseBtn");
+      if (bulkClose) bulkClose.onclick = () => bulkAction("close");
+      const bulkDelete = document.getElementById("bulkDeleteBtn");
+      if (bulkDelete) bulkDelete.onclick = () => bulkAction("delete");
+      const bulkClear = document.getElementById("bulkClearBtn");
+      if (bulkClear) bulkClear.onclick = () => { state.selected.clear(); renderRequestsPage(false); };
+
+      /* Pagination */
+      const prevBtn = document.getElementById("prevPageBtn");
+      if (prevBtn) prevBtn.onclick = () => { if (state.page > 1) { state.page--; renderRequestsPage(false); } };
+      const nextBtn = document.getElementById("nextPageBtn");
+      if (nextBtn) nextBtn.onclick = () => { if (state.page < pages) { state.page++; renderRequestsPage(false); } };
     }
 
-    const ROLE_LABEL = {
-      admin: ["مسؤول النظام", "System admin"], it: ["دعم فني", "IT"], tech: ["فني دعم", "Technician"],
-      technician: ["فني دعم", "Technician"], hq: ["إدارة", "Management"], consult: ["استشاري", "Consultant"],
-      consultant: ["استشاري", "Consultant"], vendor: ["مورد", "Vendor"], partner: ["شريك", "Partner"],
-      display: ["شاشة عرض", "Display"], employee: ["موظف", "Employee"]
-    };
+    /* ==================== BULK ACTIONS ==================== */
+    async function bulkAction(op) {
+      const ids = [...state.selected];
+      if (!ids.length) return;
+      if (op === "delete") {
+        if (!confirm(t("confirmDeleteMsg"))) return;
+      }
+      const btnMap = { assign: "#bulkAssignBtn", close: "#bulkCloseBtn", delete: "#bulkDeleteBtn" };
+      const btn = document.querySelector(btnMap[op]);
+      if (btn) btn.classList.add("loading");
+
+      let assignee = "";
+      if (op === "assign") {
+        const al = await apiPost("/assignees", {});
+        const opts = (al?.rows || []).filter(a => a.active !== false && !a.missing)
+          .map(a => `<option value="${escapeHtml(String(a.code))}">${escapeHtml(String(a.name || a.code))}</option>`).join("");
+        openModal(t("assignTo"), `
+          <div style="display:grid;gap:0.7rem;">
+            <select id="bulkAssignSel" class="input">${opts || '<option value="">—</option>'}</select>
+            <div style="display:flex;gap:0.5rem;">
+              <button class="btn btn-primary btn-sm" id="bulkAssignConfirm">${t("assign")}</button>
+              <button class="btn btn-outline btn-sm" id="bulkAssignCancel">${t("cancel")}</button>
+            </div>
+          </div>`);
+        document.getElementById("bulkAssignCancel").onclick = () => { closeModal(true); if (btn) btn.classList.remove("loading"); };
+        document.getElementById("bulkAssignConfirm").onclick = async () => {
+          assignee = document.getElementById("bulkAssignSel").value;
+          closeModal(true);
+          await performBulk(op, ids, assignee);
+          if (btn) btn.classList.remove("loading");
+        };
+        return;
+      }
+      await performBulk(op, ids);
+      if (btn) btn.classList.remove("loading");
+    }
+    async function performBulk(op, ids, assignee = "") {
+      const results = await Promise.all(ids.map(id =>
+        apiPost("/api", { list: "requests", action: "ticketAction", id, op, assignee })
+      ));
+      const okCount = results.filter(r => r.ok).length;
+      state.selected.clear();
+      state.cache.requests = null;
+      await renderApp(true);
+      toast(`${okCount}/${ids.length} ✓`, okCount === ids.length ? "ok" : "warn");
+    }
+
+    /* ==================== LIST COLUMNS ==================== */
+    const ROLE_LABEL_COL = { admin: ["مسؤول النظام", "System admin"], it: ["دعم فني", "IT"], tech: ["فني دعم", "Technician"], technician: ["فني دعم", "Technician"], hq: ["إدارة", "Management"], consult: ["استشاري", "Consultant"], consultant: ["استشاري", "Consultant"], vendor: ["مورد", "Vendor"], partner: ["شريك", "Partner"], display: ["شاشة عرض", "Display"], employee: ["موظف", "Employee"] };
     const LOC_TYPE = { project: ["مشروع", "Project"], department: ["إدارة", "Department"], admin: ["إدارة", "Department"], site: ["موقع", "Site"], branch: ["فرع", "Branch"] };
     const COLOUR_MODE = { mono: ["أبيض وأسود", "Mono"], color: ["ألوان", "Colour"], colour: ["ألوان", "Colour"] };
     const LIST_COLS = {
@@ -1262,7 +2251,7 @@
         { k: "employeeId", ar: "الرقم الوظيفي", en: "Employee ID" },
         { pick: ["name", "nameEN"], ar: "الاسم", en: "Name" },
         { pick: ["jobAR", "jobEN"], ar: "الوظيفة", en: "Job" },
-        { k: "role", ar: "الصلاحية", en: "Role", map: ROLE_LABEL },
+        { k: "role", ar: "الصلاحية", en: "Role", map: ROLE_LABEL_COL },
         { k: "department", ar: "الإدارة", en: "Department" },
         { k: "section", ar: "القسم", en: "Section" },
         { k: "email", ar: "البريد", en: "E-mail" },
@@ -1301,20 +2290,13 @@
       return col.long && txt.length > 120 ? txt.slice(0, 120) + "…" : txt;
     }
 
-    function bellFromCache() {
-      const rows = state.cache.notifications || [];
-      const mine = String(state.user?.code || state.user?.employeeId || "").toLowerCase();
-      const isStaff = ["admin", "it"].includes(String(state.user?.role || "").toLowerCase());
-      const unread = rows.filter((r) => !r.Read && (!isStaff || String(r.EmployeeId || "").toLowerCase() === mine)).length;
-      const el = document.getElementById("notifCount");
-      if (el) el.textContent = String(unread);
-    }
-
+    /* ==================== GENERIC LIST RENDER ==================== */
     async function renderList(listName, force = false) {
-      const main = document.getElementById("mainContent");
+      const main = document.getElementById("tableContainer");
       document.getElementById("kpiContainer").innerHTML = "";
       document.getElementById("execSummary").classList.add("hidden");
-      main.innerHTML = `<div style="padding:1rem;color:var(--muted);">${t("loading")}</div>`;
+      document.getElementById("chartsRow").classList.add("hidden");
+      main.innerHTML = `<div style="padding:1rem;"><div class="skeleton" style="height:18px;margin-bottom:10px;"></div><div class="skeleton" style="height:18px;margin-bottom:10px;"></div><div class="skeleton" style="height:18px;"></div></div>`;
       const rows = await loadList(listName, force);
       const ar = state.lang === "ar";
       const cols = LIST_COLS[listName] || [];
@@ -1323,17 +2305,16 @@
       state.lastFilteredRows = filtered;
 
       if (!filtered.length) {
-        main.innerHTML = `<div style="padding:1.5rem;text-align:center;color:var(--muted);">${ar ? "لا توجد بيانات" : "No data"}</div>`;
+        main.innerHTML = `<div style="padding:1.5rem;text-align:center;color:var(--muted);">${t("noData")}</div>`;
         return;
       }
-      const shown = filtered.slice(0, 150);
       const role = String(state.user?.role || "").toLowerCase();
-      const canMark = listName === "notifications" && ["admin", "it"].includes(role);
-      const isAdminNotif = listName === "notifications" && role === "admin";
+      const canMark = listName === "notifications" && can("notifications.markAll");
+      const isAdminNotif = listName === "notifications" && can("notifications.delete");
       const mineId = String(state.user?.code || state.user?.employeeId || "").toLowerCase();
       const rowsMine = listName === "notifications" && !state.notifAll
-        ? shown.filter((r) => String(r.EmployeeId || "").toLowerCase() === mineId)
-        : shown;
+        ? filtered.filter((r) => String(r.EmployeeId || "").toLowerCase() === mineId)
+        : filtered;
 
       const isAccounts = listName === "accounts";
       const isStock = listName === "stock";
@@ -1341,20 +2322,20 @@
       const lowStockCount = isStock ? filtered.filter((r) => Number(r.Quantity) <= LOW_STOCK_THRESHOLD).length : 0;
 
       const barHtml = isAccounts
-        ? `<div class="toolbar"><button type="button" class="btn btn-outline btn-sm" id="toggleNoEmailBtn">${state.noEmailOnly ? (ar ? "عرض كل الحسابات" : "Show all accounts") : (ar ? `بدون بريد (${noEmail.length})` : `No email (${noEmail.length})`)}</button></div>`
+        ? `<div class="toolbar"><button type="button" class="btn btn-outline btn-sm" id="toggleNoEmailBtn">${state.noEmailOnly ? t("showAllAccounts") : fmt(t("noEmail") + " ({n})", { n: noEmail.length })}</button></div>`
         : (isStock && lowStockCount > 0
-          ? `<div class="alert alert-warn" style="margin-bottom:0.8rem;">${ar ? `تنبيه مخزون: توجد ${lowStockCount} أصناف وصلت للحد الأدنى (≤ ${LOW_STOCK_THRESHOLD}).` : `Stock alert: ${lowStockCount} items are low in stock (≤ ${LOW_STOCK_THRESHOLD}).`}</div>`
+          ? `<div class="alert alert-warn" style="margin-bottom:0.8rem;">${fmt(t("lowStockAlert"), { n: lowStockCount, t: LOW_STOCK_THRESHOLD })}</div>`
           : (listName === "notifications"
             ? `<div class="toolbar"><div class="chip-group">
-                 ${canMark && rowsMine.some((r) => !r.Read) ? `<button type="button" class="btn btn-outline btn-sm" id="markAllReadBtn">${ar ? "تعليم الكل كمقروء" : "Mark all read"}</button>` : ""}
-                 ${isAdminNotif ? `<button type="button" class="btn btn-outline btn-sm" id="toggleNotifScopeBtn">${state.notifAll ? (ar ? "إشعاراتي فقط" : "Only mine") : (ar ? "عرض إشعارات كل الموظفين" : "Show everyone's")}</button>` : ""}
+                 ${canMark && rowsMine.some((r) => !r.Read) ? `<button type="button" class="btn btn-outline btn-sm" id="markAllReadBtn">${t("markAllRead")}</button>` : ""}
+                 ${isAdminNotif ? `<button type="button" class="btn btn-outline btn-sm" id="toggleNotifScopeBtn">${state.notifAll ? t("onlyMine") : t("allEmployees")}</button>` : ""}
                </div></div>`
             : ""));
 
       const head = cols.map((c) => `<th>${escapeHtml(ar ? c.ar : c.en)}</th>`).join("")
-        + (listName === "notifications" ? `<th>${ar ? "الحالة" : "Status"}</th>` : "")
-        + (isAccounts ? `<th>${ar ? "إجراء" : "Action"}</th>` : "")
-        + (isStock ? `<th>${ar ? "الحالة" : "Status"}</th>` : "");
+        + (listName === "notifications" ? `<th>${t("status")}</th>` : "")
+        + (isAccounts ? `<th>${t("actionCol")}</th>` : "")
+        + (isStock ? `<th>${t("status")}</th>` : "");
 
       const shownRows = (isAccounts && state.noEmailOnly)
         ? rowsMine.filter((r) => !String(r.email || r.Email || "").trim())
@@ -1370,17 +2351,17 @@
         if (isStock) {
           const qty = Number(r.Quantity);
           const low = !isNaN(qty) && qty <= LOW_STOCK_THRESHOLD;
-          return `<tr class="${low ? "row-low-stock" : ""}">${tds}<td>${low ? `<span class="badge badge-warn">${ar ? "مخزون منخفض" : "Low stock"}</span>` : `<span class="badge badge-ok">${ar ? "متوفر" : "In stock"}</span>`}</td></tr>`;
+          return `<tr class="${low ? "row-low-stock" : ""}">${tds}<td>${low ? `<span class="badge badge-warn">${t("lowStockBadge")}</span>` : `<span class="badge badge-ok">${t("inStockBadge")}</span>`}</td></tr>`;
         }
         if (isAccounts) {
-          return `<tr>${tds}<td style="white-space:nowrap;"><button type="button" class="btn btn-outline btn-sm" data-edit-email="${escapeHtml(rid)}">${ar ? "البريد" : "Email"}</button></td></tr>`;
+          return `<tr>${tds}<td style="white-space:nowrap;"><button type="button" class="btn btn-outline btn-sm" data-edit-email="${escapeHtml(rid)}">${t("email")}</button></td></tr>`;
         }
         if (listName !== "notifications") return `<tr>${tds}</tr>`;
         const statusCell = r.Read
-          ? `<span class="badge badge-ok">${ar ? "مقروء" : "Read"}</span>`
-          : (canMark ? `<button type="button" class="btn btn-outline btn-sm" data-mark-read="${escapeHtml(rid)}">${ar ? "علّم كمقروء" : "Mark read"}</button>` : `<span class="badge badge-warn">${ar ? "جديد" : "Unread"}</span>`);
+          ? `<span class="badge badge-ok">${t("read")}</span>`
+          : (canMark ? `<button type="button" class="btn btn-outline btn-sm" data-mark-read="${escapeHtml(rid)}">${t("markRead")}</button>` : `<span class="badge badge-warn">${t("unread")}</span>`);
         const delBtn = isAdminNotif
-          ? `<button type="button" class="btn btn-outline btn-sm" style="margin-inline-start:0.35rem;color:var(--danger);" data-del-notif="${escapeHtml(rid)}">${ar ? "حذف" : "Delete"}</button>`
+          ? `<button type="button" class="btn btn-outline btn-sm" style="margin-inline-start:0.35rem;color:var(--danger);" data-del-notif="${escapeHtml(rid)}">${t("delete")}</button>`
           : "";
         return `<tr>${tds}<td style="white-space:nowrap;">${statusCell}${delBtn}</td></tr>`;
       }).join("");
@@ -1395,36 +2376,35 @@
       main.querySelectorAll("[data-del-notif]").forEach((b) => (b.onclick = () => deleteNotification(b.dataset.delNotif)));
     }
 
+    /* ==================== ACCOUNT EMAIL ==================== */
     async function editAccountEmail(id) {
-      const ar = state.lang === "ar";
       const rows = state.cache.accounts || [];
       const row = rows.find((r) => String(r.__id || r.id) === String(id)) || {};
-      openModal(ar ? "بريد الحساب" : "Account email", `
+      openModal(t("accountEmail"), `
         <div style="display:grid;gap:0.7rem;">
-          <div><strong>${ar ? "الموظف:" : "Employee:"}</strong> ${escapeHtml(String(row.name || "—"))} — ${escapeHtml(String(row.employeeId || ""))}</div>
+          <div><strong>${t("employee")}:</strong> ${escapeHtml(String(row.name || "—"))} — ${escapeHtml(String(row.employeeId || ""))}</div>
           <input id="accEmailInput" class="input" type="email" dir="ltr" value="${escapeHtml(String(row.email || row.Email || ""))}" placeholder="name@kharafi-egypt.com" />
           <div style="display:flex;gap:0.5rem;">
-            <button type="button" class="btn btn-primary btn-sm" id="saveAccEmail">${ar ? "حفظ" : "Save"}</button>
-            <button type="button" class="btn btn-outline btn-sm" id="cancelAccEmail">${ar ? "إلغاء" : "Cancel"}</button>
+            <button type="button" class="btn btn-primary btn-sm" id="saveAccEmail">${t("saveEmail")}</button>
+            <button type="button" class="btn btn-outline btn-sm" id="cancelAccEmail">${t("cancelEmail")}</button>
           </div>
-        </div>
-      `);
+        </div>`);
       document.getElementById("cancelAccEmail").onclick = () => closeModal();
       document.getElementById("saveAccEmail").onclick = async () => {
         const btn = document.getElementById("saveAccEmail");
         const val = document.getElementById("accEmailInput").value.trim();
-        btn.disabled = true;
+        btn.classList.add("loading");
         const res = await apiPost("/api", { list: "accounts", action: "update", id: String(id), fields: { Email: val } });
-        btn.disabled = false;
+        btn.classList.remove("loading");
         if (!res.ok) { showAlert("appAlert", errMessage(res.error)); return; }
-        row.email = val;
-        row.Email = val;
+        row.email = val; row.Email = val;
         closeModal(true);
         await renderList("accounts", false);
-        showAlert("appAlert", ar ? "تم حفظ البريد" : "Email saved", "ok");
+        toast(t("emailSaved"), "ok");
       };
     }
 
+    /* ==================== NOTIFICATIONS ==================== */
     async function markNotificationRead(id) {
       const rows = state.cache.notifications || [];
       const row = rows.find((r) => String(r.__id || r.id) === String(id));
@@ -1433,25 +2413,17 @@
       await renderList("notifications", false);
       bellFromCache();
       const res = await apiPost("/api", { list: "notifications", action: "update", id: String(id), fields: { Read: true } });
-      if (!res.ok) {
-        row.Read = false;
-        await renderList("notifications", false);
-        bellFromCache();
-        showAlert("appAlert", errMessage(res.error));
-      }
+      if (!res.ok) { row.Read = false; await renderList("notifications", false); bellFromCache(); showAlert("appAlert", errMessage(res.error)); }
     }
-
     async function deleteNotification(id) {
-      const ar = state.lang === "ar";
-      openModal(ar ? "حذف إشعار" : "Delete notification", `
+      openModal(t("delete") + " " + t("notifications"), `
         <div style="display:grid;gap:0.7rem;">
-          <p style="margin:0;color:var(--danger);font-size:0.88rem;">${ar ? "الحذف نهائي ولا يمكن الرجوع فيه." : "Deleting is permanent."}</p>
+          <p style="margin:0;color:var(--danger);font-size:0.88rem;">${t("confirmDeleteMsg")}</p>
           <div style="display:flex;gap:0.5rem;">
-            <button type="button" class="btn btn-primary btn-sm" id="confirmDelNotif" style="background:var(--danger);border-color:var(--danger);">${ar ? "تأكيد الحذف" : "Delete"}</button>
-            <button type="button" class="btn btn-outline btn-sm" id="cancelDelNotif">${ar ? "إلغاء" : "Cancel"}</button>
+            <button type="button" class="btn btn-danger btn-sm" id="confirmDelNotif">${t("confirmDelete")}</button>
+            <button type="button" class="btn btn-outline btn-sm" id="cancelDelNotif">${t("cancel")}</button>
           </div>
-        </div>
-      `);
+        </div>`);
       document.getElementById("cancelDelNotif").onclick = () => closeModal();
       document.getElementById("confirmDelNotif").onclick = async () => {
         const res = await apiPost("/api", { list: "notifications", action: "delete", id: String(id) });
@@ -1460,9 +2432,9 @@
         state.cache.notifications = (state.cache.notifications || []).filter((r) => String(r.__id || r.id) !== String(id));
         await renderList("notifications", false);
         await refreshNotifCount();
+        toast(t("notifDeleted"), "ok");
       };
     }
-
     async function refreshNotifCount() {
       try {
         const res = await apiPost("/data", { list: "notifications", includeHidden: false });
@@ -1474,9 +2446,15 @@
         if (el) el.textContent = String(unread);
       } catch (_) {}
     }
-
+    function bellFromCache() {
+      const rows = state.cache.notifications || [];
+      const mine = String(state.user?.code || state.user?.employeeId || "").toLowerCase();
+      const isStaff = ["admin", "it"].includes(String(state.user?.role || "").toLowerCase());
+      const unread = rows.filter((r) => !r.Read && (!isStaff || String(r.EmployeeId || "").toLowerCase() === mine)).length;
+      const el = document.getElementById("notifCount");
+      if (el) el.textContent = String(unread);
+    }
     async function markAllRead() {
-      const ar = state.lang === "ar";
       const rows = (state.cache.notifications || []).filter((r) => !r.Read);
       const mine = String(state.user?.code || state.user?.employeeId || "").toLowerCase();
       const isStaff = ["admin", "it"].includes(String(state.user?.role || "").toLowerCase());
@@ -1490,154 +2468,128 @@
       }
       await renderList("notifications", false);
       bellFromCache();
-      showAlert("appAlert", ar ? "تم تعليم كل الإشعارات كمقروءة" : "All notifications marked as read", "ok");
+      toast(t("allRead"), "ok");
     }
 
-    async function renderApp(force = false) {
-      if (state.rendering) return;
-      state.rendering = true;
-      try {
-        showAlert("appAlert", "");
-        document.getElementById("loginView").classList.add("hidden");
-        document.getElementById("appView").classList.remove("hidden");
-        document.getElementById("newTicketBtn").classList.toggle("hidden", !canCreateTicket());
-        renderSidebar();
-
-        const navItem = getNavItems().find((n) => n.id === state.activePage) || getNavItems()[0];
-        state.activePage = navItem.id;
-        document.getElementById("pageTitle").textContent = navItem.label;
-
-        if (state.activePage === "dashboard" || state.activePage === "requests") {
-          await renderRequestsPage(force);
-        } else {
-          await renderList(state.activePage, force);
-        }
-        await refreshNotifCount();
-      } finally {
-        state.rendering = false;
-      }
-    }
-
-    async function ticketAction(ticketId, op, assignee) {
-      const ar = state.lang === "ar";
-      const res = await apiPost("/api", { list: "requests", action: "ticketAction", id: String(ticketId), op, assignee: assignee || "" });
+    /* ==================== TICKET ACTIONS ==================== */
+    async function ticketAction(ticketId, op, assignee, reason) {
+      const res = await apiPost("/api", {
+        list: "requests", action: "ticketAction",
+        id: String(ticketId), op, assignee: assignee || "",
+        reason: reason || ""
+      });
       if (!res.ok) { showAlert("appAlert", errMessage(res.error)); return; }
       closeModal(true);
       const OK = {
-        approve: ["تم اعتماد التذكرة", "Ticket approved"],
-        reject: ["تم رفض التذكرة", "Ticket rejected"],
-        assign: ["تم إسناد التذكرة لفني", "Ticket assigned"],
-        start: ["التذكرة قيد التنفيذ", "Ticket in progress"],
-        close: ["تم إغلاق التذكرة", "Ticket closed"],
-        reopen: ["تم إعادة فتح التذكرة", "Ticket reopened"]
+        approve: "ticketApproved", reject: "ticketRejected",
+        assign: "ticketAssigned", start: "ticketStarted",
+        close: "ticketClosed", reopen: "ticketReopened"
       };
-      const msg = OK[op] || ["تم التحديث", "Updated"];
       state.cache.requests = null;
       await renderApp(true);
-      showAlert("appAlert", ar ? msg[0] : msg[1], "ok");
+      toast(t(OK[op] || "ticketUpdated"), "ok");
+      /* CSAT prompt on close */
+      if (op === "close") setTimeout(() => promptCSAT(ticketId), 800);
     }
-
     async function openAssignModal(ticketId) {
-      const ar = state.lang === "ar";
       let options = "";
       const al = await apiPost("/assignees", {});
       if (al?.ok && Array.isArray(al.rows)) {
         options = al.rows.filter((a) => a.active !== false && !a.missing)
           .map((a) => `<option value="${escapeHtml(String(a.code))}">${escapeHtml(String(a.name || a.code))} — ${escapeHtml(String(a.code))}</option>`).join("");
       }
-      openModal(ar ? "إسناد التذكرة لفني" : "Assign ticket", `
+      openModal(t("assignTo"), `
         <div style="display:grid;gap:0.7rem;">
-          <div><strong>${ar ? "رقم التذكرة:" : "Ticket:"}</strong> ${escapeHtml(String(ticketId))}</div>
+          <div><strong>${t("ticketId")}:</strong> ${escapeHtml(String(ticketId))}</div>
           ${options ? `<select id="assignSelect" class="input">${options}</select>` : `<input id="assignSelect" class="input" type="text" />`}
           <div style="display:flex;gap:0.5rem;">
-            <button type="button" class="btn btn-primary btn-sm" id="confirmAssign">${ar ? "إسناد" : "Assign"}</button>
-            <button type="button" class="btn btn-outline btn-sm" id="cancelAssign">${ar ? "إلغاء" : "Cancel"}</button>
+            <button type="button" class="btn btn-primary btn-sm" id="confirmAssign">${t("assign")}</button>
+            <button type="button" class="btn btn-outline btn-sm" id="cancelAssign">${t("cancel")}</button>
           </div>
-        </div>
-      `);
+        </div>`);
       document.getElementById("cancelAssign").onclick = () => closeModal();
       document.getElementById("confirmAssign").onclick = () => {
         const v = document.getElementById("assignSelect").value;
         if (v) ticketAction(ticketId, "assign", v);
       };
     }
-
-    async function deleteTicket(ticketId) {
-      const ar = state.lang === "ar";
-      const row = (state.cache.requests || []).find((r) => String(r.id || r.ticketId) === String(ticketId)) || {};
-      openModal(ar ? "حذف تذكرة" : "Delete ticket", `
+    function confirmDeleteTicket(ticketId) {
+      openModal(t("delete") + " " + t("ticketId"), `
         <div style="display:grid;gap:0.7rem;">
-          <div><strong>${ar ? "رقم التذكرة:" : "Ticket:"}</strong> ${escapeHtml(String(ticketId))}</div>
-          <p style="margin:0;color:var(--danger);font-size:0.86rem;">${ar ? "الحذف نهائي ولا يمكن الرجوع فيه." : "Deleting is permanent."}</p>
+          <div><strong>${t("ticketId")}:</strong> ${escapeHtml(String(ticketId))}</div>
+          <p style="margin:0;color:var(--danger);font-size:0.86rem;">${t("confirmDeleteMsg")}</p>
           <div style="display:flex;gap:0.5rem;">
-            <button type="button" class="btn btn-primary btn-sm" id="confirmDeleteBtn" style="background:var(--danger);border-color:var(--danger);">${ar ? "تأكيد الحذف" : "Delete"}</button>
-            <button type="button" class="btn btn-outline btn-sm" id="cancelDeleteBtn">${ar ? "إلغاء" : "Cancel"}</button>
+            <button type="button" class="btn btn-danger btn-sm" id="confirmDeleteBtn">${t("confirmDelete")}</button>
+            <button type="button" class="btn btn-outline btn-sm" id="cancelDeleteBtn">${t("cancel")}</button>
           </div>
-        </div>
-      `);
+        </div>`);
       document.getElementById("cancelDeleteBtn").onclick = () => closeModal();
       document.getElementById("confirmDeleteBtn").onclick = async () => {
         const btn = document.getElementById("confirmDeleteBtn");
-        btn.disabled = true;
-        const res = await apiPost("/api", { list: "requests", action: "delete", id: String(row.__id || row.id || ticketId) });
+        btn.classList.add("loading");
+        /* SERVER: prefer softDelete; fallback to delete */
+        let res = await apiPost("/api", { list: "requests", action: "softDelete", id: String(ticketId) });
+        if (!res.ok && res.error === "not_found") {
+          res = await apiPost("/api", { list: "requests", action: "delete", id: String(ticketId) });
+        }
         closeModal(true);
         if (!res.ok) { showAlert("appAlert", errMessage(res.error)); return; }
         state.cache.requests = null;
         await renderApp(true);
+        toast(t("ticketUpdated"), "ok");
       };
     }
 
+    /* ==================== TICKET MODAL ==================== */
     async function openTicketModal(ticketId) {
       const row = (state.cache.requests || []).find((r) => String(r.id || r.ticketId) === String(ticketId));
       if (!row) return;
       const ar = state.lang === "ar";
-      const role = String(state.user?.role || "").toLowerCase();
-      const isConsultant = ["consult", "consultant"].includes(role);
-      const isStaff = ["admin", "manager", "it", "technician", "tech"].includes(role);
       const age = ticketAgeInfo(row);
+      const st = String(row.status || "");
+      const openish = !["completed", "closed", "rejected"].includes(st);
 
       openModal(`${t("ticketDetails")} #${ticketId}`, `
         <div style="display:grid;gap:0.65rem;">
           <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:0.5rem;">
-            <div><strong>${ar ? "النوع:" : "Type:"}</strong> ${escapeHtml(row.type || "—")}</div>
-            <span class="badge ${age.overdue ? "badge-danger" : "badge-info"}">${escapeHtml(age.label)}</span>
+            <div><strong>${t("type")}:</strong> ${escapeHtml(row.type || "—")}</div>
+            <span class="badge ${age.overdue ? "badge-danger" : age.paused ? "badge-warn" : "badge-info"}">${escapeHtml(age.label)}${age.overdue ? " • " + t("overdueBadge") : ""}</span>
           </div>
-          <div><strong>${ar ? "الموقع:" : "Location:"}</strong> <bdi dir="auto">${escapeHtml(row.location || "—")}</bdi></div>
-          <div><strong>${ar ? "الحالة:" : "Status:"}</strong> ${renderStatusBadge(row.status)} ${row.assignee ? `<span class="badge badge-info" style="margin-inline-start:0.35rem;">${escapeHtml(row.assignee)}</span>` : ""}</div>
-          <div><strong>${ar ? "الوصف:" : "Description:"}</strong> <bdi dir="auto">${escapeHtml(row.description || "—")}</bdi></div>
+          <div><strong>${t("location")}:</strong> <bdi dir="auto">${escapeHtml(row.location || "—")}</bdi></div>
+          <div><strong>${t("status")}:</strong> ${renderStatusBadge(row.status)} ${row.assignee ? `<span class="badge badge-info" style="margin-inline-start:0.35rem;">${escapeHtml(row.assignee)}</span>` : ""}</div>
+          <div><strong>${t("desc")}:</strong> <bdi dir="auto">${escapeHtml(row.description || "—")}</bdi></div>
+          ${row.stockUsed?.length ? `<div><strong>${t("stockUsed")}:</strong> ${row.stockUsed.map(s => escapeHtml(s.name || s)).join(" • ")}</div>` : ""}
           <div id="ticketActions" style="display:flex;gap:0.45rem;flex-wrap:wrap;"></div>
 
           <div class="divider"></div>
           <h4>${t("comments")}</h4>
           <div id="ticketComments" style="display:grid;gap:0.5rem;margin-bottom:0.4rem;"></div>
-          ${isConsultant ? "" : `
+          ${!can("comments.create") ? "" : `
             <div class="template-pills">
               ${QUICK_REPLIES.map((qr) => `<button type="button" class="btn btn-outline btn-xs" data-qr="${escapeHtml(ar ? qr.ar : qr.en)}">${escapeHtml(ar ? qr.ar : qr.en)}</button>`).join("")}
             </div>
             <textarea id="commentInput" class="textarea" rows="2" dir="auto" placeholder="..."></textarea>
           `}
-          ${isStaff ? `<label style="display:flex;align-items:center;gap:0.4rem;font-size:0.84rem;"><input type="checkbox" id="internalCommentChk" /> ${t("internalNote")}</label>` : `<input type="checkbox" id="internalCommentChk" class="hidden" />`}
-          ${isConsultant ? "" : `<button type="button" class="btn btn-primary btn-sm" id="sendCommentBtn">${t("submit")}</button>`}
+          ${can("comments.internal") ? `<label style="display:flex;align-items:center;gap:0.4rem;font-size:0.84rem;"><input type="checkbox" id="internalCommentChk" /> ${t("internalNote")}</label>` : `<input type="checkbox" id="internalCommentChk" class="hidden" />`}
+          ${can("comments.create") ? `<button type="button" class="btn btn-primary btn-sm" id="sendCommentBtn">${t("submit")}</button>` : ""}
 
           <div class="divider"></div>
           <h4>${t("attachments")}</h4>
           <div class="dropzone" id="attachDropzone">
-            <div style="font-size:0.84rem;color:var(--muted);margin-bottom:0.5rem;">
-              ${ar ? "اسحب الملف وأفلته هنا، أو الصق لقطة شاشة (Ctrl+V)، أو اختر ملفاً" : "Drag & drop a file here, paste a screenshot (Ctrl+V), or choose a file"}
-            </div>
+            <div style="font-size:0.84rem;color:var(--muted);margin-bottom:0.5rem;">${t("dropHint")}</div>
             <div style="display:flex;align-items:center;justify-content:center;gap:0.5rem;flex-wrap:wrap;">
               <input type="file" id="attachFileInput" style="display:none;" />
-              <label for="attachFileInput" class="btn btn-outline btn-sm" style="cursor:pointer;">${ar ? "اختيار ملف" : "Choose file"}</label>
-              <button type="button" class="btn btn-outline btn-sm hidden" id="retryUploadBtn">${ar ? "إعادة المحاولة" : "Retry"}</button>
-              <button type="button" class="btn btn-ghost btn-sm hidden" id="cancelUploadBtn">${ar ? "إلغاء" : "Cancel"}</button>
+              <label for="attachFileInput" class="btn btn-outline btn-sm" style="cursor:pointer;">${t("chooseFile")}</label>
+              <button type="button" class="btn btn-outline btn-sm hidden" id="retryUploadBtn">${t("retry")}</button>
+              <button type="button" class="btn btn-ghost btn-sm hidden" id="cancelUploadBtn">${t("cancelUpload")}</button>
             </div>
             <div class="progress-track hidden" id="uploadProgressWrap"><div class="progress-fill" id="uploadProgressFill" style="width:0%"></div></div>
             <div id="attachStatus" style="font-size:0.82rem;color:var(--muted);margin-top:0.35rem;"></div>
           </div>
           <div id="attachListBox" class="attach-list"></div>
-        </div>
-      `);
+        </div>`);
 
+      /* Quick replies */
       document.querySelectorAll("[data-qr]").forEach((b) => {
         b.onclick = () => {
           const inp = document.getElementById("commentInput");
@@ -1645,37 +2597,39 @@
         };
       });
 
+      /* Action bar */
       const bar = document.getElementById("ticketActions");
-      const isAdmin = role === "admin" || role === "manager";
-      const isTech = role === "it" || role === "technician" || role === "tech";
-      const st = String(row.status || "");
-      const openish = !["completed", "closed", "rejected"].includes(st);
       const actions = [];
-      if (isAdmin && st === "pending_approval") actions.push({ op: "approve", label: ar ? "اعتماد" : "Approve" });
-      if (isAdmin && openish) actions.push({ op: "assign", label: ar ? "إسناد لفني" : "Assign", assign: true });
-      if (isAdmin && openish) actions.push({ op: "reject", label: ar ? "رفض" : "Reject", danger: true });
-      if (isTech && st === "approved") actions.push({ op: "start", label: ar ? "بدء التنفيذ" : "Start" });
-      if ((isTech || isAdmin) && st === "in_progress") actions.push({ op: "close", label: ar ? "إغلاق" : "Close" });
-      if (isAdmin && !openish) actions.push({ op: "reopen", label: ar ? "إعادة فتح" : "Reopen" });
+      if (can("requests.approve") && st === "pending_approval") actions.push({ op: "approve", label: t("approve") });
+      if (can("requests.assign") && openish) actions.push({ op: "assign", label: t("assign"), assign: true });
+      if (can("requests.reject") && openish) actions.push({ op: "reject", label: t("reject"), danger: true });
+      if (can("requests.close") && st === "approved") actions.push({ op: "start", label: t("start") });
+      if (can("requests.close") && st === "in_progress") actions.push({ op: "close", label: t("close") });
+      if (can("requests.reopen") && !openish) actions.push({ op: "reopen", label: t("reopen") });
       actions.forEach((a) => {
         const b = document.createElement("button");
         b.type = "button";
         b.className = "btn btn-outline btn-sm";
         if (a.danger) b.style.color = "var(--danger)";
         b.textContent = a.label;
-        b.onclick = () => (a.assign ? openAssignModal(ticketId) : ticketAction(ticketId, a.op));
+        b.onclick = () => {
+          if (a.assign) openAssignModal(ticketId);
+          else if (a.op === "reject") openRejectModal(ticketId);
+          else ticketAction(ticketId, a.op);
+        };
         bar.appendChild(b);
       });
 
+      /* Comments */
       const commentsBox = document.getElementById("ticketComments");
       let commentsShown = 4;
       async function loadComments() {
-        commentsBox.innerHTML = `<div style="color:var(--muted);font-size:0.84rem;">${t("loading")}</div>`;
+        commentsBox.innerHTML = `<div class="skeleton" style="height:16px;"></div><div class="skeleton" style="height:16px;"></div>`;
         const all = await loadList("comments", true);
         const mine = (all || []).filter((c) => String(c.TicketId || c.ticketId || "") === String(ticketId));
         mine.sort((a, b) => Date.parse(String(b.CreatedAt || b.Created || "")) - Date.parse(String(a.CreatedAt || a.Created || "")));
         if (!mine.length) {
-          commentsBox.innerHTML = `<div style="color:var(--muted);font-size:0.84rem;">${ar ? "لا توجد ملاحظات على التذكرة" : "No notes on this ticket"}</div>`;
+          commentsBox.innerHTML = `<div style="color:var(--muted);font-size:0.84rem;">${t("noNotes")}</div>`;
           return;
         }
         commentsBox.innerHTML = mine.slice(0, commentsShown).map((c) => {
@@ -1684,7 +2638,7 @@
             <div style="display:flex;gap:0.5rem;align-items:center;flex-wrap:wrap;font-size:0.8rem;color:var(--muted);">
               <strong style="color:var(--text);">${escapeHtml(String(c.AuthorName || c.AuthorEmployeeId || "—"))}</strong>
               <span>${escapeHtml((c.CreatedAt || c.Created) ? fmtWhen(c.CreatedAt || c.Created) : "")}</span>
-              ${internal ? `<span class="badge badge-warn">${ar ? "ملاحظة داخلية" : "Internal note"}</span>` : ""}
+              ${internal ? `<span class="badge badge-warn">${t("internalNoteBadge")}</span>` : ""}
             </div>
             <div dir="auto" style="font-size:0.88rem;margin-top:0.25rem;white-space:pre-wrap;">${escapeHtml(String(c.Body || c.Text || ""))}</div>
           </div>`;
@@ -1693,7 +2647,7 @@
           const moreBtn = document.createElement("button");
           moreBtn.type = "button";
           moreBtn.className = "btn btn-outline btn-sm";
-          moreBtn.textContent = ar ? `عرض المزيد (${mine.length - commentsShown})` : `Show more (${mine.length - commentsShown})`;
+          moreBtn.textContent = fmt(t("showMore"), { n: mine.length - commentsShown });
           moreBtn.onclick = () => { commentsShown += 10; loadComments(); };
           commentsBox.appendChild(moreBtn);
         }
@@ -1706,36 +2660,54 @@
         if (!text) return;
         const chk = document.getElementById("internalCommentChk");
         const internal = !!(chk && chk.checked && !chk.classList.contains("hidden"));
-        sendBtn.disabled = true;
+        sendBtn.classList.add("loading");
         const res = await apiPost("/comment", { ticketId, body: text, internal });
-        sendBtn.disabled = false;
+        sendBtn.classList.remove("loading");
         if (res.ok) {
           document.getElementById("commentInput").value = "";
           if (chk) chk.checked = false;
           commentsShown = 4;
           await loadComments();
-          showAlert("appAlert", ar ? "تمت إضافة الملاحظة" : "Note added", "ok");
+          toast(t("addedComment"), "ok");
         } else {
           showAlert("appAlert", errMessage(res.error));
         }
       };
 
-      /* Render uploaded attachments list */
+      /* Attachments — fetch from server if supported, else use in-memory */
+      async function loadAttachments() {
+        const listBox = document.getElementById("attachListBox");
+        const res = await apiPost("/attachments", { ticketId }, { noLogout: true });
+        if (res.ok && Array.isArray(res.rows)) {
+          state.uploadedByTicket[ticketId] = res.rows.map(f => ({
+            name: f.name || f.Name,
+            size: f.size || f.Size,
+            type: f.type || f.Type,
+            previewUrl: f.url || f.Url || ""
+          }));
+        }
+        renderAttachList();
+      }
       function renderAttachList() {
         const box = document.getElementById("attachListBox");
         if (!box) return;
         const list = state.uploadedByTicket[ticketId] || [];
         if (!list.length) { box.innerHTML = ""; return; }
-        box.innerHTML = list.map((f) => `
+        box.innerHTML = list.map((f, i) => `
           <div class="attach-item">
-            <span>📎 <strong>${escapeHtml(f.name)}</strong> <span style="color:var(--muted);">(${fmtBytes(f.size)})</span></span>
-            ${f.previewUrl ? `<a href="${escapeHtml(f.previewUrl)}" target="_blank" rel="noopener" class="btn btn-outline btn-xs">${ar ? "معاينة" : "Preview"}</a>` : ""}
-          </div>
-        `).join("");
+            <span style="display:flex;align-items:center;gap:0.5rem;">
+              ${f.previewUrl && f.type?.startsWith("image/") ? `<img src="${escapeHtml(f.previewUrl)}" class="attach-thumb" alt="" />` : "📎"}
+              <strong>${escapeHtml(f.name)}</strong> <span style="color:var(--muted);">(${fmtBytes(f.size)})</span>
+            </span>
+            <span style="display:flex;gap:0.3rem;">
+              ${f.previewUrl ? `<a href="${escapeHtml(f.previewUrl)}" target="_blank" rel="noopener" class="btn btn-outline btn-xs">${t("attachPreview")}</a>` : ""}
+            </span>
+          </div>`).join("");
       }
+      loadAttachments().catch(() => {});
       renderAttachList();
 
-      /* Chunked upload with retry, cancel, Drag & Drop, and Paste */
+      /* Chunked upload */
       let pendingUpload = null;
       const retryBtn = document.getElementById("retryUploadBtn");
       const cancelBtn = document.getElementById("cancelUploadBtn");
@@ -1754,7 +2726,7 @@
         for (let i = session.nextIndex; i < session.total; i++) {
           if (session.cancelled) {
             state.uploadActive = false;
-            statusEl.textContent = ar ? "تم إلغاء الرفع" : "Upload cancelled";
+            statusEl.textContent = t("uploadCancelled");
             cancelBtn.classList.add("hidden");
             return;
           }
@@ -1766,21 +2738,16 @@
           }
           const pct = Math.round(((i + 1) / session.total) * 100);
           progFill.style.width = pct + "%";
-          statusEl.textContent = (ar ? "جارٍ الرفع… " : "Uploading… ") + pct + "%";
+          statusEl.textContent = fmt(t("uploadPct"), { p: pct });
 
           const res = await apiPost("/attach-part", {
-            ticketId,
-            uploadId: session.uploadId,
-            index: i,
-            total: session.total,
-            name: session.file.name,
-            type: session.file.type,
-            data: btoa(bin)
+            ticketId, uploadId: session.uploadId, index: i, total: session.total,
+            name: session.file.name, type: session.file.type, data: btoa(bin)
           });
           if (!res.ok) {
             state.uploadActive = false;
             session.nextIndex = i;
-            statusEl.textContent = "✕ " + (ar ? `فشل الجزء ${i + 1} من ${session.total}` : `Part ${i + 1} of ${session.total} failed`);
+            statusEl.textContent = "✕ " + fmt(t("uploadFailedPart"), { i: i + 1, t: session.total });
             retryBtn.classList.remove("hidden");
             return;
           }
@@ -1796,23 +2763,15 @@
         renderAttachList();
         pendingUpload = null;
       }
-
       async function handleFileSelection(file) {
         if (!file) return;
         const TYPES = ["image/jpeg", "image/png", "image/webp", "image/heic", "application/pdf"];
         const MAXB = 10 * 1024 * 1024;
-        if (!TYPES.includes(file.type)) {
-          statusEl.textContent = "✕ " + (ar ? "نوع الملف غير مقبول (صور أو PDF فقط)" : "Images or PDF only");
-          return;
-        }
-        if (file.size > MAXB) {
-          statusEl.textContent = "✕ " + (ar ? "الحد الأقصى ١٠ ميجابايت" : "Max size is 10 MB");
-          return;
-        }
+        if (!TYPES.includes(file.type)) { statusEl.textContent = "✕ " + t("uploadBadType"); return; }
+        if (file.size > MAXB) { statusEl.textContent = "✕ " + t("uploadTooBig"); return; }
         const partSize = 3 * 1024 * 1024;
         pendingUpload = {
-          file,
-          partSize,
+          file, partSize,
           total: Math.max(1, Math.ceil(file.size / partSize)),
           nextIndex: 0,
           uploadId: (crypto.randomUUID ? crypto.randomUUID() : String(Date.now())).replace(/[^\w-]/g, ""),
@@ -1820,7 +2779,6 @@
         };
         await runChunkedUpload(pendingUpload);
       }
-
       retryBtn.onclick = () => { if (pendingUpload) runChunkedUpload(pendingUpload); };
       cancelBtn.onclick = () => { if (pendingUpload) pendingUpload.cancelled = true; };
       document.getElementById("attachFileInput").onchange = (e) => handleFileSelection(e.target.files?.[0]);
@@ -1833,7 +2791,8 @@
         const f = e.dataTransfer?.files?.[0];
         if (f) handleFileSelection(f);
       });
-      document.getElementById("modalBody").addEventListener("paste", (e) => {
+      const modalBody = document.getElementById("modalBody");
+      const pasteHandler = (e) => {
         const items = e.clipboardData?.items || [];
         for (const it of items) {
           if (it.kind === "file" && it.type.startsWith("image/")) {
@@ -1842,72 +2801,192 @@
             break;
           }
         }
+      };
+      modalBody.addEventListener("paste", pasteHandler);
+      /* Clean up when modal closes */
+      const cleanup = () => modalBody.removeEventListener("paste", pasteHandler);
+      document.getElementById("modalCloseBtn").addEventListener("click", cleanup, { once: true });
+    }
+
+    /* Reject modal with reason */
+    function openRejectModal(ticketId) {
+      openModal(t("reject") + " — " + t("ticketId") + " #" + ticketId, `
+        <div style="display:grid;gap:0.7rem;">
+          <label>${t("rejectReason")}</label>
+          <textarea id="rejectReasonInput" class="textarea" rows="3" dir="auto" required></textarea>
+          <div style="display:flex;gap:0.5rem;">
+            <button type="button" class="btn btn-danger btn-sm" id="confirmReject">${t("reject")}</button>
+            <button type="button" class="btn btn-outline btn-sm" id="cancelReject">${t("cancel")}</button>
+          </div>
+        </div>`);
+      document.getElementById("cancelReject").onclick = () => closeModal();
+      document.getElementById("confirmReject").onclick = () => {
+        const reason = document.getElementById("rejectReasonInput").value.trim();
+        if (!reason) { toast(t("rejectReason"), "warn"); return; }
+        ticketAction(ticketId, "reject", "", reason);
+      };
+    }
+
+    /* ==================== CSAT ==================== */
+    function promptCSAT(ticketId) {
+      const emojis = ["😡", "😞", "😐", "😊", "🤩"];
+      const labels = [t("csat1"), t("csat2"), t("csat3"), t("csat4"), t("csat5")];
+      openModal(t("csatTitle"), `
+        <div style="display:grid;gap:1rem;text-align:center;">
+          <p style="margin:0;color:var(--muted);">${t("csatHint")}</p>
+          <div style="display:flex;justify-content:center;gap:0.6rem;flex-wrap:wrap;">
+            ${emojis.map((e, i) => `<button type="button" class="btn btn-outline" data-csat="${i + 1}" style="flex-direction:column;padding:0.8rem 0.6rem;min-width:64px;" title="${labels[i]}">
+              <span style="font-size:1.6rem;">${e}</span>
+              <span style="font-size:0.7rem;color:var(--muted);">${labels[i]}</span>
+            </button>`).join("")}
+          </div>
+        </div>`);
+      document.querySelectorAll("[data-csat]").forEach((b) => {
+        b.onclick = async () => {
+          await apiPost("/csat", { ticketId, rating: Number(b.dataset.csat) }, { noLogout: true });
+          closeModal(true);
+          toast(t("csatThanks"), "ok");
+        };
       });
     }
 
-    /* ==================== EVENTS ==================== */
-    document.getElementById("langBtnLogin").onclick = toggleLang;
-    document.getElementById("langBtnApp").onclick = toggleLang;
-    document.getElementById("themeBtnLogin").onclick = toggleTheme;
-    document.getElementById("themeBtnApp").onclick = toggleTheme;
-    document.getElementById("modalCloseBtn").onclick = () => closeModal();
-    document.getElementById("modalBackdrop").onclick = (e) => { if (e.target.id === "modalBackdrop") closeModal(); };
-    document.getElementById("sidebarBackdrop").onclick = closeSidebar;
-    document.getElementById("mobileMenuBtn").onclick = () => {
-      document.getElementById("sidebar").classList.toggle("open");
-      document.getElementById("sidebarBackdrop").classList.toggle("hidden");
-    };
-    document.getElementById("refreshBtn").onclick = () => renderApp(true);
-    document.getElementById("logoutBtn").onclick = () => clearSession("");
-    document.getElementById("notifBtn").onclick = async () => { state.activePage = "notifications"; await renderApp(false); };
-    document.getElementById("globalSearch").oninput = (e) => { state.search = e.target.value; renderApp(false); };
+    /* ==================== RENDER APP ==================== */
+    async function renderApp(force = false) {
+      if (state.rendering) return;
+      state.rendering = true;
+      try {
+        showAlert("appAlert", "");
+        document.getElementById("loginView").classList.add("hidden");
+        document.getElementById("appView").classList.remove("hidden");
+        document.getElementById("newTicketBtn").classList.toggle("hidden", !can("requests.create"));
+        renderSidebar();
 
-    /* Localized CSV export of currently filtered rows */
+        const navItem = getNavItems().find((n) => n.id === state.activePage) || getNavItems()[0];
+        state.activePage = navItem.id;
+        document.getElementById("pageTitle").textContent = navItem.label;
+
+        if (state.activePage === "dashboard" || state.activePage === "requests") {
+          await renderRequestsPage(force);
+        } else {
+          await renderList(state.activePage, force);
+        }
+        await refreshNotifCount();
+      } finally {
+        state.rendering = false;
+      }
+    }
+
+    /* ==================== COMMAND PALETTE ==================== */
+    const COMMANDS = [
+      { id: "dashboard", label: () => t("cmdGoDashboard"), run: () => { state.activePage = "dashboard"; renderApp(false); } },
+      { id: "requests", label: () => t("cmdGoRequests"), run: () => { state.activePage = "requests"; renderApp(false); } },
+      { id: "newTicket", label: () => t("cmdNewTicket"), run: () => document.getElementById("newTicketBtn").click() },
+      { id: "refresh", label: () => t("cmdRefresh"), run: () => renderApp(true) },
+      { id: "theme", label: () => t("cmdToggleTheme"), run: toggleTheme },
+      { id: "lang", label: () => t("cmdToggleLang"), run: toggleLang },
+      { id: "help", label: () => t("help"), run: showHelp },
+      { id: "logout", label: () => t("cmdLogout"), run: () => clearSession("") }
+    ];
+    let cmdFiltered = [];
+    let cmdIndex = 0;
+    function openCmd() {
+      const bd = document.getElementById("cmdBackdrop");
+      bd.classList.remove("hidden");
+      const inp = document.getElementById("cmdInput");
+      inp.value = ""; inp.focus();
+      cmdFiltered = COMMANDS;
+      cmdIndex = 0;
+      renderCmdList();
+    }
+    function closeCmd() { document.getElementById("cmdBackdrop").classList.add("hidden"); }
+    function renderCmdList() {
+      const list = document.getElementById("cmdList");
+      list.innerHTML = cmdFiltered.map((c, i) => `
+        <div class="cmd-item ${i === cmdIndex ? "active" : ""}" data-cmd="${c.id}">
+          ${escapeHtml(c.label())}
+          <span class="cmd-hint">${i === cmdIndex ? "↵" : ""}</span>
+        </div>`).join("") || `<div style="padding:1rem;text-align:center;color:var(--muted);">${t("noData")}</div>`;
+      list.querySelectorAll("[data-cmd]").forEach((el) => {
+        el.onclick = () => { const c = COMMANDS.find(x => x.id === el.dataset.cmd); closeCmd(); c?.run(); };
+      });
+    }
+    document.getElementById("cmdBtn").onclick = openCmd;
+    document.getElementById("cmdBackdrop").onclick = (e) => { if (e.target.id === "cmdBackdrop") closeCmd(); };
+    document.getElementById("cmdInput").oninput = (e) => {
+      const q = e.target.value.toLowerCase();
+      cmdFiltered = COMMANDS.filter(c => c.label().toLowerCase().includes(q));
+      cmdIndex = 0;
+      renderCmdList();
+    };
+    document.getElementById("cmdInput").onkeydown = (e) => {
+      if (e.key === "ArrowDown") { e.preventDefault(); cmdIndex = Math.min(cmdIndex + 1, cmdFiltered.length - 1); renderCmdList(); }
+      else if (e.key === "ArrowUp") { e.preventDefault(); cmdIndex = Math.max(cmdIndex - 1, 0); renderCmdList(); }
+      else if (e.key === "Enter") { e.preventDefault(); const c = cmdFiltered[cmdIndex]; closeCmd(); c?.run(); }
+      else if (e.key === "Escape") closeCmd();
+    };
+
+    /* ==================== HELP ==================== */
+    function showHelp() {
+      openModal(t("helpTitle"), `
+        <p style="color:var(--muted);font-size:0.88rem;">${t("helpHint")}</p>
+        <div style="display:grid;gap:0.4rem;margin-top:0.8rem;">
+          <div><kbd>Ctrl</kbd> + <kbd>K</kbd> — ${t("cmdPlaceholder")}</div>
+          <div><kbd>/</kbd> — ${t("searchPh")}</div>
+          <div><kbd>N</kbd> — ${t("newTicket")}</div>
+          <div><kbd>R</kbd> — ${t("refresh")}</div>
+          <div><kbd>?</kbd> — ${t("help")}</div>
+        </div>`);
+    }
+
+    /* ==================== CSV EXPORT ==================== */
     document.getElementById("exportCsvBtn").onclick = () => {
       const pageKey = state.activePage === "dashboard" ? "requests" : state.activePage;
       const rows = state.lastFilteredRows.length ? state.lastFilteredRows : (state.cache[pageKey] || []);
-      if (!rows.length) return;
+      if (!rows.length) { toast(t("noData"), "warn"); return; }
       const ar = state.lang === "ar";
       const esc = (v) => `"${String(v ?? "").replace(/"/g, '""')}"`;
 
       let cols;
       if (pageKey === "requests") {
         cols = [
-          { k: "id", h: ar ? "رقم التذكرة" : "Ticket ID" },
-          { k: "type", h: ar ? "النوع" : "Type" },
-          { k: "description", h: ar ? "الوصف" : "Description" },
-          { k: "location", h: ar ? "الموقع" : "Location" },
-          { k: "deviceId", h: ar ? "كود الجهاز" : "Device ID" },
-          { k: "assignee", h: ar ? "المسند إليه" : "Assignee" },
-          { k: "status", h: ar ? "الحالة" : "Status" },
-          { k: "created", h: ar ? "تاريخ الإنشاء" : "Created" }
+          { k: "id", h: t("ticketId") },
+          { k: "type", h: t("type") },
+          { k: "description", h: t("desc") },
+          { k: "location", h: t("location") },
+          { k: "deviceId", h: t("device") },
+          { k: "assignee", h: t("assignee") },
+          { k: "status", h: t("status") },
+          { k: "created", h: t("created") }
         ];
       } else if (LIST_COLS[pageKey]) {
         cols = LIST_COLS[pageKey].map((c) => ({ c, h: ar ? c.ar : c.en }));
       } else {
         cols = Object.keys(rows[0]).filter((k) => typeof rows[0][k] !== "object").map((k) => ({ k, h: k }));
       }
-
       const header = cols.map((x) => esc(x.h)).join(",");
       const body = rows.map((r) => cols.map((x) => esc(x.c ? cellValue(r, x.c, ar) : r[x.k])).join(","));
       const csv = [header, ...body].join("\n");
       const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
-      a.href = url;
-      a.download = `emak-${pageKey}-${state.lang}.csv`;
-      a.click();
+      a.href = url; a.download = `emak-${pageKey}-${state.lang}.csv`; a.click();
       URL.revokeObjectURL(url);
     };
+    document.getElementById("printBtn").onclick = () => window.print();
 
+    /* ==================== KEYBOARD SHORTCUTS ==================== */
     document.addEventListener("keydown", (e) => {
-      if (e.key === "Escape") closeModal();
-      if (e.key === "/" && !["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement?.tagName || "")) {
-        e.preventDefault();
-        document.getElementById("globalSearch")?.focus();
-      }
+      if (e.key === "Escape") { closeModal(); closeCmd(); }
+      const inField = ["INPUT", "TEXTAREA", "SELECT"].includes(document.activeElement?.tagName || "");
+      if (inField) return;
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); openCmd(); return; }
+      if (e.key === "/") { e.preventDefault(); document.getElementById("globalSearch")?.focus(); return; }
+      if (e.key.toLowerCase() === "n" && state.user && can("requests.create")) { e.preventDefault(); document.getElementById("newTicketBtn")?.click(); }
+      if (e.key.toLowerCase() === "r" && state.user) { e.preventDefault(); renderApp(true); }
+      if (e.key === "?") { e.preventDefault(); showHelp(); }
     });
 
+    /* ==================== PASSWORD TOGGLE ==================== */
     document.getElementById("pwToggleBtn").onclick = () => {
       const inp = document.getElementById("pwInput");
       const show = inp.type === "password";
@@ -1915,29 +2994,46 @@
       document.getElementById("pwToggleBtn").textContent = t(show ? "hide" : "show");
     };
 
+    /* ==================== LOGIN ==================== */
     document.getElementById("loginForm").onsubmit = async (e) => {
       e.preventDefault();
       showAlert("loginAlert", "");
       const empId = document.getElementById("empIdInput").value.trim();
       const pw = document.getElementById("pwInput").value;
+      const empErr = document.getElementById("empIdErr");
+      const pwErr = document.getElementById("pwErr");
+      const empInp = document.getElementById("empIdInput");
+      const pwInp = document.getElementById("pwInput");
+      empErr.classList.remove("show"); pwErr.classList.remove("show");
+      empInp.classList.remove("invalid"); pwInp.classList.remove("invalid");
+      let ok = true;
+      if (!empId) { empErr.classList.add("show"); empInp.classList.add("invalid"); ok = false; }
+      if (!pw) { pwErr.classList.add("show"); pwInp.classList.add("invalid"); ok = false; }
+      if (!ok) return;
+
       const btn = document.getElementById("loginSubmitBtn");
-      btn.disabled = true;
+      btn.disabled = true; btn.classList.add("loading");
       try {
-        const res = await apiPost("/login", { employeeId: empId, password: pw }, { noLogout: true });
+        const res = await apiPost("/login", { employeeId: empId, password: pw }, { noLogout: true, noQueue: true });
         if (!res.ok) { showAlert("loginAlert", errMessage(res.error)); return; }
         if (document.getElementById("rememberEmpChk").checked) localStorage.setItem("emakLastEmp", empId);
         state.token = res.token;
         sessionStorage.setItem("emakToken", res.token);
+        state.sessionExpiryAt = res.expiresAt || (Date.now() + 8 * 3600 * 1000);
         state.user = userFrom(res);
+        startSessionTimers();
         startPolling();
         await renderApp(true);
+        /* Restore draft toast */
+        if (localStorage.getItem(DRAFT_KEY)) toast(t("unsavedDraft"), "info");
       } catch {
         showAlert("loginAlert", t("errNetwork"));
       } finally {
-        btn.disabled = false;
+        btn.disabled = false; btn.classList.remove("loading");
       }
     };
 
+    /* Reset password */
     document.getElementById("openResetBtn").onclick = () => {
       openModal(t("resetTitle"), `
         <p style="font-size:0.88rem;color:var(--muted);margin-top:0;">${t("resetNote")}</p>
@@ -1947,17 +3043,17 @@
             <input id="resetEmpInput" class="input" type="text" required />
           </div>
           <button type="submit" class="btn btn-primary" style="width:100%;">${t("submit")}</button>
-        </form>
-      `);
+        </form>`);
       document.getElementById("resetForm").onsubmit = async (e) => {
         e.preventDefault();
         const emp = document.getElementById("resetEmpInput").value.trim();
-        const res = await apiPost("/reset-request", { employeeId: emp }, { noLogout: true });
+        const res = await apiPost("/reset-request", { employeeId: emp }, { noLogout: true, noQueue: true });
         closeModal(true);
         showAlert("loginAlert", res.ok ? ("✓ " + t("submitted")) : errMessage(res.error), res.ok ? "ok" : "error");
       };
     };
 
+    /* ==================== NEW TICKET ==================== */
     document.getElementById("newTicketBtn").onclick = () => {
       const ar = state.lang === "ar";
       let draft = {};
@@ -1965,43 +3061,42 @@
 
       openModal(t("newTicket"), `
         <div id="dupWarningBox" class="alert alert-warn hidden">${t("dupWarn")}</div>
-        <div id="deviceHistoryBox" class="alert hidden" style="background:var(--info-bg);color:var(--info);border-color:rgba(2,132,199,0.25);"></div>
+        <div id="deviceHistoryBox" class="alert alert-info hidden"></div>
         <form id="newTicketForm" style="display:grid;gap:0.75rem;">
           <div>
-            <label>${ar ? "النوع" : "Type"}</label>
+            <label>${t("type")}</label>
             <select id="ntType" class="select">
-              <option value="it" ${draft.type === "it" ? "selected" : ""}>IT / Device</option>
-              <option value="network" ${draft.type === "network" ? "selected" : ""}>Network / VPN</option>
-              <option value="printer" ${draft.type === "printer" ? "selected" : ""}>Printer / Copier</option>
-              <option value="toner" ${draft.type === "toner" ? "selected" : ""}>Toner / Ink</option>
+              <option value="it" ${draft.type === "it" ? "selected" : ""}>${t("typeIt")}</option>
+              <option value="network" ${draft.type === "network" ? "selected" : ""}>${t("typeNetwork")}</option>
+              <option value="printer" ${draft.type === "printer" ? "selected" : ""}>${t("typePrinter")}</option>
+              <option value="toner" ${draft.type === "toner" ? "selected" : ""}>${t("typeToner")}</option>
             </select>
           </div>
           <div>
-            <label>${ar ? "الأولوية" : "Priority"}</label>
+            <label>${t("priority")}</label>
             <select id="ntPriority" class="select">
-              <option value="normal" ${draft.priority === "normal" ? "selected" : ""}>Normal</option>
-              <option value="high" ${draft.priority === "high" ? "selected" : ""}>High</option>
-              <option value="critical" ${draft.priority === "critical" ? "selected" : ""}>Critical</option>
+              <option value="normal" ${draft.priority === "normal" ? "selected" : ""}>${t("priorityNormal")}</option>
+              <option value="high" ${draft.priority === "high" ? "selected" : ""}>${t("priorityHigh")}</option>
+              <option value="critical" ${draft.priority === "critical" ? "selected" : ""}>${t("priorityCritical")}</option>
             </select>
           </div>
           <div>
-            <label>${ar ? "الموقع" : "Location"}</label>
+            <label>${t("location")}</label>
             <input id="ntLocation" class="input" type="text" required value="${escapeHtml(draft.location || "")}" />
           </div>
           <div>
-            <label>${ar ? "كود الجهاز / السيريال (اختياري)" : "Device ID / Serial"}</label>
+            <label>${t("device")}</label>
             <input id="ntDevice" class="input" type="text" value="${escapeHtml(draft.device || "")}" />
           </div>
           <div>
-            <label>${ar ? "الوصف" : "Description"}</label>
+            <label>${t("desc")}</label>
             <textarea id="ntDesc" class="textarea" rows="3" dir="auto" required>${escapeHtml(draft.desc || "")}</textarea>
           </div>
           <div style="display:flex;gap:0.5rem;">
             <button type="submit" class="btn btn-primary" style="flex:1;">${t("submit")}</button>
-            <button type="button" class="btn btn-outline" id="clearDraftBtn">${ar ? "مسح المسودة" : "Clear draft"}</button>
+            <button type="button" class="btn btn-outline" id="clearDraftBtn">${t("clearDraft")}</button>
           </div>
-        </form>
-      `);
+        </form>`);
 
       const saveDraft = () => {
         localStorage.setItem(DRAFT_KEY, JSON.stringify({
@@ -2012,7 +3107,6 @@
           desc: document.getElementById("ntDesc").value
         }));
       };
-
       const checkDupAndHistory = () => {
         const dev = document.getElementById("ntDevice").value.trim().toLowerCase();
         const loc = document.getElementById("ntLocation").value.trim().toLowerCase();
@@ -2030,17 +3124,12 @@
           const hist = reqs.filter((r) => String(r.deviceId || r.serial || "").toLowerCase() === dev).slice(0, 3);
           if (hist.length) {
             histBox.classList.remove("hidden");
-            histBox.innerHTML = `<strong>${ar ? "آخر تذاكر هذا الجهاز:" : "Recent tickets for this device:"}</strong> ` +
+            histBox.innerHTML = `<strong>${t("recentDeviceTickets")}:</strong> ` +
               hist.map((h) => `#${escapeHtml(String(h.id))} (${escapeHtml(h.type)})`).join(" • ");
-          } else {
-            histBox.classList.add("hidden");
-          }
-        } else {
-          histBox.classList.add("hidden");
-        }
+          } else histBox.classList.add("hidden");
+        } else histBox.classList.add("hidden");
         saveDraft();
       };
-
       ["ntType", "ntPriority", "ntLocation", "ntDevice", "ntDesc"].forEach((id) => {
         document.getElementById(id).oninput = checkDupAndHistory;
         document.getElementById(id).onchange = checkDupAndHistory;
@@ -2060,10 +3149,10 @@
         if (state.sendingTicket) return;
         const btn = e.target.querySelector('button[type="submit"]');
         state.sendingTicket = true;
-        if (btn) { btn.disabled = true; btn.dataset.label = btn.textContent; btn.textContent = ar ? "جارٍ الإرسال..." : "Sending..."; }
+        if (btn) { btn.disabled = true; btn.classList.add("loading"); }
         try {
           const res = await apiPost("/request", {
-            clientRequestId: crypto.randomUUID(),
+            clientRequestId: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()),
             type: TYPE_TO_WORKER[document.getElementById("ntType").value] || document.getElementById("ntType").value,
             priority: PRIO_TO_WORKER[document.getElementById("ntPriority").value] || "",
             locationName: document.getElementById("ntLocation").value.trim(),
@@ -2073,8 +3162,12 @@
           if (res.ok) {
             localStorage.removeItem(DRAFT_KEY);
             closeModal(true);
+            state.cache.requests = null;
             await renderApp(true);
-            showAlert("appAlert", (ar ? "تم إرسال التذكرة رقم " : "Ticket submitted: #") + (res.id || ""), "ok");
+            toast(fmt(t("ticketSubmitted"), { id: res.id || "" }), "ok");
+          } else if (res.queued) {
+            toast(t("offlineQueue"), "info");
+            closeModal(true);
           } else {
             showAlert("appAlert", errMessage(res.error));
           }
@@ -2082,20 +3175,84 @@
           showAlert("appAlert", t("errNetwork"));
         } finally {
           state.sendingTicket = false;
-          if (btn) { btn.disabled = false; if (btn.dataset.label) btn.textContent = btn.dataset.label; }
+          if (btn) { btn.disabled = false; btn.classList.remove("loading"); }
         }
       };
     };
 
-    window.addEventListener("beforeunload", (e) => {
-      if (state.uploadActive) {
-        e.preventDefault();
-        e.returnValue = "";
+    /* ==================== GLOBAL EVENTS ==================== */
+    document.getElementById("langBtnLogin").onclick = toggleLang;
+    document.getElementById("langBtnApp").onclick = toggleLang;
+    document.getElementById("themeBtnLogin").onclick = toggleTheme;
+    document.getElementById("themeBtnApp").onclick = toggleTheme;
+    document.getElementById("modalCloseBtn").onclick = () => closeModal();
+    document.getElementById("modalBackdrop").onclick = (e) => { if (e.target.id === "modalBackdrop") closeModal(); };
+    document.getElementById("sidebarBackdrop").onclick = closeSidebar;
+    document.getElementById("mobileMenuBtn").onclick = () => {
+      document.getElementById("sidebar").classList.toggle("open");
+      document.getElementById("sidebarBackdrop").classList.toggle("hidden");
+    };
+    document.getElementById("refreshBtn").onclick = () => renderApp(true);
+    document.getElementById("logoutBtn").onclick = () => clearSession("");
+    document.getElementById("notifBtn").onclick = async () => { state.activePage = "notifications"; await renderApp(false); };
+    document.getElementById("sessionExtendBtn").onclick = async () => {
+      const res = await apiPost("/refresh", {}, { noLogout: true, noQueue: true });
+      if (res.ok && res.token) {
+        state.token = res.token;
+        sessionStorage.setItem("emakToken", res.token);
+        state.sessionExpiryAt = res.expiresAt || (Date.now() + 8 * 3600 * 1000);
+        document.getElementById("sessionWarning").classList.add("hidden");
+        toast(t("sessionExtend"), "ok");
       }
+    };
+    /* Debounced search */
+    const debouncedSearch = debounce((v) => {
+      state.search = v; state.page = 1;
+      if (state.user) renderApp(false);
+    }, SEARCH_DEBOUNCE_MS);
+    document.getElementById("globalSearch").oninput = (e) => debouncedSearch(e.target.value);
+
+    /* Idle reset */
+    ["mousemove", "keydown", "click", "scroll", "touchstart"].forEach((ev) =>
+      document.addEventListener(ev, () => { if (state.user) resetIdleTimer(); }, { passive: true })
+    );
+
+    /* Online/offline */
+    window.addEventListener("online", () => {
+      state.online = true;
+      toast(t("online"), "ok");
+      flushOfflineQueue();
+    });
+    window.addEventListener("offline", () => {
+      state.online = false;
+      toast(t("offline"), "warn");
     });
 
+    /* Multi-tab sync */
+    window.addEventListener("storage", (e) => {
+      if (e.key === "emakToken" && !e.newValue && state.user) clearSession("", true);
+      if (e.key === "emakTheme") { state.theme = e.newValue || "light"; applyPrefs(); }
+      if (e.key === "emakLang") { state.lang = e.newValue || "ar"; applyPrefs(); }
+    });
+
+    /* Global error handler */
+    window.addEventListener("unhandledrejection", (e) => {
+      console.error("Unhandled:", e.reason);
+      toast(t("errorUnexpected"), "error");
+    });
+    window.addEventListener("beforeunload", (e) => {
+      if (state.uploadActive) { e.preventDefault(); e.returnValue = ""; }
+    });
+
+    /* PWA install prompt */
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      state.installingPrompt = e;
+    });
+
+    /* ==================== INIT ==================== */
     (async function init() {
-      await applyPrefs();
+      applyPrefs();
       const vp = document.getElementById("versionPill");
       if (vp) {
         vp.textContent = BUILD;
@@ -2111,9 +3268,10 @@
         document.getElementById("rememberEmpChk").checked = true;
       }
       if (state.token) {
-        const me = await apiPost("/me", {}, { noLogout: true });
+        const me = await apiPost("/me", {}, { noLogout: true, noQueue: true });
         if (me.ok) {
           state.user = userFrom(me);
+          startSessionTimers();
           startPolling();
           await renderApp(true);
           return;
