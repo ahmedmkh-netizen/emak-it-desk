@@ -1,7 +1,7 @@
 {
- "build": "v24.1",
+ "build": "v24.2",
  "app": "EMAK IT Desk",
  "updated": "2027-01-01",
  "worker": "see /health",
- "note": "v24.1: chunked attachment upload (3MB parts, worker reassembles)"
+ "note": "v24.2: account email edit + no-email filter, audited"
 }
