@@ -1291,7 +1291,7 @@
   </script>
   <script type="module">
     /* ==================== CONFIG ==================== */
-    const BUILD = "v27.18";
+    const BUILD = "v27.19";
     const API_BASE = "https://broken-snowflake-1d26.ahmedmkh.workers.dev";
     const LOW_STOCK_THRESHOLD = 3;
     const DRAFT_KEY = "emakNewTicketDraft";
@@ -2612,7 +2612,9 @@
       /* v27.10 — الرقمان الوحيدان اللذان كانا في تبويب «نظرة عامة» داخل منصة Enterprise
          انتقلا إلى هنا: متوسط زمن الحل ونسبة الالتزام. لا يُحسبان في المتصفح، بل من
          نفس المسار الذي كان يغذّي التبويب، فالقاعدة واحدة. */
+      const _mgmtView = can("reports.view");
       try {
+        if (!_mgmtView) throw new Error("not for this role");
         const ov = await apiPost("/enterprise/overview", {}, { noLogout: true });
         const k = (ov && (ov.data || ov).kpis) || {};
         const host = document.getElementById("kpiContainer");
@@ -2626,6 +2628,11 @@
             `<div class="kpi-card kpi-ok"><div class="kpi-head"><div class="kpi-label">${state.lang === "ar" ? "نسبة الالتزام بـ SLA" : "SLA compliance"}</div><div class="kpi-icon">${ICONS.dashboard}</div></div><div class="kpi-val">${comp}</div></div>`);
         }
       } catch (e) { /* الشاشة تعمل كما هي لو تعذّر هذا الطلب */ }
+      /* v27.19 — لوحة الموظف تبقى تذاكرَه هو: بلا مؤشرات إدارية وبلا رسوم لا تعنيه. */
+      if (!_mgmtView) {
+        const cr = document.getElementById("chartsRow");
+        if (cr) cr.classList.add("hidden");
+      }
       renderExecSummary(rows);
       drawCharts(rows);
 
