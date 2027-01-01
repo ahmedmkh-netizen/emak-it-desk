@@ -526,6 +526,11 @@
       box-shadow: 0 2px 8px var(--primary-glow);
     }
 
+    /* Results counter: drops to its own line on narrow screens (fixes overlap at 390px) */
+    @media (max-width: 480px) {
+      .chip-group .results-count { flex: 1 1 100%; text-align: center; padding-block: 0.15rem; }
+    }
+
     /* ==================== KPI ==================== */
     .kpi-grid {
       display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -1250,14 +1255,21 @@
 
   <script>
   /* =========================================================================
-     EMAK IT Desk — v27.0 Pro Edition
-     Enterprise-grade UI + New pages (Profile, Settings, Help) + Full i18n
-     All v24.4 functionality preserved.
+     EMAK IT Desk — v27.1 Pro Edition
+     v27.1 changes:
+     - «المحذوفة» screen (admin) with restore + honest hide wording on delete
+     - Vendor can open printer/toner tickets only
+     - Assign = admin/manager only; Close = only the assigned technician
+     - New ticket: location + custody-device dropdowns from worker lists
+     - Standalone dashboard renderer (KPIs & charts render with zeros)
+     - New ticket appears immediately (local insert if server cache lags)
+     - Bulk delete uses the same softDelete path as single delete
+     - Results counter no longer overlaps the filters row at 390px
      ========================================================================= */
   </script>
   <script type="module">
     /* ==================== CONFIG ==================== */
-    const BUILD = "v27.0";
+    const BUILD = "v27.1";
     const API_BASE = "https://broken-snowflake-1d26.ahmedmkh.workers.dev";
     const LOW_STOCK_THRESHOLD = 3;
     const DRAFT_KEY = "emakNewTicketDraft";
@@ -1283,7 +1295,8 @@
       accounts: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
       settings: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',
       profile: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M20 21a8 8 0 0 0-16 0"/></svg>',
-      help: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3M12 17h.01"/></svg>'
+      help: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3M12 17h.01"/></svg>',
+      deleted: '<svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M10 11v6M14 11v6"/></svg>'
     };
 
     /* ==================== I18N ==================== */
@@ -1328,6 +1341,15 @@
         noNotes: "لا توجد ملاحظات على التذكرة", showMore: "عرض المزيد ({n})",
         internalNoteBadge: "ملاحظة داخلية", addedComment: "تمت إضافة الملاحظة",
         emptyNoTickets: "لا توجد تذاكر مطابقة", unsavedDraft: "تم استرجاع مسودة غير مكتملة",
+        navDeleted: "المحذوفة",
+        deletedSub: "التذاكر المخفية — يمكن لمسؤول النظام استرجاعها",
+        confirmHideMsg: "سيتم إخفاء التذكرة من القوائم، ويمكن لمسؤول النظام استرجاعها من شاشة «المحذوفة».",
+        restore: "استرجاع", ticketHidden: "تم إخفاء التذكرة", ticketRestored: "تم استرجاع التذكرة",
+        emptyDeleted: "لا توجد تذاكر محذوفة",
+        recentTickets: "أحدث التذاكر", viewAll: "عرض الكل",
+        chooseLocation: "اختر الموقع",
+        vendorTypeNote: "المورد يفتح تذاكر الطابعات أو الحبر/التونر فقط.",
+        recentDeviceTickets: "آخر تذاكر هذا الجهاز",
         resetTitle: "طلب إعادة تعيين كلمة المرور",
         resetNote: "سيتم إرسال طلب مراجعة إلى مدير النظام لإصدار كلمة مرور مؤقتة.",
         dupWarn: "تنبيه: توجد تذكرة مفتوحة بالفعل لنفس الجهاز أو الموقع.",
@@ -1473,6 +1495,15 @@
         noNotes: "No notes on this ticket", showMore: "Show more ({n})",
         internalNoteBadge: "Internal note", addedComment: "Note added",
         emptyNoTickets: "No matching tickets", unsavedDraft: "Unsaved draft restored",
+        navDeleted: "Deleted",
+        deletedSub: "Hidden tickets — restorable by the system admin",
+        confirmHideMsg: "The ticket will be hidden from the lists. A system admin can restore it from the Deleted screen.",
+        restore: "Restore", ticketHidden: "Ticket hidden", ticketRestored: "Ticket restored",
+        emptyDeleted: "No deleted tickets",
+        recentTickets: "Latest Tickets", viewAll: "View all",
+        chooseLocation: "Choose location",
+        vendorTypeNote: "Vendors can only open printer or toner/ink tickets.",
+        recentDeviceTickets: "Recent tickets for this device",
         resetTitle: "Request Password Reset",
         resetNote: "A review request will be created for the system administrator.",
         dupWarn: "Warning: An open ticket already exists for this device or location.",
@@ -1625,8 +1656,8 @@
     /* ==================== RBAC ==================== */
     const PERMISSIONS = {
       "requests.view": ["admin", "it", "tech", "technician", "hq", "consultant", "consult", "employee", "project"],
-      "requests.create": ["admin", "it", "tech", "technician", "hq", "employee", "project"],
-      "requests.assign": ["admin", "it", "manager"],
+      "requests.create": ["admin", "it", "tech", "technician", "hq", "employee", "project", "vendor"],
+      "requests.assign": ["admin", "manager"],
       "requests.approve": ["admin", "manager"],
       "requests.reject": ["admin", "manager"],
       "requests.delete": ["admin"],
@@ -1646,12 +1677,18 @@
       "notifications.markAll": ["admin", "it"],
       "attachments.upload": ["admin", "it", "tech", "technician", "hq", "employee", "project"],
       "bulk.delete": ["admin"],
-      "bulk.assign": ["admin", "it", "manager"],
-      "bulk.close": ["admin", "it"]
+      "bulk.assign": ["admin", "manager"],
+      "bulk.close": ["admin", "it", "tech", "technician"]
     };
     function can(action) {
       const role = String(state.user?.role || "").toLowerCase();
       return (PERMISSIONS[action] || []).includes(role);
+    }
+    /* Server rule: only the technician the ticket is assigned to may close it */
+    function isAssignedToMe(row) {
+      const my = String(state.user?.code || state.user?.employeeId || "").trim().toLowerCase();
+      const a = String(row?.assignee || "").trim().toLowerCase();
+      return !!my && !!a && a === my;
     }
 
     /* ==================== UTILS ==================== */
@@ -2050,9 +2087,10 @@
       }
       const items = [
         { id: "dashboard", label: t("navDashboard"), icon: "dashboard" },
-        { id: "requests", label: t("navRequests"), icon: "requests" },
-        { id: "notifications", label: t("navNotifications"), icon: "notifications" }
+        { id: "requests", label: t("navRequests"), icon: "requests" }
       ];
+      if (can("requests.delete")) items.push({ id: "deleted", label: t("navDeleted"), icon: "deleted" });
+      items.push({ id: "notifications", label: t("navNotifications"), icon: "notifications" });
       if (["admin", "it", "tech", "technician", "hq", "consultant", "consult"].includes(role)) {
         items.push(
           { id: "printers", label: t("navPrinters"), icon: "printers" },
@@ -2080,7 +2118,7 @@
     }
     function pageTitleOf(pageId) {
       const map = {
-        dashboard: "navDashboard", requests: "navRequests", notifications: "navNotifications",
+        dashboard: "navDashboard", requests: "navRequests", deleted: "navDeleted", notifications: "navNotifications",
         printers: "navPrinters", assets: "navAssets", locations: "navLocations",
         stock: "navStock", accounts: "navAccounts", audit: "navAudit",
         settings: "settingsTitle", profile: "profileTitle", help: "helpPageTitle"
@@ -2091,6 +2129,7 @@
       const map = {
         dashboard: state.lang === "ar" ? "نظرة عامة على أداء الدعم الفني" : "Overview of IT support performance",
         requests: state.lang === "ar" ? "إدارة ومتابعة جميع التذاكر" : "Manage and track all tickets",
+        deleted: state.lang === "ar" ? "التذاكر المخفية — يمكن لمسؤول النظام استرجاعها" : "Hidden tickets — restorable by the system admin",
         notifications: state.lang === "ar" ? "آخر التحديثات والإشعارات" : "Latest updates and notifications",
         profile: t("profileHeroSub"),
         help: t("helpPageSub"),
@@ -2124,6 +2163,41 @@
         pages: res.pages || Math.max(1, Math.ceil((res.total || rows.length) / PAGE_SIZE))
       };
       return state.cache[listName];
+    }
+
+    /* ==================== TICKET FORM PICKERS ==================== */
+    /* Silent list fetch for the new-ticket dropdowns: never raises a global
+       alert — on failure the caller falls back to a plain text input. */
+    async function fetchPickerData(listName) {
+      if (Array.isArray(state.cache[listName])) return state.cache[listName];
+      const res = await apiPost("/data", { list: listName, includeHidden: false });
+      if (!res.ok) return null;
+      state.cache[listName] = res.rows || [];
+      return state.cache[listName];
+    }
+    /* Custody devices of the logged-in employee (matched on holder code/name) */
+    function filterMyAssets(rows, treatAllAsMine = false) {
+      const code = String(state.user?.code || state.user?.employeeId || "").trim().toLowerCase();
+      const nameAr = String(state.user?.nameAr || state.user?.name || "").trim().toLowerCase();
+      const nameEn = String(state.user?.nameEn || state.user?.name || "").trim().toLowerCase();
+      const out = [];
+      const seen = new Set();
+      (rows || []).forEach((r) => {
+        if (!treatAllAsMine) {
+          const holder = String(r.HolderType || r.Holder || r.Custody || r.EmployeeId || "").trim().toLowerCase();
+          if (!holder) return;
+          const match = (code && (holder === code || (code.length >= 4 && holder.includes(code)))) ||
+            (nameAr.length >= 3 && holder === nameAr) ||
+            (nameEn.length >= 3 && holder === nameEn);
+          if (!match) return;
+        }
+        const devCode = String(r.AssetCode || r.DeviceId || r.SerialNumber || "").trim();
+        if (!devCode || seen.has(devCode)) return;
+        seen.add(devCode);
+        const devName = String(r.DeviceName || r.Title || "").trim();
+        out.push({ code: devCode, label: devName ? devCode + " — " + devName : devCode });
+      });
+      return out;
     }
 
     /* ==================== RENDER SIDEBAR ==================== */
@@ -2161,7 +2235,7 @@
     /* ==================== KPI ==================== */
     function renderKPIs(rows) {
       const kpiBox = document.getElementById("kpiContainer");
-      if (!rows.length) { kpiBox.innerHTML = ""; return; }
+      rows = Array.isArray(rows) ? rows : [];
       const open = rows.filter((r) => !["completed", "closed", "rejected"].includes(r.status)).length;
       const pending = rows.filter((r) => r.status === "pending_approval").length;
       const inProg = rows.filter((r) => r.status === "in_progress").length;
@@ -2249,7 +2323,7 @@
     /* ==================== CHARTS ==================== */
     function drawCharts(rows) {
       const row = document.getElementById("chartsRow");
-      if (state.activePage !== "dashboard" || !rows.length) {
+      if (state.activePage !== "dashboard") {
         row.classList.add("hidden"); return;
       }
       row.classList.remove("hidden");
@@ -2353,8 +2427,15 @@
       ctx.scale(dpr, dpr);
       ctx.clearRect(0, 0, W, H);
       const cx = W / 2, cy = H / 2, r = Math.min(W, H) / 2 - 40;
-      const total = data.reduce((s, d) => s + d.value, 0) || 1;
+      const sum = data.reduce((s, d) => s + d.value, 0);
+      const total = sum || 1;
       const colors = ["#d97706", "#0284c7", "#2563eb", "#64748b", "#059669", "#10b981", "#dc2626"];
+      if (!data.length) {
+        /* Empty state: neutral full ring so the donut reads as "0", not broken */
+        ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue("--border").trim() || "#e2e8f0";
+        ctx.fill();
+      }
       let start = -Math.PI / 2;
       data.forEach((d, i) => {
         const ang = (d.value / total) * Math.PI * 2;
@@ -2371,7 +2452,7 @@
       ctx.fill();
       ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue("--text").trim() || "#000";
       ctx.font = "700 20px system-ui"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-      ctx.fillText(String(total), cx, cy - 6);
+      ctx.fillText(String(sum), cx, cy - 6);
       ctx.font = "600 11px system-ui";
       ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue("--muted").trim() || "#64748b";
       ctx.fillText(state.lang === "ar" ? "إجمالي" : "Total", cx, cy + 14);
@@ -2382,8 +2463,10 @@
       return `<span class="badge ${s.cls}">${escapeHtml(state.lang === "ar" ? s.ar : s.en)}</span>`;
     }
 
-    /* ==================== REQUESTS PAGE ==================== */
-    async function renderRequestsPage(force = false) {
+    /* ==================== DASHBOARD PAGE ==================== */
+    /* Own renderer, separate from the tickets page: KPIs and charts always
+       render (zeros when there are no tickets) + a latest-tickets table. */
+    async function renderDashboardPage(force = false) {
       const box = document.getElementById("tableContainer");
       box.classList.remove("hidden");
       document.getElementById("pageCustom").classList.add("hidden");
@@ -2396,6 +2479,82 @@
       renderKPIs(rows);
       renderExecSummary(rows);
       drawCharts(rows);
+
+      const recent = [...rows]
+        .sort((a, b) => (Date.parse(String(b.created || "")) || 0) - (Date.parse(String(a.created || "")) || 0))
+        .slice(0, 8);
+      state.lastFilteredRows = recent;
+
+      if (!recent.length) {
+        box.innerHTML = `<div style="padding:3rem 1rem;text-align:center;color:var(--text-tertiary);">
+          <svg style="width:48px;height:48px;margin:0 auto 1rem;opacity:0.4;display:block;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10"/><path d="M8 15h8M9 9h.01M15 9h.01"/></svg>
+          <div style="font-weight:700;">${t("emptyNoTickets")}</div>
+        </div>`;
+        return;
+      }
+
+      box.innerHTML = `
+        <div class="toolbar" style="margin-bottom:0.6rem;">
+          <strong style="font-size:var(--fs-md);display:flex;align-items:center;gap:0.5rem;">${ICONS.requests} ${t("recentTickets")}</strong>
+          <button type="button" class="btn btn-outline btn-sm" id="viewAllTicketsBtn">${t("viewAll")}</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>${t("ticketId")}</th>
+                <th>${t("type")}</th>
+                <th>${t("desc")}</th>
+                <th>${t("location")}</th>
+                <th>${t("ageSla")}</th>
+                <th>${t("status")}</th>
+                <th>${t("actionCol")}</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${recent.map((r) => {
+                const id = String(r.id || r.ticketId || "");
+                const age = ticketAgeInfo(r);
+                return `
+                  <tr class="${age.overdue ? "row-overdue" : ""}">
+                    <td data-label="${t("ticketId")}"><strong>${escapeHtml(id)}</strong></td>
+                    <td data-label="${t("type")}">${escapeHtml(r.type || "—")}</td>
+                    <td data-label="${t("desc")}" style="max-width:280px;">${escapeHtml(r.description || "—")}</td>
+                    <td data-label="${t("location")}"><bdi dir="auto">${escapeHtml(r.location || "—")}</bdi></td>
+                    <td data-label="${t("ageSla")}" style="white-space:nowrap;">
+                      <span class="badge ${age.overdue ? "badge-danger" : age.paused ? "badge-warn" : "badge-info"}">${escapeHtml(age.label)}${age.overdue ? " • " + t("overdueBadge") : ""}</span>
+                    </td>
+                    <td data-label="${t("status")}">${renderStatusBadge(r.status)}</td>
+                    <td data-label="${t("actionCol")}"><button type="button" class="btn btn-outline btn-xs" data-open-ticket="${escapeHtml(id)}">${t("open")}</button></td>
+                  </tr>`;
+              }).join("")}
+            </tbody>
+          </table>
+        </div>`;
+
+      document.getElementById("viewAllTicketsBtn").onclick = async () => {
+        state.activePage = "requests";
+        state.page = 1;
+        state.selected.clear();
+        await renderApp(false);
+      };
+      box.querySelectorAll("[data-open-ticket]").forEach((el) => { el.onclick = () => openTicketModal(el.dataset.openTicket); });
+    }
+
+    /* ==================== REQUESTS PAGE ==================== */
+    async function renderRequestsPage(force = false) {
+      const box = document.getElementById("tableContainer");
+      box.classList.remove("hidden");
+      document.getElementById("pageCustom").classList.add("hidden");
+      document.getElementById("execSummary").classList.add("hidden");
+      document.getElementById("chartsRow").classList.add("hidden");
+      box.innerHTML = `
+        <div style="padding:1rem;">
+          <div class="skeleton" style="height:24px;margin-bottom:12px;width:40%"></div>
+          ${Array.from({ length: 6 }, () => `<div class="skeleton" style="margin-bottom:8px;height:16px;"></div>`).join("")}
+        </div>`;
+      const rows = await loadList("requests", force);
+      renderKPIs(rows);
 
       const myCode = String(state.user?.code || state.user?.employeeId || "").toLowerCase();
       const q = state.search.trim().toLowerCase();
@@ -2437,11 +2596,14 @@
       ];
       const arrow = (col) => state.sortCol === col ? (state.sortDir === "asc" ? " ▲" : " ▼") : "";
 
+      const selRows = rows.filter((r) => state.selected.has(String(r.id || r.ticketId)));
+      const canBulkClose = can("bulk.close") && selRows.length > 0 && selRows.every(isAssignedToMe);
+
       const bulkBar = state.selected.size
         ? `<div class="bulk-bar">
              <span class="bulk-count">${state.selected.size} ${t("selected")}</span>
              ${can("bulk.assign") ? `<button class="btn btn-outline btn-sm" id="bulkAssignBtn">${t("bulkAssign")}</button>` : ""}
-             ${can("bulk.close") ? `<button class="btn btn-outline btn-sm" id="bulkCloseBtn">${t("bulkClose")}</button>` : ""}
+             ${canBulkClose ? `<button class="btn btn-outline btn-sm" id="bulkCloseBtn">${t("bulkClose")}</button>` : ""}
              ${can("bulk.delete") ? `<button class="btn btn-outline btn-sm" style="color:var(--danger);" id="bulkDeleteBtn">${t("bulkDelete")}</button>` : ""}
              <button class="btn btn-ghost btn-sm" id="bulkClearBtn" style="margin-inline-start:auto;">${t("cancel")}</button>
            </div>`
@@ -2468,7 +2630,7 @@
               <option value="all">${t("allLocations")}</option>
               ${[...new Set(rows.map(r => r.location).filter(Boolean))].sort().map(lc => `<option value="${escapeHtml(lc)}" ${state.locationFilter === lc ? "selected" : ""}>${escapeHtml(lc)}</option>`).join("")}
             </select>
-            <span style="font-size:var(--fs-xs);color:var(--text-tertiary);font-weight:700;">${fmt(t("results"), { n: filtered.length })}</span>
+            <span class="results-count" style="font-size:var(--fs-xs);color:var(--text-tertiary);font-weight:700;">${fmt(t("results"), { n: filtered.length })}</span>
           </div>
         </div>
         ${bulkBar}
@@ -2574,7 +2736,7 @@
     async function bulkAction(op) {
       const ids = [...state.selected];
       if (!ids.length) return;
-      if (op === "delete" && !confirm(t("confirmDeleteMsg"))) return;
+      if (op === "delete" && !confirm(t("confirmHideMsg"))) return;
       const btnMap = { assign: "#bulkAssignBtn", close: "#bulkCloseBtn", delete: "#bulkDeleteBtn" };
       const btn = document.querySelector(btnMap[op]);
       if (btn) btn.classList.add("loading");
@@ -2604,14 +2766,95 @@
       if (btn) btn.classList.remove("loading");
     }
     async function performBulk(op, ids, assignee = "") {
+      /* Bulk delete must go through the exact same path as single delete
+         (softDelete, hard delete only as fallback) — never ticketAction. */
       const results = await Promise.all(ids.map(id =>
-        apiPost("/api", { list: "requests", action: "ticketAction", id, op, assignee })
+        op === "delete"
+          ? deleteTicketById(id)
+          : apiPost("/api", { list: "requests", action: "ticketAction", id, op, assignee })
       ));
       const okCount = results.filter(r => r.ok).length;
       state.selected.clear();
       state.cache.requests = null;
+      if (op === "delete") state.cache.deletedRequests = null;
       await renderApp(true);
       toast(`${okCount}/${ids.length} ✓`, okCount === ids.length ? "ok" : "warn");
+    }
+
+    /* ==================== DELETED TICKETS (ADMIN ONLY) ==================== */
+    async function renderDeletedPage(force = false) {
+      const box = document.getElementById("tableContainer");
+      box.classList.remove("hidden");
+      document.getElementById("pageCustom").classList.add("hidden");
+      document.getElementById("kpiContainer").innerHTML = "";
+      document.getElementById("execSummary").classList.add("hidden");
+      document.getElementById("chartsRow").classList.add("hidden");
+      box.innerHTML = `
+        <div style="padding:1rem;">
+          <div class="skeleton" style="height:20px;margin-bottom:10px;width:35%"></div>
+          <div class="skeleton-row">${Array.from({ length: 5 }, () => '<div class="skeleton"></div>').join("")}</div>
+        </div>`;
+      /* Worker contract: POST /data { list:"requests", deletedOnly:true } → { ok, rows } */
+      if (force || !Array.isArray(state.cache.deletedRequests)) {
+        const res = await apiPost("/data", { list: "requests", deletedOnly: true });
+        if (res.ok) {
+          state.cache.deletedRequests = (res.rows || []).map(mapRequest);
+        } else {
+          showAlert("appAlert", errMessage(res.error));
+        }
+      }
+      const rows = state.cache.deletedRequests || [];
+      const q = state.search.trim().toLowerCase();
+      const filtered = q ? rows.filter((r) => JSON.stringify(r).toLowerCase().includes(q)) : rows;
+      state.lastFilteredRows = filtered;
+
+      if (!filtered.length) {
+        box.innerHTML = `<div style="padding:3rem 1rem;text-align:center;color:var(--text-tertiary);">
+          <svg style="width:48px;height:48px;margin:0 auto 1rem;opacity:0.4;display:block;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+          <div style="font-weight:700;">${t("emptyDeleted")}</div>
+        </div>`;
+        return;
+      }
+
+      box.innerHTML = `
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>${t("ticketId")}</th>
+                <th>${t("type")}</th>
+                <th>${t("desc")}</th>
+                <th>${t("location")}</th>
+                <th>${t("created")}</th>
+                <th>${t("status")}</th>
+                <th>${t("actionCol")}</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${filtered.map((r) => `
+                <tr>
+                  <td data-label="${t("ticketId")}"><strong>${escapeHtml(String(r.id))}</strong></td>
+                  <td data-label="${t("type")}">${escapeHtml(r.type || "—")}</td>
+                  <td data-label="${t("desc")}" style="max-width:280px;">${escapeHtml(r.description || "—")}</td>
+                  <td data-label="${t("location")}"><bdi dir="auto">${escapeHtml(r.location || "—")}</bdi></td>
+                  <td data-label="${t("created")}" style="white-space:nowrap;">${escapeHtml(fmtWhen(r.created))}</td>
+                  <td data-label="${t("status")}">${renderStatusBadge(r.status)}</td>
+                  <td data-label="${t("actionCol")}"><button type="button" class="btn btn-outline btn-xs" data-restore-ticket="${escapeHtml(String(r.id))}">${t("restore")}</button></td>
+                </tr>`).join("")}
+            </tbody>
+          </table>
+        </div>`;
+
+      box.querySelectorAll("[data-restore-ticket]").forEach((b) => (b.onclick = () => restoreTicket(b.dataset.restoreTicket)));
+    }
+    /* Worker contract: POST /api { list:"requests", action:"restore", id } → { ok } */
+    async function restoreTicket(ticketId) {
+      const res = await apiPost("/api", { list: "requests", action: "restore", id: String(ticketId) });
+      if (!res.ok) { showAlert("appAlert", errMessage(res.error)); return; }
+      state.cache.deletedRequests = (state.cache.deletedRequests || []).filter((r) => String(r.id) !== String(ticketId));
+      state.cache.requests = null;
+      await renderApp(false);
+      toast(t("ticketRestored"), "ok");
     }
 
     /* ==================== LIST COLUMNS ==================== */
@@ -2905,11 +3148,21 @@
         if (v) ticketAction(ticketId, "assign", v);
       };
     }
+    /* Single-ticket delete path (softDelete first, hard delete only as a
+       fallback). Shared by the row button and bulk delete so both always
+       send the exact same op the worker understands. */
+    async function deleteTicketById(ticketId) {
+      let res = await apiPost("/api", { list: "requests", action: "softDelete", id: String(ticketId) });
+      if (!res.ok && res.error === "not_found") {
+        res = await apiPost("/api", { list: "requests", action: "delete", id: String(ticketId) });
+      }
+      return res;
+    }
     function confirmDeleteTicket(ticketId) {
       openModal(t("delete") + " " + t("ticketId"), `
         <div style="display:grid;gap:0.8rem;">
           <div><strong>${t("ticketId")}:</strong> ${escapeHtml(String(ticketId))}</div>
-          <p style="margin:0;color:var(--danger);font-size:var(--fs-sm);">${t("confirmDeleteMsg")}</p>
+          <p style="margin:0;color:var(--danger);font-size:var(--fs-sm);">${t("confirmHideMsg")}</p>
           <div style="display:flex;gap:0.5rem;">
             <button type="button" class="btn btn-danger btn-sm" id="confirmDeleteBtn">${t("confirmDelete")}</button>
             <button type="button" class="btn btn-outline btn-sm" id="cancelDeleteBtn">${t("cancel")}</button>
@@ -2919,15 +3172,13 @@
       document.getElementById("confirmDeleteBtn").onclick = async () => {
         const btn = document.getElementById("confirmDeleteBtn");
         btn.classList.add("loading");
-        let res = await apiPost("/api", { list: "requests", action: "softDelete", id: String(ticketId) });
-        if (!res.ok && res.error === "not_found") {
-          res = await apiPost("/api", { list: "requests", action: "delete", id: String(ticketId) });
-        }
+        const res = await deleteTicketById(ticketId);
         closeModal(true);
         if (!res.ok) { showAlert("appAlert", errMessage(res.error)); return; }
         state.cache.requests = null;
+        state.cache.deletedRequests = null;
         await renderApp(true);
-        toast(t("ticketUpdated"), "ok");
+        toast(t("ticketHidden"), "ok");
       };
     }
 
@@ -2992,7 +3243,7 @@
       if (can("requests.assign") && openish) actions.push({ op: "assign", label: t("assign"), assign: true });
       if (can("requests.reject") && openish) actions.push({ op: "reject", label: t("reject"), danger: true });
       if (can("requests.close") && st === "approved") actions.push({ op: "start", label: t("start") });
-      if (can("requests.close") && st === "in_progress") actions.push({ op: "close", label: t("close") });
+      if (can("requests.close") && st === "in_progress" && isAssignedToMe(row)) actions.push({ op: "close", label: t("close") });
       if (can("requests.reopen") && !openish) actions.push({ op: "reopen", label: t("reopen") });
       actions.forEach((a) => {
         const b = document.createElement("button");
@@ -3582,8 +3833,12 @@
         document.getElementById("pageTitle").textContent = pageTitleOf(navItem.id);
         document.getElementById("pageSub").textContent = pageSubOf(navItem.id);
 
-        if (state.activePage === "dashboard" || state.activePage === "requests") {
+        if (state.activePage === "dashboard") {
+          await renderDashboardPage(force);
+        } else if (state.activePage === "requests") {
           await renderRequestsPage(force);
+        } else if (state.activePage === "deleted") {
+          await renderDeletedPage(force);
         } else if (state.activePage === "profile") {
           renderProfilePage();
         } else if (state.activePage === "settings") {
@@ -3731,6 +3986,7 @@
         startSessionTimers();
         startPolling();
         await renderApp(true);
+        handleDeepLink();
         if (localStorage.getItem(DRAFT_KEY)) toast(t("unsavedDraft"), "info");
       } catch {
         showAlert("loginAlert", t("networkErr"));
@@ -3764,6 +4020,15 @@
       let draft = {};
       try { draft = JSON.parse(localStorage.getItem(DRAFT_KEY) || "{}"); } catch (_) {}
 
+      /* Vendors may only open printer / toner tickets — the type list itself
+         is restricted, and the choice is re-validated on submit. */
+      const role = String(state.user?.role || "").toLowerCase();
+      const isExternal = role === "vendor" || role === "partner";
+      const allowedTypes = isExternal ? ["printer", "toner"] : ["it", "network", "printer", "toner"];
+      const draftType = allowedTypes.includes(draft.type) ? draft.type : allowedTypes[0];
+      const draftPrio = ["normal", "high", "critical"].includes(draft.priority) ? draft.priority : "normal";
+      const typeLabel = (ty) => ty === "it" ? t("typeIt") : ty === "network" ? t("typeNetwork") : ty === "printer" ? t("typePrinter") : t("typeToner");
+
       openModal(t("newTicket"), `
         <div id="dupWarningBox" class="alert alert-warn hidden">${t("dupWarn")}</div>
         <div id="deviceHistoryBox" class="alert alert-info hidden"></div>
@@ -3771,27 +4036,29 @@
           <div>
             <label style="font-weight:700;font-size:var(--fs-sm);display:block;margin-bottom:0.3rem;">${t("type")}</label>
             <select id="ntType" class="select">
-              <option value="it" ${draft.type === "it" ? "selected" : ""}>${t("typeIt")}</option>
-              <option value="network" ${draft.type === "network" ? "selected" : ""}>${t("typeNetwork")}</option>
-              <option value="printer" ${draft.type === "printer" ? "selected" : ""}>${t("typePrinter")}</option>
-              <option value="toner" ${draft.type === "toner" ? "selected" : ""}>${t("typeToner")}</option>
+              ${allowedTypes.map((ty) => `<option value="${ty}" ${draftType === ty ? "selected" : ""}>${typeLabel(ty)}</option>`).join("")}
             </select>
+            ${isExternal ? `<div style="font-size:var(--fs-xs);color:var(--text-tertiary);margin-top:0.3rem;">${t("vendorTypeNote")}</div>` : ""}
           </div>
           <div>
             <label style="font-weight:700;font-size:var(--fs-sm);display:block;margin-bottom:0.3rem;">${t("priority")}</label>
             <select id="ntPriority" class="select">
-              <option value="normal" ${draft.priority === "normal" ? "selected" : ""}>${t("priorityNormal")}</option>
-              <option value="high" ${draft.priority === "high" ? "selected" : ""}>${t("priorityHigh")}</option>
-              <option value="critical" ${draft.priority === "critical" ? "selected" : ""}>${t("priorityCritical")}</option>
+              <option value="normal" ${draftPrio === "normal" ? "selected" : ""}>${t("priorityNormal")}</option>
+              <option value="high" ${draftPrio === "high" ? "selected" : ""}>${t("priorityHigh")}</option>
+              <option value="critical" ${draftPrio === "critical" ? "selected" : ""}>${t("priorityCritical")}</option>
             </select>
           </div>
           <div>
             <label style="font-weight:700;font-size:var(--fs-sm);display:block;margin-bottom:0.3rem;">${t("location")}</label>
-            <input id="ntLocation" class="input" type="text" required value="${escapeHtml(draft.location || "")}" />
+            <select id="ntLocation" class="select" required>
+              <option value="">${t("loading")}</option>
+            </select>
           </div>
           <div>
             <label style="font-weight:700;font-size:var(--fs-sm);display:block;margin-bottom:0.3rem;">${t("device")}</label>
-            <input id="ntDevice" class="input" type="text" value="${escapeHtml(draft.device || "")}" />
+            <select id="ntDevice" class="select">
+              <option value="">${t("loading")}</option>
+            </select>
           </div>
           <div>
             <label style="font-weight:700;font-size:var(--fs-sm);display:block;margin-bottom:0.3rem;">${t("desc")}</label>
@@ -3840,6 +4107,69 @@
       });
       checkDupAndHistory();
 
+      /* If the worker list can't be loaded, fall back to a plain text input
+         so the form always stays usable. */
+      const swapPickerForInput = (id, value, required) => {
+        const sel = document.getElementById(id);
+        if (!sel || sel.tagName !== "SELECT") return;
+        const inp = document.createElement("input");
+        inp.type = "text";
+        inp.className = "input";
+        inp.id = id;
+        inp.value = value || "";
+        if (required) inp.required = true;
+        inp.oninput = checkDupAndHistory;
+        inp.onchange = checkDupAndHistory;
+        sel.replaceWith(inp);
+      };
+      const isStillLoading = (sel) =>
+        sel && sel.tagName === "SELECT" && sel.options.length === 1 &&
+        sel.options[0].value === "" && sel.options[0].textContent === t("loading");
+
+      (async () => {
+        /* Location: fixed list from the worker instead of free typing */
+        let locRows = null;
+        try { locRows = await fetchPickerData("locations"); } catch (_) {}
+        const locSel = document.getElementById("ntLocation");
+        if (isStillLoading(locSel)) {
+          const names = [];
+          (locRows || []).forEach((r) => {
+            const n = String(r.field_1 || r.Title || r.LocationName || "").trim();
+            if (n && !names.includes(n)) names.push(n);
+          });
+          if (names.length) {
+            locSel.innerHTML = `<option value="">${t("chooseLocation")}</option>` +
+              names.map((n) => `<option value="${escapeHtml(n)}"${draft.location === n ? " selected" : ""}>${escapeHtml(n)}</option>`).join("");
+            if (draft.location && !names.includes(draft.location) && ![...locSel.options].some((o) => o.value === draft.location)) {
+              locSel.insertAdjacentHTML("beforeend", `<option value="${escapeHtml(draft.location)}" selected>${escapeHtml(draft.location)}</option>`);
+            }
+          } else {
+            swapPickerForInput("ntLocation", draft.location || "", true);
+          }
+        }
+        /* Device code: the employee's own custody devices */
+        let assetRows = null;
+        try { assetRows = await fetchPickerData("assets"); } catch (_) {}
+        const devSel = document.getElementById("ntDevice");
+        if (isStillLoading(devSel)) {
+          let devs = filterMyAssets(assetRows || []);
+          if (!devs.length && (assetRows || []).length && !can("assets.view")) {
+            /* Worker likely already scopes assets to the session user */
+            devs = filterMyAssets(assetRows || [], true);
+          }
+          if (devs.length) {
+            devSel.innerHTML = `<option value="">— ${t("optional")}</option>` +
+              devs.map((d) => `<option value="${escapeHtml(d.code)}"${draft.device === d.code ? " selected" : ""}>${escapeHtml(d.label)}</option>`).join("");
+            if (draft.device && !devs.some((d) => d.code === draft.device) && ![...devSel.options].some((o) => o.value === draft.device)) {
+              devSel.insertAdjacentHTML("beforeend", `<option value="${escapeHtml(draft.device)}" selected>${escapeHtml(draft.device)}</option>`);
+            }
+          } else {
+            swapPickerForInput("ntDevice", draft.device || "", false);
+          }
+        }
+        checkDupAndHistory();
+      })();
+
       document.getElementById("clearDraftBtn").onclick = () => {
         localStorage.removeItem(DRAFT_KEY);
         document.getElementById("ntLocation").value = "";
@@ -3851,26 +4181,58 @@
       document.getElementById("newTicketForm").onsubmit = async (e) => {
         e.preventDefault();
         if (state.sendingTicket) return;
+        /* Capture values before the modal DOM is torn down */
+        const typeVal = document.getElementById("ntType").value;
+        if (isExternal && !allowedTypes.includes(typeVal)) { toast(t("vendorTypeNote"), "warn"); return; }
+        const prioVal = document.getElementById("ntPriority").value;
+        const locVal = document.getElementById("ntLocation").value.trim();
+        const devVal = document.getElementById("ntDevice").value.trim();
+        const descVal = document.getElementById("ntDesc").value.trim();
         const btn = e.target.querySelector('button[type="submit"]');
         state.sendingTicket = true;
         if (btn) { btn.disabled = true; btn.classList.add("loading"); }
         try {
           const res = await apiPost("/request", {
             clientRequestId: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()),
-            type: TYPE_TO_WORKER[document.getElementById("ntType").value] || document.getElementById("ntType").value,
-            priority: PRIO_TO_WORKER[document.getElementById("ntPriority").value] || "",
-            locationName: document.getElementById("ntLocation").value.trim(),
-            assetCode: document.getElementById("ntDevice").value.trim(),
-            description: document.getElementById("ntDesc").value.trim()
+            type: TYPE_TO_WORKER[typeVal] || typeVal,
+            priority: PRIO_TO_WORKER[prioVal] || "",
+            locationName: locVal,
+            assetCode: devVal,
+            description: descVal
           });
           if (res.ok) {
             localStorage.removeItem(DRAFT_KEY);
+            const createdId = res.id || res.ticketId || "";
             closeModal(true);
             state.cache.requests = null;
             await renderApp(true);
-            toast(fmt(t("ticketSubmitted"), { id: res.id || "" }), "ok");
+            /* If the /data snapshot still lags behind the create, insert the
+               new ticket locally so it shows up immediately — no refresh
+               needed. It reconciles on the next force refresh. */
+            const onTicketsView = ["dashboard", "requests"].includes(state.activePage);
+            if (createdId && onTicketsView && Array.isArray(state.cache.requests) &&
+                !state.cache.requests.some((r) => String(r.id || r.ticketId) === String(createdId))) {
+              state.cache.requests.unshift(mapRequest({
+                id: createdId,
+                RequestType: TYPE_TO_WORKER[typeVal] || typeVal,
+                RequestStatus: res.status || res.RequestStatus || "pending_approval",
+                Priority: PRIO_TO_WORKER[prioVal] || "",
+                LocationName: locVal,
+                AssetCode: devVal,
+                FaultDescription: descVal,
+                Created: res.created || res.CreatedAt || new Date().toISOString(),
+                AssignedTo: ""
+              }));
+              const meta = state.cache.requests__meta;
+              if (meta) {
+                meta.total = (Number(meta.total) || 0) + 1;
+                meta.pages = Math.max(1, Math.ceil(meta.total / PAGE_SIZE));
+              }
+              await renderApp(false);
+            }
+            toast(fmt(t("ticketSubmitted"), { id: createdId }), "ok");
           } else if (res.queued) {
-            toast(t("offlineQueue"), "info");
+            toast(fmt(t("offlineQueue"), { n: state.offlineQueue.length }), "info");
             closeModal(true);
           } else {
             showAlert("appAlert", errMessage(res.error));
@@ -3963,6 +4325,26 @@
       setTimeout(() => ripple.remove(), 500);
     });
 
+    /* ==================== DEEP LINK (EMAIL) ==================== */
+    // ==== فتح تذكرة من لينك الإيميل: /?ticket=123 ====
+    let deepLinkDone = false;
+    function handleDeepLink() {
+      if (deepLinkDone) return;
+      let id = "";
+      try { id = new URLSearchParams(location.search).get("ticket") || ""; } catch (e) {}
+      if (!id) return;
+      deepLinkDone = true;
+      try { history.replaceState(null, "", location.pathname); } catch (e) {}
+      const tryOpen = (tries) => {
+        const rows = state.cache.requests || [];
+        const row = rows.find((r) => String(r.id || r.ticketId) === String(id));
+        if (row) { openTicketModal(id); return; }
+        if (tries > 0) { setTimeout(() => tryOpen(tries - 1), 400); return; }
+        toast("التذكرة رقم " + id + " مش موجودة أو مش من حقك تشوفها", "info");
+      };
+      tryOpen(8);
+    }
+
     /* ==================== INIT ==================== */
     (async function init() {
       applyPrefs();
@@ -3987,6 +4369,7 @@
           startSessionTimers();
           startPolling();
           await renderApp(true);
+          handleDeepLink();
           return;
         }
         clearSession("", true);
