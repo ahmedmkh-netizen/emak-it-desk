@@ -1,7 +1,7 @@
 {
- "build": "v24.0",
+ "build": "v24.1",
  "app": "EMAK IT Desk",
  "updated": "2027-01-01",
  "worker": "see /health",
- "note": "v24.0: assignment list from the server"
+ "note": "v24.1: chunked attachment upload (3MB parts, worker reassembles)"
 }
