@@ -1291,7 +1291,7 @@
   </script>
   <script type="module">
     /* ==================== CONFIG ==================== */
-    const BUILD = "v27.25";
+    const BUILD = "v27.26";
     const API_BASE = "https://broken-snowflake-1d26.ahmedmkh.workers.dev";
     const LOW_STOCK_THRESHOLD = 3;
     const DRAFT_KEY = "emakNewTicketDraft";
@@ -4094,8 +4094,11 @@ const L = (ar, en) => (state.lang === "ar" ? ar : en);
           const okGo = confirm(ar ? "إعادة تعيين كلمة المرور: ستظهر كلمة مؤقتة مرة واحدة، وتُطلب من الموظف عند أول دخول. المتابعة؟" : "Reset password: a temporary one is shown once and must be changed at next sign-in. Continue?");
           if (!okGo) return;
           try {
-            const res = await apiPost("/api", { list: "accounts", action: "reset-password", id: b.dataset.accReset, employeeId: b.dataset.accEid }, { noLogout: true });
-            const pw = (res && (res.temporaryPassword || (res.data && res.data.temporaryPassword))) || "";
+            /* v27.26 — الاسم الصحيح للإجراء على الخادم هو resetPassword، وهو
+               المسار القائم نفسه (يجزّئ هناك ويُبطل الجلسات الأخرى). */
+            const res = await apiPost("/api", { list: "accounts", action: "resetPassword", employeeId: b.dataset.accEid }, { noLogout: true });
+            const body = (res && res.data) || res || {};
+            const pw = body.temporaryPassword || (res && res.temporaryPassword) || "";
             showTempPassword(pw, b.dataset.accEid);
           } catch (ex) { toast(String(ex.message || ex), "err"); }
         } else if (b.dataset.accActive !== undefined) {
