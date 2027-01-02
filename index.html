@@ -1304,7 +1304,7 @@
   </script>
   <script type="module">
     /* ==================== CONFIG ==================== */
-    const BUILD = "v27.53";
+    const BUILD = "v27.54";
     const API_BASE = "https://broken-snowflake-1d26.ahmedmkh.workers.dev";
     const LOW_STOCK_THRESHOLD = 3;
     const DRAFT_KEY = "emakNewTicketDraft";
@@ -5592,6 +5592,10 @@ const L = (ar, en) => (state.lang === "ar" ? ar : en);
       })();
       renderQuickTags(document.getElementById("ntType").value);
       const checkDupAndHistory = () => {
+        /* v27.54 — الحارس: بعد إغلاق النافذة (مسح المسودة أو إرسال ناجح) عناصر
+           النموذج مش موجودة، فكان أي نداء متأخر يرمي TypeError ويظهر
+           «Something went wrong» على الشاشة. */
+        if (!document.getElementById("ntDevice") || !document.getElementById("ntLocation")) return;
         const dev = document.getElementById("ntDevice").value.trim().toLowerCase();
         const loc = document.getElementById("ntLocation").value.trim().toLowerCase();
         const reqs = state.cache.requests || [];
@@ -5853,7 +5857,6 @@ const L = (ar, en) => (state.lang === "ar" ? ar : en);
         const st = document.getElementById("ntAttachStatus");
         if (st) st.textContent = "";
         renderDevList();
-        checkDupAndHistory();
         closeModal(true);
         toast(TXT("تم مسح المسودة.", "Draft cleared."), "ok");
       };
