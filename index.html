@@ -1291,7 +1291,7 @@
   </script>
   <script type="module">
     /* ==================== CONFIG ==================== */
-    const BUILD = "v27.34";
+    const BUILD = "v27.35";
     const API_BASE = "https://broken-snowflake-1d26.ahmedmkh.workers.dev";
     const LOW_STOCK_THRESHOLD = 3;
     const DRAFT_KEY = "emakNewTicketDraft";
@@ -4044,7 +4044,11 @@ const L = (ar, en) => (state.lang === "ar" ? ar : en);
         const counts = (d && (d.counts || d.data && d.data.counts)) || {};
         const items = (d && (d.items || d.data && d.data.items)) || {};
         const ticker = (d && (d.ticker || d.data && d.data.ticker)) || [];
-        const colOrder = [["urgent", "عاجل", "#dc2626"], ["important", "مهم", "#f59e0b"], ["normal", "عادية", "#0ea5e9"], ["progress", "قيد التنفيذ", "#6366f1"], ["done", "مكتمل", "#16a34a"]];
+        /* v27.35 — أعمدة الشاشة هي أعمدة الخادم نفسها (COLS_W): بالحالة لا بالأولوية،
+           وكروتها تحمل الماكينة والموقع والفني والعمر. لا عنوان ولا رقم موظف. */
+        const colOrder = [["new", ar ? "بانتظار الموافقة" : "New", "#0ea5e9"], ["working", ar ? "قيد التنفيذ" : "Working", "#6366f1"],
+          ["waiting_part", ar ? "بانتظار قطعة غيار" : "Waiting part", "#f59e0b"], ["waiting_emp", ar ? "بانتظار الموظف" : "Waiting employee", "#a855f7"],
+          ["awaiting_confirm", ar ? "بانتظار تأكيد الإغلاق" : "Awaiting confirm", "#16a34a"]];
         const tile = (label, val, color) => `<div style="background:#0f172a;border:1px solid #1e293b;border-radius:14px;padding:14px 16px;min-width:0;">
           <div style="color:#94a3b8;font-size:13px;">${escapeHtml(label)}</div>
           <div style="color:${color};font-size:34px;font-weight:800;line-height:1.1;">${escapeHtml(String(val === undefined || val === null ? 0 : val))}</div></div>`;
@@ -4062,7 +4066,7 @@ const L = (ar, en) => (state.lang === "ar" ? ar : en);
         };
         const colsRaw = (d && (d.cols || d.data && d.data.cols)) || {};
         const colCounts = (d && (d.colCounts || d.data && d.data.colCounts)) || {};
-        const mapKey = { urgent: "urgent", important: "important", normal: "normal", progress: "working", done: "done" };
+        const mapKey = { new: "new", working: "working", waiting_part: "waiting_part", waiting_emp: "waiting_emp", awaiting_confirm: "awaiting_confirm" };
         const cols = colOrder.map(([k, label, color]) => {
           const wallList = colsRaw[mapKey[k]];
           const list = wallList && wallList.length ? wallList : (items[k] || []);
