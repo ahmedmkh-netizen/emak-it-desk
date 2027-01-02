@@ -3,5 +3,5 @@
  "app": "EMAK IT Desk",
  "updated": "2027-01-02",
  "worker": "see /health",
- "note": "written by publish.sh from index.html at every page deploy"
+ "note": "written by tools/publish.sh from index.html at every page deploy"
 }
