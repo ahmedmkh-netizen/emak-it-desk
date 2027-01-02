@@ -1318,7 +1318,7 @@
   </script>
   <script type="module">
     /* ==================== CONFIG ==================== */
-    const BUILD = "v27.58";
+    const BUILD = "v27.59";
     const API_BASE = "https://broken-snowflake-1d26.ahmedmkh.workers.dev";
     const LOW_STOCK_THRESHOLD = 3;
     const DRAFT_KEY = "emakNewTicketDraft";
@@ -3816,6 +3816,144 @@ const L = (ar, en) => (state.lang === "ar" ? ar : en);
       };
     }
 
+
+    /* v27.59 — نموذج ISO للتذكرة (EMAK-IT-PR01-F06 Rev.00) كما كان في v21.12:
+       ورقة A4 إنجليزية، بشعار إيماك، ورقم التذكرة، وبيانات مقدّم الطلب، ومربعات
+       نوع العطل تُعلَّم آليًا من نوع التذكرة، وتوقيعات، وقسم «IT Department Use Only».
+       تُعرض في نافذة قابلة للطباعة، ولا تغيّر أي بيانات. */
+    const ISO_CSS = `
+      .hd-sheet{width:190mm;margin:0 auto;font-size:8.6pt;color:#000;direction:ltr;text-align:left;font-family:Arial,Helvetica,sans-serif;background:#fff;}
+      .hd-sheet table,.hd-sheet td,.hd-sheet th,.hd-sheet div{direction:ltr;}
+      .hd-head{width:100%;border-collapse:collapse;border:1.2pt solid #000;}
+      .hd-head td{border:1pt solid #000;padding:4pt 6pt;vertical-align:middle;}
+      .hd-logo{width:33%;text-align:center;}
+      .hd-head-title{width:37%;text-align:center;font-weight:700;font-size:12pt;}
+      .hd-ims{width:30%;font-size:7.6pt;line-height:1.45;}
+      .hd-body{border:1pt solid #000;border-top:0;padding:6pt 8pt 8pt;}
+      .hd-titlebar{width:100%;border-collapse:collapse;margin-bottom:2pt;}
+      .hd-big{font-family:"Arial Black",Arial;font-size:16pt;font-weight:900;}
+      .hd-no{text-align:right;white-space:nowrap;font-size:8.4pt;}
+      .hd-nobox{display:inline-block;border:1.2pt solid #000;padding:2pt 8pt;margin-inline-start:6pt;font-weight:700;}
+      .hd-sec{font-weight:700;font-size:8.8pt;margin:2pt 0 3pt;}
+      .hd-fields{width:100%;border-collapse:collapse;margin-bottom:5pt;}
+      .hd-fields td{padding:1.5pt 3pt;font-size:8.6pt;}
+      .hd-fields .lbl{width:1%;white-space:nowrap;}
+      .hd-fields .val{border-bottom:1pt solid #000;min-width:70pt;}
+      .hd-fields .val-short{min-width:52pt;}
+      .hd-fields .lbl-right{text-align:right;}
+      .hd-checks{width:100%;border-collapse:collapse;margin:4pt 0 6pt;}
+      .hd-checks td{padding:2pt 3pt;font-size:8.6pt;vertical-align:top;}
+      .hd-checks .c1{width:36%}.hd-checks .c2{width:32%}.hd-checks .c3{width:32%}
+      .hd-ck{font-size:10pt;}
+      .hd-line{display:inline-block;border-bottom:1pt solid #000;height:9pt;}
+      .hd-box{border:1pt solid #000;padding:3pt 5pt;margin-bottom:6pt;}
+      .hd-details{min-height:52pt}.hd-reason{min-height:30pt}.hd-reco{min-height:34pt}
+      .hd-boxttl{font-weight:700;font-size:8.4pt;}
+      .hd-boxtxt{white-space:pre-wrap;line-height:1.35;padding-top:2pt;}
+      .hd-signs{width:100%;border-collapse:collapse;margin:2pt 0 6pt;}
+      .hd-signs td{width:50%;text-align:center;padding-top:2pt;}
+      .hd-sig-lbl{font-size:8.2pt;padding-top:2pt;}
+      .hd-band{background:#e6e6e6;border:1pt solid #000;text-align:center;font-weight:700;padding:2pt;margin-bottom:5pt;}
+      .hd-ituse{width:100%;border-collapse:collapse;margin-bottom:5pt;}
+      .hd-ituse td{padding:1.5pt 3pt;font-size:8.4pt;}
+      .hd-ituse .lbl{white-space:nowrap;width:1%;}
+      .hd-comments{width:100%;border-collapse:collapse;margin-bottom:6pt;}
+      .hd-comments td{border:1pt solid #000;padding:3pt 5pt;vertical-align:top;}
+      .hd-comments-main{height:56pt;width:74%;}
+      .hd-cost{width:26%;text-align:center;}
+      .hd-foot{width:100%;border-collapse:collapse;margin-top:4pt;}
+      .hd-foot-sign{text-align:center;width:45%;}
+      .hd-note{font-size:7.6pt;padding-top:2pt;}
+      @media print{.hd-sheet{width:auto}body{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+    `;
+    const isoStrip = (v) => String(v || "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
+    const isoCb = (label, on) => `<span class="hd-ck">${on ? "&#9746;" : "&#9744;"}</span> ${label}`;
+    function isoSheet(t) {
+      const d = new Date(t.created || t.Created || Date.now());
+      const pad = (n) => String(n).length < 2 ? "0" + n : String(n);
+      const dated = pad(d.getDate()) + "/" + pad(d.getMonth() + 1) + "/" + d.getFullYear();
+      const year = d.getFullYear();
+      const type = String(t.type || t.RequestType || "").toLowerCase();
+      const isHw = /laptop|desktop|computer|hardware|monitor|ups|peripheral|accessor|it/.test(type);
+      const isPr = /printer|copier|plotter|printing|toner|parts/.test(type);
+      const isSw = /software|program/.test(type);
+      const isEm = /email|mail/.test(type);
+      const isNet = /network|switch|router|access point|repeater|firewall|nas|server/.test(type);
+      const isInet = /internet/.test(type);
+      const no = t.isoNo || (("00000" + String(t.id || "")).slice(-5) + " - " + year);
+      const dept = t.location || t.LocationName || t.department || "";
+      const contact = t.mobile || t.Mobile || "";
+      const line = (w) => `<span class="hd-line" style="min-width:${w}"></span>`;
+      const desc = isoStrip(t.description || t.FaultDescription || "") || isoStrip(t.title || t.Title || "");
+      return `<div class="hd-sheet" dir="ltr" style="direction:ltr;text-align:left">
+        <table class="hd-head"><tr>
+          <td class="hd-logo"><img src="/img/logo-feb7bbdc.png" alt="EMAK" style="height:30pt"></td>
+          <td class="hd-head-title">Helpdesk Form</td>
+          <td class="hd-ims"><div>IMS Ref.: EMAK-IT-PR01-F06</div><div>Rev.: 00</div><div>Issue Date: 01/04/2024</div><div>Page 1 of 1</div></td>
+        </tr></table>
+        <div class="hd-body">
+          <table class="hd-titlebar"><tr><td class="hd-big">Helpdesk Form</td>
+          <td class="hd-no"><span>Helpdesk No.&nbsp;</span><span class="hd-nobox">${escapeHtml(no)}</span></td></tr></table>
+          <div class="hd-sec">Requester Details:</div>
+          <table class="hd-fields">
+            <tr><td class="lbl">Emp. ID:</td><td class="val">${escapeHtml(t.createdBy || t.CreatedByUser || "")}</td>
+            <td class="lbl lbl-right">Dated:</td><td class="val val-short">${escapeHtml(dated)}</td></tr>
+            <tr><td class="lbl">Name:</td><td class="val">${escapeHtml(t.createdByName || t.CreatedByName || "")}</td>
+            <td class="lbl">Dept./Proj.:</td><td class="val">${escapeHtml(dept)}</td>
+            <td class="lbl">Contact No.:</td><td class="val val-short">${escapeHtml(contact)}</td></tr>
+          </table>
+          <table class="hd-checks">
+            <tr><td class="c1">${isoCb("Transfer Equip", false)}</td><td class="c2" colspan="2">To: ${line("150pt")}</td></tr>
+            <tr><td class="c1">From: ${line("90pt")}</td><td class="c2" colspan="2"></td></tr>
+            <tr><td class="c1" colspan="3">${isoCb("New Project Site Implementation", false)}</td></tr>
+            <tr><td class="c1">${isoCb("Hardware", isHw)}</td><td class="c2">${isoCb("Printer", isPr)}</td><td class="c3">${isoCb("Software", isSw)}</td></tr>
+            <tr><td class="c1">${isoCb("Email", isEm)}</td><td class="c2">${isoCb("Internet Connection", isInet)}</td><td class="c3">${isoCb("Network Connection", isNet)}</td></tr>
+          </table>
+          <div class="hd-box hd-details"><div class="hd-boxttl">Details:</div><div class="hd-boxtxt">${escapeHtml(desc)}</div></div>
+          <div class="hd-box hd-reason"><div class="hd-boxttl">Reason (if any):</div><div class="hd-boxtxt"></div></div>
+          <table class="hd-signs"><tr>
+            <td>${line("200pt")}<div class="hd-sig-lbl">Requester Signature</div></td>
+            <td>${line("200pt")}<div class="hd-sig-lbl">Dept./Proj. Manager Signature</div></td>
+          </tr></table>
+          <div class="hd-band">IT Department Use Only</div>
+          <table class="hd-ituse"><tr>
+            <td class="lbl">Task undertaken by:</td><td class="val">${line("120pt")}</td>
+            <td class="lbl">Assign Date</td><td class="val val-short">${line("18pt")} / ${line("18pt")} / ${line("26pt")}</td>
+          </tr></table>
+          <table class="hd-comments"><tr>
+            <td class="hd-comments-main"><div class="hd-boxttl">Comments:</div></td>
+            <td class="hd-cost"><div class="hd-boxttl">Approximate Cost:<br><small>(If any)</small></div></td>
+          </tr></table>
+          <div class="hd-box hd-reco"><div class="hd-boxttl">Recommendations:</div></div>
+          <table class="hd-foot"><tr><td></td>
+            <td class="hd-foot-sign">${line("200pt")}<div class="hd-sig-lbl">Requester Signature</div>
+            <div class="hd-note">*All Problems have been resolved.</div></td>
+          </tr></table>
+        </div></div>`;
+    }
+    function openIsoForm(ticketId) {
+      const row = (state.cache.requests || []).find((r) => String(r.id || r.ticketId) === String(ticketId));
+      if (!row) return;
+      const arUI = state.lang === "ar";
+      const sheet = isoSheet(row);
+      openModal(arUI ? "نموذج ISO — " + ticketId : "ISO form — " + ticketId, `
+        <div style="display:grid;gap:0.6rem;">
+          <div style="display:flex;gap:0.5rem;flex-wrap:wrap;">
+            <button type="button" class="btn btn-primary btn-sm" id="isoPrintBtn">${arUI ? "طباعة النموذج" : "Print form"}</button>
+            <span style="font-size:var(--fs-xs);color:var(--text-tertiary);align-self:center;">${arUI ? "ورقة A4 — EMAK-IT-PR01-F06" : "A4 sheet — EMAK-IT-PR01-F06"}</span>
+          </div>
+          <div id="isoHost" style="border:1px solid var(--border);border-radius:var(--radius-md);padding:8px;overflow:auto;background:#fff;max-height:62vh;">
+            <style>${ISO_CSS}</style>${sheet}
+          </div>
+        </div>`);
+      document.getElementById("isoPrintBtn").onclick = () => {
+        const w = window.open("", "_blank");
+        if (!w) { toast(arUI ? "المتصفح منع نافذة الطباعة — اسمح بالنوافذ المنبثقة." : "The browser blocked the print window — allow pop-ups.", "warn"); return; }
+        w.document.write(`<!DOCTYPE html><html dir="ltr"><head><meta charset="utf-8"><title>EMAK-IT-PR01-F06</title><style>@page{size:A4;margin:10mm}html,body{margin:0;padding:0;background:#fff;color:#000}${ISO_CSS}</style></head><body>${sheet}</body></html>`);
+        w.document.close(); w.focus(); w.print();
+      };
+    }
+
     /* ==================== TICKET MODAL ==================== */
     async function openTicketModal(ticketId) {
       const row = (state.cache.requests || []).find((r) => String(r.id || r.ticketId) === String(ticketId));
@@ -3901,6 +4039,7 @@ const L = (ar, en) => (state.lang === "ar" ? ar : en);
         actions.push({ op: "close", label: arUI ? "إغلاق — تم الحل" : "Close — resolved", primary: true });
       }
       if (can("requests.reopen") && !openish) actions.push({ op: "reopen", label: t("reopen") });
+      actions.push({ op: "iso", label: (state.lang === "ar" ? "نموذج ISO" : "ISO form") });
       actions.forEach((a) => {
         const b = document.createElement("button");
         b.type = "button";
@@ -3911,6 +4050,7 @@ const L = (ar, en) => (state.lang === "ar" ? ar : en);
           if (a.assign) openAssignModal(ticketId);
           else if (a.op === "reject") openRejectModal(ticketId);
           else if (a.op === "close") openSolutionModal(ticketId);
+          else if (a.op === "iso") openIsoForm(ticketId);
           else ticketAction(ticketId, a.op);
         };
         bar.appendChild(b);
