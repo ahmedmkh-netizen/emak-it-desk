@@ -1318,7 +1318,7 @@
   </script>
   <script type="module">
     /* ==================== CONFIG ==================== */
-    const BUILD = "v27.57";
+    const BUILD = "v27.58";
     const API_BASE = "https://broken-snowflake-1d26.ahmedmkh.workers.dev";
     const LOW_STOCK_THRESHOLD = 3;
     const DRAFT_KEY = "emakNewTicketDraft";
@@ -3722,19 +3722,43 @@ const L = (ar, en) => (state.lang === "ar" ? ar : en);
     async function ticketAction(ticketId, op, assignee, reason) {
       const res = await apiPost("/api", {
         list: "requests", action: "ticketAction",
-        id: String(ticketId), op, assignee: assignee || "", reason: reason || ""
+        id: String(ticketId), op, assignee: assignee || "", reason: reason || "", note: reason || ""
       });
       if (!res.ok) { showAlert("appAlert", errMessage(res.error)); return; }
       closeModal(true);
       const OK = {
         approve: "ticketApproved", reject: "ticketRejected",
-        assign: "ticketAssigned", start: "ticketStarted",
+        assign: "ticketAssigned", start: "ticketStarted", claim: "ticketStarted",
         close: "ticketClosed", reopen: "ticketReopened"
       };
       state.cache.requests = null;
       await renderApp(true);
       toast(t(OK[op] || "ticketUpdated"), "ok");
       if (op === "close") setTimeout(() => promptCSAT(ticketId), 800);
+    }
+    /* v27.58 — إغلاق التذكرة بملاحظة حل إلزامية: تُكتب في سجل التذكرة وفي
+       ملاحظاتها، ومعها اسم من أغلق ووقته. */
+    async function openSolutionModal(ticketId) {
+      const arUI = state.lang === "ar";
+      openModal(arUI ? "إغلاق التذكرة — تم الحل" : "Close ticket — resolved", `
+        <div style="display:grid;gap:0.7rem;">
+          <div style="font-size:var(--fs-sm);color:var(--text-tertiary);">
+            ${arUI ? "اكتب ما تم عمله لحل المشكلة. الملاحظة إلزامية وتُسجَّل في سجل التذكرة." : "Describe what fixed the issue. The note is required and is recorded in the ticket log."}
+          </div>
+          <textarea id="solutionNote" class="textarea" rows="4" dir="auto" placeholder="${arUI ? "مثال: تم تغيير كابل الشبكة وإعادة تشغيل الجهاز — يعمل الآن." : "Example: replaced the network cable and restarted the device — working now."}"></textarea>
+          <div id="solutionErr" style="color:var(--danger);font-size:var(--fs-sm);min-height:1.1em;"></div>
+          <div style="display:flex;gap:0.5rem;">
+            <button type="button" class="btn btn-primary btn-sm" id="confirmSolution">${arUI ? "تأكيد الإغلاق" : "Confirm close"}</button>
+            <button type="button" class="btn btn-outline btn-sm" id="cancelSolution">${t("cancel")}</button>
+          </div>
+        </div>`);
+      document.getElementById("cancelSolution").onclick = () => { closeModal(true); openTicketModal(ticketId); };
+      document.getElementById("confirmSolution").onclick = () => {
+        const note = String(document.getElementById("solutionNote").value || "").trim();
+        const err = document.getElementById("solutionErr");
+        if (note.length < 10) { if (err) err.textContent = arUI ? "اكتب ١٠ أحرف على الأقل تصف الحل." : "Write at least 10 characters describing the fix."; return; }
+        ticketAction(ticketId, "close", "", note);
+      };
     }
     async function openAssignModal(ticketId) {
       let options = "";
@@ -3862,18 +3886,31 @@ const L = (ar, en) => (state.lang === "ar" ? ar : en);
       if (can("requests.approve") && st === "pending_approval") actions.push({ op: "approve", label: t("approve") });
       if (can("requests.assign") && openish) actions.push({ op: "assign", label: t("assign"), assign: true });
       if (can("requests.reject") && openish) actions.push({ op: "reject", label: t("reject"), danger: true });
-      if (can("requests.close") && st === "approved") actions.push({ op: "start", label: t("start") });
-      if (can("requests.close") && st === "in_progress" && isAssignedToMe(row)) actions.push({ op: "close", label: t("close") });
+      /* v27.58 — «استلام» و«إغلاق — تم الحل» بزرّين واضحين للفني والمسؤول.
+         الاستلام ينقل التذكرة إلى «جاري التنفيذ» ويكتب اسم الفني ووقته،
+         والإغلاق لا يعمل قبل الاستلام ويطلب ملاحظة الحل إلزامية. */
+      const arUI = state.lang === "ar";
+      const roleUI = String(state.user?.role || "").toLowerCase();
+      const staffUI = ["admin", "manager", "it", "technician"].includes(roleUI);
+      const assignedCode = String(row.assigneeId || row.AssignedTo || "").trim();
+      const claimable = ["pending_approval", "pending", "new", "approved"].includes(st);
+      if (staffUI && claimable && (isAssignedToMe(row) || !assignedCode || roleUI === "admin" || roleUI === "manager")) {
+        actions.push({ op: "claim", label: arUI ? "استلام" : "Claim", primary: true });
+      }
+      if (staffUI && st === "in_progress" && (isAssignedToMe(row) || roleUI === "admin" || roleUI === "manager")) {
+        actions.push({ op: "close", label: arUI ? "إغلاق — تم الحل" : "Close — resolved", primary: true });
+      }
       if (can("requests.reopen") && !openish) actions.push({ op: "reopen", label: t("reopen") });
       actions.forEach((a) => {
         const b = document.createElement("button");
         b.type = "button";
-        b.className = "btn btn-outline btn-sm";
+        b.className = a.primary ? "btn btn-primary btn-sm" : "btn btn-outline btn-sm";
         if (a.danger) b.style.color = "var(--danger)";
         b.textContent = a.label;
         b.onclick = () => {
           if (a.assign) openAssignModal(ticketId);
           else if (a.op === "reject") openRejectModal(ticketId);
+          else if (a.op === "close") openSolutionModal(ticketId);
           else ticketAction(ticketId, a.op);
         };
         bar.appendChild(b);
