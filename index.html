@@ -1291,7 +1291,7 @@
   </script>
   <script type="module">
     /* ==================== CONFIG ==================== */
-    const BUILD = "v27.40";
+    const BUILD = "v27.41";
     const API_BASE = "https://broken-snowflake-1d26.ahmedmkh.workers.dev";
     const LOW_STOCK_THRESHOLD = 3;
     const DRAFT_KEY = "emakNewTicketDraft";
@@ -4869,6 +4869,15 @@ const L = (ar, en) => (state.lang === "ar" ? ar : en);
     }
 
     /* ==================== RENDER APP ==================== */
+    /* v27.41 — حرس دائم: لو بقي قفل الرسم مقفولًا أكثر من ١٠ ثوانٍ يُفتح، فلا تبقى
+       الواجهة جامدة حتى لو فشل بناء القائمة في منتصفه. */
+    setInterval(function () {
+      try {
+        if (state.rendering && state.__renderStartedAt && (Date.now() - state.__renderStartedAt) > 10000) {
+          state.rendering = false;
+        }
+      } catch (e) { /* لا شيء */ }
+    }, 5000);
     async function renderApp(force = false) {
       /* v27.39 — قفل الرسم كان يبقى مقفولًا للأبد لو تعطّل استدعاء داخلي (رأيناه
          حيًّا: بعد فتح شاشة الحسابات تتوقف كل القائمة). مؤقت يفتح القفل بعد 15
@@ -4884,8 +4893,11 @@ const L = (ar, en) => (state.lang === "ar" ? ar : en);
         showAlert("appAlert", "");
         document.getElementById("loginView").classList.add("hidden");
         document.getElementById("appView").classList.remove("hidden");
-        document.getElementById("newTicketBtn").classList.toggle("hidden", !can("requests.create"));
-        renderSidebar();
+        const _ntb = document.getElementById("newTicketBtn");
+        if (_ntb) _ntb.classList.toggle("hidden", !can("requests.create"));
+        /* v27.41 — خطأ واحد داخل بناء القائمة كان يترك القفل مقفولًا فتجمد الشاشة.
+           صار البناء محاطًا بحماية، والقفل يُفتح بدوري كل ٥ ثوانٍ لو بقي مقفولًا. */
+        try { renderSidebar(); } catch (eS) { window.__navErr = String((eS && eS.message) || eS); console.error("renderSidebar failed", eS); }
 
         const navItem = getNavItems().find((n) => n.id === state.activePage) || getNavItems()[0];
         state.activePage = navItem.id;
