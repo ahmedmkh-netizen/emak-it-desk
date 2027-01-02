@@ -1291,7 +1291,7 @@
   </script>
   <script type="module">
     /* ==================== CONFIG ==================== */
-    const BUILD = "v27.38";
+    const BUILD = "v27.39";
     const API_BASE = "https://broken-snowflake-1d26.ahmedmkh.workers.dev";
     const LOW_STOCK_THRESHOLD = 3;
     const DRAFT_KEY = "emakNewTicketDraft";
@@ -4860,8 +4860,16 @@ const L = (ar, en) => (state.lang === "ar" ? ar : en);
 
     /* ==================== RENDER APP ==================== */
     async function renderApp(force = false) {
-      if (state.rendering) return;
+      /* v27.39 — قفل الرسم كان يبقى مقفولًا للأبد لو تعطّل استدعاء داخلي (رأيناه
+         حيًّا: بعد فتح شاشة الحسابات تتوقف كل القائمة). مؤقت يفتح القفل بعد 15
+         ثانية حتى لا تتحول أي بطء إلى شاشة جامدة. */
+      if (state.rendering) {
+        const stuckFor = Date.now() - Number(state.__renderStartedAt || 0);
+        if (stuckFor < 15000) return;
+        state.rendering = false;
+      }
       state.rendering = true;
+      state.__renderStartedAt = Date.now();
       try {
         showAlert("appAlert", "");
         document.getElementById("loginView").classList.add("hidden");
