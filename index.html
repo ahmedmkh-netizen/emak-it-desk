@@ -1318,7 +1318,7 @@
   </script>
   <script type="module">
     /* ==================== CONFIG ==================== */
-    const BUILD = "v27.59";
+    const BUILD = "v27.60";
     const API_BASE = "https://broken-snowflake-1d26.ahmedmkh.workers.dev";
     const LOW_STOCK_THRESHOLD = 3;
     const DRAFT_KEY = "emakNewTicketDraft";
@@ -3946,6 +3946,17 @@ const L = (ar, en) => (state.lang === "ar" ? ar : en);
             <style>${ISO_CSS}</style>${sheet}
           </div>
         </div>`);
+      const fitIso = () => {
+        const host = document.getElementById("isoHost");
+        if (!host) { window.removeEventListener("resize", fitIso); return; }
+        const sheet = host.querySelector(".hd-sheet");
+        if (!sheet) return;
+        sheet.style.zoom = "1";
+        const avail = host.clientWidth - 18;
+        const w = sheet.scrollWidth || sheet.offsetWidth || 0;
+        if (avail > 0 && w > avail) sheet.style.zoom = String(Math.max(0.45, Math.round((avail / w) * 1000) / 1000));
+      };
+      requestAnimationFrame(() => { fitIso(); window.addEventListener("resize", fitIso); });
       document.getElementById("isoPrintBtn").onclick = () => {
         const w = window.open("", "_blank");
         if (!w) { toast(arUI ? "المتصفح منع نافذة الطباعة — اسمح بالنوافذ المنبثقة." : "The browser blocked the print window — allow pop-ups.", "warn"); return; }
