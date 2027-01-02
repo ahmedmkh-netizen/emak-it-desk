@@ -1291,7 +1291,7 @@
   </script>
   <script type="module">
     /* ==================== CONFIG ==================== */
-    const BUILD = "v27.35";
+    const BUILD = "v27.36";
     const API_BASE = "https://broken-snowflake-1d26.ahmedmkh.workers.dev";
     const LOW_STOCK_THRESHOLD = 3;
     const DRAFT_KEY = "emakNewTicketDraft";
@@ -3564,6 +3564,60 @@ const L = (ar, en) => (state.lang === "ar" ? ar : en);
         toast(t("notifDeleted"), "ok");
       };
     }
+    /* v27.36 — الإشعارات صارت حقيقية: نغمة ونافذة نظام عند زيادة عدد غير المقروء
+       على نفس الاستدعاء الدوري القائم. لا شيء يُطلق على فعل المستخدم نفسه. */
+    function ensureAudio() {
+      try {
+        if (!state.__audio) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) state.__audio = new AC();
+        }
+        if (state.__audio && state.__audio.state === "suspended") state.__audio.resume();
+      } catch (e) { /* بلا صوت لو منع المتصفح */ }
+      return state.__audio;
+    }
+    function beep() {
+      if (!state.soundNotifs) return;
+      const ac = ensureAudio();
+      if (!ac) return;
+      try {
+        const o = ac.createOscillator(), g = ac.createGain();
+        o.type = "sine"; o.frequency.value = 880;
+        g.gain.setValueAtTime(0.0001, ac.currentTime);
+        g.gain.exponentialRampToValueAtTime(0.15, ac.currentTime + 0.02);
+        g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + 0.35);
+        o.connect(g); g.connect(ac.destination);
+        o.start(); o.stop(ac.currentTime + 0.36);
+      } catch (e) { /* لا شيء */ }
+    }
+    function notifyNewTicket(row) {
+      const ar = state.lang === "ar";
+      const me = String(state.user?.code || state.user?.employeeId || "").toLowerCase();
+      const actor = String(row.CreatedBy || row.Actor || row.By || "").toLowerCase();
+      if (actor && me && actor === me) return; /* فعلي أنا — لا إشعار */
+      beep();
+      if (!state.browserNotifs || !("Notification" in window) || Notification.permission !== "granted") return;
+      try {
+        const title = ar ? "تذكرة جديدة" : "New ticket";
+        const body = String(row.Title || row.Message || row.Details || "").slice(0, 120) || (ar ? "وصلت تذكرة جديدة" : "A new ticket arrived");
+        const n = new Notification(title, { body: body, tag: "emak-ticket", renotify: true });
+        n.onclick = () => {
+          try { window.focus(); } catch (e) {}
+          const tid = String(row.RequestId || row.TicketId || row.RefId || "").replace(/[^0-9A-Za-z_-]/g, "");
+          if (tid && typeof openTicketById === "function") openTicketById(tid);
+          else { state.activePage = "notifications"; renderApp(); }
+          n.close();
+        };
+      } catch (e) { /* الإشعار ليس شرطًا لعمل الشاشة */ }
+    }
+    /* v27.36 — هل البريد مشغّل على الخادم؟ الشاشة لا تعرض مفتاحًا لبريد متوقف. */
+    async function loadMailState() {
+      try {
+        const r = await fetch(API_BASE + "/health", { cache: "no-store" });
+        const j = await r.json();
+        state.mailOn = String(j.mail || "").toLowerCase() === "on";
+      } catch (e) { state.mailOn = false; }
+    }
     async function refreshNotifCount() {
       try {
         const res = await apiPost("/data", { list: "notifications", includeHidden: false });
@@ -3573,6 +3627,14 @@ const L = (ar, en) => (state.lang === "ar" ? ar : en);
         const unread = rows.filter((r) => !r.Read && (!isStaff || String(r.EmployeeId || "").toLowerCase() === mine)).length;
         const el = document.getElementById("notifCount");
         if (el) el.textContent = String(unread);
+        /* v27.36 — الإشعار عند الزيادة فقط، ومرة واحدة لكل صف جديد. */
+        const prev = Number(state.__lastUnread || 0);
+        if (unread > prev && state.__notifReady) {
+          const fresh = rows.filter((r) => !r.Read).sort((a, b) => String(b.Created || "").localeCompare(String(a.Created || "")))[0];
+          if (fresh) notifyNewTicket(fresh);
+        }
+        state.__lastUnread = unread;
+        state.__notifReady = true;
       } catch (_) {}
     }
     function bellFromCache() {
@@ -4620,13 +4682,18 @@ const L = (ar, en) => (state.lang === "ar" ? ar : en);
               </div>
               <button class="toggle ${state.soundNotifs ? "on" : ""}" id="tglSoundNotifs" aria-label="${t("soundNotifs")}"></button>
             </div>
-            <div class="setting-row">
+            ${state.mailOn ? `<div class="setting-row">
               <div>
                 <div class="setting-label">${t("emailNotifs")}</div>
                 <div class="setting-hint">${t("emailNotifsDesc")}</div>
               </div>
               <button class="toggle ${state.emailNotifs ? "on" : ""}" id="tglEmailNotifs" aria-label="${t("emailNotifs")}"></button>
-            </div>
+            </div>` : `<div class="setting-row">
+              <div>
+                <div class="setting-label">${t("emailNotifs")}</div>
+                <div class="setting-hint">${state.lang === "ar" ? "البريد متوقف حاليًا على الخادم، فلا يوجد ما يُشغَّل هنا." : "Mail is switched off on the server, so there is nothing to turn on here."}</div>
+              </div>
+            </div>`}
           </div>
 
           <div class="settings-card">
@@ -4677,16 +4744,19 @@ const L = (ar, en) => (state.lang === "ar" ? ar : en);
           state.browserNotifs = false; localStorage.setItem("emakBrowserNotifs", "0"); e.currentTarget.classList.remove("on");
         }
       };
+      /* v27.36 — الصوت صار حقيقيًا: مكبّر الصوت يُفتح بضغطة المستخدم نفسها (وهي
+         الإيماءة التي يطلبها المتصفح)، ثم يُشغَّل نغمة قصيرة عند وصول إشعار. */
       document.getElementById("tglSoundNotifs").onclick = (e) => {
         state.soundNotifs = !state.soundNotifs;
         localStorage.setItem("emakSoundNotifs", state.soundNotifs ? "1" : "0");
         e.currentTarget.classList.toggle("on", state.soundNotifs);
+        if (state.soundNotifs) { ensureAudio(); beep(); }
       };
-      document.getElementById("tglEmailNotifs").onclick = (e) => {
+      document.getElementById("tglEmailNotifs")?.addEventListener("click", (e) => {
         state.emailNotifs = !state.emailNotifs;
         localStorage.setItem("emakEmailNotifs", state.emailNotifs ? "1" : "0");
         e.currentTarget.classList.toggle("on", state.emailNotifs);
-      };
+      });
       document.getElementById("tglAutoLock").onclick = (e) => {
         state.autoLock = !state.autoLock;
         localStorage.setItem("emakAutoLock", state.autoLock ? "1" : "0");
@@ -4969,6 +5039,7 @@ const L = (ar, en) => (state.lang === "ar" ? ar : en);
         state.user = userFrom(res);
         startSessionTimers();
         startPolling();
+        await loadMailState();
         await renderApp(true);
         handleDeepLink();
         if (localStorage.getItem(DRAFT_KEY)) toast(t("unsavedDraft"), "info");
@@ -5635,6 +5706,7 @@ const L = (ar, en) => (state.lang === "ar" ? ar : en);
           state.user = userFrom(me);
           startSessionTimers();
           startPolling();
+          await loadMailState();
           await renderApp(true);
           handleDeepLink();
           return;
