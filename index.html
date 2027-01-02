@@ -176,6 +176,13 @@
       font-feature-settings: "kern", "liga", "calt";
     }
     html[lang="en"] body { font-family: var(--font-en); }
+    /* v27.53 — السكرول: شريط رأسي ظاهر دائمًا، والصفحة تتسكرول مهما كان المتصفح
+       (نافذة عادية أو تطبيق مثبّت). قبل كده الاعتماد كان على السلوك الافتراضي،
+       فلو المتصفح أخفى الشريط أو حبس السكرول يضيع آخر الصفحة بلا وصول. */
+    html { overflow-y: scroll; scrollbar-gutter: stable; }
+    body { overflow-y: auto; overscroll-behavior-y: auto; }
+    #appView.app-shell { min-height: 100vh; height: auto; }
+    .sidebar { overscroll-behavior-y: auto; }
     bdi.ltr { unicode-bidi: isolate; direction: ltr; }
     .hidden { display: none !important; }
     :focus-visible {
@@ -1297,7 +1304,7 @@
   </script>
   <script type="module">
     /* ==================== CONFIG ==================== */
-    const BUILD = "v27.52";
+    const BUILD = "v27.53";
     const API_BASE = "https://broken-snowflake-1d26.ahmedmkh.workers.dev";
     const LOW_STOCK_THRESHOLD = 3;
     const DRAFT_KEY = "emakNewTicketDraft";
@@ -5110,6 +5117,26 @@ const L = (ar, en) => (state.lang === "ar" ? ar : en);
         }
       } catch (e) { /* لا شيء */ }
     }, 5000);
+    /* v27.53 — حارس السكرول: لو المتصفح حبس سكرول الصفحة والمحتوى أطول من الشاشة،
+       نحرّك السكرول على حاوية المحتوى نفسها بدل ما يضيع آخر الصفحة. */
+    function ensureScrollable() {
+      try {
+        const de = document.documentElement;
+        const main = document.getElementById("mainContent");
+        if (!main || document.getElementById("appView").classList.contains("hidden")) return;
+        const pageScrolls = de.scrollHeight > window.innerHeight + 4;
+        const clipped = main.scrollHeight > main.clientHeight + 4;
+        if (!pageScrolls && clipped) {
+          main.style.overflowY = "auto";
+          main.style.maxHeight = "calc(100vh - 1px)";
+          de.style.overflowY = "auto";
+        } else if (main.style.overflowY === "auto") {
+          main.style.overflowY = "";
+          main.style.maxHeight = "";
+        }
+      } catch (_) {}
+    }
+    window.addEventListener("resize", () => setTimeout(ensureScrollable, 60));
     async function renderApp(force = false) {
       /* v27.39 — قفل الرسم كان يبقى مقفولًا للأبد لو تعطّل استدعاء داخلي (رأيناه
          حيًّا: بعد فتح شاشة الحسابات تتوقف كل القائمة). مؤقت يفتح القفل بعد 15
@@ -5164,6 +5191,7 @@ const L = (ar, en) => (state.lang === "ar" ? ar : en);
         await refreshNotifCount();
       } finally {
         state.rendering = false;
+        setTimeout(ensureScrollable, 80);
       }
     }
 
