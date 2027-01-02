@@ -1291,7 +1291,7 @@
   </script>
   <script type="module">
     /* ==================== CONFIG ==================== */
-    const BUILD = "v27.37";
+    const BUILD = "v27.38";
     const API_BASE = "https://broken-snowflake-1d26.ahmedmkh.workers.dev";
     const LOW_STOCK_THRESHOLD = 3;
     const DRAFT_KEY = "emakNewTicketDraft";
@@ -2154,6 +2154,10 @@
           { id: "audit", label: t("navAudit"), icon: "audit" }
         );
       }
+      /* v27.38 — «الإعدادات» كانت تُفلتر ولا تُضاف أبدًا، فلم تكن لها مدخل في
+         القائمة ولا طريق إليها إلا لوحة الأوامر. صارت عنصرًا حقيقيًا لمن يملك
+         settings.view. */
+      if (can("settings.view")) items.push({ id: "settings", label: t("navSettings"), icon: "settings" });
       items.push(
         { id: "profile", label: t("navProfile"), icon: "profile" },
         { id: "help", label: t("navHelp"), icon: "help" }
