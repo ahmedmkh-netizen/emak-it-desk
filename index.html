@@ -1318,7 +1318,7 @@
   </script>
   <script type="module">
     /* ==================== CONFIG ==================== */
-    const BUILD = "v27.63";
+    const BUILD = "v27.64";
     const API_BASE = "https://broken-snowflake-1d26.ahmedmkh.workers.dev";
     const LOW_STOCK_THRESHOLD = 3;
     const DRAFT_KEY = "emakNewTicketDraft";
@@ -1691,12 +1691,14 @@
       pending: "pending_approval", new: "pending_approval", open: "pending_approval",
       approved: "approved", working: "in_progress", in_progress: "in_progress", progress: "in_progress",
       waiting_emp: "waiting_user", waiting_part: "waiting_user", awaiting_confirm: "waiting_user",
-      done: "completed", completed: "completed", closed: "closed", rejected: "rejected"
+      done: "completed", completed: "completed", closed: "closed", rejected: "rejected",
+      resolved: "resolved"
     };
     const STATUS_MAP = {
       pending_approval: { ar: "بانتظار الاعتماد", en: "Pending Approval", cls: "badge-warn" },
       approved: { ar: "معتمدة", en: "Approved", cls: "badge-info" },
       in_progress: { ar: "قيد التنفيذ", en: "In Progress", cls: "badge-info" },
+      resolved: { ar: "تم الحل — بانتظار الإغلاق", en: "Resolved — awaiting close", cls: "badge-ok" },
       waiting_user: { ar: "بانتظار رد الموظف", en: "Waiting User", cls: "badge-warn" },
       completed: { ar: "مكتملة", en: "Completed", cls: "badge-ok" },
       closed: { ar: "مغلقة", en: "Closed", cls: "badge-ok" },
@@ -3719,28 +3721,79 @@ const L = (ar, en) => (state.lang === "ar" ? ar : en);
     }
 
     /* ==================== TICKET ACTIONS ==================== */
-    async function ticketAction(ticketId, op, assignee, reason) {
+    async function ticketAction(ticketId, op, assignee, reason, etaHours) {
       const res = await apiPost("/api", {
         list: "requests", action: "ticketAction",
-        id: String(ticketId), op, assignee: assignee || "", reason: reason || "", note: reason || ""
+        id: String(ticketId), op, assignee: assignee || "", reason: reason || "", note: reason || "",
+        etaHours: (etaHours === undefined || etaHours === null || etaHours === "") ? undefined : Number(etaHours)
       });
-      if (!res.ok) { showAlert("appAlert", errMessage(res.error)); return; }
+      if (!res.ok) {
+        const arE = state.lang === "ar";
+        const M = {
+          not_assigned: arE ? "لازم التذكرة تتسند لفني الأول قبل الاستلام." : "Assign the ticket to a technician before claiming.",
+          bad_eta: arE ? "الوقت المتوقع لازم يكون بين ٢ و٧٢ ساعة." : "Expected time must be between 2 and 72 hours.",
+          not_started: arE ? "مينفعش تنفّذ الخطوة دي قبل استلام التذكرة." : "This step needs the ticket to be claimed first.",
+          not_resolved: arE ? "الإغلاق بعد إعلان الحل فقط." : "Close is only allowed after the ticket is marked resolved.",
+          solution_required: arE ? "اكتب ١٠ أحرف على الأقل تصف الحل." : "Write at least 10 characters describing the fix.",
+          already_closed: arE ? "التذكرة منتهية بالفعل." : "The ticket is already finished.",
+          already_assigned: arE ? "التذكرة مسندة لفني تاني." : "The ticket is assigned to another technician.",
+          status_not_assigned: arE ? "التذكرة مش مسندة لك." : "The ticket is not assigned to you."
+        };
+        showAlert("appAlert", M[res.error] || errMessage(res.error));
+        return;
+      }
       closeModal(true);
       const OK = {
         approve: "ticketApproved", reject: "ticketRejected",
         assign: "ticketAssigned", start: "ticketStarted", claim: "ticketStarted",
-        close: "ticketClosed", reopen: "ticketReopened"
+        resolve: "ticketUpdated", close: "ticketClosed", reopen: "ticketReopened"
       };
       state.cache.requests = null;
       await renderApp(true);
       toast(t(OK[op] || "ticketUpdated"), "ok");
       if (op === "close") setTimeout(() => promptCSAT(ticketId), 800);
     }
-    /* v27.58 — إغلاق التذكرة بملاحظة حل إلزامية: تُكتب في سجل التذكرة وفي
-       ملاحظاتها، ومعها اسم من أغلق ووقته. */
+
+    /* v27.64 — استلام التذكرة: الوقت المتوقع إلزامي، من ٢ إلى ٧٢ ساعة. */
+    async function openClaimModal(ticketId) {
+      const arUI = state.lang === "ar";
+      const CHIPS = [2, 4, 8, 24, 48, 72];
+      openModal(arUI ? "استلام التذكرة" : "Claim ticket", `
+        <div style="display:grid;gap:0.7rem;">
+          <div style="font-size:var(--fs-sm);color:var(--text-tertiary);">
+            ${arUI ? "حدّد الوقت المتوقع لحل المشكلة (من ٢ إلى ٧٢ ساعة). القيمة تُسجَّل باسمك ووقتك." : "Set the expected time to resolve (2 to 72 hours). It is recorded with your name and time."}
+          </div>
+          <div id="etaChips" style="display:flex;flex-wrap:wrap;gap:0.35rem;">
+            ${CHIPS.map((h) => `<button type="button" class="btn btn-outline btn-sm" data-eta="${h}">${h} ${arUI ? "ساعة" : "h"}</button>`).join("")}
+          </div>
+          <div>
+            <label for="etaInput" style="font-weight:700;font-size:var(--fs-sm);display:block;margin-bottom:0.3rem;">${arUI ? "أو اكتب عدد الساعات" : "Or type the hours"}</label>
+            <input id="etaInput" class="input" type="number" min="2" max="72" step="1" inputmode="numeric" dir="ltr" />
+          </div>
+          <div id="etaErr" style="color:var(--danger);font-size:var(--fs-sm);min-height:1.1em;"></div>
+          <div style="display:flex;gap:0.5rem;">
+            <button type="button" class="btn btn-primary btn-sm" id="confirmClaim">${arUI ? "تأكيد الاستلام" : "Confirm claim"}</button>
+            <button type="button" class="btn btn-outline btn-sm" id="cancelClaim">${t("cancel")}</button>
+          </div>
+        </div>`);
+      const inp = document.getElementById("etaInput");
+      const err = document.getElementById("etaErr");
+      document.querySelectorAll("#etaChips [data-eta]").forEach((b) => {
+        b.onclick = () => { inp.value = b.dataset.eta; if (err) err.textContent = ""; };
+      });
+      document.getElementById("cancelClaim").onclick = () => { closeModal(true); openTicketModal(ticketId); };
+      document.getElementById("confirmClaim").onclick = () => {
+        const hrs = Number(inp.value);
+        if (!(hrs >= 2 && hrs <= 72)) { if (err) err.textContent = arUI ? "الوقت المتوقع لازم يكون بين ٢ و٧٢ ساعة." : "Expected time must be between 2 and 72 hours."; return; }
+        ticketAction(ticketId, "claim", "", "", hrs);
+      };
+      setTimeout(() => inp.focus(), 80);
+    }
+    /* v27.64 — إعلان الحل بملاحظة إلزامية (الفني المسند أو المسؤول)، وبعدها
+       الإدارة تغلق التذكرة. الملاحظة تُكتب في سجل التذكرة وفي ملاحظاتها. */
     async function openSolutionModal(ticketId) {
       const arUI = state.lang === "ar";
-      openModal(arUI ? "إغلاق التذكرة — تم الحل" : "Close ticket — resolved", `
+      openModal(arUI ? "إعلان الحل" : "Mark as resolved", `
         <div style="display:grid;gap:0.7rem;">
           <div style="font-size:var(--fs-sm);color:var(--text-tertiary);">
             ${arUI ? "اكتب ما تم عمله لحل المشكلة. الملاحظة إلزامية وتُسجَّل في سجل التذكرة." : "Describe what fixed the issue. The note is required and is recorded in the ticket log."}
@@ -3748,7 +3801,7 @@ const L = (ar, en) => (state.lang === "ar" ? ar : en);
           <textarea id="solutionNote" class="textarea" rows="4" dir="auto" placeholder="${arUI ? "مثال: تم تغيير كابل الشبكة وإعادة تشغيل الجهاز — يعمل الآن." : "Example: replaced the network cable and restarted the device — working now."}"></textarea>
           <div id="solutionErr" style="color:var(--danger);font-size:var(--fs-sm);min-height:1.1em;"></div>
           <div style="display:flex;gap:0.5rem;">
-            <button type="button" class="btn btn-primary btn-sm" id="confirmSolution">${arUI ? "تأكيد الإغلاق" : "Confirm close"}</button>
+            <button type="button" class="btn btn-primary btn-sm" id="confirmSolution">${arUI ? "تأكيد الحل" : "Confirm resolved"}</button>
             <button type="button" class="btn btn-outline btn-sm" id="cancelSolution">${t("cancel")}</button>
           </div>
         </div>`);
@@ -3757,8 +3810,24 @@ const L = (ar, en) => (state.lang === "ar" ? ar : en);
         const note = String(document.getElementById("solutionNote").value || "").trim();
         const err = document.getElementById("solutionErr");
         if (note.length < 10) { if (err) err.textContent = arUI ? "اكتب ١٠ أحرف على الأقل تصف الحل." : "Write at least 10 characters describing the fix."; return; }
-        ticketAction(ticketId, "close", "", note);
+        ticketAction(ticketId, "resolve", "", note);
       };
+    }
+    /* v27.64 — الإغلاق النهائي: الإدارة فقط وبعد إعلان الحل. */
+    async function openCloseConfirm(ticketId) {
+      const arUI = state.lang === "ar";
+      openModal(arUI ? "إغلاق التذكرة نهائيًا" : "Close the ticket", `
+        <div style="display:grid;gap:0.7rem;">
+          <div style="font-size:var(--fs-sm);color:var(--text-tertiary);">
+            ${arUI ? "التذكرة اتعلن حلها. الإغلاق النهائي يُسجَّل باسمك ووقتك ويقفل دورة التذكرة." : "The ticket is marked resolved. Closing records your name and time and ends the ticket lifecycle."}
+          </div>
+          <div style="display:flex;gap:0.5rem;">
+            <button type="button" class="btn btn-primary btn-sm" id="confirmClose">${arUI ? "تأكيد الإغلاق" : "Confirm close"}</button>
+            <button type="button" class="btn btn-outline btn-sm" id="cancelClose">${t("cancel")}</button>
+          </div>
+        </div>`);
+      document.getElementById("cancelClose").onclick = () => { closeModal(true); openTicketModal(ticketId); };
+      document.getElementById("confirmClose").onclick = () => ticketAction(ticketId, "close");
     }
     async function openAssignModal(ticketId) {
       let options = "";
@@ -4011,6 +4080,7 @@ const L = (ar, en) => (state.lang === "ar" ? ar : en);
           <div><strong>${t("location")}:</strong> <bdi dir="auto">${escapeHtml(row.location || "—")}</bdi></div>
           <div><strong>${t("priority")}:</strong> <span class="badge ${row.priorityKey === "critical" ? "badge-danger" : row.priorityKey === "high" ? "badge-warn" : "badge-info"}">${row.priorityKey === "critical" ? t("priorityCritical") : row.priorityKey === "high" ? t("priorityHigh") : t("priorityNormal")}</span></div>
           <div><strong>${t("status")}:</strong> ${renderStatusBadge(row.status)} ${row.assignee ? `<span class="badge badge-info" style="margin-inline-start:0.35rem;">${escapeHtml(row.assignee)}</span>` : ""}</div>
+          ${row.etaHours ? `<div><strong>${state.lang === "ar" ? "الوقت المتوقع" : "Expected time"}:</strong> ${escapeHtml(String(row.etaHours))} ${state.lang === "ar" ? "ساعة" : "h"}${row.etaSetBy ? ` <span style="color:var(--text-tertiary);font-size:var(--fs-xs);">(${escapeHtml(String(row.etaSetBy))}${row.etaSetAt ? " • " + escapeHtml(fmtWhen(row.etaSetAt)) : ""})</span>` : ""}</div>` : ""}
           <div><strong>${t("desc")}:</strong> <bdi dir="auto">${escapeHtml(row.description || "—")}</bdi></div>
           ${row.stockUsed?.length ? `<div><strong>${t("stockUsed")}:</strong> ${row.stockUsed.map(s => escapeHtml(s.name || s)).join(" • ")}</div>` : ""}
           <div id="ticketActions" style="display:flex;gap:0.45rem;flex-wrap:wrap;"></div>
@@ -4071,12 +4141,18 @@ const L = (ar, en) => (state.lang === "ar" ? ar : en);
       const roleUI = String(state.user?.role || "").toLowerCase();
       const staffUI = ["admin", "manager", "it", "technician"].includes(roleUI);
       const assignedCode = String(row.assigneeId || row.AssignedTo || "").trim();
+      /* v27.64 — المراحل الست بترتيبها: أولوية ← إسناد ← استلام (بالوقت المتوقع)
+         ← إعلان الحل ← إغلاق الإدارة ← إشعار. الزرار اللي مش دوره مبيظهرش. */
       const claimable = ["pending_approval", "pending", "new", "approved"].includes(st);
-      if (staffUI && claimable && (isAssignedToMe(row) || !assignedCode || roleUI === "admin" || roleUI === "manager")) {
+      const iAmAdminUI = roleUI === "admin" || roleUI === "manager";
+      if (staffUI && claimable && assignedCode && (isAssignedToMe(row) || iAmAdminUI)) {
         actions.push({ op: "claim", label: arUI ? "استلام" : "Claim", primary: true });
       }
-      if (staffUI && st === "in_progress" && (isAssignedToMe(row) || roleUI === "admin" || roleUI === "manager")) {
-        actions.push({ op: "close", label: arUI ? "إغلاق — تم الحل" : "Close — resolved", primary: true });
+      if (staffUI && st === "in_progress" && (isAssignedToMe(row) || iAmAdminUI)) {
+        actions.push({ op: "resolve", label: arUI ? "تم الحل" : "Resolved", primary: true });
+      }
+      if (iAmAdminUI && st === "resolved") {
+        actions.push({ op: "close", label: arUI ? "إغلاق نهائي" : "Close ticket", primary: true });
       }
       if (can("requests.reopen") && !openish) actions.push({ op: "reopen", label: t("reopen") });
       actions.push({ op: "iso", label: (state.lang === "ar" ? "نموذج ISO" : "ISO form") });
@@ -4089,7 +4165,9 @@ const L = (ar, en) => (state.lang === "ar" ? ar : en);
         b.onclick = () => {
           if (a.assign) openAssignModal(ticketId);
           else if (a.op === "reject") openRejectModal(ticketId);
-          else if (a.op === "close") openSolutionModal(ticketId);
+          else if (a.op === "claim") openClaimModal(ticketId);
+          else if (a.op === "resolve") openSolutionModal(ticketId);
+          else if (a.op === "close") openCloseConfirm(ticketId);
           else if (a.op === "iso") openIsoForm(ticketId);
           else ticketAction(ticketId, a.op);
         };
