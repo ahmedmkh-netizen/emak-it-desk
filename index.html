@@ -1291,7 +1291,7 @@
   </script>
   <script type="module">
     /* ==================== CONFIG ==================== */
-    const BUILD = "v27.27";
+    const BUILD = "v27.28";
     const API_BASE = "https://broken-snowflake-1d26.ahmedmkh.workers.dev";
     const LOW_STOCK_THRESHOLD = 3;
     const DRAFT_KEY = "emakNewTicketDraft";
@@ -4308,6 +4308,8 @@ const L = (ar, en) => (state.lang === "ar" ? ar : en);
               </label>
               <label class="field-label">${ar ? "الموقع / المشروع" : "Location / project"}
                 <input class="input" id="vLoc" placeholder="${ar ? "اكتب اسم الموقع أو المشروع" : "Site or project name"}"></label>
+              <label class="field-label">${ar ? "كود الماكينة" : "Machine code"}
+                <input class="input" id="vCode" dir="ltr" placeholder="${ar ? "مثال: 115300025 أو رقمها على الملصق" : "e.g. 115300025 or the label code"}"></label>
               <label class="field-label">${ar ? "الصنف / الموديل" : "Item / model"}
                 <input class="input" id="vItem" placeholder="${ar ? "مثال: HP LaserJet M404dn" : "e.g. HP LaserJet M404dn"}"></label>
               <label class="field-label">${ar ? "الكمية" : "Quantity"}
@@ -4337,8 +4339,12 @@ const L = (ar, en) => (state.lang === "ar" ? ar : en);
         const offer = (document.getElementById("vOffer").value || "").trim();
         const notes = (document.getElementById("vDesc").value || "").trim();
         const loc = (document.getElementById("vLoc").value || "").trim();
+        const mcode = (document.getElementById("vCode").value || "").trim();
         const type = document.getElementById("vType").value;
         if (item.length < 2) { err.textContent = ar ? "اكتب اسم الصنف أو الموديل." : "Enter the item or model."; return; }
+        /* v27.28 — الخادم يطلب كود الماكينة لطلب التونر (printer_required)، فالشاشة
+           تجمعه وترسله كما هو بدل أن يرد الطلب مرفوضًا. */
+        if (type === "toner" && !mcode) { err.textContent = ar ? "اكتب كود الماكينة لطلب التونر." : "Enter the machine code for a toner request."; return; }
         if (offer && !/^https?:\/\//i.test(offer)) { err.textContent = ar ? "رابط العرض لازم يبدأ بـ http أو https." : "The link must start with http or https."; return; }
         const desc = [
           (ar ? "الصنف: " : "Item: ") + item,
@@ -4349,7 +4355,7 @@ const L = (ar, en) => (state.lang === "ar" ? ar : en);
         ].filter(Boolean).join("\n");
         btn.disabled = true; err.textContent = "";
         try {
-          const res = await apiPost("/request", { type: type, description: desc, locationName: loc, assetModel: item, priority: "normal" }, { noLogout: true });
+          const res = await apiPost("/request", { type: type, description: desc, locationName: loc, assetModel: item, assetCode: mcode }, { noLogout: true });
           if (!res || res.ok === false) throw new Error((res && res.error) || "request_failed");
           close();
           toast(ar ? "تم إرسال الطلب" : "Request sent", "ok");
