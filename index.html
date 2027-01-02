@@ -1291,7 +1291,7 @@
   </script>
   <script type="module">
     /* ==================== CONFIG ==================== */
-    const BUILD = "v27.36";
+    const BUILD = "v27.37";
     const API_BASE = "https://broken-snowflake-1d26.ahmedmkh.workers.dev";
     const LOW_STOCK_THRESHOLD = 3;
     const DRAFT_KEY = "emakNewTicketDraft";
@@ -2135,7 +2135,10 @@
       if (can("reports.view")) items.push({ id: "reports", label: state.lang === "ar" ? "التقارير" : "Reports", icon: "audit" });
       if (can("requests.delete")) items.push({ id: "deleted", label: t("navDeleted"), icon: "deleted" });
       items.push({ id: "notifications", label: t("navNotifications"), icon: "notifications" });
-      if (["admin", "it", "tech", "technician", "hq", "consultant", "consult"].includes(role)) {
+      /* v27.37 — «مستشار» (consult) لا يقرأ أي سجل على الخادم: لا طابعات ولا قطع غيار
+         ولا أصول ولا مواقع. «مستشار خارجي» (consultant) يقرأ الطابعات وقطع الغيار
+         فقط. القائمة تتبع الخادم حرفيًا. */
+      if (["admin", "it", "tech", "technician", "hq", "consultant"].includes(role)) {
         items.push({ id: "printers", label: t("navPrinters"), icon: "printers" });
         /* v27.29 — «مستشار» و«مستشار» لا يقرآن الأصول ولا المواقع على الخادم
            (canRead يرفضهما)، فلا تُعرض لهما شاشة تفتح فارغة. */
