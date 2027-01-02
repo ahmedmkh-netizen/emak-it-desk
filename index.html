@@ -1291,7 +1291,7 @@
   </script>
   <script type="module">
     /* ==================== CONFIG ==================== */
-    const BUILD = "v27.41";
+    const BUILD = "v27.42";
     const API_BASE = "https://broken-snowflake-1d26.ahmedmkh.workers.dev";
     const LOW_STOCK_THRESHOLD = 3;
     const DRAFT_KEY = "emakNewTicketDraft";
@@ -2378,6 +2378,9 @@
             state.page = 1;
             state.selected.clear();
             closeSidebar();
+            /* v27.42 — الضغط على شاشة من القائمة نيّة صريحة من المستخدم: لا يجوز أن
+               يمنعها قفل رسم معلّق. القفل يُفتح هنا قبل الرسم، فالتنقل يعمل دائمًا. */
+            state.rendering = false;
             await renderApp(false);
           };
           bodyEl.appendChild(btn);
