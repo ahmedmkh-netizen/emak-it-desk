@@ -1291,7 +1291,7 @@
   </script>
   <script type="module">
     /* ==================== CONFIG ==================== */
-    const BUILD = "v27.33";
+    const BUILD = "v27.34";
     const API_BASE = "https://broken-snowflake-1d26.ahmedmkh.workers.dev";
     const LOW_STOCK_THRESHOLD = 3;
     const DRAFT_KEY = "emakNewTicketDraft";
@@ -4054,7 +4054,7 @@ const L = (ar, en) => (state.lang === "ar" ? ar : en);
           /* v27.33 — لا عنوان مركّب على الشاشة: العنوان المحفوظ في الطلب يحمل رقم
              الموظف داخله (مثل «it - 1038 - ...»)، وشاشة الحيطة لا تُظهر رقم موظف.
              الكارت يعرض كود الماكينة أو الموقع فقط. */
-          const head = it.code ? (it.code + (it.site ? " · " + it.site : "")) : (it.site || "—");
+          const head = it.code ? (it.code + (it.site ? " · " + it.site : "")) : (it.site || String(it.t || "—"));
           const sub = [it.st || it.p || "", it.tech ? it.tech : "", it.since !== undefined ? String(it.since) + (ar ? " د" : " min") : ""].filter(Boolean).join(" · ");
           return `<div style="background:#111c33;border-inline-start:4px solid ${it.late ? "#dc2626" : color};border-radius:10px;padding:10px 12px;margin-bottom:8px;">
             <div style="color:#e2e8f0;font-size:14px;line-height:1.35;direction:ltr;text-align:start;">${escapeHtml(String(head))}</div>
