@@ -1291,7 +1291,7 @@
   </script>
   <script type="module">
     /* ==================== CONFIG ==================== */
-    const BUILD = "v27.48";
+    const BUILD = "v27.49";
     const API_BASE = "https://broken-snowflake-1d26.ahmedmkh.workers.dev";
     const LOW_STOCK_THRESHOLD = 3;
     const DRAFT_KEY = "emakNewTicketDraft";
@@ -4335,7 +4335,20 @@ const L = (ar, en) => (state.lang === "ar" ? ar : en);
       const role = String(state.user?.role || "").toLowerCase();
       const isAdmin = role === "admin";
       const host = document.getElementById("accModalHost");
-      const val = (k) => escapeHtml(String((row && (row[k] !== undefined ? row[k] : "")) || ""));
+      /* v27.49 — /data بيرجّع صفوف الحسابات بأسماء camelCase (employeeId, name,
+         email, role…) بينما النموذج بيقرأ أسماء SharePoint (EmployeeId, Name,
+         Email…). القراءة بالاسم الواحد كانت بترجع undefined، فالنموذج كان بيفتح
+         فاضي — والأخطر إن قائمة الدور كانت تقف على «employee» فالحفظ يغيّر دور
+         الحساب من غير ما حد يقصد. pick() بتقرأ الاسمين. */
+      const pick = (k) => {
+        if (!row) return "";
+        if (row[k] !== undefined && row[k] !== null) return row[k];
+        const camel = String(k).charAt(0).toLowerCase() + String(k).slice(1);
+        if (row[camel] !== undefined && row[camel] !== null) return row[camel];
+        const hit = Object.keys(row).find((x) => x.toLowerCase() === String(k).toLowerCase());
+        return hit ? row[hit] : "";
+      };
+      const val = (k) => escapeHtml(String(pick(k) === null || pick(k) === undefined ? "" : pick(k)));
       host.innerHTML = `<div class="modal-backdrop" style="position:fixed;inset:0;z-index:9999;background:rgba(11,23,33,.55);display:flex;align-items:center;justify-content:center;padding:16px;">
         <div class="modal" style="max-width:min(560px,100%);background:var(--surface,#fff);border-radius:16px;padding:1rem;max-height:90vh;overflow:auto;">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
@@ -4349,13 +4362,17 @@ const L = (ar, en) => (state.lang === "ar" ? ar : en);
               </label>`).join("")}
             <label class="field-label">${ar ? "الدور" : "Role"}
               <select class="input" data-f="Role" ${isAdmin ? "" : "disabled"}>
-                ${["employee", "technician", "it", "hq", "project", "consultant", "vendor", "manager", "admin"].map((r) => `<option value="${r}" ${String(row && row.Role || "").toLowerCase() === r ? "selected" : ""}>${r}</option>`).join("")}
+                ${["employee", "technician", "it", "hq", "project", "consultant", "vendor", "manager", "admin"].map((r) => `<option value="${r}" ${String(pick("Role") || "").toLowerCase() === r ? "selected" : ""}>${r}</option>`).join("")}
               </select></label>
             ${isNew ? `<label class="field-label">${ar ? "كلمة المرور الأولية" : "Initial password"}
               <span style="display:flex;gap:6px;"><input class="input" data-f="__pw" type="text" style="direction:ltr;flex:1;"><button type="button" class="btn btn-outline btn-sm" id="accGen">${ar ? "توليد" : "Generate"}</button></span></label>` : ""}
             <label class="field-label" style="flex-direction:row;align-items:center;gap:8px;">
-              <input type="checkbox" data-f="Active" ${(!row || row.Active === true || String(row.Active || "").toLowerCase() === "true") ? "checked" : ""}>
+              <input type="checkbox" data-f="Active" ${(!row || pick("Active") === true || String(pick("Active") || "").toLowerCase() === "true") ? "checked" : ""}>
               ${ar ? "الحساب نشط" : "Account active"}</label>
+            ${!isNew ? `<div style="border-top:1px solid var(--border,#e5e7eb);margin-top:4px;padding-top:8px;font-size:var(--fs-sm);color:var(--muted,#64748b);display:grid;gap:4px;">
+              <div><strong>${ar ? "الموقع" : "Site"}:</strong> <span id="accSiteVal">…</span></div>
+              <div><strong>${ar ? "الأجهزة في عهدته" : "Devices in custody"}:</strong> <span id="accDevVal">…</span></div>
+            </div>` : ""}
             <div id="accErr" style="color:var(--danger);font-size:var(--fs-sm);min-height:1.1em;"></div>
             <div style="display:flex;justify-content:flex-end;gap:8px;">
               <button type="button" class="btn btn-outline btn-sm" id="accCancel2">${ar ? "إلغاء" : "Cancel"}</button>
@@ -4366,6 +4383,27 @@ const L = (ar, en) => (state.lang === "ar" ? ar : en);
       const close = () => { host.innerHTML = ""; };
       document.getElementById("accCancel").onclick = close;
       document.getElementById("accCancel2").onclick = close;
+      /* v27.49 — الموقع والأجهزة في عهدة الموظف: قراءة فقط، من نفس مصادر الشاشة */
+      if (!isNew) {
+        (async () => {
+          const siteEl = document.getElementById("accSiteVal");
+          const devEl = document.getElementById("accDevVal");
+          try {
+            const locs = await apiPost("/data", { list: "locations", includeHidden: false }, { noLogout: true });
+            const want = String(pick("locationId") || pick("locationItemId") || pick("LocationId") || "").trim();
+            const hit = (locs && locs.rows || []).find((l) => String(l.__id || l.id || "") === want || String(l.Title || "").trim() === want);
+            if (siteEl) siteEl.textContent = hit ? String(hit.field_1 || hit.Title || want) : (want || "—");
+          } catch (_) { if (siteEl) siteEl.textContent = "—"; }
+          try {
+            const code = String(pick("EmployeeId") || "").trim();
+            const my = code ? await apiPost("/my-devices", { employeeId: code }, { noLogout: true }) : null;
+            const list = (my && my.ok && Array.isArray(my.devices)) ? my.devices : [];
+            if (devEl) devEl.textContent = list.length
+              ? list.map((d) => String(d.asset_code || d.barcode || "") + (d.name ? " — " + String(d.name) : "")).join("، ")
+              : (my && my.ok === false ? (ar ? "تعذّر تحميلها الآن" : "Could not load now") : (ar ? "لا توجد أجهزة في عهدته" : "None"));
+          } catch (_) { if (devEl) devEl.textContent = "—"; }
+        })();
+      }
       document.getElementById("accGen")?.addEventListener("click", () => {
         const abc = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789";
         const b = new Uint8Array(12); crypto.getRandomValues(b);
@@ -4376,11 +4414,27 @@ const L = (ar, en) => (state.lang === "ar" ? ar : en);
         e.preventDefault();
         const err = document.getElementById("accErr");
         const btn = document.getElementById("accSave");
-        const g = (k) => { const el = document.querySelector('[data-f="' + k + '"]'); return el ? (el.type === "checkbox" ? el.checked : el.value.trim()) : undefined; };
+        const formEl = document.getElementById("accForm");
+        const g = (k) => { const el = formEl.querySelector('[data-f="' + k + '"]'); return el ? (el.type === "checkbox" ? el.checked : el.value.trim()) : undefined; };
+        /* v27.49 — الحفظ بيكتب المتغيّر بس. قبل كده كان بيبعت كل الحقول غير
+           الفاضية + الدور + الحالة دايمًا، فأي حقل ما اتحمّلش (أو دور افتراضي
+           غلط) كان بيتكتب على الحساب. */
+        const orig = (k) => String(pick(k) === null || pick(k) === undefined ? "" : pick(k)).trim();
+        const origActive = (pick("Active") === true || String(pick("Active") || "").toLowerCase() === "true");
         const fields = {};
-        ACC_FIELDS.forEach(([k]) => { const v = g(k); if (v !== undefined && v !== "") fields[k] = v; });
-        if (isAdmin) fields.Role = g("Role");
-        fields.Active = g("Active") === true;
+        ACC_FIELDS.forEach(([k]) => {
+          const v = g(k);
+          if (v === undefined) return;
+          if (isNew) { if (v !== "") fields[k] = v; return; }
+          if (String(v) !== orig(k)) fields[k] = v;
+        });
+        if (isNew) {
+          if (isAdmin) fields.Role = g("Role");
+          fields.Active = g("Active") === true;
+        } else {
+          if (isAdmin && g("Role") && String(g("Role")) !== String(pick("Role") || "")) fields.Role = g("Role");
+          if ((g("Active") === true) !== origActive) fields.Active = g("Active") === true;
+        }
         if (!fields.EmployeeId || !fields.Name) { err.textContent = ar ? "الرقم الوظيفي والاسم مطلوبان." : "Employee ID and name are required."; return; }
         btn.disabled = true;
         try {
@@ -4392,8 +4446,13 @@ const L = (ar, en) => (state.lang === "ar" ? ar : en);
             await auditLocal("accounts.create", fields.EmployeeId, null, fields);
             toast(ar ? "أُنشئ الحساب" : "Account created", "ok");
           } else {
+            if (!Object.keys(fields).length) {
+              toast(ar ? "لا يوجد تغيير للحفظ" : "Nothing changed", "info");
+              close();
+              return;
+            }
             const before = {};
-            Object.keys(fields).forEach((k) => { before[k] = row[k]; });
+            Object.keys(fields).forEach((k) => { before[k] = pick(k); });
             const res = await apiPost("/api", { list: "accounts", action: "update", id: row.__id || row.id, fields: fields }, { noLogout: true });
             if (res && res.ok === false) throw new Error(res.error || "update_failed");
             await auditLocal("accounts.update", fields.EmployeeId || row.EmployeeId, before, fields);
