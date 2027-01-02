@@ -1291,7 +1291,7 @@
   </script>
   <script type="module">
     /* ==================== CONFIG ==================== */
-    const BUILD = "v27.24";
+    const BUILD = "v27.25";
     const API_BASE = "https://broken-snowflake-1d26.ahmedmkh.workers.dev";
     const LOW_STOCK_THRESHOLD = 3;
     const DRAFT_KEY = "emakNewTicketDraft";
@@ -4009,6 +4009,213 @@ const L = (ar, en) => (state.lang === "ar" ? ar : en);
        عمود واحد، «طلبات الطابعات»، شارة «مورد»، جدول «طلباتي»، وزر «طلب جديد».
        المصدر: /data requests (الخادم يرشّح صفوف هذا المورد وحده ويحجب هوية الموظف)،
        والإنشاء: /request بنوع printer أو toner فقط. */
+    /* v27.25 — «الموظفون والحسابات»: إنشاء وتعديل وإعادة تعيين وتعطيل، كلها من
+       الشاشة. كلمة المرور لا تُقرأ أبدًا؛ الإنشاء يرسل كلمة أولية والخادم يجزّئها،
+       وإعادة التعيين تُعيد كلمة مؤقتة مرة واحدة في هذا الرد فقط. كل تغيير يُسجَّل
+       في التدقيق قبل/بعد. الأدوار للمسؤول وحده، ولا أحد يرفع دوره بنفسه (والخادم
+       يرفضها أيضًا). */
+    const ACC_FIELDS = [
+      ["EmployeeId", "الرقم الوظيفي", "Employee ID", "text"],
+      ["Name", "الاسم", "Name", "text"],
+      ["NameEN", "الاسم بالإنجليزية", "Name (English)", "text"],
+      ["JobAR", "المسمى الوظيفي", "Job title", "text"],
+      ["Department", "الإدارة", "Department", "text"],
+      ["Section", "القسم / المشروع", "Section / project", "text"],
+      ["Email", "البريد الإلكتروني", "E-mail", "email"],
+      ["Mobile", "الجوال", "Mobile", "tel"]
+    ];
+    async function renderAccountsPage(force) {
+      const ar = state.lang === "ar";
+      const box = document.getElementById("mainContent");
+      const role = String(state.user?.role || "").toLowerCase();
+      const isAdmin = role === "admin";
+      let rows = [];
+      try { rows = await loadList("accounts", force) || []; }
+      catch (e) {
+        box.innerHTML = `<div class="card" style="padding:1rem;color:var(--danger);">${escapeHtml(e.message || "error")}</div>`;
+        return;
+      }
+      box.innerHTML = `
+        <div class="card" style="padding:1rem;">
+          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:0.7rem;">
+            <input class="input" id="accSearch" placeholder="${ar ? "ابحث بالاسم أو الرقم أو البريد" : "Search name, id or e-mail"}" style="max-width:280px;">
+            <span style="flex:1"></span>
+            ${isAdmin ? `<button type="button" class="btn btn-primary btn-sm" id="accNew">${ar ? "حساب جديد" : "New account"}</button>` : ""}
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr>
+                <th>${ar ? "الرقم الوظيفي" : "Employee ID"}</th><th>${ar ? "الاسم" : "Name"}</th>
+                <th>${ar ? "المسمى" : "Job"}</th><th>${ar ? "الدور" : "Role"}</th>
+                <th>${ar ? "الإدارة" : "Department"}</th><th>${ar ? "البريد" : "E-mail"}</th>
+                <th>${ar ? "الجوال" : "Mobile"}</th><th>${ar ? "الحالة" : "Status"}</th>
+                <th>${ar ? "إجراءات" : "Actions"}</th>
+              </tr></thead>
+              <tbody id="accRows"></tbody>
+            </table>
+          </div>
+        </div>
+        <div id="accModalHost"></div>`;
+      const tbody = document.getElementById("accRows");
+      const draw = (q) => {
+        const f = String(q || "").trim().toLowerCase();
+        const list = rows.filter((r) => !f || JSON.stringify(r).toLowerCase().includes(f));
+        tbody.innerHTML = list.length ? list.map((r) => {
+          const id = String(r.EmployeeId || r.employeeId || "");
+          const active = r.Active === true || String(r.Active || "").toLowerCase() === "true" || r.active === true;
+          return `<tr>
+            <td style="direction:ltr;">${escapeHtml(id)}</td>
+            <td>${escapeHtml(r.Name || r.name || "—")}</td>
+            <td>${escapeHtml(r.JobAR || r.jobTitle || r.Job || "—")}</td>
+            <td>${escapeHtml(r.Role || r.role || "—")}</td>
+            <td>${escapeHtml(r.Department || r.department || "—")}</td>
+            <td style="direction:ltr;">${escapeHtml(r.Email || r.email || "—")}</td>
+            <td style="direction:ltr;">${escapeHtml(r.Mobile || r.mobile || "—")}</td>
+            <td><span class="badge">${active ? (ar ? "نشط" : "Active") : (ar ? "موقوف" : "Inactive")}</span></td>
+            <td style="white-space:nowrap;">
+              <button type="button" class="btn btn-outline btn-xs" data-acc-edit="${escapeHtml(r.__id || r.id || "")}">${ar ? "تعديل" : "Edit"}</button>
+              ${isAdmin ? `<button type="button" class="btn btn-outline btn-xs" data-acc-reset="${escapeHtml(r.__id || r.id || "")}" data-acc-eid="${escapeHtml(id)}">${ar ? "إعادة تعيين" : "Reset password"}</button>` : ""}
+              <button type="button" class="btn btn-outline btn-xs" data-acc-active="${escapeHtml(r.__id || r.id || "")}" data-active="${active ? "1" : "0"}" data-acc-eid="${escapeHtml(id)}">${active ? (ar ? "تعطيل" : "Deactivate") : (ar ? "تنشيط" : "Activate")}</button>
+            </td>
+          </tr>`;
+        }).join("") : `<tr><td colspan="9" style="text-align:center;color:var(--muted);padding:2rem;">
+            <div style="font-weight:700;">${ar ? "لا توجد حسابات مطابقة" : "No matching accounts"}</div></td></tr>`;
+      };
+      draw("");
+      document.getElementById("accSearch").oninput = (e) => draw(e.target.value);
+      document.getElementById("accNew")?.addEventListener("click", () => openAccountForm(null, rows));
+      tbody.addEventListener("click", async (e) => {
+        const b = e.target.closest("button");
+        if (!b) return;
+        if (b.dataset.accEdit !== undefined) {
+          const row = rows.find((r) => String(r.__id || r.id) === b.dataset.accEdit);
+          openAccountForm(row, rows);
+        } else if (b.dataset.accReset !== undefined) {
+          const okGo = confirm(ar ? "إعادة تعيين كلمة المرور: ستظهر كلمة مؤقتة مرة واحدة، وتُطلب من الموظف عند أول دخول. المتابعة؟" : "Reset password: a temporary one is shown once and must be changed at next sign-in. Continue?");
+          if (!okGo) return;
+          try {
+            const res = await apiPost("/api", { list: "accounts", action: "reset-password", id: b.dataset.accReset, employeeId: b.dataset.accEid }, { noLogout: true });
+            const pw = (res && (res.temporaryPassword || (res.data && res.data.temporaryPassword))) || "";
+            showTempPassword(pw, b.dataset.accEid);
+          } catch (ex) { toast(String(ex.message || ex), "err"); }
+        } else if (b.dataset.accActive !== undefined) {
+          const goingOff = b.dataset.active === "1";
+          if (goingOff) {
+            const okGo = confirm(ar ? "تعطيل الحساب يمنع صاحبه من الدخول فورًا. المتابعة؟" : "Deactivating locks this account out of sign-in immediately. Continue?");
+            if (!okGo) return;
+          }
+          try {
+            await apiPost("/api", { list: "accounts", action: "update", id: b.dataset.accActive, fields: { Active: !goingOff } }, { noLogout: true });
+            await auditLocal("accounts.active", b.dataset.accEid, { Active: goingOff ? true : false }, { Active: !goingOff });
+            toast(ar ? "تم الحفظ" : "Saved", "ok");
+            await renderAccountsPage(true);
+          } catch (ex) { toast(String(ex.message || ex), "err"); }
+        }
+      });
+    }
+
+    async function auditLocal(action, employeeId, before, after) {
+      try {
+        await apiPost("/api", { list: "audit", action: "create", fields: {
+          Title: action + " " + String(employeeId || ""), Action: action, RefId: String(employeeId || ""),
+          Details: JSON.stringify({ before: before || null, after: after || null, by: String(state.user?.employeeId || "") }),
+          Source: "accounts", User: String(state.user?.name || ""), EmployeeId: String(state.user?.employeeId || ""),
+          Time: new Date().toISOString()
+        } }, { noLogout: true });
+      } catch (e) { /* الحفظ يمشي حتى لو تعذّر سطر التدقيق */ }
+    }
+
+    function showTempPassword(pw, employeeId) {
+      const ar = state.lang === "ar";
+      const host = document.getElementById("accModalHost");
+      host.innerHTML = `<div class="modal-backdrop" style="position:fixed;inset:0;z-index:9999;background:rgba(11,23,33,.55);display:flex;align-items:center;justify-content:center;padding:16px;">
+        <div class="modal" style="max-width:min(440px,100%);background:var(--surface,#fff);border-radius:16px;padding:1rem;">
+          <h2 style="margin:0 0 6px;font-size:var(--fs-md);">${ar ? "كلمة مرور مؤقتة" : "Temporary password"}</h2>
+          <p style="margin:0 0 10px;color:var(--muted);font-size:var(--fs-sm);">${ar ? "تظهر مرة واحدة فقط. أعطها للموظف، وستُطلب منه عند أول دخول." : "Shown once only. Hand it to the employee; it must be changed at first sign-in."}</p>
+          <div style="font-family:ui-monospace,monospace;font-size:18px;direction:ltr;padding:10px;border:1px dashed var(--border);border-radius:10px;word-break:break-all;">${escapeHtml(pw || "—")}</div>
+          <div style="margin-top:8px;color:var(--muted);font-size:var(--fs-sm);">${ar ? "الحساب: " : "Account: "}${escapeHtml(employeeId || "")}</div>
+          <div style="display:flex;justify-content:flex-end;margin-top:12px;"><button type="button" class="btn btn-primary btn-sm" id="accPwDone">${ar ? "تم" : "Done"}</button></div>
+        </div></div>`;
+      document.getElementById("accPwDone").onclick = () => { host.innerHTML = ""; };
+    }
+
+    function openAccountForm(row, allRows) {
+      const ar = state.lang === "ar";
+      const isNew = !row;
+      const role = String(state.user?.role || "").toLowerCase();
+      const isAdmin = role === "admin";
+      const host = document.getElementById("accModalHost");
+      const val = (k) => escapeHtml(String((row && (row[k] !== undefined ? row[k] : "")) || ""));
+      host.innerHTML = `<div class="modal-backdrop" style="position:fixed;inset:0;z-index:9999;background:rgba(11,23,33,.55);display:flex;align-items:center;justify-content:center;padding:16px;">
+        <div class="modal" style="max-width:min(560px,100%);background:var(--surface,#fff);border-radius:16px;padding:1rem;max-height:90vh;overflow:auto;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <h2 style="margin:0;font-size:var(--fs-md);">${isNew ? (ar ? "حساب جديد" : "New account") : (ar ? "تعديل حساب" : "Edit account")}</h2>
+            <button type="button" class="btn btn-outline btn-sm" id="accCancel">${ar ? "إغلاق" : "Close"}</button>
+          </div>
+          <form id="accForm" style="display:grid;gap:8px;">
+            ${ACC_FIELDS.map(([k, arL, enL, type]) => `
+              <label class="field-label">${ar ? arL : enL}
+                <input class="input" data-f="${k}" type="${type}" value="${val(k)}" ${k === "EmployeeId" && !isNew ? "readonly" : ""}>
+              </label>`).join("")}
+            <label class="field-label">${ar ? "الدور" : "Role"}
+              <select class="input" data-f="Role" ${isAdmin ? "" : "disabled"}>
+                ${["employee", "technician", "it", "hq", "project", "consultant", "vendor", "manager", "admin"].map((r) => `<option value="${r}" ${String(row && row.Role || "").toLowerCase() === r ? "selected" : ""}>${r}</option>`).join("")}
+              </select></label>
+            ${isNew ? `<label class="field-label">${ar ? "كلمة المرور الأولية" : "Initial password"}
+              <span style="display:flex;gap:6px;"><input class="input" data-f="__pw" type="text" style="direction:ltr;flex:1;"><button type="button" class="btn btn-outline btn-sm" id="accGen">${ar ? "توليد" : "Generate"}</button></span></label>` : ""}
+            <label class="field-label" style="flex-direction:row;align-items:center;gap:8px;">
+              <input type="checkbox" data-f="Active" ${(!row || row.Active === true || String(row.Active || "").toLowerCase() === "true") ? "checked" : ""}>
+              ${ar ? "الحساب نشط" : "Account active"}</label>
+            <div id="accErr" style="color:var(--danger);font-size:var(--fs-sm);min-height:1.1em;"></div>
+            <div style="display:flex;justify-content:flex-end;gap:8px;">
+              <button type="button" class="btn btn-outline btn-sm" id="accCancel2">${ar ? "إلغاء" : "Cancel"}</button>
+              <button type="submit" class="btn btn-primary btn-sm" id="accSave">${ar ? "حفظ" : "Save"}</button>
+            </div>
+          </form>
+        </div></div>`;
+      const close = () => { host.innerHTML = ""; };
+      document.getElementById("accCancel").onclick = close;
+      document.getElementById("accCancel2").onclick = close;
+      document.getElementById("accGen")?.addEventListener("click", () => {
+        const abc = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789";
+        const b = new Uint8Array(12); crypto.getRandomValues(b);
+        const pw = Array.from(b).map((x) => abc[x % abc.length]).join("") + "#7";
+        document.querySelector('[data-f="__pw"]').value = pw;
+      });
+      document.getElementById("accForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const err = document.getElementById("accErr");
+        const btn = document.getElementById("accSave");
+        const g = (k) => { const el = document.querySelector('[data-f="' + k + '"]'); return el ? (el.type === "checkbox" ? el.checked : el.value.trim()) : undefined; };
+        const fields = {};
+        ACC_FIELDS.forEach(([k]) => { const v = g(k); if (v !== undefined && v !== "") fields[k] = v; });
+        if (isAdmin) fields.Role = g("Role");
+        fields.Active = g("Active") === true;
+        if (!fields.EmployeeId || !fields.Name) { err.textContent = ar ? "الرقم الوظيفي والاسم مطلوبان." : "Employee ID and name are required."; return; }
+        btn.disabled = true;
+        try {
+          if (isNew) {
+            const pw = g("__pw");
+            if (!pw || pw.length < 8) throw new Error(ar ? "كلمة المرور الأولية 8 أحرف على الأقل." : "The initial password needs 8 characters or more.");
+            const res = await apiPost("/api", { list: "accounts", action: "create", fields: Object.assign({}, fields, { Password: pw }) }, { noLogout: true });
+            if (res && res.ok === false) throw new Error(res.error || "create_failed");
+            await auditLocal("accounts.create", fields.EmployeeId, null, fields);
+            toast(ar ? "أُنشئ الحساب" : "Account created", "ok");
+          } else {
+            const before = {};
+            Object.keys(fields).forEach((k) => { before[k] = row[k]; });
+            const res = await apiPost("/api", { list: "accounts", action: "update", id: row.__id || row.id, fields: fields }, { noLogout: true });
+            if (res && res.ok === false) throw new Error(res.error || "update_failed");
+            await auditLocal("accounts.update", fields.EmployeeId || row.EmployeeId, before, fields);
+            toast(ar ? "تم الحفظ" : "Saved", "ok");
+          }
+          close();
+          await renderAccountsPage(true);
+        } catch (ex) { err.textContent = String(ex.message || ex); }
+        finally { btn.disabled = false; }
+      });
+    }
+
     async function renderVendorPage(force) {
       const box = document.getElementById("mainContent");
       const ar = state.lang === "ar";
@@ -4503,6 +4710,8 @@ const L = (ar, en) => (state.lang === "ar" ? ar : en);
           await renderReportsPage(force);
         } else if (state.activePage === "printers") {
           await renderPrintersPage(force);
+        } else if (state.activePage === "accounts") {
+          await renderAccountsPage(force);
         } else if (state.activePage === "vendor") {
           await renderVendorPage(force);
         } else if (state.activePage === "requests") {
