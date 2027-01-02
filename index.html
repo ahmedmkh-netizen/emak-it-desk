@@ -1291,7 +1291,7 @@
   </script>
   <script type="module">
     /* ==================== CONFIG ==================== */
-    const BUILD = "v27.42";
+    const BUILD = "v27.43";
     const API_BASE = "https://broken-snowflake-1d26.ahmedmkh.workers.dev";
     const LOW_STOCK_THRESHOLD = 3;
     const DRAFT_KEY = "emakNewTicketDraft";
@@ -4120,7 +4120,15 @@ const L = (ar, en) => (state.lang === "ar" ? ar : en);
        الخادم أصلًا. تتحدّث كل دقيقة، وتبقى تعمل لو تعذّر الطلب. */
     async function renderWallPage() {
       const ar = state.lang === "ar";
-      const box = document.getElementById("mainContent");
+      /* v27.43 — الشاشات المخصّصة ترسم في #pageCustom كما تفعل شاشات التطبيق، ولا
+         تلمس #mainContent: الكتابة فيه كانت تمحو رأس الصفحة (pageTitle وpageSub
+         وزر التذكرة)، فيرمي كل رسم بعدها ويصير التنقل ميتًا. هذا هو السبب الجذري. */
+      const box = document.getElementById("pageCustom");
+      document.getElementById("tableContainer")?.classList.add("hidden");
+      document.getElementById("pageCustom")?.classList.remove("hidden");
+      const _kpi = document.getElementById("kpiContainer"); if (_kpi) _kpi.innerHTML = "";
+      document.getElementById("execSummary")?.classList.add("hidden");
+      document.getElementById("chartsRow")?.classList.add("hidden");
       const paint = (d) => {
         const st = (d && (d.stats || d.data && d.data.stats)) || {};
         const counts = (d && (d.counts || d.data && d.data.counts)) || {};
@@ -4192,7 +4200,15 @@ const L = (ar, en) => (state.lang === "ar" ? ar : en);
 
     async function renderAccountsPage(force) {
       const ar = state.lang === "ar";
-      const box = document.getElementById("mainContent");
+      /* v27.43 — الشاشات المخصّصة ترسم في #pageCustom كما تفعل شاشات التطبيق، ولا
+         تلمس #mainContent: الكتابة فيه كانت تمحو رأس الصفحة (pageTitle وpageSub
+         وزر التذكرة)، فيرمي كل رسم بعدها ويصير التنقل ميتًا. هذا هو السبب الجذري. */
+      const box = document.getElementById("pageCustom");
+      document.getElementById("tableContainer")?.classList.add("hidden");
+      document.getElementById("pageCustom")?.classList.remove("hidden");
+      const _kpi = document.getElementById("kpiContainer"); if (_kpi) _kpi.innerHTML = "";
+      document.getElementById("execSummary")?.classList.add("hidden");
+      document.getElementById("chartsRow")?.classList.add("hidden");
       const role = String(state.user?.role || "").toLowerCase();
       const isAdmin = role === "admin";
       let rows = [];
@@ -4386,7 +4402,15 @@ const L = (ar, en) => (state.lang === "ar" ? ar : en);
     }
 
     async function renderVendorPage(force) {
-      const box = document.getElementById("mainContent");
+      /* v27.43 — الشاشات المخصّصة ترسم في #pageCustom كما تفعل شاشات التطبيق، ولا
+         تلمس #mainContent: الكتابة فيه كانت تمحو رأس الصفحة (pageTitle وpageSub
+         وزر التذكرة)، فيرمي كل رسم بعدها ويصير التنقل ميتًا. هذا هو السبب الجذري. */
+      const box = document.getElementById("pageCustom");
+      document.getElementById("tableContainer")?.classList.add("hidden");
+      document.getElementById("pageCustom")?.classList.remove("hidden");
+      const _kpi = document.getElementById("kpiContainer"); if (_kpi) _kpi.innerHTML = "";
+      document.getElementById("execSummary")?.classList.add("hidden");
+      document.getElementById("chartsRow")?.classList.add("hidden");
       const ar = state.lang === "ar";
       const u = state.user || {};
       const bits = [];
