@@ -1291,7 +1291,7 @@
   </script>
   <script type="module">
     /* ==================== CONFIG ==================== */
-    const BUILD = "v27.39";
+    const BUILD = "v27.40";
     const API_BASE = "https://broken-snowflake-1d26.ahmedmkh.workers.dev";
     const LOW_STOCK_THRESHOLD = 3;
     const DRAFT_KEY = "emakNewTicketDraft";
@@ -1936,7 +1936,17 @@
       const headers = { "Content-Type": "application/json" };
       if (state.token) headers["Authorization"] = "Bearer " + state.token;
       const run = async () => {
-        const res = await fetch(API_BASE + path, { method: "POST", headers, body: JSON.stringify(body) });
+        /* v27.40 — مهلة صريحة: طلب معلّق كان يترك قفل الرسم مقفولًا فتجمد القائمة
+           الجانبية بعد شاشة الحسابات. الآن يفشل الطلب ويُرسم ما بعده. */
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => { try { ctrl.abort(); } catch (_) {} }, opts.timeoutMs || 20000);
+        let res;
+        try {
+          res = await fetch(API_BASE + path, { method: "POST", headers, body: JSON.stringify(body), signal: ctrl.signal });
+        } catch (err) {
+          clearTimeout(timer);
+          return { ok: false, error: (err && err.name === "AbortError") ? "timeout" : "network", http: 0 };
+        } finally { clearTimeout(timer); }
         /* Read the body as text first: if the connection drops after the server
            already did the work, res.json() would throw and the retry loop would
            re-send a create. A lost response must surface, not repeat. */
