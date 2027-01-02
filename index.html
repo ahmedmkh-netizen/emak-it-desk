@@ -1291,7 +1291,7 @@
   </script>
   <script type="module">
     /* ==================== CONFIG ==================== */
-    const BUILD = "v27.46";
+    const BUILD = "v27.47";
     const API_BASE = "https://broken-snowflake-1d26.ahmedmkh.workers.dev";
     const LOW_STOCK_THRESHOLD = 3;
     const DRAFT_KEY = "emakNewTicketDraft";
@@ -5155,7 +5155,7 @@ const L = (ar, en) => (state.lang === "ar" ? ar : en);
       const tonerSel = new Set();
       const draftType = allowedTypes.includes(draft.type) ? draft.type : allowedTypes[0];
       const draftPrio = "normal"; /* كل تذكرة جديدة تبدأ «عادية» وتُصنَّف لاحقًا من الدعم */
-      const typeLabel = (ty) => ty === "it" ? t("typeIt") : ty === "network" ? t("typeNetwork") : ty === "printer" ? t("typePrinter") : ty === "parts" ? "قطع غيار" : t("typeToner");
+      const typeLabel = (ty) => ty === "it" ? t("typeIt") : ty === "network" ? t("typeNetwork") : ty === "printer" ? t("typePrinter") : ty === "parts" ? (state.lang === "ar" ? "قطع غيار" : "Spare parts") : t("typeToner");
 
       openModal(t("newTicket"), `
         <style>
@@ -5190,7 +5190,7 @@ const L = (ar, en) => (state.lang === "ar" ? ar : en);
               <button type="button" data-prio="high" aria-pressed="false">${t("priorityHigh")}</button>
               <button type="button" data-prio="critical" aria-pressed="false">${t("priorityCritical")}</button>
             </div>
-            <div style="font-size:var(--fs-xs);color:var(--text-tertiary);margin-top:0.3rem;">الافتراضي «${t("priorityNormal")}» — الدعم يقدر يعدّلها بعد كده من شاشة التذكرة.</div>
+            <div style="font-size:var(--fs-xs);color:var(--text-tertiary);margin-top:0.3rem;">${state.lang === "ar" ? "الافتراضي «" + t("priorityNormal") + "» — الدعم يقدر يعدّلها بعد كده من شاشة التذكرة." : "Default is " + t("priorityNormal") + " — support can still change it from the ticket screen."}</div>
           </div>
           <div>
             <label style="font-weight:700;font-size:var(--fs-sm);display:block;margin-bottom:0.3rem;">${t("location")}</label>
@@ -5237,11 +5237,11 @@ const L = (ar, en) => (state.lang === "ar" ? ar : en);
           <!-- v27.46 — المرفقات من نموذج التقديم: تُرفع على رقم التذكرة بعد إنشائها
                مباشرة عبر نفس مسار /attach-part، فتظهر في شاشة التذكرة من أول لحظة. -->
           <div>
-            <label style="font-weight:700;font-size:var(--fs-sm);display:block;margin-bottom:0.3rem;">${t("attachments")} <span style="font-weight:600;color:var(--text-tertiary);">(اختياري)</span></label>
+            <label style="font-weight:700;font-size:var(--fs-sm);display:block;margin-bottom:0.3rem;">${t("attachments")} <span style="font-weight:600;color:var(--text-tertiary);">${state.lang === "ar" ? "(اختياري)" : "(optional)"}</span></label>
             <div style="display:flex;align-items:center;gap:0.5rem;flex-wrap:wrap;">
               <input type="file" id="ntAttachInput" multiple style="display:none;" />
               <label for="ntAttachInput" class="btn btn-outline btn-sm" style="cursor:pointer;">${t("chooseFile")}</label>
-              <span style="font-size:var(--fs-xs);color:var(--text-tertiary);">صور أو PDF — حتى ١٠ ميجا للملف، ٥ ملفات كحد أقصى</span>
+              <span style="font-size:var(--fs-xs);color:var(--text-tertiary);">${state.lang === "ar" ? "صور أو PDF — حتى ١٠ ميجا للملف، ٥ ملفات كحد أقصى" : "Images or PDF — up to 10 MB each, 5 files max"}</span>
             </div>
             <div id="ntAttachList" class="attach-list"></div>
             <div id="ntAttachStatus" style="font-size:var(--fs-sm);color:var(--text-tertiary);margin-top:0.3rem;"></div>
@@ -5255,6 +5255,8 @@ const L = (ar, en) => (state.lang === "ar" ? ar : en);
       /* v27.46 — الأولوية والمرفقات: حالة النموذج */
       let ntPrio = ["normal", "high", "critical"].indexOf(String(draft.priority || "")) >= 0 ? draft.priority : "normal";
       let ntFiles = [];
+      /* v27.47 — نصوص الإضافات بالعربي والإنجليزي زي باقي الشاشة */
+      const TXT = (ar, en) => (state.lang === "ar" ? ar : en);
       const renderPrio = () => {
         document.querySelectorAll("#ntPrioSeg [data-prio]").forEach((b) => {
           const on = b.dataset.prio === ntPrio;
@@ -5265,7 +5267,7 @@ const L = (ar, en) => (state.lang === "ar" ? ar : en);
       const renderNtFiles = () => {
         const box = document.getElementById("ntAttachList");
         if (!box) return;
-        box.innerHTML = ntFiles.map((f, i) => `<div class="attach-item"><span>📎 ${escapeHtml(f.name)}</span><span style="color:var(--text-tertiary);font-size:var(--fs-xs);">${Math.max(1, Math.round(f.size / 1024))} KB</span><button type="button" class="btn btn-ghost btn-xs" data-ntrm="${i}">حذف</button></div>`).join("");
+        box.innerHTML = ntFiles.map((f, i) => `<div class="attach-item"><span>📎 ${escapeHtml(f.name)}</span><span style="color:var(--text-tertiary);font-size:var(--fs-xs);">${Math.max(1, Math.round(f.size / 1024))} KB</span><button type="button" class="btn btn-ghost btn-xs" data-ntrm="${i}">${t("attachDelete")}</button></div>`).join("");
         box.querySelectorAll("[data-ntrm]").forEach((b) => { b.onclick = () => { ntFiles.splice(Number(b.dataset.ntrm), 1); renderNtFiles(); }; });
       };
       const saveDraft = () => {
@@ -5347,13 +5349,13 @@ const L = (ar, en) => (state.lang === "ar" ? ar : en);
           const MAXB = 10 * 1024 * 1024;
           const st = document.getElementById("ntAttachStatus");
           Array.from(e.target.files || []).forEach((f) => {
-            if (TYPES.indexOf(f.type) < 0) { if (st) st.textContent = "✕ نوع الملف غير مدعوم: " + f.name; return; }
-            if (f.size > MAXB) { if (st) st.textContent = "✕ حجم الملف أكبر من ١٠ ميجا: " + f.name; return; }
-            if (ntFiles.length >= 5) { if (st) st.textContent = "✕ الحد الأقصى ٥ ملفات"; return; }
+            if (TYPES.indexOf(f.type) < 0) { if (st) st.textContent = "✕ " + TXT("نوع الملف غير مدعوم: ", "file type not supported: ") + f.name; return; }
+            if (f.size > MAXB) { if (st) st.textContent = "✕ " + TXT("حجم الملف أكبر من ١٠ ميجا: ", "file is larger than 10 MB: ") + f.name; return; }
+            if (ntFiles.length >= 5) { if (st) st.textContent = "✕ " + TXT("الحد الأقصى ٥ ملفات", "5 files maximum"); return; }
             ntFiles.push(f);
           });
           e.target.value = "";
-          if (st) st.textContent = ntFiles.length ? "المرفقات المختارة: " + ntFiles.length : "";
+          if (st) st.textContent = ntFiles.length ? TXT("المرفقات المختارة: ", "Selected attachments: ") + ntFiles.length : "";
           renderNtFiles();
         };
       })();
@@ -5677,7 +5679,7 @@ const L = (ar, en) => (state.lang === "ar" ? ar : en);
                     let bin = "";
                     for (let k = 0; k < bytes.length; k += 8192) bin += String.fromCharCode.apply(null, bytes.subarray(k, k + 8192));
                     const stEl = document.getElementById("ntAttachStatus");
-                    if (stEl) stEl.textContent = "جارٍ رفع المرفق " + (fi + 1) + "/" + ntFiles.length + " — " + file.name + " (" + Math.round(((pi + 1) / total) * 100) + "%)";
+                    if (stEl) stEl.textContent = TXT("جارٍ رفع المرفق ", "Uploading attachment ") + (fi + 1) + "/" + ntFiles.length + " — " + file.name + " (" + Math.round(((pi + 1) / total) * 100) + "%)";
                     const up = await apiPost("/attach-part", { ticketId: createdId, uploadId: uploadId, index: pi, total: total, name: file.name, type: file.type, data: btoa(bin) });
                     if (!up.ok) { okOne = false; break; }
                   }
@@ -5713,9 +5715,10 @@ const L = (ar, en) => (state.lang === "ar" ? ar : en);
               }
               await renderApp(false);
             }
-            toast(fmt(t("ticketSubmitted"), { id: createdId }) + (attachedCount ? " — مع " + attachedCount + " مرفق" : ""), "ok");
+            toast(fmt(t("ticketSubmitted"), { id: createdId }) + (attachedCount ? TXT(" — مع " + attachedCount + " مرفق", " — with " + attachedCount + " attachment(s)") : ""), "ok");
             if (failedFiles.length) {
-              toast("التذكرة #" + createdId + " اتسجلت، لكن المرفق لم يُرفع: " + failedFiles.join("، ") + " — جرّب ترفعه من شاشة التذكرة.", "warn", 9000);
+              toast(TXT("التذكرة #" + createdId + " اتسجلت، لكن المرفق لم يُرفع: " + failedFiles.join("، ") + " — جرّب ترفعه من شاشة التذكرة.",
+                        "Ticket #" + createdId + " was created, but the attachment did not upload: " + failedFiles.join(", ") + " — try again from the ticket screen."), "warn", 9000);
             }
             if (res.meter && res.meter.colorStored === false && res.meter.color !== null && res.meter.color !== undefined) {
               toast("تم حفظ الطلب. العدّاد الملوّن لم يُسجَّل بعد؛ سيأخذه المهندس من الماكينة.", "info", 7000);
