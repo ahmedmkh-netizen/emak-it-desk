@@ -1291,7 +1291,7 @@
   </script>
   <script type="module">
     /* ==================== CONFIG ==================== */
-    const BUILD = "v27.30";
+    const BUILD = "v27.31";
     const API_BASE = "https://broken-snowflake-1d26.ahmedmkh.workers.dev";
     const LOW_STOCK_THRESHOLD = 3;
     const DRAFT_KEY = "emakNewTicketDraft";
@@ -2306,7 +2306,7 @@
       const _role = String(state.user && state.user.role || "").toLowerCase();
       const entNavVisible = entNav.filter((i) => i.id !== "licenses" || _role === "admin" || _role === "it");
       /* v27.27 — المورد لا يرى عناصر Enterprise إطلاقًا: شاشته وحدها، كما في v21.6. */
-      const _isVendorNav = ["vendor", "partner"].includes(String(state.user?.role || "").toLowerCase());
+      const _isVendorNav = ["vendor", "partner", "display"].includes(String(state.user?.role || "").toLowerCase());
       const allItems = getNavItems().map((i) => ({ id: i.id, label: i.label, icon: i.icon, ent: false }))
         .concat(_isVendorNav ? [] : entNavVisible.map((i) => ({ id: i.id, label: i.label, icon: i.icon, ent: true })));
       let collapsed = [];
@@ -4051,9 +4051,14 @@ const L = (ar, en) => (state.lang === "ar" ? ar : en);
         const card = (it, color) => `<div style="background:#111c33;border-inline-start:4px solid ${color};border-radius:10px;padding:10px 12px;margin-bottom:8px;">
           <div style="color:#e2e8f0;font-size:14px;line-height:1.35;">${escapeHtml(String(it.t || ""))}</div>
           <div style="color:#64748b;font-size:12px;margin-top:4px;">${escapeHtml(String(it.st || it.p || ""))}${it.since !== undefined ? " · " + escapeHtml(String(it.since)) + (ar ? " د" : " min") : ""}</div></div>`;
+        const colsRaw = (d && (d.cols || d.data && d.data.cols)) || {};
+        const colCounts = (d && (d.colCounts || d.data && d.data.colCounts)) || {};
+        const mapKey = { urgent: "urgent", important: "important", normal: "normal", progress: "working", done: "done" };
         const cols = colOrder.map(([k, label, color]) => {
-          const list = items[k] || [];
-          return `<section style="min-width:0;"><h3 style="color:${color};font-size:15px;margin:0 0 8px;">${label} · ${escapeHtml(String((counts[k] !== undefined ? counts[k] : list.length)))}</h3>
+          const wallList = colsRaw[mapKey[k]];
+          const list = wallList && wallList.length ? wallList : (items[k] || []);
+          const shownCount = colCounts[mapKey[k]] !== undefined ? colCounts[mapKey[k]] : (counts[k] !== undefined ? counts[k] : list.length);
+          return `<section style="min-width:0;"><h3 style="color:${color};font-size:15px;margin:0 0 8px;">${label} · ${escapeHtml(String(shownCount))}</h3>
             ${list.slice(0, 8).map((it) => card(it, color)).join("") || `<div style="color:#475569;font-size:13px;">—</div>`}</section>`;
         }).join("");
         box.innerHTML = `<div style="background:#0b1220;border-radius:16px;padding:16px;color:#e2e8f0;">
