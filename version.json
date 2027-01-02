@@ -1,7 +1,7 @@
 {
- "build": "v24.2",
+ "build": "v27.36",
  "app": "EMAK IT Desk",
- "updated": "2027-01-01",
+ "updated": "2027-01-02",
  "worker": "see /health",
- "note": "v24.2: account email edit + no-email filter, audited"
+ "note": "kept in step with the page BUILD by hand at each deploy"
 }
