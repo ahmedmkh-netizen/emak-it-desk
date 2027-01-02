@@ -1291,7 +1291,7 @@
   </script>
   <script type="module">
     /* ==================== CONFIG ==================== */
-    const BUILD = "v27.26";
+    const BUILD = "v27.27";
     const API_BASE = "https://broken-snowflake-1d26.ahmedmkh.workers.dev";
     const LOW_STOCK_THRESHOLD = 3;
     const DRAFT_KEY = "emakNewTicketDraft";
@@ -2299,7 +2299,10 @@
          فلا يرى الموظف زرًّا يردّ عليه 403. */
       const _role = String(state.user && state.user.role || "").toLowerCase();
       const entNavVisible = entNav.filter((i) => i.id !== "licenses" || _role === "admin" || _role === "it");
-      const allItems = getNavItems().map((i) => ({ id: i.id, label: i.label, icon: i.icon, ent: false })).concat(entNavVisible.map((i) => ({ id: i.id, label: i.label, icon: i.icon, ent: true })));
+      /* v27.27 — المورد لا يرى عناصر Enterprise إطلاقًا: شاشته وحدها، كما في v21.6. */
+      const _isVendorNav = ["vendor", "partner"].includes(String(state.user?.role || "").toLowerCase());
+      const allItems = getNavItems().map((i) => ({ id: i.id, label: i.label, icon: i.icon, ent: false }))
+        .concat(_isVendorNav ? [] : entNavVisible.map((i) => ({ id: i.id, label: i.label, icon: i.icon, ent: true })));
       let collapsed = [];
       try { collapsed = JSON.parse(localStorage.getItem("emakNavCollapsed") || "[]") || []; } catch (e) { collapsed = []; }
       const activeGroup = NAV_GROUP_OF[state.activePage] || "daily";
