@@ -1291,7 +1291,7 @@
   </script>
   <script type="module">
     /* ==================== CONFIG ==================== */
-    const BUILD = "v27.23";
+    const BUILD = "v27.24";
     const API_BASE = "https://broken-snowflake-1d26.ahmedmkh.workers.dev";
     const LOW_STOCK_THRESHOLD = 3;
     const DRAFT_KEY = "emakNewTicketDraft";
@@ -2119,12 +2119,10 @@
     }
     function getNavItems() {
       const role = String(state.user?.role || "").toLowerCase();
+      /* v27.24 — المورد له شاشة واحدة، كما في v21.6: «طلبات الطابعات».
+         لا تذاكر ولا أصول ولا مواقع ولا حسابات — والخادم يرفضها أصلًا. */
       if (role === "vendor" || role === "partner") {
-        return [
-          { id: "requests", label: t("navRequests"), icon: "requests" },
-          { id: "profile", label: t("navProfile"), icon: "profile" },
-          { id: "help", label: t("navHelp"), icon: "help" }
-        ];
+        return [{ id: "vendor", label: state.lang === "ar" ? "طلبات الطابعات" : "Printer requests", icon: "printers" }];
       }
       const items = [
         { id: "dashboard", label: t("navDashboard"), icon: "dashboard" },
@@ -4007,6 +4005,148 @@ const L = (ar, en) => (state.lang === "ar" ? ar : en);
     }
 
     /* ==================== PROFILE PAGE ==================== */
+    /* v27.24 — شاشة المورد، منقولة من v21.6 (‎#view-vendor‎) بنفس النصوص والترتيب:
+       عمود واحد، «طلبات الطابعات»، شارة «مورد»، جدول «طلباتي»، وزر «طلب جديد».
+       المصدر: /data requests (الخادم يرشّح صفوف هذا المورد وحده ويحجب هوية الموظف)،
+       والإنشاء: /request بنوع printer أو toner فقط. */
+    async function renderVendorPage(force) {
+      const box = document.getElementById("mainContent");
+      const ar = state.lang === "ar";
+      const u = state.user || {};
+      const bits = [];
+      if (u.vendorCompany) bits.push(u.vendorCompany);
+      if (u.employeeId) bits.push((ar ? "الحساب " : "Account ") + u.employeeId);
+      box.innerHTML = `
+        <div class="card" style="padding:1rem;">
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:0.75rem;">
+            <strong style="font-size:var(--fs-md);">${ar ? "طلبات الطابعات" : "Printer requests"}</strong>
+            <span class="badge">${ar ? "مورد" : "Vendor"}</span>
+            <span style="color:var(--muted);font-size:var(--fs-sm);">${escapeHtml(bits.join(" · "))}</span>
+            <span style="flex:1"></span>
+            <button type="button" class="btn btn-primary btn-sm" id="vNewBtn">${ar ? "طلب جديد" : "New request"}</button>
+          </div>
+          <div style="color:var(--muted);font-size:var(--fs-sm);margin-bottom:0.6rem;">
+            ${ar ? "تابع حالة طلبك هنا — كل تحديث يظهر في هذا الجدول." : "Follow your request status here — every update appears in this table."}
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr>
+                <th>${ar ? "المرجع" : "Ref"}</th><th>${ar ? "الموضوع" : "Subject"}</th><th>${ar ? "النوع" : "Type"}</th>
+                <th>${ar ? "الماكينة" : "Machine"}</th><th>${ar ? "الحالة" : "Status"}</th><th>${ar ? "آخر تحديث" : "Last update"}</th>
+              </tr></thead>
+              <tbody id="vRows"><tr><td colspan="6" style="text-align:center;color:var(--muted);padding:2rem;">${ar ? "جارٍ التحميل…" : "Loading…"}</td></tr></tbody>
+            </table>
+          </div>
+        </div>
+        <div id="vModalHost"></div>`;
+      let rows = [];
+      try {
+        rows = await loadList("requests", force) || [];
+      } catch (e) {
+        document.getElementById("vRows").innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--danger);padding:2rem;">${escapeHtml(e.message || "error")}</td></tr>`;
+        return;
+      }
+      const tb = document.getElementById("vRows");
+      const label = (v) => {
+        const k = String(v || "").toLowerCase();
+        if (k === "toner") return ar ? "حبر / تونر" : "Toner";
+        if (k === "printer") return ar ? "ماكينة / طابعة" : "Printer";
+        return v || "—";
+      };
+      tb.innerHTML = rows.length ? rows.map((r) => {
+        const id = r.id || r.ticketId || r.__id || r.Id || "";
+        const tRaw = r.RequestType || r.type || "";
+        const st = String(r.RequestStatus || r.status || "");
+        const loc = r.LocationName || r.location || r.project || "";
+        const dev = r.PrinterCode || r.AssetCode || r.device || r.asset || "";
+        const when = r.Modified || r.updated || r.Created || r.created || "";
+        return `<tr>
+          <td><b style="direction:ltr;display:inline-block;">${escapeHtml(String(id).slice(-6) || "—")}</b></td>
+          <td>${escapeHtml(label(tRaw))}${loc ? " · " + escapeHtml(loc) : ""}</td>
+          <td>${escapeHtml(label(tRaw))}</td>
+          <td style="direction:ltr;">${escapeHtml(dev || "—")}</td>
+          <td><span class="badge">${escapeHtml(st || "—")}</span></td>
+          <td style="color:var(--muted);">${escapeHtml(String(when).slice(0, 16).replace("T", " "))}</td>
+        </tr>`;
+      }).join("") : `<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:2rem;">
+          <div style="font-weight:700;">${ar ? "لا توجد طلبات بعد" : "No requests yet"}</div>
+          <div style="margin-top:4px;">${ar ? "«طلب جديد» يفتح أول طلب." : "«New request» opens your first one."}</div>
+        </td></tr>`;
+      document.getElementById("vNewBtn").onclick = () => openVendorForm();
+    }
+
+    function openVendorForm() {
+      const ar = state.lang === "ar";
+      const host = document.getElementById("vModalHost");
+      host.innerHTML = `
+        <div class="modal-backdrop" id="vModal" style="position:fixed;inset:0;z-index:9998;background:rgba(11,23,33,.55);display:flex;align-items:center;justify-content:center;padding:16px;">
+          <div class="modal" role="dialog" aria-modal="true" style="max-width:min(480px,100%);background:var(--surface,#fff);border-radius:16px;padding:1rem;max-height:90vh;overflow:auto;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.5rem;">
+              <div><h2 style="margin:0;font-size:var(--fs-md);">${ar ? "طلب جديد" : "New request"}</h2>
+              <p style="margin:2px 0 0;color:var(--muted);font-size:var(--fs-sm);">${ar ? "يذهب إلى فريق الدعم الفني مباشرة" : "Goes straight to the IT team"}</p></div>
+              <button type="button" class="btn btn-outline btn-sm" id="vClose">${ar ? "إغلاق" : "Close"}</button>
+            </div>
+            <form id="vForm">
+              <label class="field-label">${ar ? "نوع الطلب" : "Request type"}
+                <select class="input" id="vType">
+                  <option value="toner">${ar ? "حبر / تونر" : "Toner"}</option>
+                  <option value="printer">${ar ? "ماكينة / طابعة" : "Printer"}</option>
+                </select>
+              </label>
+              <label class="field-label">${ar ? "الموقع / المشروع" : "Location / project"}
+                <input class="input" id="vLoc" placeholder="${ar ? "اكتب اسم الموقع أو المشروع" : "Site or project name"}"></label>
+              <label class="field-label">${ar ? "الصنف / الموديل" : "Item / model"}
+                <input class="input" id="vItem" placeholder="${ar ? "مثال: HP LaserJet M404dn" : "e.g. HP LaserJet M404dn"}"></label>
+              <label class="field-label">${ar ? "الكمية" : "Quantity"}
+                <input class="input" id="vQty" type="number" min="1" step="1" value="1" dir="ltr"></label>
+              <label class="field-label">${ar ? "رابط عرض السعر أو الفاتورة" : "Quote or invoice link"}
+                <input class="input" id="vOffer" type="url" placeholder="https://…" dir="ltr"></label>
+              <label class="field-label">${ar ? "ملاحظات" : "Notes"}
+                <textarea class="input" id="vDesc" rows="3" placeholder="${ar ? "أي تفاصيل إضافية عن التوريد" : "Any extra supply details"}"></textarea></label>
+              <div id="vErr" style="color:var(--danger);font-size:var(--fs-sm);min-height:1.2em;"></div>
+              <div style="display:flex;gap:10px;justify-content:flex-end;">
+                <button type="button" class="btn btn-outline btn-sm" id="vCancel">${ar ? "إلغاء" : "Cancel"}</button>
+                <button type="submit" class="btn btn-primary btn-sm" id="vSend">${ar ? "إرسال الطلب" : "Send request"}</button>
+              </div>
+            </form>
+          </div>
+        </div>`;
+      const close = () => { host.innerHTML = ""; };
+      document.getElementById("vClose").onclick = close;
+      document.getElementById("vCancel").onclick = close;
+      document.getElementById("vModal").addEventListener("click", (e) => { if (e.target.id === "vModal") close(); });
+      document.getElementById("vForm").addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const err = document.getElementById("vErr");
+        const btn = document.getElementById("vSend");
+        const item = (document.getElementById("vItem").value || "").trim();
+        const qty = String(document.getElementById("vQty").value || "1").trim();
+        const offer = (document.getElementById("vOffer").value || "").trim();
+        const notes = (document.getElementById("vDesc").value || "").trim();
+        const loc = (document.getElementById("vLoc").value || "").trim();
+        const type = document.getElementById("vType").value;
+        if (item.length < 2) { err.textContent = ar ? "اكتب اسم الصنف أو الموديل." : "Enter the item or model."; return; }
+        if (offer && !/^https?:\/\//i.test(offer)) { err.textContent = ar ? "رابط العرض لازم يبدأ بـ http أو https." : "The link must start with http or https."; return; }
+        const desc = [
+          (ar ? "الصنف: " : "Item: ") + item,
+          (ar ? "الكمية: " : "Quantity: ") + (qty || "1"),
+          loc ? (ar ? "الموقع: " : "Location: ") + loc : "",
+          offer ? (ar ? "العرض: " : "Quote: ") + offer : "",
+          notes
+        ].filter(Boolean).join("\n");
+        btn.disabled = true; err.textContent = "";
+        try {
+          const res = await apiPost("/request", { type: type, description: desc, locationName: loc, assetModel: item, priority: "normal" }, { noLogout: true });
+          if (!res || res.ok === false) throw new Error((res && res.error) || "request_failed");
+          close();
+          toast(ar ? "تم إرسال الطلب" : "Request sent", "ok");
+          await renderVendorPage(true);
+        } catch (ex) {
+          err.textContent = String(ex.message || ex);
+        } finally { btn.disabled = false; }
+      });
+    }
+
     function renderProfilePage() {
       document.getElementById("tableContainer").classList.add("hidden");
       document.getElementById("kpiContainer").innerHTML = "";
@@ -4363,6 +4503,8 @@ const L = (ar, en) => (state.lang === "ar" ? ar : en);
           await renderReportsPage(force);
         } else if (state.activePage === "printers") {
           await renderPrintersPage(force);
+        } else if (state.activePage === "vendor") {
+          await renderVendorPage(force);
         } else if (state.activePage === "requests") {
           await renderRequestsPage(force);
         } else if (state.activePage === "deleted") {
