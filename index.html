@@ -1318,7 +1318,7 @@
   </script>
   <script type="module">
     /* ==================== CONFIG ==================== */
-    const BUILD = "v27.61";
+    const BUILD = "v27.62";
     const API_BASE = "https://broken-snowflake-1d26.ahmedmkh.workers.dev";
     const LOW_STOCK_THRESHOLD = 3;
     const DRAFT_KEY = "emakNewTicketDraft";
@@ -3865,6 +3865,13 @@ const L = (ar, en) => (state.lang === "ar" ? ar : en);
       .hd-foot{width:100%;border-collapse:collapse;margin-top:4pt;}
       .hd-foot-sign{text-align:center;width:45%;}
       .hd-note{font-size:7.6pt;padding-top:2pt;}
+      @media (max-width:640px){
+        .hd-sheet table{display:table !important;min-width:0 !important;}
+        .hd-sheet tbody{display:table-row-group !important;}
+        .hd-sheet tr{display:table-row !important;border:0 !important;margin:0 !important;padding:0 !important;box-shadow:none !important;background:transparent !important;}
+        .hd-sheet td,.hd-sheet th{display:table-cell !important;}
+        .hd-sheet td::before{content:none !important;display:none !important;}
+      }
       @media print{.hd-sheet{width:auto}body{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
     `;
     const isoStrip = (v) => String(v || "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
@@ -3957,12 +3964,29 @@ const L = (ar, en) => (state.lang === "ar" ? ar : en);
         const w = sheet.scrollWidth || sheet.offsetWidth || 0;
         if (avail > 0 && w > avail) sheet.style.zoom = String(Math.max(0.45, Math.round((avail / w) * 1000) / 1000));
       };
-      requestAnimationFrame(() => { fitIso(); window.addEventListener("resize", fitIso); });
+      requestAnimationFrame(() => { fitIso(); setTimeout(fitIso, 200); setTimeout(fitIso, 600); window.addEventListener("resize", fitIso); });
       document.getElementById("isoPrintBtn").onclick = () => {
-        const w = window.open("", "_blank");
-        if (!w) { toast(arUI ? "المتصفح منع نافذة الطباعة — اسمح بالنوافذ المنبثقة." : "The browser blocked the print window — allow pop-ups.", "warn"); return; }
-        w.document.write(`<!DOCTYPE html><html dir="ltr"><head><meta charset="utf-8"><title>EMAK-IT-PR01-F06</title><style>@page{size:A4;margin:10mm}html,body{margin:0;padding:0;background:#fff;color:#000}${ISO_CSS}</style></head><body>${sheet}</body></html>`);
-        w.document.close(); w.focus(); w.print();
+        const prev = document.getElementById("isoPrintFrame");
+        if (prev) prev.remove();
+        const fr = document.createElement("iframe");
+        fr.id = "isoPrintFrame";
+        fr.setAttribute("aria-hidden", "true");
+        fr.style.cssText = "position:fixed;right:0;bottom:0;width:0;height:0;border:0;visibility:hidden";
+        document.body.appendChild(fr);
+        const fdoc = fr.contentDocument || fr.contentWindow.document;
+        fdoc.open();
+        fdoc.write(`<!DOCTYPE html><html dir="ltr"><head><meta charset="utf-8"><title>EMAK-IT-PR01-F06</title><style>@page{size:A4;margin:10mm}html,body{margin:0;padding:0;background:#fff;color:#000}${ISO_CSS}</style></head><body>${sheet}</body></html>`);
+        fdoc.close();
+        const start = Date.now();
+        const fire = () => {
+          const imgs = Array.from(fdoc.images || []);
+          const ready = imgs.every((im) => im.complete);
+          if (!ready && Date.now() - start < 2500) { setTimeout(fire, 100); return; }
+          try { fr.contentWindow.focus(); fr.contentWindow.print(); }
+          catch (e) { toast(arUI ? "تعذّر فتح نافذة الطباعة." : "Could not open the print dialog.", "warn"); }
+          setTimeout(() => { if (fr.parentNode) fr.remove(); }, 60000);
+        };
+        setTimeout(fire, 150);
       };
     }
 
