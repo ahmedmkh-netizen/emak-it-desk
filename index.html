@@ -1291,7 +1291,7 @@
   </script>
   <script type="module">
     /* ==================== CONFIG ==================== */
-    const BUILD = "v27.31";
+    const BUILD = "v27.32";
     const API_BASE = "https://broken-snowflake-1d26.ahmedmkh.workers.dev";
     const LOW_STOCK_THRESHOLD = 3;
     const DRAFT_KEY = "emakNewTicketDraft";
@@ -4048,9 +4048,15 @@ const L = (ar, en) => (state.lang === "ar" ? ar : en);
         const tile = (label, val, color) => `<div style="background:#0f172a;border:1px solid #1e293b;border-radius:14px;padding:14px 16px;min-width:0;">
           <div style="color:#94a3b8;font-size:13px;">${escapeHtml(label)}</div>
           <div style="color:${color};font-size:34px;font-weight:800;line-height:1.1;">${escapeHtml(String(val === undefined || val === null ? 0 : val))}</div></div>`;
-        const card = (it, color) => `<div style="background:#111c33;border-inline-start:4px solid ${color};border-radius:10px;padding:10px 12px;margin-bottom:8px;">
-          <div style="color:#e2e8f0;font-size:14px;line-height:1.35;">${escapeHtml(String(it.t || ""))}</div>
-          <div style="color:#64748b;font-size:12px;margin-top:4px;">${escapeHtml(String(it.st || it.p || ""))}${it.since !== undefined ? " · " + escapeHtml(String(it.since)) + (ar ? " د" : " min") : ""}</div></div>`;
+        /* v27.32 — كارت الشاشة كما صمّمه الخادم: الماكينة والموقع والفني والعمر،
+           ولا نص شكوى ولا اسم موظف. الأعمدة (cols) هي المصدر، وitems بديل فقط. */
+        const card = (it, color) => {
+          const head = it.code ? (it.code + (it.site ? " · " + it.site : "")) : String(it.t || "");
+          const sub = [it.st || it.p || "", it.tech ? it.tech : "", it.since !== undefined ? String(it.since) + (ar ? " د" : " min") : ""].filter(Boolean).join(" · ");
+          return `<div style="background:#111c33;border-inline-start:4px solid ${it.late ? "#dc2626" : color};border-radius:10px;padding:10px 12px;margin-bottom:8px;">
+            <div style="color:#e2e8f0;font-size:14px;line-height:1.35;direction:ltr;text-align:start;">${escapeHtml(String(head))}</div>
+            <div style="color:#64748b;font-size:12px;margin-top:4px;">${escapeHtml(sub)}</div></div>`;
+        };
         const colsRaw = (d && (d.cols || d.data && d.data.cols)) || {};
         const colCounts = (d && (d.colCounts || d.data && d.data.colCounts)) || {};
         const mapKey = { urgent: "urgent", important: "important", normal: "normal", progress: "working", done: "done" };
