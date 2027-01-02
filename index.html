@@ -1291,7 +1291,7 @@
   </script>
   <script type="module">
     /* ==================== CONFIG ==================== */
-    const BUILD = "v27.43";
+    const BUILD = "v27.44";
     const API_BASE = "https://broken-snowflake-1d26.ahmedmkh.workers.dev";
     const LOW_STOCK_THRESHOLD = 3;
     const DRAFT_KEY = "emakNewTicketDraft";
@@ -2185,7 +2185,9 @@
         reports: state.lang === "ar" ? "التقارير" : "Reports",
         printers: "navPrinters", assets: "navAssets", locations: "navLocations",
         stock: "navStock", accounts: "navAccounts", audit: "navAudit",
-        settings: "settingsTitle", profile: "profileTitle", help: "helpPageTitle"
+        settings: "settingsTitle", profile: "profileTitle", help: "helpPageTitle",
+        vendor: state.lang === "ar" ? "طلبات الطابعات" : "Printer requests",
+        wall: state.lang === "ar" ? "شاشة العرض" : "Wall display"
       };
       return map[pageId] ? t(map[pageId]) : pageId;
     }

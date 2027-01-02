@@ -1,7 +1,7 @@
 {
- "build": "v27.43",
+ "build": "v27.44",
  "app": "EMAK IT Desk",
  "updated": "2027-01-02",
  "worker": "see /health",
- "note": "updated automatically from index.html on every push (see .github/workflows/version.yml)"
+ "note": "written by publish.sh from index.html at every page deploy"
 }
