@@ -1304,7 +1304,7 @@
   </script>
   <script type="module">
     /* ==================== CONFIG ==================== */
-    const BUILD = "v27.54";
+    const BUILD = "v27.55";
     const API_BASE = "https://broken-snowflake-1d26.ahmedmkh.workers.dev";
     const LOW_STOCK_THRESHOLD = 3;
     const DRAFT_KEY = "emakNewTicketDraft";
@@ -4613,6 +4613,142 @@ const L = (ar, en) => (state.lang === "ar" ? ar : en);
       });
     }
 
+    /* v27.55 — «المواقع والمشاريع» ككروت بدل جدول مسطّح: كارت لكل موقع فيه
+       الاسم والكود والنوع وعدد الأجهزة والماكينات المسجّلة عليه. الأعداد كلها
+       محسوبة من سجلي الأصول والماكينات اللي الصفحة بتحمّلها أصلًا، ومفيش أي
+       رقم ثابت أو تقديري. والجدول متاح كخيار للطباعة/التصدير. */
+    const LOC_UI = { view: "cards", q: "", type: "all", shown: 12 };
+    async function renderLocationsPage(force) {
+      const ar = state.lang === "ar";
+      const box = document.getElementById("pageCustom");
+      document.getElementById("tableContainer")?.classList.add("hidden");
+      document.getElementById("pageCustom")?.classList.remove("hidden");
+      const _kpi = document.getElementById("kpiContainer"); if (_kpi) _kpi.innerHTML = "";
+      document.getElementById("execSummary")?.classList.add("hidden");
+      document.getElementById("chartsRow")?.classList.add("hidden");
+
+      let rows = [];
+      try { rows = await loadList("locations", force) || []; }
+      catch (e) {
+        box.innerHTML = `<div class="card" style="padding:1rem;color:var(--danger);">${escapeHtml(e.message || "error")}</div>`;
+        return;
+      }
+      /* الأعداد من السجلين الموجودين بالفعل — لو تعذّر أحدهما يظهر «—» بدل رقم غلط */
+      let assetRows = null, printerRows = null;
+      try { assetRows = await loadList("assets", force); } catch (_) { assetRows = null; }
+      try {
+        const pr = await apiPost("/printers", {}, { noLogout: true });
+        printerRows = (pr && pr.ok && Array.isArray(pr.rows)) ? pr.rows : null;
+      } catch (_) { printerRows = null; }
+
+      const devBy = new Map(), machBy = new Map();
+      const bump = (map, key) => { const k = normAr(key); if (!k) return; map.set(k, (map.get(k) || 0) + 1); };
+      (assetRows || []).forEach((r) => bump(devBy, assetProject(r)));
+      (printerRows || []).forEach((r) => bump(machBy, r.project));
+      const countFor = (map, name, src) => (src ? (map.get(normAr(name)) || 0) : null);
+
+      const items = rows.map((r) => {
+        const name = String(r.field_1 || r.Title || r.LocationName || "").trim();
+        const code = String(r.Title || "").trim();
+        const type = String(r.field_2 || "").trim().toLowerCase();
+        return { name, code, type, devices: countFor(devBy, name, assetRows), machines: countFor(machBy, name, printerRows) };
+      }).filter((x) => x.name);
+
+      const typeLabel = (t) => t === "project" ? (ar ? "مشروع" : "Project")
+        : t === "department" ? (ar ? "إدارة" : "Department") : (t || (ar ? "غير محدد" : "Unspecified"));
+
+      box.innerHTML = `
+        <style>
+          #pageCustom .loc-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;}
+          #pageCustom .loc-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-top:0.9rem;}
+          #pageCustom .loc-card{border:1px solid var(--border);border-radius:var(--radius-md);background:var(--surface);padding:0.85rem;display:grid;gap:0.45rem;box-shadow:var(--shadow-xs);}
+          #pageCustom .loc-card h3{margin:0;font-size:var(--fs-md);line-height:1.3;}
+          #pageCustom .loc-code{font-size:var(--fs-xs);color:var(--text-tertiary);direction:ltr;font-weight:700;letter-spacing:.02em;}
+          #pageCustom .loc-meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+          #pageCustom .loc-nums{display:flex;gap:0.5rem;flex-wrap:wrap;margin-top:0.2rem;}
+          #pageCustom .loc-num{display:flex;align-items:baseline;gap:4px;background:var(--surface-hover);border-radius:var(--radius-sm);padding:0.3rem 0.5rem;font-size:var(--fs-sm);}
+          #pageCustom .loc-num b{font-size:var(--fs-md);}
+          #pageCustom .loc-num span{color:var(--text-tertiary);font-size:var(--fs-xs);}
+          @media (max-width:640px){ #pageCustom .loc-grid{grid-template-columns:1fr;} #pageCustom .loc-bar>*{flex:1 1 100%;} }
+        </style>
+        <div class="card" style="padding:1rem;">
+          <div class="loc-bar">
+            <input class="input" id="locSearch" placeholder="${ar ? "ابحث باسم الموقع أو الكود" : "Search site name or code"}" style="max-width:320px;">
+            <div class="segmented" id="locType" role="group" aria-label="${ar ? "النوع" : "Type"}">
+              <button type="button" data-type="all"${LOC_UI.type === "all" ? ' class="active"' : ""}>${ar ? "الكل" : "All"}</button>
+              <button type="button" data-type="project"${LOC_UI.type === "project" ? ' class="active"' : ""}>${ar ? "مشاريع" : "Projects"}</button>
+              <button type="button" data-type="department"${LOC_UI.type === "department" ? ' class="active"' : ""}>${ar ? "إدارات" : "Departments"}</button>
+            </div>
+            <span style="flex:1"></span>
+            <span id="locSummary" style="font-size:var(--fs-sm);color:var(--text-tertiary);"></span>
+            <div class="segmented" id="locView" role="group" aria-label="${ar ? "العرض" : "View"}">
+              <button type="button" data-view="cards"${LOC_UI.view === "cards" ? ' class="active"' : ""}>${ar ? "كروت" : "Cards"}</button>
+              <button type="button" data-view="table"${LOC_UI.view === "table" ? ' class="active"' : ""}>${ar ? "جدول" : "Table"}</button>
+            </div>
+          </div>
+          <div id="locBody"></div>
+        </div>`;
+
+      const filtered = () => {
+        const q = LOC_UI.q.trim().toLowerCase();
+        return items.filter((x) => (LOC_UI.type === "all" || x.type === LOC_UI.type)
+          && (!q || (x.name + " " + x.code).toLowerCase().includes(q)));
+      };
+
+      const draw = () => {
+        const list = filtered();
+        const body = box.querySelector("#locBody");
+        const sum = box.querySelector("#locSummary");
+        if (sum) sum.textContent = ar ? `${list.length} موقع` : `${list.length} sites`;
+        if (!list.length) {
+          body.innerHTML = `<div style="padding:1.5rem;text-align:center;color:var(--text-tertiary);">${ar ? "لا توجد مواقع مطابقة" : "No matching sites"}</div>`;
+          return;
+        }
+        if (LOC_UI.view === "table") {
+          body.innerHTML = `<div class="table-wrap" style="margin-top:0.8rem;"><table>
+            <thead><tr><th>${ar ? "الكود" : "Code"}</th><th>${ar ? "الموقع" : "Site"}</th><th>${ar ? "النوع" : "Type"}</th><th>${ar ? "الأجهزة" : "Devices"}</th><th>${ar ? "الماكينات" : "Machines"}</th></tr></thead>
+            <tbody>${list.map((x) => `<tr>
+              <td data-label="${ar ? "الكود" : "Code"}" style="direction:ltr;">${escapeHtml(x.code)}</td>
+              <td data-label="${ar ? "الموقع" : "Site"}">${escapeHtml(x.name)}</td>
+              <td data-label="${ar ? "النوع" : "Type"}">${escapeHtml(typeLabel(x.type))}</td>
+              <td data-label="${ar ? "الأجهزة" : "Devices"}">${x.devices === null ? "—" : x.devices}</td>
+              <td data-label="${ar ? "الماكينات" : "Machines"}">${x.machines === null ? "—" : x.machines}</td>
+            </tr>`).join("")}</tbody></table></div>`;
+          return;
+        }
+        const part = list.slice(0, LOC_UI.shown);
+        body.innerHTML = `<div class="loc-grid">${part.map((x) => `
+          <article class="loc-card">
+            <div class="loc-meta"><span class="badge">${escapeHtml(typeLabel(x.type))}</span><span class="loc-code">${escapeHtml(x.code)}</span></div>
+            <h3>${escapeHtml(x.name)}</h3>
+            <div class="loc-nums">
+              <span class="loc-num"><b>${x.devices === null ? "—" : x.devices}</b><span>${ar ? "جهاز" : "devices"}</span></span>
+              <span class="loc-num"><b>${x.machines === null ? "—" : x.machines}</b><span>${ar ? "ماكينة" : "machines"}</span></span>
+            </div>
+          </article>`).join("")}</div>` +
+          (list.length > part.length ? `<button type="button" class="btn btn-outline btn-sm" id="locMore" style="margin-top:0.9rem;width:100%;">${ar ? "عرض المزيد" : "Show more"} (${part.length}/${list.length})</button>` : "");
+        const more = box.querySelector("#locMore");
+        if (more) more.onclick = () => { LOC_UI.shown += 12; draw(); };
+      };
+
+      draw();
+      box.querySelector("#locSearch").oninput = (e) => { LOC_UI.q = e.target.value; LOC_UI.shown = 12; draw(); };
+      box.querySelectorAll("#locType [data-type]").forEach((b) => {
+        b.onclick = () => {
+          LOC_UI.type = b.dataset.type; LOC_UI.shown = 12;
+          box.querySelectorAll("#locType [data-type]").forEach((x) => x.classList.toggle("active", x.dataset.type === LOC_UI.type));
+          draw();
+        };
+      });
+      box.querySelectorAll("#locView [data-view]").forEach((b) => {
+        b.onclick = () => {
+          LOC_UI.view = b.dataset.view;
+          box.querySelectorAll("#locView [data-view]").forEach((x) => x.classList.toggle("active", x.dataset.view === LOC_UI.view));
+          draw();
+        };
+      });
+    }
+
     async function renderVendorPage(force) {
       /* v27.43 — الشاشات المخصّصة ترسم في #pageCustom كما تفعل شاشات التطبيق، ولا
          تلمس #mainContent: الكتابة فيه كانت تمحو رأس الصفحة (pageTitle وpageSub
@@ -5173,6 +5309,8 @@ const L = (ar, en) => (state.lang === "ar" ? ar : en);
           await renderWallPage();
         } else if (state.activePage === "accounts") {
           await renderAccountsPage(force);
+        } else if (state.activePage === "locations") {
+          await renderLocationsPage(force);
         } else if (state.activePage === "vendor") {
           await renderVendorPage(force);
         } else if (state.activePage === "requests") {
