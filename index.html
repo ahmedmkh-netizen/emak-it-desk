@@ -1291,7 +1291,7 @@
   </script>
   <script type="module">
     /* ==================== CONFIG ==================== */
-    const BUILD = "v27.22";
+    const BUILD = "v27.23";
     const API_BASE = "https://broken-snowflake-1d26.ahmedmkh.workers.dev";
     const LOW_STOCK_THRESHOLD = 3;
     const DRAFT_KEY = "emakNewTicketDraft";
@@ -3182,9 +3182,13 @@ const L = (ar, en) => (state.lang === "ar" ? ar : en);
 
       /* v27.13 — لوحة التذاكر انتقلت من Enterprise إلى هذه الشاشة، بنفس المصدر
          (/enterprise/kanban) وبنفس نافذة سجل التذكرة. لا شيء يُحسب هنا. */
-      box.insertAdjacentHTML("beforeend", `<details id="boardDetails" style="margin-top:1rem;"><summary style="cursor:pointer;font-weight:700;">${state.lang === "ar" ? "عرض اللوحة" : "Board view"}</summary><div id="boardBody" style="margin-top:0.75rem;color:var(--text-tertiary);font-size:var(--fs-sm);">${state.lang === "ar" ? "افتح اللوحة لتحميلها" : "Open the board to load it"}</div></details>`);
+      /* v27.23 — لوحة التذاكر تعرض تذاكر الجميع، فصارت للإدارة ونظم المعلومات فقط:
+         الخادم يرفض /enterprise/kanban لغيرهم، والزر لا يظهر لهم حتى لا يرد 403. */
+      const _boardRole = String(state.user?.role || "").toLowerCase();
+      const _boardOk = ["admin", "it", "technician", "tech", "hq", "consult", "consultant"].includes(_boardRole);
+      if (_boardOk) box.insertAdjacentHTML("beforeend", `<details id="boardDetails" style="margin-top:1rem;"><summary style="cursor:pointer;font-weight:700;">${state.lang === "ar" ? "عرض اللوحة" : "Board view"}</summary><div id="boardBody" style="margin-top:0.75rem;color:var(--text-tertiary);font-size:var(--fs-sm);">${state.lang === "ar" ? "افتح اللوحة لتحميلها" : "Open the board to load it"}</div></details>`);
       const det = document.getElementById("boardDetails");
-      det.addEventListener("toggle", async () => {
+      det?.addEventListener("toggle", async () => {
         if (!det.open) return;
         const bEl = document.getElementById("boardBody");
         bEl.textContent = state.lang === "ar" ? "جارٍ التحميل…" : "Loading…";
