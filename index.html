@@ -1297,7 +1297,7 @@
   </script>
   <script type="module">
     /* ==================== CONFIG ==================== */
-    const BUILD = "v27.51";
+    const BUILD = "v27.52";
     const API_BASE = "https://broken-snowflake-1d26.ahmedmkh.workers.dev";
     const LOW_STOCK_THRESHOLD = 3;
     const DRAFT_KEY = "emakNewTicketDraft";
@@ -1332,7 +1332,7 @@
       ar: {
         appTitle: "بوابة الدعم الفني", logout: "تسجيل الخروج",
         searchPh: "ابحث برقم التذكرة، الموظف، أو السيريال...",
-        refresh: "تحديث", newTicket: "تذكرة جديدة",
+        refresh: "تحديث", newTicket: "تذكرة جديدة", aiAssistant: "مساعد EMAK AI",
         navDashboard: "لوحة القيادة", navRequests: "التذاكر والطلبات",
         navPrinters: "الطابعات والعدادات", navAssets: "الأصول والعهد",
         navLocations: "المواقع والمشاريع", navStock: "قطع الغيار",
@@ -1486,7 +1486,7 @@
       en: {
         appTitle: "IT Support Portal", logout: "Sign Out",
         searchPh: "Search by ticket ID, employee, or serial...",
-        refresh: "Refresh", newTicket: "New Ticket",
+        refresh: "Refresh", newTicket: "New Ticket", aiAssistant: "AI assistant",
         navDashboard: "Dashboard", navRequests: "Tickets & Requests",
         navPrinters: "Printers & Meters", navAssets: "Assets & Custody",
         navLocations: "Locations & Projects", navStock: "Spare Parts",
@@ -4296,11 +4296,13 @@ const L = (ar, en) => (state.lang === "ar" ? ar : en);
         const active = isActive(r);
         const email = String(r.Email || r.email || "");
         const mobile = String(r.Mobile || r.mobile || "");
+        const other = ACC_UI.mode === "proj"
+          ? String(r.Department || r.department || "").trim()
+          : String(r.Section || r.section || "").trim();
         return `<tr>
-          <td data-label="${ar ? "الاسم" : "Name"}"><span class="acc-who"><strong>${escapeHtml(nameOf(r))}</strong><small>${escapeHtml(id)}</small></span></td>
+          <td data-label="${ar ? "الاسم والرقم" : "Name & ID"}"><span class="acc-who"><strong>${escapeHtml(nameOf(r))}</strong><small>${escapeHtml(id)}</small>${(email || mobile) ? `<span class="acc-contact">${email ? escapeHtml(email) : ""}${mobile ? `<span>${escapeHtml(mobile)}</span>` : ""}</span>` : ""}</span></td>
           <td data-label="${ar ? "الدور" : "Role"}">${roleOfRow(r) ? `<span class="badge">${escapeHtml(roleOfRow(r))}</span>` : "—"}</td>
-          <td data-label="${ar ? "الإدارة" : "Department"}">${escapeHtml(String(r.Department || r.department || "—"))}</td>
-          <td data-label="${ar ? "التواصل" : "Contact"}"><span class="acc-contact">${email ? escapeHtml(email) : ""}${mobile ? `<span>${escapeHtml(mobile)}</span>` : ""}${!email && !mobile ? "—" : ""}</span></td>
+          <td data-label="${ACC_UI.mode === "proj" ? (ar ? "الإدارة" : "Department") : (ar ? "المشروع / القسم" : "Project / section")}">${escapeHtml(other || "—")}</td>
           <td data-label="${ar ? "الحالة" : "Status"}"><span class="badge ${active ? "badge-ok" : "badge-warn"}">${active ? (ar ? "نشط" : "Active") : (ar ? "موقوف" : "Inactive")}</span></td>
           <td data-label="">
             <span class="acc-acts">
@@ -4327,7 +4329,15 @@ const L = (ar, en) => (state.lang === "ar" ? ar : en);
         if (!el) return;
         const take = shown[key] || PAGE;
         const part = list.slice(0, take);
-        el.innerHTML = `<div class="table-wrap"><table><tbody>${part.map(rowHtml).join("")}</tbody></table></div>` +
+        el.innerHTML = `<div class="table-wrap"><table>
+          <thead><tr>
+            <th>${ar ? "الاسم والرقم" : "Name & ID"}</th>
+            <th>${ar ? "الدور" : "Role"}</th>
+            <th>${ACC_UI.mode === "proj" ? (ar ? "الإدارة" : "Department") : (ar ? "المشروع / القسم" : "Project / section")}</th>
+            <th>${ar ? "الحالة" : "Status"}</th>
+            <th></th>
+          </tr></thead>
+          <tbody>${part.map(rowHtml).join("")}</tbody></table></div>` +
           (list.length > take ? `<button type="button" class="acc-more" data-more="${escapeHtml(key)}">${ar ? "عرض المزيد" : "Show more"} (${take}/${list.length})</button>` : "");
       };
 
