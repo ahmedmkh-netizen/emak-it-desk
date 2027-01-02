@@ -1291,7 +1291,7 @@
   </script>
   <script type="module">
     /* ==================== CONFIG ==================== */
-    const BUILD = "v27.29";
+    const BUILD = "v27.30";
     const API_BASE = "https://broken-snowflake-1d26.ahmedmkh.workers.dev";
     const LOW_STOCK_THRESHOLD = 3;
     const DRAFT_KEY = "emakNewTicketDraft";
@@ -4033,6 +4033,63 @@ const L = (ar, en) => (state.lang === "ar" ? ar : en);
       ["Email", "البريد الإلكتروني", "E-mail", "email"],
       ["Mobile", "الجوال", "Mobile", "tel"]
     ];
+    /* v27.30 — شاشة الحيطة: حساب «العرض» يفتحها وحدها. تقرأ /display (وهو المسار
+       الوحيد المسموح له)، ولا تعرض اسم موظف ولا رقمًا ولا نص شكوى — نفس ما يبنيه
+       الخادم أصلًا. تتحدّث كل دقيقة، وتبقى تعمل لو تعذّر الطلب. */
+    async function renderWallPage() {
+      const ar = state.lang === "ar";
+      const box = document.getElementById("mainContent");
+      const paint = (d) => {
+        const st = (d && (d.stats || d.data && d.data.stats)) || {};
+        const counts = (d && (d.counts || d.data && d.data.counts)) || {};
+        const items = (d && (d.items || d.data && d.data.items)) || {};
+        const ticker = (d && (d.ticker || d.data && d.data.ticker)) || [];
+        const colOrder = [["urgent", "عاجل", "#dc2626"], ["important", "مهم", "#f59e0b"], ["normal", "عادية", "#0ea5e9"], ["progress", "قيد التنفيذ", "#6366f1"], ["done", "مكتمل", "#16a34a"]];
+        const tile = (label, val, color) => `<div style="background:#0f172a;border:1px solid #1e293b;border-radius:14px;padding:14px 16px;min-width:0;">
+          <div style="color:#94a3b8;font-size:13px;">${escapeHtml(label)}</div>
+          <div style="color:${color};font-size:34px;font-weight:800;line-height:1.1;">${escapeHtml(String(val === undefined || val === null ? 0 : val))}</div></div>`;
+        const card = (it, color) => `<div style="background:#111c33;border-inline-start:4px solid ${color};border-radius:10px;padding:10px 12px;margin-bottom:8px;">
+          <div style="color:#e2e8f0;font-size:14px;line-height:1.35;">${escapeHtml(String(it.t || ""))}</div>
+          <div style="color:#64748b;font-size:12px;margin-top:4px;">${escapeHtml(String(it.st || it.p || ""))}${it.since !== undefined ? " · " + escapeHtml(String(it.since)) + (ar ? " د" : " min") : ""}</div></div>`;
+        const cols = colOrder.map(([k, label, color]) => {
+          const list = items[k] || [];
+          return `<section style="min-width:0;"><h3 style="color:${color};font-size:15px;margin:0 0 8px;">${label} · ${escapeHtml(String((counts[k] !== undefined ? counts[k] : list.length)))}</h3>
+            ${list.slice(0, 8).map((it) => card(it, color)).join("") || `<div style="color:#475569;font-size:13px;">—</div>`}</section>`;
+        }).join("");
+        box.innerHTML = `<div style="background:#0b1220;border-radius:16px;padding:16px;color:#e2e8f0;">
+          <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;">
+            <strong style="font-size:20px;">${ar ? "شاشة متابعة الدعم الفني" : "IT support wall"}</strong>
+            <span style="flex:1"></span>
+            <span id="wallClock" style="color:#94a3b8;font-size:14px;direction:ltr;">${new Date().toLocaleTimeString(ar ? "ar-EG" : "en-US")}</span>
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px;">
+            ${tile(ar ? "مفتوحة" : "Open", counts.open !== undefined ? counts.open : st.open, "#38bdf8")}
+            ${tile(ar ? "قيد التنفيذ" : "In progress", counts.progress !== undefined ? counts.progress : st.inProgress, "#a78bfa")}
+            ${tile(ar ? "عاجلة" : "Urgent", counts.urgent, "#f87171")}
+            ${tile(ar ? "أُغلقت اليوم" : "Closed today", st.closedToday, "#4ade80")}
+          </div>
+          <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px;">${cols}</div>
+          <div style="margin-top:14px;border-top:1px solid #1e293b;padding-top:8px;color:#64748b;font-size:13px;white-space:nowrap;overflow:hidden;">
+            ${ticker.slice(0, 8).map((t) => escapeHtml(String(t.type || "")) + " · " + escapeHtml(String(t.status || ""))).join("  •  ")}
+          </div>
+        </div>`;
+      };
+      try {
+        const d = await apiPost("/display", {}, { noLogout: true });
+        paint(d);
+      } catch (e) {
+        box.innerHTML = `<div style="background:#0b1220;border-radius:16px;padding:20px;color:#fca5a5;">${escapeHtml(e.message || "error")}</div>`;
+      }
+      if (!state.__wallTimer) {
+        state.__wallTimer = setInterval(async () => {
+          if (state.activePage !== "wall") { clearInterval(state.__wallTimer); state.__wallTimer = null; return; }
+          try { paint(await apiPost("/display", {}, { noLogout: true })); } catch (e) { /* الشاشة تبقى كما هي */ }
+          const c = document.getElementById("wallClock");
+          if (c) c.textContent = new Date().toLocaleTimeString(state.lang === "ar" ? "ar-EG" : "en-US");
+        }, 60000);
+      }
+    }
+
     async function renderAccountsPage(force) {
       const ar = state.lang === "ar";
       const box = document.getElementById("mainContent");
@@ -4728,6 +4785,8 @@ const L = (ar, en) => (state.lang === "ar" ? ar : en);
           await renderReportsPage(force);
         } else if (state.activePage === "printers") {
           await renderPrintersPage(force);
+        } else if (state.activePage === "wall") {
+          await renderWallPage();
         } else if (state.activePage === "accounts") {
           await renderAccountsPage(force);
         } else if (state.activePage === "vendor") {
