@@ -1291,7 +1291,7 @@
   </script>
   <script type="module">
     /* ==================== CONFIG ==================== */
-    const BUILD = "v27.28";
+    const BUILD = "v27.29";
     const API_BASE = "https://broken-snowflake-1d26.ahmedmkh.workers.dev";
     const LOW_STOCK_THRESHOLD = 3;
     const DRAFT_KEY = "emakNewTicketDraft";
@@ -2124,6 +2124,10 @@
       if (role === "vendor" || role === "partner") {
         return [{ id: "vendor", label: state.lang === "ar" ? "طلبات الطابعات" : "Printer requests", icon: "printers" }];
       }
+      /* v27.30 — حساب العرض يفتح شاشة الحيطة وحدها، ولا شيء غيرها. */
+      if (role === "display") {
+        return [{ id: "wall", label: state.lang === "ar" ? "شاشة العرض" : "Wall display", icon: "display" }];
+      }
       const items = [
         { id: "dashboard", label: t("navDashboard"), icon: "dashboard" },
         { id: "requests", label: t("navRequests"), icon: "requests" }
@@ -2132,12 +2136,14 @@
       if (can("requests.delete")) items.push({ id: "deleted", label: t("navDeleted"), icon: "deleted" });
       items.push({ id: "notifications", label: t("navNotifications"), icon: "notifications" });
       if (["admin", "it", "tech", "technician", "hq", "consultant", "consult"].includes(role)) {
-        items.push(
-          { id: "printers", label: t("navPrinters"), icon: "printers" },
-          { id: "assets", label: t("navAssets"), icon: "assets" },
-          { id: "locations", label: t("navLocations"), icon: "locations" },
-          { id: "stock", label: t("navStock"), icon: "stock" }
-        );
+        items.push({ id: "printers", label: t("navPrinters"), icon: "printers" });
+        /* v27.29 — «مستشار» و«مستشار» لا يقرآن الأصول ولا المواقع على الخادم
+           (canRead يرفضهما)، فلا تُعرض لهما شاشة تفتح فارغة. */
+        if (!["consult", "consultant"].includes(role)) {
+          items.push({ id: "assets", label: t("navAssets"), icon: "assets" });
+          items.push({ id: "locations", label: t("navLocations"), icon: "locations" });
+        }
+        items.push({ id: "stock", label: t("navStock"), icon: "stock" });
       }
       if (role === "admin") {
         items.push(
