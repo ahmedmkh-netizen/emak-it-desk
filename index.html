@@ -1318,7 +1318,7 @@
   </script>
   <script type="module">
     /* ==================== CONFIG ==================== */
-    const BUILD = "v27.62";
+    const BUILD = "v27.63";
     const API_BASE = "https://broken-snowflake-1d26.ahmedmkh.workers.dev";
     const LOW_STOCK_THRESHOLD = 3;
     const DRAFT_KEY = "emakNewTicketDraft";
@@ -3960,9 +3960,13 @@ const L = (ar, en) => (state.lang === "ar" ? ar : en);
         const sheet = host.querySelector(".hd-sheet");
         if (!sheet) return;
         sheet.style.zoom = "1";
-        const avail = host.clientWidth - 18;
-        const w = sheet.scrollWidth || sheet.offsetWidth || 0;
-        if (avail > 0 && w > avail) sheet.style.zoom = String(Math.max(0.45, Math.round((avail / w) * 1000) / 1000));
+        for (let i = 0; i < 3; i++) {
+          const avail = host.clientWidth - 18;
+          const w = sheet.getBoundingClientRect().width;
+          if (!(avail > 0) || !(w > avail)) break;
+          const cur = parseFloat(sheet.style.zoom) || 1;
+          sheet.style.zoom = String(Math.max(0.35, Math.round(cur * (avail / w) * 1000) / 1000));
+        }
       };
       requestAnimationFrame(() => { fitIso(); setTimeout(fitIso, 200); setTimeout(fitIso, 600); window.addEventListener("resize", fitIso); });
       document.getElementById("isoPrintBtn").onclick = () => {
