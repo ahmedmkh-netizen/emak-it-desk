@@ -1291,7 +1291,7 @@
   </script>
   <script type="module">
     /* ==================== CONFIG ==================== */
-    const BUILD = "v27.44";
+    const BUILD = "v27.45";
     const API_BASE = "https://broken-snowflake-1d26.ahmedmkh.workers.dev";
     const LOW_STOCK_THRESHOLD = 3;
     const DRAFT_KEY = "emakNewTicketDraft";
@@ -5447,6 +5447,7 @@ const L = (ar, en) => (state.lang === "ar" ? ar : en);
           if (!list) return;
           const machine = isMachineType((document.getElementById("ntType") || {}).value);
           if (seg) seg.classList.toggle("hidden", machine || !(mineDevs.length && allDevs.length && mineDevs.length !== allDevs.length));
+          const segShown = !!(seg && !seg.classList.contains("hidden"));
           if (searchEl) searchEl.placeholder = machine
             ? "ابحث بكود الماكينة أو الموديل..."
             : "ابحث بكود الجهاز أو اسمه...";
@@ -5480,7 +5481,9 @@ const L = (ar, en) => (state.lang === "ar" ? ar : en);
           if (!shown.length) {
             let msg;
             if (machine) msg = printerError || "لا توجد ماكينات مطابقة للبحث";
-            else msg = src.length ? t("noData") : "لا توجد أجهزة في عهدتك — اختر «كل الأجهزة»";
+            /* v27.45 — الرسالة كانت بتنصح بزر «كل الأجهزة» وهو مش ظاهر أصلًا
+               (الموظف بيوصله أجهزته بس من السيرفر). النص بقى على قد اللي شايفه. */
+            else msg = src.length ? t("noData") : (segShown ? "لا توجد أجهزة في عهدتك — اختر «كل الأجهزة»" : "لا توجد أجهزة في عهدتك");
             list.innerHTML = `<div style="padding:0.85rem;text-align:center;color:var(--text-tertiary);font-size:var(--fs-sm);">${escapeHtml(msg)}</div>`;
           } else {
             list.innerHTML = shown.map((d) => `<button type="button" class="nt-dev${d.code === cur ? " sel" : ""}" data-code="${escapeHtml(d.code)}">${escapeHtml(d.label)}</button>`).join("");
