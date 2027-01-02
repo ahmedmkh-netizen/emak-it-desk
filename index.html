@@ -9,6 +9,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/png" href="/img/logo-feb7bbdc.png" />
+  <link rel="apple-touch-icon" href="/img/logo-feb7bbdc.png" />
   <link rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22EMAK%20IT%20Desk%22%2C%22short_name%22%3A%22EMAK%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230b1729%22%2C%22theme_color%22%3A%22%231e40af%22%7D" />
 
   <style>
@@ -181,8 +183,16 @@
        فلو المتصفح أخفى الشريط أو حبس السكرول يضيع آخر الصفحة بلا وصول. */
     html { overflow-y: scroll; scrollbar-gutter: stable; }
     body { overflow-y: auto; overscroll-behavior-y: auto; }
-    #appView.app-shell { min-height: 100vh; height: auto; }
-    .sidebar { overscroll-behavior-y: auto; }
+    /* v27.56 — الحاوية اللي بتسكرول بقت #mainArea نفسها، بشريط ظاهر دايمًا:
+       overflow-y:scroll معروض دائمًا مهما كان نظام التشغيل أو وضع التطبيق المثبّت،
+       والـCSS بيحدد عرضه ولونه صريحًا بدل ما نعتمد على الافتراضي. */
+    #appView.app-shell { height: 100vh; min-height: 100vh; overflow: hidden; }
+    .main-area { height: 100vh; min-height: 0; overflow-y: scroll; overflow-x: hidden; scrollbar-width: thin; scrollbar-color: var(--border-strong) transparent; }
+    .main-area::-webkit-scrollbar { width: 10px; }
+    .main-area::-webkit-scrollbar-track { background: var(--surface-alt, transparent); }
+    .main-area::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 999px; border: 2px solid var(--bg); }
+    .main-area::-webkit-scrollbar-thumb:hover { background: var(--muted); }
+    .sidebar { overscroll-behavior-y: auto; height: 100vh; }
     bdi.ltr { unicode-bidi: isolate; direction: ltr; }
     .hidden { display: none !important; }
     :focus-visible {
@@ -397,14 +407,18 @@
       padding: 0.5rem 0.5rem 1rem;
       border-bottom: 1px solid var(--border); margin-bottom: 0.9rem;
     }
+    /* v27.57 — اللوجو الدائري بدل مربع الحرف: نفس شعار البراند المستخدم في
+       شاشة الدخول (/img/logo-feb7bbdc.png)، دائري بخلفية بيضاء ليظهر على
+       الفاتح والغامق. */
     .brand-mark {
-      width: 40px; height: 40px; border-radius: var(--radius-md);
-      background: linear-gradient(135deg, var(--brand-700), var(--brand-900));
-      display: grid; place-items: center; color: #fff;
-      font-weight: 900; font-size: 1.05rem; letter-spacing: -0.5px;
-      box-shadow: 0 4px 14px var(--primary-glow);
-      flex: none;
+      width: 40px; height: 40px; border-radius: 50%;
+      background: #fff; display: grid; place-items: center;
+      box-shadow: 0 2px 10px rgba(15,23,42,.16), 0 0 0 1px var(--border);
+      overflow: hidden; flex: none;
     }
+    .brand-mark img { width: 100%; height: 100%; object-fit: contain; display: block; padding: 2px; }
+    html[data-theme="dark"] .brand-mark { background: #fff; box-shadow: 0 2px 10px rgba(0,0,0,.45), 0 0 0 1px rgba(255,255,255,.14); }
+    @media (max-width: 480px) { .brand-mark { width: 34px; height: 34px; } }
     .brand-title { font-weight: 800; font-size: 0.97rem; line-height: 1.25; }
     .brand-sub { font-size: var(--fs-xs); color: var(--text-tertiary); margin-top: 2px; }
 
@@ -1138,7 +1152,7 @@
   <section id="appView" class="app-shell hidden" aria-label="التطبيق">
     <aside id="sidebar" class="sidebar" aria-label="القائمة الجانبية">
       <div class="brand-bar">
-        <div class="brand-mark">E</div>
+        <div class="brand-mark" aria-hidden="true"><img src="/img/logo-feb7bbdc.png" alt="" width="40" height="40" /></div>
         <div style="min-width:0;">
           <div class="brand-title" data-i18n="appTitle">بوابة الدعم الفني</div>
           <div class="brand-sub" id="sidebarUserRole">—</div>
@@ -1304,7 +1318,7 @@
   </script>
   <script type="module">
     /* ==================== CONFIG ==================== */
-    const BUILD = "v27.55";
+    const BUILD = "v27.57";
     const API_BASE = "https://broken-snowflake-1d26.ahmedmkh.workers.dev";
     const LOW_STOCK_THRESHOLD = 3;
     const DRAFT_KEY = "emakNewTicketDraft";
@@ -5257,19 +5271,16 @@ const L = (ar, en) => (state.lang === "ar" ? ar : en);
        نحرّك السكرول على حاوية المحتوى نفسها بدل ما يضيع آخر الصفحة. */
     function ensureScrollable() {
       try {
-        const de = document.documentElement;
-        const main = document.getElementById("mainContent");
-        if (!main || document.getElementById("appView").classList.contains("hidden")) return;
-        const pageScrolls = de.scrollHeight > window.innerHeight + 4;
-        const clipped = main.scrollHeight > main.clientHeight + 4;
-        if (!pageScrolls && clipped) {
-          main.style.overflowY = "auto";
-          main.style.maxHeight = "calc(100vh - 1px)";
-          de.style.overflowY = "auto";
-        } else if (main.style.overflowY === "auto") {
-          main.style.overflowY = "";
-          main.style.maxHeight = "";
+        const area = document.querySelector(".main-area");
+        const app = document.getElementById("appView");
+        if (!area || !app || app.classList.contains("hidden")) return;
+        /* الحاوية اللي بتسكرول هي .main-area: نضمن إنها بتسكرول لو محتواها أطول */
+        if (area.scrollHeight > area.clientHeight + 4) {
+          if (getComputedStyle(area).overflowY === "hidden" || getComputedStyle(area).overflowY === "visible") {
+            area.style.overflowY = "auto";
+          }
         }
+        document.documentElement.style.overflowY = "auto";
       } catch (_) {}
     }
     window.addEventListener("resize", () => setTimeout(ensureScrollable, 60));
