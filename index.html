@@ -1291,7 +1291,7 @@
   </script>
   <script type="module">
     /* ==================== CONFIG ==================== */
-    const BUILD = "v27.47";
+    const BUILD = "v27.48";
     const API_BASE = "https://broken-snowflake-1d26.ahmedmkh.workers.dev";
     const LOW_STOCK_THRESHOLD = 3;
     const DRAFT_KEY = "emakNewTicketDraft";
@@ -2270,7 +2270,10 @@
       const seen = new Set();
       (rows || []).forEach((r) => {
         if (!treatAllAsMine) {
-          const holder = String(r.HolderType || r.Holder || r.Custody || r.EmployeeId || "").trim().toLowerCase();
+          /* v27.48 — HolderType نوع العهدة («موظف» / «عهدة مشروع»)، مش صاحبها.
+             المطابقة عليه كانت بترجع صفر لكل موظف حقيقي. الحقول دي هي اللي
+             بتحمل هوية الحائز فعلًا لو وُجدت في السجل. */
+          const holder = String(r.HolderCode || r.HolderName || r.Holder || r.Custody || r.EmployeeId || "").trim().toLowerCase();
           if (!holder) return;
           const match = (code && (holder === code || (code.length >= 4 && holder.includes(code)))) ||
             (nameAr.length >= 3 && holder === nameAr) ||
@@ -5440,8 +5443,34 @@ const L = (ar, en) => (state.lang === "ar" ? ar : en);
           const nm = String(r.DeviceName || r.Title || "").trim();
           allDevs.push({ code, label: nm ? code + " \u2014 " + nm : code, project: assetProject(r) });
         });
-        let mineDevs = filterMyAssets(assetRows || []);
-        if (!mineDevs.length && allDevs.length && !can("assets.view")) mineDevs = filterMyAssets(assetRows || [], true);
+        /* v27.48 — «أجهزتي» من نظام الأصول نفسه (/my-devices) وهو مصدر العهدة
+           الحقيقي، مش من قائمة EMAK_Assets اللي مفيهاش عمود لصاحب العهدة.
+           قبل كده كان فيه مسارين متضاربين: الصفحة تطابق HolderType/الاسم،
+           والسيرفر يطابق HolderCode غير الموجود، وفي الآخر fallback بيعدّ كل
+           الأصول «بتاعتي» — فالنتيجة كانت صفر لكل موظف حقيقي أو الكل للأدمن. */
+        let mineDevs = [];
+        let mineError = "";
+        try {
+          const my = await apiPost("/my-devices", {}, { noLogout: true });
+          if (my && my.ok && Array.isArray(my.devices)) {
+            mineDevs = my.devices.map((d) => {
+              const code = String(d.asset_code || d.barcode || "").trim();
+              if (!code) return null;
+              const nm = String(d.name || "").trim();
+              return { code, label: nm ? code + " \u2014 " + nm : code, project: String(d.project || "").trim() };
+            }).filter(Boolean);
+          } else if (my && my.ok === false) {
+            mineError = "تعذّر تحميل أجهزتك من نظام الأصول الآن. حاول بعد قليل أو اكتب كود الجهاز.";
+          }
+        } catch (_) {
+          mineError = "تعذّر تحميل أجهزتك من نظام الأصول الآن. حاول بعد قليل أو اكتب كود الجهاز.";
+        }
+        /* سجل EMAK_Assets قد يحمل كود الحائز في صفوف معيّنة: نضمّه لما يوجد،
+           من غير ما نعتمد عليه وحده. */
+        if (Array.isArray(assetRows) && assetRows.length) {
+          const seenMine = new Set(mineDevs.map((d) => d.code));
+          filterMyAssets(assetRows).forEach((d) => { if (!seenMine.has(d.code)) { seenMine.add(d.code); mineDevs.push(d); } });
+        }
 
         let printerRows = [];
         let printerError = "";
@@ -5546,7 +5575,7 @@ const L = (ar, en) => (state.lang === "ar" ? ar : en);
             if (machine) msg = printerError || "لا توجد ماكينات مطابقة للبحث";
             /* v27.45 — الرسالة كانت بتنصح بزر «كل الأجهزة» وهو مش ظاهر أصلًا
                (الموظف بيوصله أجهزته بس من السيرفر). النص بقى على قد اللي شايفه. */
-            else msg = src.length ? t("noData") : (segShown ? "لا توجد أجهزة في عهدتك — اختر «كل الأجهزة»" : "لا توجد أجهزة في عهدتك");
+            else msg = src.length ? t("noData") : (devScope === "mine" && mineError ? mineError : (segShown ? "لا توجد أجهزة في عهدتك — اختر «كل الأجهزة»" : "لا توجد أجهزة في عهدتك"));
             list.innerHTML = `<div style="padding:0.85rem;text-align:center;color:var(--text-tertiary);font-size:var(--fs-sm);">${escapeHtml(msg)}</div>`;
           } else {
             list.innerHTML = shown.map((d) => `<button type="button" class="nt-dev${d.code === cur ? " sel" : ""}" data-code="${escapeHtml(d.code)}">${escapeHtml(d.label)}</button>`).join("");
@@ -5581,6 +5610,9 @@ const L = (ar, en) => (state.lang === "ar" ? ar : en);
         checkDupAndHistory();
       })();
 
+      /* v27.48 — «مسح المسودة» بيقفل النافذة ويرجّع الشاشة لحالتها، زي الإرسال
+         الناجح بالظبط. كان بيمسح الحقول بس والنافذة فاضلة مفتوحة. المسح هنا
+         للمسودة المحلية بس (localStorage) — مفيش أي تذكرة محفوظة بتتمسح. */
       document.getElementById("clearDraftBtn").onclick = () => {
         localStorage.removeItem(DRAFT_KEY);
         document.getElementById("ntLocation").value = "";
@@ -5588,8 +5620,14 @@ const L = (ar, en) => (state.lang === "ar" ? ar : en);
         document.getElementById("ntDesc").value = "";
         const s = document.getElementById("ntDevSearch");
         if (s) s.value = "";
+        ntFiles = [];
+        renderNtFiles();
+        const st = document.getElementById("ntAttachStatus");
+        if (st) st.textContent = "";
         renderDevList();
         checkDupAndHistory();
+        closeModal(true);
+        toast(TXT("تم مسح المسودة.", "Draft cleared."), "ok");
       };
 
       document.getElementById("newTicketForm").onsubmit = async (e) => {
